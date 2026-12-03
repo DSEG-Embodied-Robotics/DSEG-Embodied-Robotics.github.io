@@ -30,6 +30,8 @@ jobs:
         run: node tools/ci-daily.mjs
 
       - name: 提交变更
+        # 组织可能把 Workflow permissions 锁成只读；这种情况下推不上去，但不要让整个任务变红
+        continue-on-error: true
         run: |
           git config user.name  "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
@@ -39,9 +41,13 @@ jobs:
             exit 0
           fi
           git commit -m "chore(data): 每日自动更新 $(date -u +%F)"
-          # 本地 agent 可能也在往同一分支提交，先 rebase 再推，避免互相顶掉
           git pull --rebase --autostash origin main || true
-          git push
+          if git push; then
+            echo "已推送，Pages 会自动部署"
+          else
+            echo "::warning::推送被拒绝（Workflow permissions 只读）。本次刷新结果不会持久化——请用组织 Owner 打开 Organization Settings → Actions → General 改为 Read and write，或改用本地 tools/publish.sh 提交。"
+            exit 0
+          fi
 
       - name: 保留候选清单（供人工/agent 核对）
         if: always()
