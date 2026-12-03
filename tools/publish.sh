@@ -10,6 +10,17 @@ set -e
 cd "$(dirname "$0")/.."
 MSG="${1:-chore(data): 更新 $(date +%F)}"
 
+MARKER="runs/PENDING_PUSH"
+if [ -f "$MARKER" ]; then
+  echo "== 发现上次未推送的提交，先尝试补推"
+  if retry git push origin main; then
+    rm -f "$MARKER"
+    echo "   补推成功"
+  else
+    echo "   仍然推不上去，继续本地提交"
+  fi
+fi
+
 echo "== 1/5 重新生成台账与页面"
 node tools/report.mjs >/dev/null
 node tools/build.mjs
@@ -28,8 +39,12 @@ retry() {
   done
 }
 
+MARKER="runs/PENDING_PUSH"
+
 echo "== 3/5 拉取远端（本地 agent 与云端可能都改过数据）"
-retry git pull --rebase --autostash origin main
+if ! retry git pull --rebase --autostash origin main; then
+  echo "   远端不可达（代理/网络问题），本次跳过拉取，先提交到本地"
+fi
 
 echo "== 4/5 提交"
 git add -A
@@ -43,6 +58,14 @@ else
 fi
 
 echo "== 5/5 推送"
-retry git push origin main
-echo "== 完成，Pages 会在 1-2 分钟内自动部署"
-echo "   https://DSEG-Embodied-Robotics.github.io/"
+if retry git push origin main; then
+  rm -f "$MARKER"
+  echo "== 完成，Pages 会在 1-2 分钟内自动部署"
+  echo "   https://DSEG-Embodied-Robotics.github.io/"
+else
+  # 网络不通时不让每日任务失败：提交留在本地，下次运行先补推
+  date '+%F %T' >> "$MARKER"
+  echo "== 推送失败：提交已保存在本地，已记入 $MARKER"
+  echo "   下次运行会先尝试补推；也可以等网络恢复后手动执行 ./tools/publish.sh"
+  exit 0
+fi

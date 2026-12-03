@@ -310,7 +310,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": null,
+        "citations": 0,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -421,7 +421,7 @@
         "forks": 0,
         "downloads": null,
         "likes": null,
-        "citations": null,
+        "citations": 0,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -555,7 +555,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": null,
+        "citations": 0,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -676,7 +676,7 @@
         "forks": 0,
         "downloads": null,
         "likes": null,
-        "citations": null,
+        "citations": 0,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -802,7 +802,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": null,
+        "citations": 0,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -1163,7 +1163,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": null,
+        "citations": 0,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -1707,11 +1707,11 @@
         "site": "https://aasivas.github.io/Parvulus"
       },
       "popularity": {
-        "score": 35.1,
+        "score": 35.4,
         "stars": 0,
         "starsDelta": null,
         "forks": 0,
-        "downloads": 162,
+        "downloads": 168,
         "likes": 0,
         "citations": 0,
         "sampledAt": "2026-12-03",
@@ -1725,7 +1725,7 @@
           {
             "d": "2026-12-03",
             "stars": 0,
-            "downloads": 162,
+            "downloads": 168,
             "likes": 0
           }
         ]
@@ -5475,13 +5475,13 @@
         "site": "https://research.beingbeyond.com/being-m07"
       },
       "popularity": {
-        "score": 26.6,
+        "score": 28.4,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 6,
+        "citations": 7,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -7376,13 +7376,13 @@
         "site": "https://opengalaxea.github.io/G05/"
       },
       "popularity": {
-        "score": 56.6,
+        "score": 57.1,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 62,
+        "citations": 64,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -7503,13 +7503,13 @@
         "site": "https://motus-robotics.github.io/motus2"
       },
       "popularity": {
-        "score": 43.5,
+        "score": 45.1,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 23,
+        "citations": 26,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -7877,13 +7877,13 @@
         "site": "https://H-EmbodVis.github.io/TurboVLA"
       },
       "popularity": {
-        "score": 50.5,
+        "score": 50.6,
         "stars": 732,
         "starsDelta": null,
         "forks": 81,
-        "downloads": 431,
+        "downloads": 432,
         "likes": 8,
-        "citations": 24,
+        "citations": 25,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -7901,7 +7901,7 @@
           {
             "d": "2026-12-03",
             "stars": 732,
-            "downloads": 431,
+            "downloads": 432,
             "likes": 8
           }
         ]
@@ -8118,13 +8118,13 @@
         "site": "https://research.nvidia.com/labs/cosmos-lab/cosmos3"
       },
       "popularity": {
-        "score": 76.1,
+        "score": 76.2,
         "stars": 12526,
         "starsDelta": null,
         "forks": 976,
-        "downloads": 7708,
+        "downloads": 7749,
         "likes": 36,
-        "citations": 372,
+        "citations": 387,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -8142,7 +8142,7 @@
           {
             "d": "2026-12-03",
             "stars": 12526,
-            "downloads": 7708,
+            "downloads": 7749,
             "likes": 36
           }
         ]
@@ -8266,9 +8266,9 @@
         "stars": 64,
         "starsDelta": null,
         "forks": 2,
-        "downloads": 485,
+        "downloads": 483,
         "likes": 2,
-        "citations": 46,
+        "citations": 47,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -8286,7 +8286,7 @@
           {
             "d": "2026-12-03",
             "stars": 64,
-            "downloads": 485,
+            "downloads": 483,
             "likes": 2
           }
         ]
@@ -8388,13 +8388,13 @@
         "site": null
       },
       "popularity": {
-        "score": 69.5,
+        "score": 69.8,
         "stars": 3303,
         "starsDelta": null,
         "forks": 554,
         "downloads": null,
         "likes": null,
-        "citations": 21,
+        "citations": 23,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -8514,13 +8514,13 @@
         "site": null
       },
       "popularity": {
-        "score": 47.8,
+        "score": 48.6,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 32,
+        "citations": 34,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -8627,13 +8627,13 @@
         "site": "https://chenyt31.github.io/wh0.github.io/"
       },
       "popularity": {
-        "score": 29.5,
+        "score": 30.2,
         "stars": 29,
         "starsDelta": null,
         "forks": 2,
         "downloads": null,
         "likes": null,
-        "citations": 3,
+        "citations": 4,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -8910,7 +8910,7 @@
         "forks": 28,
         "downloads": null,
         "likes": null,
-        "citations": 91,
+        "citations": 93,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -9305,13 +9305,13 @@
         "site": "https://research.beingbeyond.com/being-h07"
       },
       "popularity": {
-        "score": 67.3,
+        "score": 67.4,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 136,
+        "citations": 137,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -9904,13 +9904,13 @@
         "site": "https://www.genspi.com/en/motubrain"
       },
       "popularity": {
-        "score": 45.7,
+        "score": 45.8,
         "stars": 62,
         "starsDelta": null,
         "forks": 4,
         "downloads": null,
         "likes": null,
-        "citations": 95,
+        "citations": 96,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -10038,13 +10038,13 @@
         "site": "https://psi-lab.ai/Psi0"
       },
       "popularity": {
-        "score": 60.9,
+        "score": 61.7,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 85,
+        "citations": 90,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -10163,13 +10163,13 @@
         "site": null
       },
       "popularity": {
-        "score": 56.1,
+        "score": 56.2,
         "stars": 374,
         "starsDelta": null,
         "forks": 22,
         "downloads": null,
         "likes": null,
-        "citations": 43,
+        "citations": 45,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -10295,13 +10295,13 @@
         "site": "https://unidex-ai.github.io/"
       },
       "popularity": {
-        "score": 47.5,
+        "score": 47.6,
         "stars": 203,
         "starsDelta": null,
         "forks": 10,
         "downloads": 0,
         "likes": 5,
-        "citations": 47,
+        "citations": 49,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -10595,13 +10595,13 @@
         "site": "https://xiaomi-robotics-0.github.io"
       },
       "popularity": {
-        "score": 63.5,
+        "score": 63.9,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 103,
+        "citations": 106,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -10728,13 +10728,13 @@
         "site": null
       },
       "popularity": {
-        "score": 41,
+        "score": 41.6,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 19,
+        "citations": 20,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -11270,13 +11270,13 @@
         "site": "https://research.beingbeyond.com/being-h05"
       },
       "popularity": {
-        "score": 64.8,
+        "score": 65,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 113,
+        "citations": 115,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -11383,13 +11383,13 @@
         "site": "https://point-world.github.io"
       },
       "popularity": {
-        "score": 69.6,
+        "score": 69.9,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 162,
+        "citations": 165,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -11516,13 +11516,13 @@
         "site": null
       },
       "popularity": {
-        "score": 50.8,
+        "score": 50.7,
         "stars": 577,
         "starsDelta": null,
         "forks": 45,
-        "downloads": 86,
+        "downloads": 83,
         "likes": 40,
-        "citations": 99,
+        "citations": 100,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -11540,7 +11540,7 @@
           {
             "d": "2026-12-03",
             "stars": 577,
-            "downloads": 86,
+            "downloads": 83,
             "likes": 40
           }
         ]
@@ -11652,13 +11652,13 @@
         "site": null
       },
       "popularity": {
-        "score": 71.7,
+        "score": 71.9,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 189,
+        "citations": 191,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -11795,9 +11795,9 @@
         "stars": null,
         "starsDelta": null,
         "forks": null,
-        "downloads": 7270,
+        "downloads": 7134,
         "likes": 14,
-        "citations": 545,
+        "citations": 556,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -11815,7 +11815,7 @@
           {
             "d": "2026-12-03",
             "stars": null,
-            "downloads": 7270,
+            "downloads": 7134,
             "likes": 14
           }
         ]
@@ -11928,13 +11928,13 @@
         "site": "https://x2robot.com/en/research/68bc2cde8497d7f238dde690"
       },
       "popularity": {
-        "score": 67.7,
+        "score": 67.8,
         "stars": 1366,
         "starsDelta": null,
         "forks": 112,
         "downloads": null,
         "likes": null,
-        "citations": 84,
+        "citations": 85,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -12066,13 +12066,13 @@
         "site": "https://videopolicy.cs.columbia.edu"
       },
       "popularity": {
-        "score": 67.5,
+        "score": 67.8,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 138,
+        "citations": 141,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -12195,13 +12195,13 @@
         "site": "https://genie-envisioner.github.io"
       },
       "popularity": {
-        "score": 74.9,
+        "score": 75,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 238,
+        "citations": 241,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -12585,13 +12585,13 @@
         "site": "https://beingbeyond.github.io/Being-H0"
       },
       "popularity": {
-        "score": 70.4,
+        "score": 70.5,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 171,
+        "citations": 173,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -12723,13 +12723,13 @@
         "site": null
       },
       "popularity": {
-        "score": 93.2,
+        "score": 93.6,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 915,
+        "citations": 936,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -12868,13 +12868,13 @@
         "site": null
       },
       "popularity": {
-        "score": 66.6,
+        "score": 66.7,
         "stars": 1144,
         "starsDelta": null,
         "forks": 69,
         "downloads": 0,
         "likes": 11,
-        "citations": 557,
+        "citations": 566,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -12998,9 +12998,9 @@
         "stars": 4942,
         "starsDelta": null,
         "forks": 603,
-        "downloads": 77259,
+        "downloads": 76900,
         "likes": 56,
-        "citations": 1500,
+        "citations": 1531,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -13018,7 +13018,7 @@
           {
             "d": "2026-12-03",
             "stars": 4942,
-            "downloads": 77259,
+            "downloads": 76900,
             "likes": 56
           }
         ]
@@ -13140,7 +13140,7 @@
         "forks": 72,
         "downloads": 0,
         "likes": 5,
-        "citations": 543,
+        "citations": 547,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -13292,13 +13292,13 @@
         "site": "https://research.nvidia.com/labs/gear/dreamgen"
       },
       "popularity": {
-        "score": 79.9,
+        "score": 80.2,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 344,
+        "citations": 352,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -13457,7 +13457,7 @@
         "stars": 8432,
         "starsDelta": null,
         "forks": 1551,
-        "downloads": 2338,
+        "downloads": 2340,
         "likes": 198,
         "citations": null,
         "sampledAt": "2026-12-03",
@@ -13477,7 +13477,7 @@
           {
             "d": "2026-12-03",
             "stars": 8432,
-            "downloads": 2338,
+            "downloads": 2340,
             "likes": 198
           }
         ]
@@ -13677,7 +13677,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 2625,
+        "citations": 2666,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -13805,13 +13805,13 @@
         "site": "https://weirdlabuw.github.io/uwm/"
       },
       "popularity": {
-        "score": 82.8,
+        "score": 83.1,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 426,
+        "citations": 435,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -13958,7 +13958,7 @@
         "forks": 1551,
         "downloads": null,
         "likes": null,
-        "citations": 2145,
+        "citations": 2184,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -14118,13 +14118,13 @@
         "site": "https://openvla-oft.github.io"
       },
       "popularity": {
-        "score": 95.1,
+        "score": 95.2,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 1046,
+        "citations": 1058,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -14257,13 +14257,13 @@
         "site": "https://dex-vla.github.io/"
       },
       "popularity": {
-        "score": 78.9,
+        "score": 79,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 319,
+        "citations": 321,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -14544,13 +14544,13 @@
         "site": "https://pi.website/research/fast"
       },
       "popularity": {
-        "score": 96.5,
+        "score": 96.7,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 1164,
+        "citations": 1180,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -14686,13 +14686,13 @@
         "site": "https://spatialvla.github.io"
       },
       "popularity": {
-        "score": 91.2,
+        "score": 91.3,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 786,
+        "citations": 794,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -14817,7 +14817,7 @@
         "forks": 975,
         "downloads": null,
         "likes": null,
-        "citations": 1229,
+        "citations": 1242,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -14971,7 +14971,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 612,
+        "citations": 616,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -15124,13 +15124,13 @@
         "site": "https://embodied-agent-interface.github.io"
       },
       "popularity": {
-        "score": 80.1,
+        "score": 80.2,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 348,
+        "citations": 351,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -15234,7 +15234,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 4174,
+        "citations": 4242,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -15372,7 +15372,7 @@
         "forks": 172,
         "downloads": null,
         "likes": null,
-        "citations": 1032,
+        "citations": 1048,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -15524,13 +15524,13 @@
         "site": "https://gr2-manipulation.github.io"
       },
       "popularity": {
-        "score": 83.9,
+        "score": 84.1,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 460,
+        "citations": 468,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -15675,7 +15675,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 582,
+        "citations": 585,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -15819,7 +15819,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 5406,
+        "citations": 5488,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -15956,9 +15956,9 @@
         "stars": null,
         "starsDelta": null,
         "forks": null,
-        "downloads": 191,
+        "downloads": 194,
         "likes": 26,
-        "citations": 1847,
+        "citations": 1859,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -15976,7 +15976,7 @@
           {
             "d": "2026-12-03",
             "stars": null,
-            "downloads": 191,
+            "downloads": 194,
             "likes": 26
           }
         ]
@@ -16095,13 +16095,13 @@
         "site": "https://pku-epic.github.io/NaVid/"
       },
       "popularity": {
-        "score": 85.9,
+        "score": 86.1,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 536,
+        "citations": 541,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -16219,7 +16219,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 247,
+        "citations": 248,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -16333,13 +16333,13 @@
         "site": "https://robotics-transformer-x.github.io"
       },
       "popularity": {
-        "score": 97.9,
+        "score": 98,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 1285,
+        "citations": 1294,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -16464,13 +16464,13 @@
         "site": null
       },
       "popularity": {
-        "score": 99.4,
+        "score": 99.6,
         "stars": null,
         "starsDelta": null,
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 1439,
+        "citations": 1458,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -16590,7 +16590,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 4149,
+        "citations": 4204,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -16717,7 +16717,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 4424,
+        "citations": 4468,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -16837,7 +16837,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 4461,
+        "citations": 4479,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -16954,7 +16954,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 2733,
+        "citations": 2764,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -17078,7 +17078,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 1983,
+        "citations": 1996,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -17185,7 +17185,7 @@
         "forks": null,
         "downloads": null,
         "likes": null,
-        "citations": 4155,
+        "citations": 4179,
         "sampledAt": "2026-12-03",
         "history": [
           {
@@ -17415,5 +17415,6 @@
       }
     ],
     "limits": "收录窗口 2022-01-01 ~ 2026-12-03。发现只覆盖 arXiv 与 GitHub 的公开检索，只在博客或 X 上发布的闭源模型会漏；关键词命中的候选里混有数据集、综述、benchmark 与个人复现，由人或 AI 判断后才会入库。论文普遍不公开训练算力，该字段大量为“未公开”。"
-  }
+  },
+  "popularitySampledAt": "2026-12-03"
 }
