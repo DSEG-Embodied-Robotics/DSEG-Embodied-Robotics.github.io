@@ -1,0 +1,427 @@
+[
+  {
+    "id": "vpp",
+    "name": "VPP",
+    "aliases": [
+      "Video Prediction Policy",
+      "Video Prediction Policy: A Generalist Robot Policy with Predictive Visual Representations"
+    ],
+    "family": "VLA",
+    "org": "清华大学 IIIS / 上海期智研究院 / 上海 AI Lab / UC Berkeley / 星动纪元（RobotEra）",
+    "released": "2024-12",
+    "venue": "arXiv 2412.14803（ICML 2025 Spotlight）",
+    "framework": {
+      "backbone": "Stable Video Diffusion（SVD）1.5B 视频扩散模型，微调成文本引导视频预测（TVP）模型；文本侧用冻结的 CLIP ViT-B/32",
+      "actionHead": "Video Former 把上采样层的预测表征聚合成定长 token，再由 DiT 扩散策略（沿用 MDT 结构）经 cross-attention 生成 10 步 action chunk",
+      "architecture": "两阶段：先把通用视频扩散模型微调成 TVP；再把 TVP 当“视觉编码器”只做一次前向（不跑完整去噪），用其内部预测表征学隐式逆动力学策略",
+      "params": "未公开（正文只给底座 SVD 1.5B，策略总参数量未报）"
+    },
+    "training": {
+      "data": "193,690 条人类操作轨迹 + 179,074 条机器人操作轨迹，加上 Calvin ABC / MetaWorld / 真机下游视频；真机另采 2,000 条 Panda（30+ 任务）与 4,000 条 12-DoF 灵巧手（100+ 任务）",
+      "compute": "视频模型微调 8×NVIDIA A100 跑 2-3 天；策略训练 4×A100 跑 6-12 小时"
+    },
+    "perf": {
+      "controlHz": 10,
+      "latencyMs": null,
+      "hzNote": "正文口径为 7-10 Hz：单次观测过 TVP 只做一次前向、耗时 <160 ms，再配 10 步 action chunk，跑在单张 RTX 4090 上；按区间上限记 10",
+      "benchmarks": [
+        {
+          "name": "CALVIN ABC→D 零样本长程（5 连任务）",
+          "metric": "平均任务完成长度 Avg.Len",
+          "value": "4.33（前 SOTA 3.35；仅用 10% ABC 标注数据为 3.25）"
+        },
+        {
+          "name": "MetaWorld 50 任务（单一语言条件策略）",
+          "metric": "成功率",
+          "value": "68.2%（GR-1 57.4%，相对高 10.8%）"
+        },
+        {
+          "name": "真机 Franka Panda（30+ 任务，200+ rollouts）",
+          "metric": "成功率",
+          "value": "见过任务 85.0% / 未见任务 73.0%"
+        },
+        {
+          "name": "真机 XHand 12-DoF 灵巧手（100+ 任务，500+ rollouts）",
+          "metric": "成功率",
+          "value": "见过 75.0% / 未见 60.0% / 工具使用 68.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（官方仓库 LICENSE，代码）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2412.14803",
+      "github": "https://github.com/roboterax/video-prediction-policy",
+      "hf": [
+        "yjguo/svd-robot",
+        "yjguo/svd-robot-calvin-ft",
+        "yjguo/dp-calvin"
+      ],
+      "site": "https://video-prediction-policy.github.io"
+    },
+    "summary": "SVD 底座+DiT 头，CALVIN 4.33，灵巧手 75%/60%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We chose the open-sourced Stable Video Diffusion (SVD) model ( Blattmann et al., 2023a ) with 1.5 billion parameters as our foundation."
+      },
+      {
+        "field": "actionHead",
+        "quote": "a diffusion policy is employed as the action head to generate the action sequence a_0in A based on Q^primeprime ."
+      },
+      {
+        "field": "architecture",
+        "quote": "subsequently, we design networks to aggregate predictive visual representations inside the TVP model and output final robot actions."
+      },
+      {
+        "field": "hz",
+        "quote": "This modification allows us to achieve a significantly higher frequency of 7-10 Hz with consumer-level NVIDIA RTX 4090 GPU."
+      },
+      {
+        "field": "latency",
+        "quote": "our approach uses the TVP model as an encoder rather than a denoiser, ensuring that each observation is processed through the TVP model only once, which takes less than 160 ms"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Our proposed Video Prediction Policy significantly improved the previous state-of-the-art result from an average task completion length of 3.35 to 4.33."
+      },
+      {
+        "field": "benchmark",
+        "quote": "the Video Prediction Policy also achieved the best performance in the MetaWorld benchmark with 50 tasks, outperforming the strongest GR-1 baseline by 10.8% in average success rate."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Franka Panda DP Susie GR-1 VPP(ours) Seen Tasks 0.42 0.56 0.52 0.85 Unseen Tasks 0.25 0.46 0.38 0.73"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Dexterous Hand DP Susie GR-1 VPP(ours) Seen Tasks 0.28 0.45 0.32 0.75 Unseen Tasks 0.11 0.28 0.15 0.60 Tool-use Tasks 0.05 0.23 0.15 0.68"
+      },
+      {
+        "field": "trainingData",
+        "quote": "The videos used in this stage include 193,690 human manipulation trajectories ( Goyal et al., 2017 ) and 179,074 robotic manipulation trajectories ( O’Neill et al., 2023 )"
+      },
+      {
+        "field": "compute",
+        "quote": "Fine-tuning the video model takes 2-3 days on eight NVIDIA A100 GPUs."
+      },
+      {
+        "field": "openness",
+        "quote": "This repo is the official PyTorch implementation for ICML Spotlight paper Video Prediction Policy.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness",
+        "quote": "svd-robot-calvin | SVD video model finetuned on sthv2, openx and calvin abc video | ~8G（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "MIT License Copyright (c) 2025 Tsinghua University（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 19 Dec 2024（来源：arXiv 摘要页，非论文正文）"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Even with only 10% of the annotated Calvin ABC data used for training, our method still achieved a length of 3.25"
+      },
+      {
+        "field": "benchmark",
+        "quote": "GR-1 0.725 0.327 0.451 0.574 VPP (ours) 0.818 0.493 0.526 0.682"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/roboterax/video-prediction-policy（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "vpp-2",
+    "name": "VPP 2",
+    "aliases": [
+      "Video Prediction Policy 2",
+      "Video Prediction Policy 2: Predict Better, Act Better",
+      "VPP2"
+    ],
+    "family": "WAM",
+    "org": "星动纪元 Robotera / 清华大学 / 香港科技大学（广州）/ UC Berkeley / 上海交通大学",
+    "released": "2026-10",
+    "venue": "arXiv 2610.10270",
+    "framework": {
+      "backbone": "Wan2.1-I2V-14B-480p 视频底座：先在自建操作视频上继续预训练，再后训练 + 一致性蒸馏成单步视觉规划器；底座用 LoRA 适配，文本侧 Wan 系 UMT5/CLIP",
+      "actionHead": "0.9B DiT 动作专家经 MoT 接入，5 步去噪，在预测出的未来潜变量上做隐式逆动力学，一次前向出整个 action chunk",
+      "architecture": "三阶段：event-level 视频预训练 → 固定时域单步视觉规划器（后训练+蒸馏）→ MoT 动作专家；长程任务外挂 VLM 子任务规划器",
+      "params": "14B 视频底座 + 0.9B 动作专家（合计未在正文给出）"
+    },
+    "training": {
+      "data": "自建大规模操作视频语料：机器人操作数据、人类活动数据、通用视频三类，覆盖 20+ 机器人本体，每段配细粒度 caption 与 event-level 切分",
+      "compute": "未公开（正文未报 GPU 型号与卡数）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": 220,
+      "hzNote": "正文只给时延：单步视频 0.12 s + 动作专家 5 步去噪 0.1 s ≈ 0.22 s/action chunk（bfloat16 + torch.compile）；chunk 步数与闭环控制频率未给，故 controlHz 留空",
+      "benchmarks": [
+        {
+          "name": "LIBERO-ID（四套件平均，仅用标准 LIBERO 训练）",
+          "metric": "成功率",
+          "value": "98.8%（最强基线 DiT4DiT 98.6%）"
+        },
+        {
+          "name": "LIBERO-Pro（位置/任务扰动，零额外训练）",
+          "metric": "成功率",
+          "value": "45.0%（最强基线 11.0%）"
+        },
+        {
+          "name": "LIBERO-OOD（空间/物体/目标组合泛化）",
+          "metric": "成功率",
+          "value": "63.9%（视频类策略最高 10.5%）"
+        },
+        {
+          "name": "RoboDojo-Sim（42 个双臂任务，五维平均）",
+          "metric": "成功率 / 平均分",
+          "value": "32.26% / 39.26（榜首）"
+        },
+        {
+          "name": "真机 ALOHA 零样本（10 类任务）",
+          "metric": "成功率",
+          "value": "58.5%（pi_0.5 40.0%，Fast-WAM 20.5%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "MIT（官方仓库 LICENSE，代码；权重/数据各自条款）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.10270",
+      "github": "https://github.com/roboterax/video-prediction-policy-2",
+      "hf": [
+        "Haodong082399/VPP2"
+      ],
+      "site": "https://robert-gyj.github.io/video-prediction-policy-2"
+    },
+    "summary": "Wan14B+0.9B MoT，OOD 63.9%，ALOHA 58.5%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "VPP2 builds upon the pretrained Wan2.1-I2V-14B model ( Wan et al., 2025 ) and introduces an action expert via a mixture-of-transformers (MoT) architecture ( Liang et al., 2025 ) ."
+      },
+      {
+        "field": "params",
+        "quote": "The action expert is a 0.9B-parameter diffusion transformer (DiT) ( Peebles and Xie, 2023 ) with a standard MoT architecture."
+      },
+      {
+        "field": "actionHead",
+        "quote": "we introduce an action expert through a mixture-of-transformers (MoT) architecture ( Liang et al., 2025 ) to learn an implicit inverse dynamics model"
+      },
+      {
+        "field": "architecture",
+        "quote": "we post-train and distill the video model into a single-step visual planner with a fixed prediction horizon."
+      },
+      {
+        "field": "hz",
+        "quote": "The total latency per action chunk is therefore approximately 0.22 seconds."
+      },
+      {
+        "field": "trainingData",
+        "quote": "Trained on data spanning more than 20 robot embodiments, VPP2 also generalizes to unseen embodiments and tasks, as shown in Figure 5 ."
+      },
+      {
+        "field": "benchmark",
+        "quote": "VPP2 (Ours) 99.2 99.8 98.2 98.0 98.8"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On LIBERO-Pro, VLA baselines drop to at most 11.0% overall, whereas VPP2 reaches 45.0%, with the largest gain on the Task perturbation (47.8% vs. 6.8%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On LIBERO-OOD, video-based policies such as Cosmos-Policy, Fast-WAM, and DiT4DiT reach at most 10.5%, while VPP2 achieves 63.9%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "As shown in Table 3 , VPP2 achieves an average score of 39.26 and a success rate of 32.26%, achieving state-of-the-art performance."
+      },
+      {
+        "field": "benchmark",
+        "quote": "achieving an average success rate of 58.5% across 10 task categories, compared with 40.0% for pi_0.5 ( Intelligence et al., 2025 ) and 20.5% for Fast-WAM ( Yuan et al., 2026 )"
+      },
+      {
+        "field": "openness",
+        "quote": "Code Page: https://github.com/roboterax/video-prediction-policy-2"
+      },
+      {
+        "field": "openness",
+        "quote": "The code is released under the MIT License. Third-party components retain their original licenses（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness",
+        "quote": "Weights are available on Hugging Face and ModelScope. The Hugging Face repository is public; ModelScope requires an account with access.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 7 Oct 2026（来源：arXiv 摘要页，非论文正文）"
+      },
+      {
+        "field": "benchmark",
+        "quote": "DiT4DiT ( Ma et al., 2026 ) 98.4 99.6 98.6 97.6 98.6"
+      },
+      {
+        "field": "family",
+        "quote": "「注」论文开篇即写 \"World action models (WAMs) have emerged as an important class of generalist robot policies\"，且同时生成视频与动作，故归 WAM 而非 VLA"
+      }
+    ]
+  },
+  {
+    "id": "dreamzero",
+    "name": "DreamZero",
+    "aliases": [
+      "World Action Models are Zero-shot Policies"
+    ],
+    "family": "WAM",
+    "org": "NVIDIA（GEAR Lab）",
+    "released": "2026-02",
+    "venue": "arXiv 2602.15922",
+    "framework": {
+      "backbone": "预训练 image-to-video 扩散主干 Wan2.1-I2V-14B（官方仓库口径），外加 VAE、文本编码器、状态编码器",
+      "actionHead": "与视频共享同一 DiT、用 flow matching 联合去噪，动作经独立的 action encoder/decoder 出 chunk；DreamZero-Flash 把视频与动作的去噪时间表解耦",
+      "architecture": "14B 自回归 DiT，teacher forcing 分块去噪；每个 chunk 执行后把预测帧替换成真值观测写回 KV cache，抑制误差累积并支持 KV 缓存加速",
+      "params": "14B"
+    },
+    "training": {
+      "data": "AgiBot G1 约 500 小时遥操作数据（22 个环境，重多样性而非重复演示）+ DROID（Franka）；跨本体/少样本适配只用 10-20 分钟视频或 30 分钟 play data",
+      "compute": "未公开（正文未报 GPU 型号与卡数，只给全局 batch 128 与 100K 步；实时推理用多卡分布式 + DiT 缓存）"
+    },
+    "perf": {
+      "controlHz": 7,
+      "latencyMs": null,
+      "hzNote": "正文：38× 推理加速后以约 7 Hz 生成 action chunk 做实时闭环；朴素实现在单卡上每 chunk 约 5.7 s，4 步去噪时 350 ms/chunk（AgiBot 动作按 30 Hz、chunk H=48 步 = 1.6 s）",
+      "benchmarks": [
+        {
+          "name": "AgiBot G1 已见任务·零样本新环境（平均 task progress）",
+          "metric": "任务进度",
+          "value": "62.2%（最强预训练 VLA 基线 27.4%）"
+        },
+        {
+          "name": "AgiBot G1 未见 10 个任务",
+          "metric": "任务进度",
+          "value": "39.5%（预训练 VLA 16.3%；从零 VLA <1%）"
+        },
+        {
+          "name": "DROID-Franka 未见任务（真实 Franka）",
+          "metric": "任务进度 / 成功率",
+          "value": "49% / 22.5%（GR00T N1.6 31%/12.5%，pi_0.5 33%/7.5%）"
+        },
+        {
+          "name": "跨本体视频迁移（9 个未见任务，仅视频无动作标签）",
+          "metric": "任务进度",
+          "value": "38.3% → 55.4%（robot2robot）/ 54.3%（human2robot）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "Apache-2.0（官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2602.15922",
+      "github": "https://github.com/dreamzero0/dreamzero",
+      "hf": [
+        "GEAR-Dreams/DreamZero-DROID",
+        "GEAR-Dreams/DreamZero-AgiBot"
+      ],
+      "site": "https://dreamzero0.github.io"
+    },
+    "summary": "NVIDIA 14B 视频-动作自回归模型，7 Hz 闭环，未见任务 39.5%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "we enable a 14B autoregressive video diffusion model to perform real-time closed-loop control at 7Hz"
+      },
+      {
+        "field": "backbone",
+        "quote": "we present DreamZero , a 14B robot foundation model built upon a pretrained image-to-video diffusion backbone ( Team Wan, 2025 )"
+      },
+      {
+        "field": "actionHead",
+        "quote": "These are processed by an autoregressive DiT backbone using flow matching, which jointly predicts future video frames and actions through separate decoders."
+      },
+      {
+        "field": "architecture",
+        "quote": "we train a single end-to-end model that jointly denoises video and action with a shared objective, ensuring deep integration between modalities."
+      },
+      {
+        "field": "hz",
+        "quote": "achieve a 38× inference speedup without degrading performance, enabling DreamZero to generate action chunks at approximately 7Hz"
+      },
+      {
+        "field": "latency",
+        "quote": "A naive implementation of DreamZero on a single GPU requires approximately 5.7 seconds per action chunk"
+      },
+      {
+        "field": "trainingData",
+        "quote": "Using AgiBot G1, we collect approximately 500 hours of teleoperation data across 22 unique environments"
+      },
+      {
+        "field": "benchmark",
+        "quote": "achieving 62.2% average task progress—over 2 x higher than the best pretrained VLA baseline (27.4%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "DreamZero reaches 39.5% on average—with strong performance on tasks like “Remove Hat from Mannequin” (85.7%) and “Shake Hands” (59.2%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "(31% task progress, 12.5% success rate for GR00T N1.6 and 33% task progress, 7.5% success rate for pi_0.5 )"
+      },
+      {
+        "field": "benchmark",
+        "quote": "DreamZero significantly outperforms (49% task progress, 22.5% success rate)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Robot-to-robot transfer yields the largest gain (38.3% rightarrow 55.4%), likely due to the narrower embodiment gap"
+      },
+      {
+        "field": "openness",
+        "quote": "We open-source our model weights, inference code, and code to run publicly available real-world (RoboArena) and simulation benchmarks (PolaRiS and Genie Sim 3.0)"
+      },
+      {
+        "field": "openness",
+        "quote": "Released DreamZero-AgiBot checkpoint and post-training code for efficient few-shot adaptation.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "This project is licensed under the Apache License 2.0.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 17 Feb 2026（来源：arXiv 摘要页，非论文正文）"
+      },
+      {
+        "field": "benchmark",
+        "quote": "DreamZero also significantly outperforms pretrained VLA baselines (39.5% vs. 16.3%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On AgiBot G1, from-scratch VLAs achieve near-zero task progress ( <1% )"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Human-to-robot transfer also improves performance (38.3% rightarrow 54.3%)"
+      }
+    ]
+  }
+]

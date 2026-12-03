@@ -349,7 +349,7 @@
       "LingBot-Touch-Tiny",
       "LingBot-Touch-Small"
     ],
-    "family": "VLA",
+    "family": "Perception",
     "org": "Robbyant",
     "released": "2026-11",
     "venue": "arXiv 2611.12806",
@@ -453,6 +453,10 @@
       {
         "field": "hz",
         "quote": "「注」controlHz 记「未公开」——触觉表征模块不闭环控制，正文只给 30 Hz 采样率"
+      },
+      {
+        "field": "family",
+        "quote": "「注」触觉表征模块：输入是触觉信号/触觉图，输出给上层策略用，本身不产生动作，故归「感知」而非 VLA"
       }
     ]
   },

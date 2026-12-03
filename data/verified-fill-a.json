@@ -1,0 +1,799 @@
+[
+  {
+    "id": "xiaomi-robotics-1",
+    "name": "Xiaomi-Robotics-1",
+    "aliases": [
+      "Xiaomi-Robotics-1: Scaling Vision-Language-Action Models with over 100K Hours of Real-World Trajectories",
+      "Xiaomi-Robotics-1-5B"
+    ],
+    "family": "VLA",
+    "org": "小米机器人（Xiaomi Robotics）",
+    "released": "2026-07",
+    "venue": "arXiv 2607.15330",
+    "framework": {
+      "backbone": "Qwen3-VL 预训练 VLM（MoT 双塔之一，28/36 层，hidden 2048/2560/4096）",
+      "actionHead": "DiT 动作专家以 flow matching 生成 action chunk，推理用 5 步 Euler 积分（Δτ=0.2）；动作相关 token 不参与 DiT 注意力",
+      "architecture": "Mixture-of-Transformers：Qwen3-VL + 与 VLM 同层数但 hidden 更小的 DiT；VLM 上另挂 Choice Policy 做辅助动作监督加速收敛；两阶段（10 万小时 UMI 真机预训练 → 跨本体后训练）",
+      "params": "三档总参数 2.6B / 5.1B / 10.5B（2B 档 = VLM 2.1B + DiT 470M；10B 档 = VLM 8.8B + DiT 1.5B）"
+    },
+    "training": {
+      "data": "超过 10 万小时真机 UMI 操作轨迹（用 VLM 自动标注状态转移语言）+ 1k+ 小时带指令 UMI 数据 + Bridge V2 / RT-1 / DROID 等开源机器人数据集",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "latencyMs": null,
+      "hzNote": "正文没有给闭环控制频率，也没有给单次推理延迟；只给了 5 步 Euler 积分和 action chunk 设定，未换算成 Hz",
+      "benchmarks": [
+        {
+          "name": "RoboCasa365（50 任务，官方数据集 100 demo/任务）",
+          "metric": "成功率（平均，Atomic/Comp.-Seen/Comp.-Unseen 分项 80.2/57.1/32.1）",
+          "value": "57.4%（前最好 46.6%）"
+        },
+        {
+          "name": "RoboCasa（24 任务，5 场景 × 100 episode）",
+          "metric": "成功率",
+          "value": "74.5%（次好 World2Act 72.6%）"
+        },
+        {
+          "name": "RoboDojo 仿真（42+ 任务，5 个能力维度）",
+          "metric": "平均 score（非成功率）",
+          "value": "20.07（前最好 13.07）"
+        },
+        {
+          "name": "VLABench（10 个 in-distribution 任务 × 5 赛道）",
+          "metric": "SR / PS / IS（平均值）",
+          "value": "SR 59.1% / PS 70.3 / IS 69.9（in-distribution SR 75.6%）"
+        },
+        {
+          "name": "真机下游微调（4 个复杂任务，每任务平均 <10 小时数据）",
+          "metric": "平均成功率",
+          "value": "75%（pi_0.5 为 40%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "Apache-2.0（HF 模型页标注）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2607.15330",
+      "github": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-1",
+      "hf": [
+        "XiaomiRobotics/Xiaomi-Robotics-1-5B",
+        "XiaomiRobotics/Xiaomi-Robotics-1-RoboCasa",
+        "XiaomiRobotics/Xiaomi-Robotics-1-RoboCasa365",
+        "XiaomiRobotics/Xiaomi-Robotics-1-VLABench"
+      ],
+      "site": "https://robotics.xiaomi.com/xiaomi-robotics-1.html"
+    },
+    "summary": "Qwen3-VL+DiT 三档到 10.5B，RoboCasa365 57.4%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Xiaomi-Robotics-1 adopts a Mixture-of-Transformers (MoT) [ 44 ] architecture consisting of a pre-trained vision-language model (VLM) ( i.e. , Qwen3-VL [ 3 ] )"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Conditioned on the robot proprioceptive state s_t and the KV cache produced by the VLM, the DiT generates the action chunk via flow-matching [ 49 ]"
+      },
+      {
+        "field": "architecture",
+        "quote": "The DiT matches the VLM in the number of layers but employs a smaller hidden size for faster inference speed."
+      },
+      {
+        "field": "params",
+        "quote": "Xiaomi-Robotics-1 -2B 28 2048 2.1B 1024 470M 2.6B"
+      },
+      {
+        "field": "params",
+        "quote": "Xiaomi-Robotics-1 -10B 36 4096 8.8B 2048 1.5B 10.5B"
+      },
+      {
+        "field": "trainingData",
+        "quote": "we imbue the model with broad and generalizable action-generation capabilities by training on over 100k hours of real-world manipulation trajectories, collected via UMI devices"
+      },
+      {
+        "field": "benchmark",
+        "quote": "it establishes a new state-of-the-art with a 57.4% success rate on RoboCasa365, surpassing the previous best of 46.6%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "It achieves an average success rate of 74.5% in RoboCasa."
+      },
+      {
+        "field": "benchmark",
+        "quote": "it achieves an average score of 20.07 on RoboDojo, significantly outperforming the prior state-of-the-art (13.07)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Xiaomi-Robotics-1 (Ours) 55.8 66.8 70.2 62.6 74.9 74.8 59.1 70.3 69.9"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Xiaomi-Robotics-1 achieves an average success rate of 75% across four challenging tasks given less than 10 hours of data per task on average, outperforming pi_0.5 [ 5 ] which obtains 40%"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文正文写 “Code and model checkpoints will be released.”（将来时），但官方项目页已给出 github.com/XiaomiRobotics/Xiaomi-Robotics-1 与 HF 集合 huggingface.co/collections/XiaomiRobotics/xiaomi-robotics-1（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "license:apache-2.0（来源：Hugging Face 模型页，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 16 Jul 2026（来源：arXiv 摘要页，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-1（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "xiaomi-robotics-u0",
+    "name": "Xiaomi-Robotics-U0",
+    "aliases": [
+      "Xiaomi-Robotics-U0: Unified Embodied Synthesis with World Foundation Model"
+    ],
+    "family": "WorldModel",
+    "org": "小米机器人（Xiaomi Robotics）",
+    "released": "2026-07",
+    "venue": "arXiv 2607.11643",
+    "framework": {
+      "backbone": "以开源 EMU3.5 初始化（Qwen-3-32B decoder-only Transformer），IBQ Tokenizer 以 16×16 空间压缩把图像转成离散 token",
+      "actionHead": "无动作头、不输出动作：任务全部表述为单一自回归序列建模（图像生成、具身场景合成、场景迁移、子任务序列预测、视频生成）",
+      "architecture": "38B 统一多模态自回归模型；扩展 Qwen 词表加入 IBQ codebook，全模态走 next-token prediction；推理侧 FlashAR+ 反对角解码 + vLLM 连续批处理加速",
+      "params": "38B（正文明确 “38-billion-parameter”）"
+    },
+    "training": {
+      "data": "9.5M 单步生成样本（约 56.4B token）+ 2.6M 视频片段（约 49.6B token），含通用域与具身域；标注由 Qwen3-VL-235B 自动生成",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "latencyMs": null,
+      "hzNote": "模型本身不做闭环控制、不出动作，故无控制频率。真机评测里 pi_0.5 策略的闭环是 1 Hz（局域网 WebSocket 传 arm state + 3 路 RGB，返回 action chunk）；单图生成 AR 需 450.77 秒，FlashAR+ 降到 16.56 秒（27.22× 加速），再接 vLLM 更快",
+      "benchmarks": [
+        {
+          "name": "真机 OOD 操作任务（U0 作数据引擎增强 pi_0.5 的示范）",
+          "metric": "分布外成功率（绝对成功率，非相对增益）",
+          "value": "pi_0.5 从 36.9% 提升到 63.2%"
+        },
+        {
+          "name": "WorldArena（具身视频生成，100+ 参赛模型）",
+          "metric": "EWMScore 综合分 / Instruction Following",
+          "value": "EWMScore 73.64（第一）；Instruction Following 93.86（最高）"
+        },
+        {
+          "name": "具身场景生成 / 场景迁移（人工成对评测）",
+          "metric": "人类偏好胜率",
+          "value": "优于 GPT-Image-2.0（正文只给定性结论，未给具体胜率数字）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "Apache-2.0（HF 模型页标注）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2607.11643",
+      "github": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-U0",
+      "hf": [
+        "XiaomiRobotics/Xiaomi-Robotics-U0",
+        "XiaomiRobotics/Xiaomi-Robotics-U0-FlashAR"
+      ],
+      "site": "https://robotics.xiaomi.com/xiaomi-robotics-u0.html"
+    },
+    "summary": "38B 具身世界模型，当数据引擎把 pi_0.5 OOD 拉到 63.2%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We present Xiaomi-Robotics-U0 , a 38-billion-parameter multimodal autoregressive model for unified embodied synthesis."
+      },
+      {
+        "field": "backbone",
+        "quote": "We adopt the open-sourced EMU3.5 [ 16 ] as the initialization model, which is built upon the Qwen-3-32B decoder-only Transformer"
+      },
+      {
+        "field": "architecture",
+        "quote": "Xiaomi-Robotics-U0 formulates all generation tasks—including image generation, embodied scene synthesis, scene transfer, sequential subtask prediction, and video generation—as a single autoregressive sequence modeling problem."
+      },
+      {
+        "field": "actionHead",
+        "quote": "These results show that foundation world models can serve both as embodied world models and scalable data engines for embodied intelligence."
+      },
+      {
+        "field": "family",
+        "quote": "「注」正文把 U0 定位为 world foundation model / 数据引擎：输出图像与视频帧，不输出动作、不做闭环控制，按 skill 的 family 口径记 WorldModel 而非 VLA（与派单表的 VLA 不一致，此处以正文为准）"
+      },
+      {
+        "field": "benchmark",
+        "quote": "improving the out-of-distribution success rate of pi_0.5 from 36.9% to 63.2% on challenging real-world manipulation tasks"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Xiaomi-Robotics-U0 achieves the best overall EWMScore (73.64), ranking first among over 100 submitted models."
+      },
+      {
+        "field": "latency",
+        "quote": "At 1 Hz, the robot transmits the current arm state and the three RGB views to the server, which returns an action chunk"
+      },
+      {
+        "field": "openness",
+        "quote": "Code and checkpoints are available at https://robotics.xiaomi.com/xiaomi-robotics-u0.html ."
+      },
+      {
+        "field": "license",
+        "quote": "license:apache-2.0（来源：Hugging Face 模型页，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 13 Jul 2026（来源：arXiv 摘要页，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/XiaomiRobotics/Xiaomi-Robotics-U0（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "wholebodyvla",
+    "name": "WholeBodyVLA",
+    "aliases": [
+      "WholeBodyVLA: Towards Unified Latent VLA for Whole-Body Loco-Manipulation Control"
+    ],
+    "family": "VLA",
+    "org": "复旦大学 / 上海 AI Lab OpenDriveLab & 港大 MMLab / 智元 AgiBot / 上海创智学院 SII",
+    "released": "2025-12",
+    "venue": "arXiv 2512.11047",
+    "framework": {
+      "backbone": "未公开（正文只说用 VLM 把第一视角图像+语言编码成 latent action token，未点名具体主干；LAM 侧是建在 DINOv2 特征上的 VQ-VAE）",
+      "actionHead": "VLM 直接预测两路统一 latent action token（操作 LAM / 移动 LAM 各自的码本），再由轻量执行解码器 f 映射成双臂关节角 + 给 LMO 的离散移动指令",
+      "architecture": "两套 LAM 先在无动作人类第一视角视频上预训练（manipulation / manipulation-aware locomotion 分开训练）→ VLA 联合预测两路 latent → 执行解码器 + LMO RL 策略（离散命令接口替代速度跟踪）",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "无动作人类第一视角操作视频 + 自采 manipulation-aware locomotion 视频（单人戴相机即可采）+ 遥操作真机数据做微调",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 10,
+      "latencyMs": null,
+      "hzNote": "VLA 主干以 ~10 Hz 做感知与推理、输出 latent action token，底层 LMO RL 策略以 50 Hz 执行",
+      "benchmarks": [
+        {
+          "name": "AgiBot X2 真机三套任务（Bag Packing / Box Loading / Cart Pushing，每任务两个子目标，每子目标 25 次）",
+          "metric": "平均得分（Avg. Score，子目标成功率均值）",
+          "value": "78.0%（模块化方案 64.0%，OpenVLA-OFT+LMO 56.7%，GR00T+LMO 42.0%）"
+        },
+        {
+          "name": "相对最优基线的整体提升（同三套真机任务）",
+          "metric": "相对提升（非绝对成功率）",
+          "value": "比先前基线高 21.3%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "closed",
+      "code": "closed",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2512.11047",
+      "github": "https://github.com/OpenDriveLab/WholebodyVLA",
+      "hf": [],
+      "site": "https://opendrivelab.com/WholeBodyVLA"
+    },
+    "summary": "双 LAM 学人类视频，真机三套任务均分 78%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "egocentric images and language instructions are encoded by the VLM into latent action tokens, which are decoded ( ~ 10 Hz)"
+      },
+      {
+        "field": "actionHead",
+        "quote": "For deployment, we use a lightweight execution decoder f to map latent actions into robot-specific control commands"
+      },
+      {
+        "field": "architecture",
+        "quote": "we train two LAMs separately: a manipulation LAM on the manipulation data and a locomotion LAM on the locomotion data"
+      },
+      {
+        "field": "architecture",
+        "quote": "we adopt a VQ-VAE architecture ( Van Den Oord et al., 2017 ) and build the encoder on top of DINOv2 ( Oquab et al., 2024 ) features"
+      },
+      {
+        "field": "hz",
+        "quote": "The LMO policy runs at 50 Hz on proprioceptive inputs, while the VLA backbone operates at ~ 10 Hz for perception and reasoning."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across these tasks, WholeBodyVLA achieves consistently higher success rates than modular and end-to-end baselines"
+      },
+      {
+        "field": "benchmark",
+        "quote": "WholeBodyVLA (ours) 23/25 13/25 19/25 17/25 23/25 22/25 78.0%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "outperforming prior baseline by 21.3%"
+      },
+      {
+        "field": "openness",
+        "quote": "We currently have no concrete timeline for open-sourcing the codebase. This repository now serves as a collection of resources and references（来源：官方仓库 README，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 11 Dec 2025（来源：arXiv 摘要页，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenDriveLab/WholebodyVLA（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "hy-embodied-0-5-vla",
+    "name": "Hy-Embodied-0.5-VLA",
+    "aliases": [
+      "HyVLA-0.5",
+      "Hy-Embodied-0.5-VLA: From Vision-Language-Action Models to a Real-World Robot Learning Stack"
+    ],
+    "family": "VLA",
+    "org": "腾讯 Robotics X 福田实验室 / 腾讯混元团队（Tencent Hy）",
+    "released": "2026-06",
+    "venue": "arXiv 2606.14409",
+    "framework": {
+      "backbone": "Hy-Embodied-0.5-MoT（4B，面向边缘部署；Hy-ViT 2.0 原生分辨率 ViT，视觉/文本不共享 QKV 与 FFN，只在共享 self-attention 交互）",
+      "actionHead": "双塔 flow-matching 动作专家：hidden 2048→1024、intermediate 6144→2048，有效参数 370M；预测 delta-chunk 动作序列，部署时 H=50 @50 Hz",
+      "architecture": "MoT 双塔（理解塔 VLM + 生成塔动作专家）共享 self-attention，块间严格因果；加紧凑记忆编码器（SFT 时 K=6 历史帧）与 delta-chunk 表征解耦本体运动学；FlowPRO（PRO 离线 RL）后训练；部署用异步推理 + 三次 Bézier 拼接做 chunk 缝合",
+      "params": "主干 4B + 动作专家有效 370M"
+    },
+    "training": {
+      "data": "自研指尖 UMI 采集装置 + 动捕笼，采 1 万小时以上第一视角亚毫米精度人类示范（Hy-UMI-10K，2.75K episodes / 6M+ 帧）；Track-A 真机遥操作 4 任务 × 300 demo，Track-B 纯 UMI 跨本体（JAKA K1 / Astribot S1）",
+      "compute": "未公开（只给 200K steps、global batch 1024、bf16 等训练超参，未给卡时）"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "真机部署按 50 Hz 采样动作（action chunk H=50、历史间隔 1 秒，异步执行线程按控制频率取指令）；预训练阶段的动作块标注口径是 10 Hz。论文未给单次推理延迟毫秒数",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0（50 任务，每任务 100 次随机 rollout）",
+          "metric": "成功率（Clean / Randomized）",
+          "value": "90.9% / 90.1%（pi_0 65.9/58.4，pi_0.5 82.7/76.8）"
+        },
+        {
+          "name": "真机 FlowPRO 后训练（Dobot X-Trainer，4 个长程双臂任务，n=100 rollout × 3 seed）",
+          "metric": "成功率 SR（括号内为完成时间）",
+          "value": "Bottle 99%（16 s）/ Cap 99%（21 s）/ USB 98%（22 s）/ Zip 94%"
+        },
+        {
+          "name": "真机 SFT 六任务（Track-A Dobot X-Trainer 4 任务 + Track-B JAKA K1 / Astribot S1）",
+          "metric": "逐任务成功率",
+          "value": "未公开（只在 Figure 9 画了柱状图，正文没有文字数字）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "Apache-2.0（HF 模型页标注）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2606.14409",
+      "github": "https://github.com/Tencent-Hunyuan/Hy-Embodied-0.5-VLA",
+      "hf": [
+        "tencent/Hy-Embodied-0.5-VLA-UMI",
+        "tencent/Hy-Embodied-0.5-VLA-RoboTwin"
+      ],
+      "site": "https://tairos.tencent.com/openSourceModels/hy-embodied-0.5-vla"
+    },
+    "summary": "4B+370M 动作专家，RoboTwin 90.9%，真机 94-99%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "a compact model with 4 B parameters optimized for edge deployment"
+      },
+      {
+        "field": "backbone",
+        "quote": "The backbone encodes images with Hy-ViT 2.0, a native-resolution Vision Transformer (ViT) [ 24 , 25 ] that accepts arbitrary input resolutions"
+      },
+      {
+        "field": "actionHead",
+        "quote": "its hidden and intermediate sizes are scaled down from 2048 to 1024 and from 6144 to 2048 , respectively, yielding an effective parameter count of 370 M"
+      },
+      {
+        "field": "architecture",
+        "quote": "HyVLA-0 . 5 separates the joint transformer into an understanding-oriented VLM tower and a generation-oriented action-expert tower"
+      },
+      {
+        "field": "params",
+        "quote": "HyVLA-0 . 5 builds upon the embodied VLM Hy-Embodied-0.5-MoT [ 15 ] , a compact model with 4 B parameters optimized for edge deployment"
+      },
+      {
+        "field": "trainingData",
+        "quote": "we develop a custom fingertip UMI device with a motion-capture cage to collect over 10,000 hours of egocentric, sub-millimeter-precision human demonstrations"
+      },
+      {
+        "field": "hz",
+        "quote": "For real-world deployment , actions are sampled at 50 Hz with an action-chunk horizon of H=50 and a history interval of 1 second."
+      },
+      {
+        "field": "hz",
+        "quote": "predicts a future action chunk of horizon H=50 at 10 Hz"
+      },
+      {
+        "field": "benchmark",
+        "quote": "HyVLA-0 . 5 attains the best success rate in both settings, reaching 90.9% on Clean and 90.1% on Randomized"
+      },
+      {
+        "field": "benchmark",
+        "quote": "RPRO bm99 +- 0.6 % 16 s bm99 +- 0.7 % 21 s bm98 +- 0.9 % 22 s bm94"
+      },
+      {
+        "field": "openness",
+        "quote": "Github: github.com/Tencent-Hunyuan/Hy-Embodied-0.5-VLA"
+      },
+      {
+        "field": "license",
+        "quote": "license:apache-2.0（来源：Hugging Face 模型页，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 12 Jun 2026（来源：arXiv 摘要页，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "being-0",
+    "name": "Being-0",
+    "aliases": [
+      "Being-0: A Humanoid Robotic Agent with Vision-Language Models and Modular Skills"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "北京大学 / 北京智源 BAAI / BeingBeyond",
+    "released": "2025-03",
+    "venue": "arXiv 2503.12533",
+    "framework": {
+      "backbone": "GPT-4o 作为云端 Foundation Model（负责 reasoning / detection / planning 三件事）；Connector 侧是 VideoLLaMA2 架构的轻量 VLM（SigLIP-so400m 视觉编码器 + MLP 投影）",
+      "actionHead": "动作由下层技能执行：Connector 把语言计划接地成技能调用（导航目标、操作技能、头部云台调整），技能库再交给 RL 移动策略与 ACT 操作策略",
+      "architecture": "三层分层智能体：GPT-4o 高层规划 → Connector VLM 接地与运动/操作协调 → 模块化技能库（RL 双足移动 + ACT 双臂灵巧手 + 主动视觉）；Connector 用第一视角导航数据做描述/技能预测/检测多任务训练",
+      "params": "未公开（正文只给 Connector 用 VideoLLaMA2 架构 + SigLIP-so400m 视觉编码器，未报参数量）"
+    },
+    "training": {
+      "data": "Connector：自采 3,177 张第一视角图像（2,483 张视觉理解 + 694 张动作规划）+ 过滤出的 30 万条通用视觉 grounding 数据；技能库：每个操作技能 25-200 条 VisionPro 遥操作轨迹",
+      "compute": "未公开（只给 global batch 128、3 epoch、lr 2e-5、BF16/TF32、序列长 4096 等超参）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "latencyMs": null,
+      "hzNote": "智能体本身没有闭环控制频率：Connector VLM 在机载设备上单次推理约 1 秒；底层移动 RL 技能 50 Hz、遥操作/操作技能 10 Hz（不要拿底层频率冒充）",
+      "benchmarks": [
+        {
+          "name": "真机长程任务完成率（全尺寸人形，Table 1）",
+          "metric": "任务完成率（0-1）",
+          "value": "Fetch-bottle 0.90 / Deliver-basket 0.80 / Prepare-coffee 0.75 / Make-coffee 0.90 / Deliver-coffee 0.87（无 Connector 分别为 0.00 / 0.00 / 0.00 / 0.90 / 0.33）"
+        },
+        {
+          "name": "真机导航成功率（Table 5）",
+          "metric": "导航成功率",
+          "value": "同房间 1.00 / 同房间带障碍 0.80 / 跨房间 0.83"
+        },
+        {
+          "name": "导航效率（Table 4，5 次试验）",
+          "metric": "平均移动速度 + 成功次数",
+          "value": "9.6 cm/s，5/5（无 Connector 2.3 cm/s，0/5）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "MIT（官方仓库 README badge）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2503.12533",
+      "github": "https://github.com/BeingBeyond/Being-0",
+      "hf": [],
+      "site": "https://beingbeyond.github.io/Being-0"
+    },
+    "summary": "GPT-4o+Connector+技能库，长程完成率 0.75-0.90",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "the FM (GPT-4o) performs three key functionalities for decision-making"
+      },
+      {
+        "field": "backbone",
+        "quote": "We adopt VideoLLaMA2 ( Cheng et al., 2024c ) as the backbone architecture, using image observations and text instructions as inputs."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The Connector enhances the FM’s embodied capabilities by translating language-based plans into actionable skill commands"
+      },
+      {
+        "field": "architecture",
+        "quote": "Being-0 , a hierarchical agent framework that integrates an FM with a modular skill library"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We collected a total of 3,177 images, with 2,483 images dedicated to visual understanding tasks and 694 images for action planning tasks."
+      },
+      {
+        "field": "latency",
+        "quote": "The trained VLM achieves an average inference time of approximately 1 second on onboard devices across all tasks"
+      },
+      {
+        "field": "hz",
+        "quote": "followed by sim-to-real deployment at a control frequency of 50 Hz"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Fetch-bottle 0.00 0.90 Deliver-basket 0.00 0.80 Prepare-coffee 0.00 0.75 Make-coffee 0.90 0.90 Deliver-coffee 0.33 0.87"
+      },
+      {
+        "field": "benchmark",
+        "quote": "In-room 1.00 In-room with obstacles 0.80 Cross-room 0.83"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Being-0 9.6 5 / 5"
+      },
+      {
+        "field": "openness",
+        "quote": "We will release our code within this year.（来源：官方仓库 README，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "GitHub license MIT（来源：官方仓库 README badge，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 16 Mar 2025（来源：arXiv 摘要页，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/BeingBeyond/Being-0（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://beingbeyond.github.io/Being-0（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "vlaser",
+    "name": "Vlaser",
+    "aliases": [
+      "Vlaser: Vision-Language-Action Model with Synergistic Embodied Reasoning",
+      "Vlaser-2B",
+      "Vlaser-8B"
+    ],
+    "family": "VLA",
+    "org": "上海 AI Lab OpenGVLab / 上海交大 / 浙大 / 南大 / 复旦 / 中科大 / NUS / 深圳大学",
+    "released": "2025-10",
+    "venue": "arXiv 2510.11027",
+    "framework": {
+      "backbone": "InternVL3 主干：InternViT 视觉编码器 + Qwen2.5-1.5B（2B 档）/ Qwen2.5-7B（8B 档）LLM",
+      "actionHead": "flow matching 动作专家，与语言模型共享 self-attention；机器人状态编码成 state token、加噪动作编码成 action token 一起送入动作专家，推理 10 步、执行 chunk 大小 2",
+      "architecture": "VLM 主干 + 动作专家两段式；先做具身推理预训练（Vlaser-6M：空间推理 / 具身 grounding / 具身 QA / 任务规划），再 SFT 成 VLA 策略，用不同推理数据配比检验对下游 VLA 微调的影响",
+      "params": "2B / 8B 两档（正文明确两个尺寸）"
+    },
+    "training": {
+      "data": "Vlaser-6M 具身推理数据集（含 150 万条高质量 grounding QA 对）+ SimplerEnv / RoboTwin 下游微调数据",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "latencyMs": null,
+      "hzNote": "正文没有给闭环控制频率或延迟；只给了 flow matching 10 步推理、执行时动作 chunk 取 2（另有 delta^-1=10 积分步的效率设定），无法换算成 Hz",
+      "benchmarks": [
+        {
+          "name": "SimplerEnv WidowX（BridgeData V2，4 任务）",
+          "metric": "平均成功率",
+          "value": "Vlaser-All (2B) 65.1%（pi_0 54.9%，SpatialVLA 42.7%）"
+        },
+        {
+          "name": "SimplerEnv Google Robot（Visual Matching / Variant Aggregation 各 3 任务）",
+          "metric": "平均成功率（两组）",
+          "value": "Vlaser-All (2B) 76.2% / 59.0%（pi_0 58.3% / 54.8%）"
+        },
+        {
+          "name": "RoboTwin（Aloha-AgileX 双臂，12 任务）",
+          "metric": "平均成功率",
+          "value": "Vlaser-All (2B) 67.5%（RDT-1B 36.8%，InternVL3-2B 55.8%）"
+        },
+        {
+          "name": "具身推理 benchmark（空间推理 / 具身 grounding / 具身 QA / 任务规划）",
+          "metric": "各 benchmark 指标",
+          "value": "正文称 state-of-the-art，但具体分项数字分散在表格，本条未逐项抄录"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "未公开（HF 模型卡未标 license；论文页面为 arXiv CC BY 4.0）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2510.11027",
+      "github": "https://github.com/OpenGVLab/Vlaser",
+      "hf": [
+        "OpenGVLab/Vlaser-2B",
+        "OpenGVLab/Vlaser-8B",
+        "OpenGVLab/Vlaser-2B-VLA"
+      ],
+      "site": null
+    },
+    "summary": "InternVL3 具身推理预训练再 SFT，WidowX 65.1%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Vlaser , built on InternVL3 ( Zhu et al., 2025 ) , integrates embodied reasoning with robot control for embodied agents."
+      },
+      {
+        "field": "backbone",
+        "quote": "These models utilize InternViT ( Chen et al., 2024 ) as the vision encoder, paired with Qwen2.5-1.5B and Qwen2.5-7B LLMs"
+      },
+      {
+        "field": "actionHead",
+        "quote": "we utilize the flow matching ( Lipman et al., 2023a ) for action prediction based on the llava-like vision-language structure, while sharing the self-attention among the language model and action expert module"
+      },
+      {
+        "field": "params",
+        "quote": "Vlaser focuses on two sizes—2B and 8B—optimized for the computational constraints of robots"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Vlaser-All (2B) 52.5% 87.9% 76.6% 43.3% 65.1%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Vlaser-All (2B) 91.0% 85.4% 52.1% 76.2% 80.5% 77.7% 18.8% 59.0%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Avg. 36.8% 55.8% 54.5% 60.7% 61.2% 60.7% 67.5%"
+      },
+      {
+        "field": "openness",
+        "quote": "The code, model and data are available at https://github.com/OpenGVLab/Vlaser/ ."
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 13 Oct 2025（来源：arXiv 摘要页，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "chain-of-action",
+    "name": "Chain-of-Action",
+    "aliases": [
+      "CoA",
+      "Chain-of-Action: Trajectory Autoregressive Modeling for Robotic Manipulation"
+    ],
+    "family": "VLA",
+    "org": "字节跳动 Seed（ByteDance Seed）",
+    "released": "2025-06",
+    "venue": "arXiv 2506.09990",
+    "framework": {
+      "backbone": "ResNet-18 图像编码器 + 4 层 Transformer encoder / 7 层 decoder（与 ACT 同构）；纯视-动策略，没有语言主干",
+      "actionHead": "自回归解码器从关键帧动作（任务目标）反向逐步生成整条轨迹；四个设计：连续动作 token、动态停止、反向时序集成、多 token 预测",
+      "architecture": "轨迹自回归：把轨迹分布按反向拆成 p(a_1:T|O)=p(a_T|O)·p(a_{T-1}|a_T,O)…p(a_1|a_2:T,O)，用关键帧动作当 CoT 起点，形成 global-to-local 约束",
+      "params": "未公开（只给网络层数与 ResNet-18 编码器，未报参数量）"
+    },
+    "training": {
+      "data": "RLBench 60 任务（每任务 100 条示范）+ 真机 Fetch 上 8 个厨房任务（每任务 35-81 条专家示范，每任务 10 次试验）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 10,
+      "latencyMs": null,
+      "hzNote": "神经网络策略在 4070 笔记本上以 10 Hz 运行，底层 PD 控制器在机器人本机 1000 Hz，通过 ROS 通信",
+      "benchmarks": [
+        {
+          "name": "RLBench-18（Table 2）",
+          "metric": "平均成功率",
+          "value": "0.552（ACT 0.389，DP 0.326）"
+        },
+        {
+          "name": "真机 Fetch 8 个厨房任务（每任务 10 次试验）",
+          "metric": "平均成功率",
+          "value": "0.613（ACT 0.463）"
+        },
+        {
+          "name": "RLBench-60（主实验，每任务 100 demo）",
+          "metric": "相对提升（非绝对成功率）",
+          "value": "比 ACT 高 16%（81.7% 的任务更优，平均 +16.3%），比 DP 高 23%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "Apache-2.0（HF 模型页标注）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2506.09990",
+      "github": "https://github.com/ByteDance-Seed/Chain-of-Action",
+      "hf": [
+        "Solomonz/Chain-of-Action"
+      ],
+      "site": "https://chain-of-action.github.io"
+    },
+    "summary": "从关键帧动作反向自回归整条轨迹，RLBench-18 0.552",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Our network follows a similar architecture to ACT [ 47 ] , consisting of a 4-layer Transformer encoder and a 7-layer Transformer decoder."
+      },
+      {
+        "field": "backbone",
+        "quote": "each image view is processed by a ResNet-18 vision encoder to extract visual tokens"
+      },
+      {
+        "field": "actionHead",
+        "quote": "the first token corresponds to a stable keyframe action that encodes the task-specific goals"
+      },
+      {
+        "field": "architecture",
+        "quote": "CoA generates an entire trajectory by explicit backward reasoning with task-specific goals through an action-level Chain-of-Thought (CoT) process"
+      },
+      {
+        "field": "family",
+        "quote": "「注」CoA 是纯视-动策略（RGB + 本体状态输入，无语言条件，正文自称 visuo-motor policy）；family 白名单里没有对应类别，沿用派单表的 VLA，但按正文它不是语言条件下的 VLA"
+      },
+      {
+        "field": "hz",
+        "quote": "The neural policy operates at 10Hz on a laptop with a 4070 GPU, while the PD controller runs locally on the robot at 1000Hz"
+      },
+      {
+        "field": "benchmark",
+        "quote": "ACT 0.389 DP 0.326 CoA 0.552"
+      },
+      {
+        "field": "benchmark",
+        "quote": "CoA achieves an average success rate of 0.613, outperforming ACT, which achieves 0.463, by a margin of 15%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "CoA outperforms ACT by 16% and Diffusion Policy by 23% across 60 RLBench tasks"
+      },
+      {
+        "field": "openness",
+        "quote": "The script will automatically download the required pretrained snapshot and the necessary evaluation dataset for the specified task.（来源：官方仓库 README，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "license:apache-2.0（来源：Hugging Face 模型页，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 11 Jun 2025（来源：arXiv 摘要页，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/ByteDance-Seed/Chain-of-Action（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  }
+]

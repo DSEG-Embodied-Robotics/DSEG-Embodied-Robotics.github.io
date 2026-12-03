@@ -1,0 +1,962 @@
+[
+  {
+    "id": "dreamdojo",
+    "name": "DreamDojo",
+    "aliases": [
+      "DreamDojo-2B",
+      "DreamDojo-14B",
+      "DreamDojo-HV"
+    ],
+    "family": "WorldModel",
+    "org": "NVIDIA",
+    "released": "2026-02",
+    "venue": "arXiv 2602.06949",
+    "framework": {
+      "backbone": "以 Cosmos-Predict2.5 初始化；学生模型为自回归视频扩散，另配连续 latent action 模型做统一动作代理（信息瓶颈设计解耦动作）",
+      "actionHead": "无动作输出。给定动作（latent action）预测未来视频帧，分辨率 640x480、horizon 任意；下游用外部 value model 对动作提案打分",
+      "architecture": "人类第一视角视频预训练（DreamDojo-HV）→ 目标机器人后训练 → 蒸馏成自回归学生；蒸馏后可在单卡上实时交互",
+      "params": "2B 与 14B 两个变体"
+    },
+    "training": {
+      "data": "DreamDojo-HV：44k 小时第一视角人类视频；与 In-lab、EgoDex、DROID 等混合",
+      "compute": "预训练 140k 步、有效 batch 1024、256×H100；蒸馏阶段 64×H100"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "非策略模型，无控制频率。蒸馏后 640x480 自回归推理 10.81 FPS（单张 H100 上比教师快近 4x），可连续交互 1 分钟以上",
+      "benchmarks": [
+        {
+          "name": "真实机器人策略评测保真度（fruit packing 闭环，vs 真机成功率）",
+          "metric": "Pearson 相关系数 / MMRV",
+          "value": "r=0.995，MMRV=0.003"
+        },
+        {
+          "name": "在线策略 steering（动作提案 + value model 筛选）",
+          "metric": "成功率相对最佳 checkpoint 的增益",
+          "value": "+17%"
+        },
+        {
+          "name": "DreamDojo-HV-novel Eval（人类偏好，2B/14B vs Cosmos-Predict2.5）",
+          "metric": "物理正确性 / 动作跟随的偏好胜负",
+          "value": "2B 与 14B 均胜出（Tab.4，12 名评审）"
+        },
+        {
+          "name": "蒸馏学生模型推理速度",
+          "metric": "FPS @640x480",
+          "value": "10.81 FPS"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "NVIDIA Open Model License（权重）/ Apache-2.0（代码）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2602.06949",
+      "github": "https://github.com/NVIDIA/DreamDojo",
+      "hf": [
+        "nvidia/DreamDojo"
+      ],
+      "site": "https://dreamdojo-world.github.io/"
+    },
+    "summary": "44k 小时人类视频预训练的通用机器人世界模型",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We present two variants of DreamDojo : a 2B model and a 14B model."
+      },
+      {
+        "field": "compute",
+        "quote": "Both models are pretrained for 140k steps with an effective batch size of 1024 using 256 NVIDIA H100 GPUs."
+      },
+      {
+        "field": "trainingData",
+        "quote": "DreamDojo-HV (Human Videos), which comprises 44k hours of video sequences, surpassing the datasets used in prior works by several orders of magnitude."
+      },
+      {
+        "field": "backbone",
+        "quote": "The world model is initialized from Cosmos-Predict2.5 ( Ali et al., 2025 )"
+      },
+      {
+        "field": "actionHead",
+        "quote": "we introduce continuous latent actions as unified proxy actions, enhancing interaction knowledge transfer from unlabeled videos."
+      },
+      {
+        "field": "benchmark",
+        "quote": "has a strong linear correlation with real-world success rate (Pearson r =0.995) and maintains a highly consistent ranking (MMRV=0.003)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "our approach improves the success rate by 17% over the best model checkpoint"
+      },
+      {
+        "field": "hzNote",
+        "quote": "pipeline that accelerates DreamDojo to a real-time speed of 10.81 FPS and further improves context consistency."
+      },
+      {
+        "field": "weights",
+        "quote": "DreamDojo 权重发布在 HF nvidia/DreamDojo（license: nvidia-open-model-license），代码仓库 NVIDIA/DreamDojo 为 Apache-2.0，README 记录 2026/02/18 发布预训练与蒸馏 checkpoint（来源：官方仓库/模型卡，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/NVIDIA/DreamDojo（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "hy-world-2",
+    "name": "HY-World 2.0",
+    "aliases": [
+      "HY-World 2.0",
+      "WorldMirror 2.0",
+      "WorldStereo 2.0"
+    ],
+    "family": "WorldModel",
+    "org": "Tencent Hunyuan",
+    "released": "2026-04",
+    "venue": "arXiv 2604.14268",
+    "framework": {
+      "backbone": "多模态扩散 Transformer（MMDiT）主干；世界展开阶段用关键帧 DiT 做相机引导生成，并微调 DiT 匹配关键帧 latent 空间",
+      "actionHead": "无动作输出。输出 3D 世界表示：全景图、3D 高斯（3DGS）场景、点云、深度、法线、相机参数",
+      "architecture": "四阶段：HY-Pano 2.0 全景生成 → WorldNav 轨迹规划 → WorldStereo 2.0 世界展开（重构上下文记忆）→ WorldMirror 2.0 世界组合；另有 WorldLens 3DGS 渲染平台",
+      "params": "未公开（正文只给 FSDP 分片、BF16 混合精度等显存/吞吐策略，未报总参数量）"
+    },
+    "training": {
+      "data": "真实采集 + 合成/渲染两类数据源；正文称本次升级显著扩大了训练数据的丰富度与多样性",
+      "compute": "未公开（只报 128 视图 4 GPU 5.60 s、42.71 GB/GPU 的推理效率）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "非策略模型，无控制频率。正文只报推理吞吐：SP+BF16+FSDP 组合下 4 卡 128 视图 5.60 s、单卡显存 42.71 GB",
+      "benchmarks": [
+        {
+          "name": "世界展开重建（Table 5，点云）",
+          "metric": "点云 F1 / AUC",
+          "value": "WorldStereo 2.0 取得最高点云 F1 与 AUC，超过全部视频式与 3D 式对比方法"
+        },
+        {
+          "name": "WorldMirror 2.0 深度（多视图重建）",
+          "metric": "AbsRel ↓ / δ<1.25 ↑",
+          "value": "AbsRel 0.178→0.167（medium）、0.195→0.162（high）；δ<1.25 0.815（高分辨率）"
+        },
+        {
+          "name": "WorldMirror 2.0 新视角合成",
+          "metric": "PSNR / SSIM",
+          "value": "PSNR 20.14/20.07/19.98（低/中/高分辨率），SSIM 0.726（高分辨率）"
+        },
+        {
+          "name": "全景生成（Table 4，T2P）",
+          "metric": "CLIP-T / Q-Align",
+          "value": "HY-Pano 2.0 在多数指标上最佳"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开（论文正文只给 arXiv 非独占许可；权重许可见官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2604.14268",
+      "github": "https://github.com/Tencent-Hunyuan/HY-World-2.0",
+      "hf": [],
+      "site": "https://3d-models.hunyuan.tencent.com/world/"
+    },
+    "summary": "腾讯混元多模态世界模型，重建生成仿真一体",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "adaptive mapping strategy powered by a Multi-Modal Diffusion Transformer (MMDiT)"
+      },
+      {
+        "field": "architecture",
+        "quote": "a) Panorama Generation with HY-Pano 2.0, b) Trajectory Planning with WorldNav, c) World Expansion with WorldStereo 2.0, and d) World Composition with WorldMirror 2.0"
+      },
+      {
+        "field": "trainingData",
+        "quote": "Specifically, our upgraded dataset integrates two primary data sources"
+      },
+      {
+        "field": "benchmark",
+        "quote": "WorldStereo 2.0 achieves the highest point cloud F1 and AUC scores, surpassing all video-based and 3D-based competitors"
+      },
+      {
+        "field": "benchmark",
+        "quote": "WorldMirror 2.0 consistently reduces AbsRel (medium: 0.178 to 0.167; high: 0.195 to 0.162) and achieves the best delta<1.25 accuracy (0.815 at high resolution)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "achieves the best SSIM (0.726 at high resolution)"
+      },
+      {
+        "field": "hzNote",
+        "quote": "The full combination of SP, BF16, and FSDP on 4 GPUs achieves the best trade-off: 128 views in 5.60s with 42.71 GB per GPU"
+      },
+      {
+        "field": "weights",
+        "quote": "We release all model weights, code, and technical details to facilitate reproducibility and support further research on 3D world models."
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/Tencent-Hunyuan/HY-World-2.0（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "hy-worldplay",
+    "name": "HY-WorldPlay",
+    "aliases": [
+      "WorldPlay",
+      "HY-World 1.5",
+      "WorldPlay-8B"
+    ],
+    "family": "WorldModel",
+    "org": "Tencent Hunyuan",
+    "released": "2025-12",
+    "venue": "arXiv 2512.14614（WorldPlay / HY-World 1.5 技术报告）",
+    "framework": {
+      "backbone": "以 Wan / HunyuanVideo 一类视频扩散模型为主干，按 chunk 做自回归（每 chunk 4 个 latent，即 16 帧）；双动作表示把键盘/鼠标输入换成连续相机位姿 + 离散按键",
+      "actionHead": "无动作输出。以动作为条件做下一 chunk（16 帧）视频预测，输出流式视频",
+      "architecture": "三项设计：双动作表示、重构上下文记忆（Reconstituted Context Memory + temporal reframing）、Context Forcing 蒸馏（对齐师生记忆上下文，4 步去噪实时化）",
+      "params": "WorldPlay-8B（HY Video 主干）/ WorldPlay-5B（WAN 主干）（来源：官方仓库，非论文正文）"
+    },
+    "training": {
+      "data": "约 320K 条真实与合成视频，配自建渲染与处理管线",
+      "compute": "未公开（只报推理需 8×H800 才能达到 720p 24 FPS）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "非策略模型，无控制频率。8×H800 上 720p 流式生成 24 FPS；学生模型 4 步去噪",
+      "benchmarks": [
+        {
+          "name": "长程几何一致性（Table 2，long-term ≥250 帧）",
+          "metric": "PSNR ↑ / SSIM ↑ / LPIPS ↓ / R_dist ↓ / T_dist ↓",
+          "value": "18.94 / 0.585 / 0.371 / 0.332 / 0.797"
+        },
+        {
+          "name": "短程一致性（Table 2，61 帧）",
+          "metric": "PSNR ↑ / SSIM ↑ / LPIPS ↓",
+          "value": "21.92 / 0.702 / 0.247"
+        },
+        {
+          "name": "实时交互性（720p 流式）",
+          "metric": "帧率",
+          "value": "24 FPS（8×H800）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Tencent HY-WorldPlay Community License"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2512.14614",
+      "github": "https://github.com/Tencent-Hunyuan/HY-WorldPlay",
+      "hf": [
+        "tencent/HY-WorldPlay"
+      ],
+      "site": "https://3d.hunyuan.tencent.com/sceneTo3D?tab=worldplay"
+    },
+    "summary": "实时交互世界模型，720p 24FPS 长程几何一致",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "architecture",
+        "quote": "This paper presents WorldPlay, a streaming video diffusion model that enables real-time, interactive world modeling with long-term geometric consistency"
+      },
+      {
+        "field": "trainingData",
+        "quote": "The model is built on a large-scale, curated dataset of 320K real and synthetic videos with a custom rendering and processing platform."
+      },
+      {
+        "field": "hzNote",
+        "quote": "unlocking an interactive streaming experience at 24 FPS and 720p resolution on 8×H800 GPUs"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours (full) ✔ 21.92 0.702 0.247 0.031 0.121 18.94 0.585 0.371 0.332 0.797"
+      },
+      {
+        "field": "benchmark",
+        "quote": "We employ LPIPS, PSNR, and SSIM to measure visual quality and R_dist and T_dist to quantify action precision."
+      },
+      {
+        "field": "params",
+        "quote": "HY-WorldPlay 仓库同时提供 WorldPlay-8B（HY Video 主干，含双向/自回归/RL 后训练/4 步蒸馏四个 checkpoint）与 WorldPlay-5B（WAN 主干）（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "HF 模型卡 tencent/HY-WorldPlay 标注 license_name: tencent-hy-worldplay-community，许可文件指向仓库 License.txt（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "weights",
+        "quote": "HF 模型卡 tencent/HY-WorldPlay 说明本仓库即论文 WorldPlay（HF papers 2512.14614）的模型权重，含 ar_model / bidirectional_model / ar_rl_model / ar_distilled_action_model（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/Tencent-Hunyuan/HY-WorldPlay（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://3d.hunyuan.tencent.com/sceneTo3D?tab=worldplay（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "rxbrain",
+    "name": "RxBrain-1.0",
+    "aliases": [
+      "RxBrain",
+      "Hy-Embodied-RxBrain-1.0"
+    ],
+    "family": "VLA",
+    "org": "Tencent Hunyuan",
+    "released": "2026-07",
+    "venue": "arXiv 2607.14187",
+    "framework": {
+      "backbone": "Modality-Aware Mixture-of-Transformers：文本分支用因果注意力，视觉 token 用逐帧双向注意力；生成的视觉 token 经 VAE 解码器还原图像",
+      "actionHead": "流匹配动作头：本体状态经轻量编码器压成一个 proprioception token，接下来 H 步组成 action chunk，每步一个 action token",
+      "architecture": "把语言-视觉联合推理与视觉想象（未来帧生成）统一在一个模型里，再在同一 Transformer 上接流匹配动作头；含三层规划数据（L1 step / L2 subgoal / L3 final-state imagination）",
+      "params": "6.2B 总参（文本分支与视觉理解分支各约 1.5B）"
+    },
+    "training": {
+      "data": "机器人任务视频 + 腕部人类演示 + 仿真 + 第一视角人类活动；清洗后 50,177.2 小时、21,506,919 个可训练片段（原始约 28.61M 候选，75.18% 通过率）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "正文未给闭环控制频率；只讨论异步服务的观测滞后（未优化的模型单步时延高，异步会引入 jitter），未报具体 Hz 或 ms",
+      "benchmarks": [
+        {
+          "name": "真实机器人三任务（Set the Table / Fold and Store Glasses / Pick Trash）",
+          "metric": "任务成功率（10–20 次试验）",
+          "value": "平均 87%（97% / 95% / 68%），对比 π0 68%、π0.5 82%"
+        },
+        {
+          "name": "具身与空间理解（CV-Bench / EmbSpatial / DA-2k）",
+          "metric": "准确率",
+          "value": "88.59 / 82.3 / 83.4"
+        },
+        {
+          "name": "多视图与 3D 理解（3DRSBench / MMSI-Bench / MindCube / SITE-Bench-Image）",
+          "metric": "得分",
+          "value": "54.1 / 35.8 / 47.5 / 54.9（均为最佳）"
+        },
+        {
+          "name": "RoboSpatial-Home（configuration 子项）",
+          "metric": "准确率",
+          "value": "86.28"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2607.14187",
+      "github": "https://github.com/Tencent-Hunyuan/Hy-Embodied-RxBrain-1.0",
+      "hf": [
+        "tencent/Hy-Embodied-RxBrain-1.0"
+      ],
+      "site": null
+    },
+    "summary": "腾讯混元 6.2B 具身认知基座，可直接出动作",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "the base RxBrain model contains 6.2 B parameters in total. The text and visual-understanding branches are of roughly equal size ( ~ 1.5 B each)"
+      },
+      {
+        "field": "actionHead",
+        "quote": "the next H steps form an action chunk in which each step is one action token. Actions are generated with flow-matching formulation"
+      },
+      {
+        "field": "backbone",
+        "quote": "a hybrid attention design: causal attention is used for autoregressive text generation, whereas frame-wise bidirectional attention is applied to visual tokens"
+      },
+      {
+        "field": "trainingData",
+        "quote": "50,177.2 hours and contains 21,506,919 trainable segments retained from approximately 28.61 M candidates at a reported 75.18% pass rate."
+      },
+      {
+        "field": "benchmark",
+        "quote": "our method achieves success rates of 97% on Set the Table , 95% on Fold and Store Glasses and 68% on Pick Trash , resulting in an average success rate of 87%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "pi_0 and pi_0.5 achieve average success rates of 68% and 82% , respectively"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On embodied and spatial reasoning , RxBrain leads CV-Bench ( 88.59 ), EmbSpatial ( 82.3 ), and DA-2k ( 83.4 )"
+      },
+      {
+        "field": "benchmark",
+        "quote": "attains the best score on 3DRSBench ( 54.1 ), MMSI-Bench ( 35.8 ), MindCube ( 47.5 ), and SITE-Bench-Image ( 54.9 )"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Because the unoptimized model has high per-step latency, asynchronous serving injects observation lag that surfaces as jitter and degrades fine manipulation"
+      },
+      {
+        "field": "weights",
+        "quote": "https://huggingface.co/tencent/Hy-Embodied-RxBrain-1.0 https://github.com/Tencent-Hunyuan/Hy-Embodied-RxBrain-1.0"
+      },
+      {
+        "field": "license",
+        "quote": "HF 模型卡 tencent/Hy-Embodied-RxBrain-1.0 标注 license: apache-2.0（来源：官方模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "sonic",
+    "name": "SONIC",
+    "aliases": [
+      "GR00T-WholeBodyControl",
+      "GEAR-SONIC"
+    ],
+    "family": "VLA",
+    "org": "NVIDIA",
+    "released": "2025-11",
+    "venue": "arXiv 2511.07820",
+    "framework": {
+      "backbone": "通用人形运动跟踪策略：Isaac Lab 里 RL 训练，动作经 FSQ 量化成 64 维通用运动 token；另配生成式运动学规划器在 latent 空间做规划",
+      "actionHead": "输出关节目标（50 Hz 策略推理）；对上暴露 78 维动作接口（64 维通用运动 token + 14 维手部关节角）供 GR00T N1.5 这类 VLA 直接控制全身",
+      "architecture": "四速率架构：策略推理 50 Hz、命令流 500 Hz、操作输入 100 Hz、运动学规划 10 Hz；编码器-解码器设计支持键盘/手柄/VR/网络流无缝切换",
+      "params": "最大 42M（缩放族 1.2M / 16M / 42M）"
+    },
+    "training": {
+      "data": "611 小时、1 亿+ 帧 50 Hz 运动捕捉（原始采集 700 小时），33 类动作；部分数据已公开",
+      "compute": "21k GPU 小时，最多 128 GPU（2/4/16 节点 × 16 GPU）"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "策略推理 50 Hz（与训练仿真步长一致）；命令流 500 Hz、操作输入 100 Hz、运动学规划 10 Hz。策略前向 1–2 ms（CUDA Graph），运动生成约 12 ms",
+      "benchmarks": [
+        {
+          "name": "PHUMA 运动跟踪（外部基准）",
+          "metric": "成功率",
+          "value": "97.2%"
+        },
+        {
+          "name": "跟踪精度（MPJPE-L）",
+          "metric": "MPJPE-L ↓",
+          "value": "23.7 mm（BeyondMimic 40.9 mm，降 42%）"
+        },
+        {
+          "name": "真机 124 条动作（sim-to-real）",
+          "metric": "成功率 / MPJPE-L",
+          "value": "99.2%（仿真 100%）；MPJPE-L 25.7 mm（仿真 22.3 mm）"
+        },
+        {
+          "name": "VLA 驱动全身 loco-manipulation（GR00T N1.5，五任务）",
+          "metric": "平均成功率",
+          "value": "75%（apple-to-plate 90%、soda-can 60% vs SMPL 动作空间 0%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "Apache-2.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2511.07820",
+      "github": "https://github.com/NVlabs/GR00T-WholeBodyControl",
+      "hf": [],
+      "site": "https://nvlabs.github.io/GEAR-SONIC/"
+    },
+    "summary": "人形全身运动跟踪基座，42M 策略跑 50Hz",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "network size (1.2M to 42M parameters), dataset volume (100M+ frames from 700 hours of motion capture), and compute (21k GPU hours)"
+      },
+      {
+        "field": "trainingData",
+        "quote": "yielding 611 hours of training data (100+ million frames at 50 Hz)"
+      },
+      {
+        "field": "controlHz",
+        "quote": "policy inference at 50 Hz, command streaming at 500 Hz, operator input at 100 Hz, and kinematic planning at 10 Hz"
+      },
+      {
+        "field": "hzNote",
+        "quote": "with CUDA Graph acceleration, yielding 1–2 ms per policy forward pass and ~ 12 ms for motion generation"
+      },
+      {
+        "field": "actionHead",
+        "quote": "the VLA predicted a 78-dimensional action comprising a 64-dimensional universal motion token and 14-dimensional hand joint angles"
+      },
+      {
+        "field": "benchmark",
+        "quote": "The 97.2% success rate on PHUMA is particularly notable"
+      },
+      {
+        "field": "benchmark",
+        "quote": "SONIC achieved 23.7 mm MPJPE-L, a 42% reduction over BeyondMimic (40.9 mm)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "The real-world policy achieved 99.2% success rate compared to 100% in simulation, with an overall MPJPE-L of 25.7 mm"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across all five tasks (10–20 trials each), the VLA achieved 75% average success using the universal token action space"
+      },
+      {
+        "field": "weights",
+        "quote": "Code is available at https://github.com/NVlabs/GR00T-WholeBodyControl"
+      },
+      {
+        "field": "data",
+        "quote": "A substantial portion of the motion-capture dataset has been publicly released"
+      },
+      {
+        "field": "license",
+        "quote": "仓库 NVlabs/GR00T-WholeBodyControl 采用 Apache-2.0，README 称其托管 SONIC 系列模型 checkpoint 并提供训练/评估/部署脚本（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "bumblebee",
+    "name": "BumbleBee",
+    "aliases": [
+      "BB"
+    ],
+    "family": "VLA",
+    "org": "BeingBeyond",
+    "released": "2025-06",
+    "venue": "arXiv 2506.12779",
+    "framework": {
+      "backbone": "通用策略主干用 Transformer（Gated Transformer-XL 架构，PPO 训练）；专家策略另用 MLP / Transformer",
+      "actionHead": "输出关节动作，无视觉/语言输入；真机阶段用 delta action 微调补偿 sim-to-real",
+      "architecture": "专家-通才框架：AE 聚类切分动作 → 每簇训专家 → 真机轨迹训 delta action 模型 → 迭代精修后蒸馏成单一通才策略",
+      "params": "未公开（正文只给 PPO / DAgger 超参与网络结构描述，未报参数量）"
+    },
+    "training": {
+      "data": "AMASS 重定向人形动作（按 AE 聚类分簇）；文本描述来自 HumanML3D",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "策略推理 50 Hz，底层接口 200 Hz；策略与底层之间用非阻塞通信",
+      "benchmarks": [
+        {
+          "name": "MuJoCo（过滤后 AMASS，更接近真机）",
+          "metric": "成功率 SR ↑",
+          "value": "66.84%（Exbody2 50.19%，其余基线 <40%）"
+        },
+        {
+          "name": "IsaacGym",
+          "metric": "SR ↑ / MPKPE ↓ / MPJPE ↓",
+          "value": "89.58% / 83.30 / 0.1907（Exbody2 86.63% / 86.66 / 0.2937）"
+        },
+        {
+          "name": "MuJoCo 跟踪误差",
+          "metric": "MPKPE ↓ / MPJPE ↓",
+          "value": "294.27 / 0.2356（Exbody2 272.42 / 0.3576）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "MIT"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2506.12779",
+      "github": "https://github.com/BeingBeyond/BumbleBee",
+      "hf": [],
+      "site": "https://beingbeyond.github.io/BumbleBee/"
+    },
+    "summary": "专家到通才的人形全身控制框架，跑 50Hz",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "controlHz",
+        "quote": "The policy runs at an inference frequency of 50 Hz. The low-level interface operates at 200 Hz, ensuring smooth real-time control."
+      },
+      {
+        "field": "backbone",
+        "quote": "we adopt a more expressive architecture, the Transformer, to serve as the backbone for the final general policy model."
+      },
+      {
+        "field": "architecture",
+        "quote": "introducing structure into the training data, such as clustering motions by type or difficulty"
+      },
+      {
+        "field": "trainingData",
+        "quote": "the text information for training is from the open-source HumanML3D"
+      },
+      {
+        "field": "benchmark",
+        "quote": "BB achieves a success rate of 66.84% , significantly outperforming Exbody2 ( 50.19% )"
+      },
+      {
+        "field": "benchmark",
+        "quote": "BumbleBee (BB) 89.58% 83.30 0.1907 66.84% 294.27 0.2356"
+      },
+      {
+        "field": "code",
+        "quote": "仓库 BeingBeyond/BumbleBee 以 MIT 许可开源，README 末尾写 We will release our code soon，当前只放出框架图与说明（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/BeingBeyond/BumbleBee（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "sid-vln",
+    "name": "SID-VLN",
+    "aliases": [
+      "SID",
+      "SID-46M"
+    ],
+    "family": "VLN",
+    "org": "OpenGVLab（上海 AI Lab）等",
+    "released": "2025-09",
+    "venue": "arXiv 2509.24910",
+    "framework": {
+      "backbone": "导航 agent 用 DUET（LXMERT 初始化）；视觉编码器 DINOv2 + SigLIP（对齐 OpenVLA 的做法）",
+      "actionHead": "输出离散动作/航点；迁移到连续环境时按 VLN-CE 把 DUET 的离散轨迹转成连续轨迹再训 StreamVLN",
+      "architecture": "自改进示范（Self-Improving Demonstrations）：基座 agent rollout 生成轨迹 → 迭代自改进 → 扩场景规模继续训；数据同时用于 object-goal nav 与 VLN-CE 迁移",
+      "params": "未公开（正文只报数据规模与训练超参，未报 agent 参数量）"
+    },
+    "training": {
+      "data": "SID-46M：860 个场景、46,534,355 条语言-目标轨迹（约 20x 放大）；agent 从零预训练 124k 迭代、batch 1024、lr 1e-5",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "导航策略在仿真里离散步进，正文未报控制频率或推理时延",
+      "benchmarks": [
+        {
+          "name": "SOON val-unseen",
+          "metric": "SR / SPL",
+          "value": "50.9% / 38.4（OSR 60.3，TL 33.3）"
+        },
+        {
+          "name": "SOON test-unseen",
+          "metric": "SR / SPL",
+          "value": "47.7% / 35.2（OSR 54.0，TL 36.4）"
+        },
+        {
+          "name": "REVERIE val-unseen",
+          "metric": "SR / SPL",
+          "value": "59.4% / 46.0（RGS 38.5，RGSPL 29.7）"
+        },
+        {
+          "name": "迁移到 object-goal nav（val-unseen）",
+          "metric": "SR",
+          "value": "76%（比 DUET 相对提升 8%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2509.24910",
+      "github": "https://github.com/OpenGVLab/SID-VLN",
+      "hf": [
+        "datasets/SongzeLi/SID-VLN"
+      ],
+      "site": null
+    },
+    "summary": "自改进示范把 VLN 数据放大到 4600 万条轨迹",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We utilize the DUET [ 11 ] , a widely used navigation model as the agent, which is pretrained from scratch and finetuned on the d"
+      },
+      {
+        "field": "backbone",
+        "quote": "We utilize Dinov2 [ 40 ] and SigLIP [ 73 ] as vision encoders"
+      },
+      {
+        "field": "architecture",
+        "quote": "a simple but effective augmentation method that leverages Vision-Language Models (VLMs) to generate detailed captions as instructions, producing over 46M language-goal trajectories"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We use the weights of LXMERT [ 49 ] to initialize DUET, pretrain the agent from scratch for 124k iterations with a batch size of 1024 at a learning rate of 1x 10^-5"
+      },
+      {
+        "field": "benchmark",
+        "quote": "It notably achieves a 50.9% success rate on the unseen validation splits of SOON, surpassing prior leading approaches by a margin of 13.9%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "SID (Ours) 33.3 60.3 50.9 38.4 6.9 36.4 54.0 47.7 35.2 8.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "SID (Ours) 20.8 63.5 59.4 46.0 38.5 29.7 20.2 65.5 60.4 45.9 36.6"
+      },
+      {
+        "field": "benchmark",
+        "quote": "the navigation agent trained on SID-VLN data notably achieves a 76% success rate on the transferred objectnav validation unseen set"
+      },
+      {
+        "field": "weights",
+        "quote": "We release our final pretrained model and available data [here](https://huggingface.co/datasets/SongzeLi/SID-VLN/tree/main)（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "depth-anything-3",
+    "name": "Depth-Anything-3",
+    "aliases": [
+      "DA3",
+      "DA3-Giant",
+      "Depth Anything 3"
+    ],
+    "family": "Perception",
+    "org": "ByteDance Seed",
+    "released": "2025-11",
+    "venue": "arXiv 2511.10647",
+    "framework": {
+      "backbone": "纯 Transformer：正文论证标准 DINO 编码器即可，无需架构特化；配 DPT 头（DualDPT + CameraHead），单一 depth-ray 预测目标，不需要 camera token",
+      "actionHead": "无动作。输出深度图、射线图（可反解相机参数）、点图、表面法线、3D 高斯属性",
+      "architecture": "any-view 前馈几何模型：depth-ray 表示 + 最小预测目标；另有 monocular 蒸馏学生（DA2 框架）与 metric depth 学生",
+      "params": "DA3-Giant 1.10B（表内 1.130B 主干）/ Large 0.36B / Base 0.11B / Small 更小；Nested 版 1.40B"
+    },
+    "training": {
+      "data": "公开数据 + 自建 VisGeo 基准（HiRoom / ETH3D / DTU / 7Scenes / ScanNet++）",
+      "compute": "DA3-Giant：128×H100 约 10 天；消融用 ViT-L、最多 10 视图、32×H100 约 4 天"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "感知模型，无控制频率。A100、504x336、32 视图场景下 DA3-Giant 平均每图 37.6 FPS，最多可吃 900–1000 视图",
+      "benchmarks": [
+        {
+          "name": "位姿估计（Table 2，Auc3 / Auc30）",
+          "metric": "Auc3 ↑ / Auc30 ↑",
+          "value": "DA3-Giant：HiRoom 80.3/95.9、ETH3D 48.4/91.2、DTU 94.1/99.4、7Scenes 28.5/86.8、ScanNet++ 85.0/98.1"
+        },
+        {
+          "name": "重建精度（Table 3，F1 / DTU Chamfer）",
+          "metric": "F1 ↑（无位姿/给定位姿）· DTU CD ↓（mm）",
+          "value": "DA3-Giant：ETH3D 79.0/87.1、HiRoom 85.1/95.6、ScanNet++ 77.0/79.3；DTU 1.85 mm"
+        },
+        {
+          "name": "相对 VGGT 的整体增益（正文总结）",
+          "metric": "相机位姿精度 / 几何精度平均提升",
+          "value": "+35.7% / +23.6%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "混合：DA3-BASE / DA3-SMALL / DA3METRIC 为 Apache-2.0；DA3-GIANT / DA3-LARGE / Nested 为 CC BY-NC 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2511.10647",
+      "github": "https://github.com/ByteDance-Seed/Depth-Anything-3",
+      "hf": [
+        "depth-anything/DA3-GIANT-1.1",
+        "depth-anything/DA3NESTED-GIANT-LARGE-1.1"
+      ],
+      "site": null
+    },
+    "summary": "任意视角前馈几何模型，深度位姿一次出",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "our much smaller DA3-Large (0.30B parameters) demonstrates remarkable efficiency"
+      },
+      {
+        "field": "params",
+        "quote": "it surpasses the prior SOTA VGGT (1.19B parameters) in five out of the ten settings"
+      },
+      {
+        "field": "backbone",
+        "quote": "a single plain transformer ( e.g. , vanilla DINO encoder) is sufficient as a backbone without architectural specialization"
+      },
+      {
+        "field": "compute",
+        "quote": "Training our DA3-Giant model requires 128 x H100 GPUs for approximately 10 days."
+      },
+      {
+        "field": "benchmark",
+        "quote": "DA3-Giant 1.10B 80.3 95.9 48.4 91.2 94.1 99.4 28.5 86.8 85.0 98.1"
+      },
+      {
+        "field": "benchmark",
+        "quote": "DA3-Giant 1.10B 85.1 95.6 79.0 87.1 1.85 1.85 53.5 56.5 77.0 79.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "surpassing prior SOTA VGGT by an average of 35.7% in camera pose accuracy and 23.6% in geometric accuracy"
+      },
+      {
+        "field": "hzNote",
+        "quote": "DA3-Giant 900-1000 1.130B 0.050B 0.018B 37.6 FPS"
+      },
+      {
+        "field": "weights",
+        "quote": "官方仓库 ByteDance-Seed/Depth-Anything-3 的 model zoo 列出 HF depth-anything/DA3-GIANT-1.1（1.15B）、DA3-LARGE-1.1（0.35B）等权重，BASE/SMALL 为 Apache 2.0、GIANT/LARGE 为 CC BY-NC 4.0（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/ByteDance-Seed/Depth-Anything-3（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "groot-n17",
+    "name": "GR00T N1.7",
+    "aliases": [
+      "Isaac GR00T N1.7",
+      "GR00T-N1.7-3B"
+    ],
+    "family": "VLA",
+    "org": "NVIDIA",
+    "released": "2026-02",
+    "venue": "官方仓库 NVIDIA/Isaac-GR00T + HF 模型卡 nvidia/GR00T-N1.7-3B（无官方 arXiv 论文）",
+    "framework": {
+      "backbone": "Cosmos-Reason2-2B（Qwen3-VL 架构）做视觉语言主干，取代 N1.6 的 Eagle；视觉 SigLIP2 + 文本 T5 编码器",
+      "actionHead": "流匹配 DiT 动作头（16 层 diffusion transformer，AdaLN 做去噪步条件），action_horizon 40，state/action 维度 132",
+      "architecture": "VLM 主干 + DiT 动作头两段式；相对末端执行器（relative EEF）动作空间跨机器人/人类统一，本体状态经按 embodiment ID 索引的 MLP 编码；支持 ONNX/TensorRT 全流程导出",
+      "params": "3B（3,000,000,000）"
+    },
+    "training": {
+      "data": "13 个数据集、21.6M 数据点；含 20K 小时 EgoScale 人类视频 + 机器人双臂/半人形/人形演示（人-机、真机-仿真混合采集）",
+      "compute": "模型卡内部估算：64 台 GB200 节点 × 4 GPU × 1200W × 120 小时 ≈ 41,288 kWh（约 16.9 tCO2e）"
+    },
+    "perf": {
+      "controlHz": 35.9,
+      "hzNote": "模型卡 H100 80GB + TensorRT 全流程：E2E 27.9 ms、35.9 Hz（4 步去噪、单相机）；README 称 RTX PRO 6000 Blackwell 约 40 Hz、Jetson AGX Thor 约 28 Hz。实际控制频率还取决于 execution horizon（默认 16 步开环执行，action_horizon 40）",
+      "benchmarks": [
+        {
+          "name": "LIBERO（微调 checkpoint nvidia/GR00T-N1.7-LIBERO）",
+          "metric": "成功率（200 次/子集）",
+          "value": "Spatial 97.65%、Goal 97.5%、Object 98.45%、Long 94.35%"
+        },
+        {
+          "name": "SimplerEnv Bridge（WidowX）",
+          "metric": "平均成功率",
+          "value": "62.3%（N1.6 为 56.6%）"
+        },
+        {
+          "name": "SimplerEnv Fractal（Google Robot）",
+          "metric": "平均成功率",
+          "value": "72.5%（N1.6 为 52.0%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "代码 Apache-2.0；权重 NVIDIA Open Model License"
+    },
+    "links": {
+      "paper": "https://huggingface.co/nvidia/GR00T-N1.7-3B",
+      "github": "https://github.com/NVIDIA/Isaac-GR00T",
+      "hf": [
+        "nvidia/GR00T-N1.7-3B",
+        "nvidia/GR00T-N1.7-LIBERO",
+        "nvidia/GR00T-N1.7-DROID",
+        "nvidia/GR00T-N1.7-SimplerEnv-Bridge",
+        "nvidia/GR00T-N1.7-SimplerEnv-Fractal"
+      ],
+      "site": "https://developer.nvidia.com/isaac/gr00t"
+    },
+    "summary": "英伟达 3B 跨本体 VLA，加入 20K 小时人类视频",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "**Number of Model Parameters:** 3,000,000,000（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "backbone",
+        "quote": "**New VLM backbone:** Cosmos-Reason2-2B (Qwen3-VL architecture), replacing the Eagle backbone used in N1.6.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Action head remains flow-matching DiT, but changes from `32` to `16` diffusion layers（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "actionHead",
+        "quote": "State and action dimensions expanded from `29` to `132`, and `action_horizon` expanded from `16` to `40`（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "trainingData",
+        "quote": "N1.7 is pretrained on 20K hours of EgoScale human video data alongside diverse robot demonstrations.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "trainingData",
+        "quote": "The total size (in number of data points): 21.6 million <br> Total number of datasets: 13（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "compute",
+        "quote": "64 GB200 nodes * 4 gpus per node x 1200W x 0.001 x 0.8 x 120 hours * 1.4 =  41288 kWh（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "controlHz",
+        "quote": "| **TensorRT (Full Pipeline)** | **6.2 ms** | **8.8 ms** | **12.3 ms** | **27.9 ms** | **35.9 Hz** | **3.08x** |（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "benchmark",
+        "quote": "| Spatial   | 195/200 (97.65%)        | 20K       | 1                | 640        |（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "benchmark",
+        "quote": "| **Average** | **56.6%** | **62.3%** |（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "benchmark",
+        "quote": "| **Average** | **52.0%** | **72.5%** |（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "- **Code:** Apache 2.0 — see [LICENSE](LICENSE) / - **Model weights:** [NVIDIA Open Model License]（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "HF 模型页 nvidia/GR00T-N1.7-3B 创建于 2026-02-25，README 标注 GR00T N1.7 General Availability（来源：官方仓库/模型卡，非论文正文）"
+      },
+      {
+        "field": "weights",
+        "quote": "README 的 Checkpoint 表列出 nvidia/GR00T-N1.7-3B（Base，3B params）及 LIBERO / DROID / SimplerEnv-Bridge / SimplerEnv-Fractal 四个微调 checkpoint（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "backbone",
+        "quote": "Pretrain tags 覆盖 DROID、XDOF、REAL_G1（Unitree G1）、REAL_R1_PRO_SHARPA 等本体，posttrain 另有 LIBERO_PANDA、SIMPLER_ENV_GOOGLE/WIDOWX、UNITREE_G1_SONIC（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/NVIDIA/Isaac-GR00T（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://developer.nvidia.com/isaac/gr00t（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  }
+]

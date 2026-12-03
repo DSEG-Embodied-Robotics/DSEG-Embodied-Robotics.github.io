@@ -1,0 +1,964 @@
+[
+  {
+    "id": "robodual",
+    "name": "RoboDual",
+    "aliases": [
+      "RoboDual: Generalist-Specialist Synergy",
+      "Towards Synergistic, Generalized and Efficient Dual-System for Robotic Manipulation"
+    ],
+    "family": "VLA",
+    "org": "上海 AI Lab / 香港大学 / 上海交通大学 / AgiBot",
+    "released": "2024-10",
+    "venue": "arXiv 2410.08001",
+    "framework": {
+      "backbone": "通用策略用 OpenVLA（7B 参数、Prismatic-7B 视觉语言架构，自回归输出动作 token）；专用策略是随机初始化的扩散 Transformer（DiT）",
+      "actionHead": "DiT 专用策略以通用策略给出的动作 chunk 为条件，做多步动作 rollout（扩散去噪），并配延迟感知训练增强",
+      "architecture": "双系统：System-2 通用 VLA 低频出粗动作/条件 → System-1 DiT 专用策略高频精细化执行；两者训练数据解耦",
+      "params": "通用 OpenVLA 7B；专用 DiT 仅 20M 可训练参数"
+    },
+    "training": {
+      "data": "CALVIN ABC 数据集 + 真机遥操作数据；专用策略在 5% 演示数据下仍保持性能",
+      "compute": "专用策略训练 8 GPU-hours（NVIDIA A5000 Ada）"
+    },
+    "perf": {
+      "controlHz": 15,
+      "latencyMs": null,
+      "hzNote": "真机部署闭环控制频率 15 Hz（NVIDIA A5000 Ada）；正文对比基线 OpenVLA 在同一系统中仅 3.9 Hz，原 20 Hz 非阻塞控制器为系统上限",
+      "benchmarks": [
+        {
+          "name": "CALVIN ABC→D（5 连任务）",
+          "metric": "平均完成长度 Avg.Len / 连续完成率",
+          "value": "Avg.Len 3.47；连续完成 1-5 任务 91.8 / 81.8 / 68.5 / 57.8 / 48.8%"
+        },
+        {
+          "name": "真机 5 任务（3 单指令 + 2 多指令，各 15 次）",
+          "metric": "成功率",
+          "value": "单任务模型均值 70.0%（OpenVLA 41.7%）；多任务模型 68.3%"
+        },
+        {
+          "name": "真机扩展泛化（干扰物与物体位置变化）",
+          "metric": "成功率",
+          "value": "60.0%（OpenVLA 46.6%，Diffusion Policy 26.7%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache 2.0（官方仓库 LICENSE）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2410.08001",
+      "github": "https://github.com/OpenDriveLab/RoboDual",
+      "hf": [
+        "qwbu/RoboDual-OpenVLA-Generalist",
+        "qwbu/RoboDual-Specialist"
+      ],
+      "site": "https://robodual.github.io"
+    },
+    "summary": "OpenVLA+20M DiT 专家，CALVIN 3.47，真机 70%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "model is built upon OpenVLA ( Kim et al., 2024 ) , a 7B-parameter autoregressive vision-language-action model trained with a large corpus of robotic manipulation data"
+      },
+      {
+        "field": "actionHead",
+        "quote": "A diffusion transformer-based specialist is devised for multi-step action rollouts, exquisitely conditioned on the h"
+      },
+      {
+        "field": "architecture",
+        "quote": "RoboDual, a synergistic dual-system that supplements the merits of both generalist and specialist policy."
+      },
+      {
+        "field": "params",
+        "quote": "introducing a specialist policy with merely 20M trainable parameters"
+      },
+      {
+        "field": "hz",
+        "quote": "RoboDual achieves a control frequency of 15 Hz in our real-world setup using NVIDIA A5000 Ada GPUs"
+      },
+      {
+        "field": "latency",
+        "quote": "Operating at only 3.9 Hz within our system, it significantly alters the system dynamics compared to the 20 Hz non-blocking controller used in our real-world tasks."
+      },
+      {
+        "field": "benchmark",
+        "quote": "RoboDual (Ours) 91.8 81.8 68.5 57.8 48.8 3.47"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours-single-task 93.3 80.0 60.0 46.7 70.0 Ours-multi-task 86.7 73.3 53.3 60.0 68.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Method Success Rate Diffusion Policy 26.7 OpenVLA 46.6 RoboDual 60.0"
+      },
+      {
+        "field": "trainingData",
+        "quote": "It maintains strong performance with 5% of demonstration data only, and enables a 3.8 x higher control frequency in real-world deployment."
+      },
+      {
+        "field": "compute",
+        "quote": "Introducing merely 20M trainable parameters and 8 GPU-hours of training with our specialist model"
+      },
+      {
+        "field": "openness",
+        "quote": "Code of RoboDual released. Check it out!（来源：官方仓库 README，非论文正文）"
+      },
+      {
+        "field": "openness",
+        "quote": "Model Checkpoints - Generalist Policy: https://huggingface.co/qwbu/RoboDual-OpenVLA-Generalist ; Specialist Policy: https://huggingface.co/qwbu/RoboDual-Specialist（来源：官方仓库 README，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "Apache License Version 2.0, January 2004（来源：官方仓库 LICENSE，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 10 Oct 2024"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenDriveLab/RoboDual（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "rise",
+    "name": "RISE",
+    "aliases": [
+      "RISE: Self-Improving Robot Policy with Compositional World Model",
+      "Self-Improving Robot Policy with Compositional World Model"
+    ],
+    "family": "VLA",
+    "org": "香港中文大学 / Kinetix AI / 香港大学 / 上海创智学院 / 地平线 / 清华大学（OpenDriveLab）",
+    "released": "2026-02",
+    "venue": "arXiv 2602.11075",
+    "framework": {
+      "backbone": "策略为预训练 VLA π0.5；价值模型也从 π0.5 初始化；动力学（世界）模型从高效视频扩散模型 GE-Base 预训练而来",
+      "actionHead": "沿用 π0.5 的策略头输出动作 chunk（chunk size 50），训练时以优势信号为条件；动作由机器人控制器按 30 Hz 执行",
+      "architecture": "组合式世界模型 + 想象空间 RL：动力学模型预测未来观测、价值模型给出进度/TD 价值，二者合成优势，再以优势条件训练策略，形成闭环自改进",
+      "params": "未公开（正文只给底座 π0.5 与 GE-Base，未报总参数量）"
+    },
+    "training": {
+      "data": "先在机器人数据上预训练动力学模型（Task-centric Batching），再按任务微调 π0.5；离线数据含专家演示、成功/失败 rollout 与人工纠正",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 30,
+      "latencyMs": null,
+      "hzNote": "正文口径为机器人控制器按 30 Hz 执行关节指令，动作按 chunk 分块下发",
+      "benchmarks": [
+        {
+          "name": "真机 Dynamic Brick Sorting",
+          "metric": "成功率 / 阶段分",
+          "value": "85.00% / 9.78（π0.5 35.00% / 8.28）"
+        },
+        {
+          "name": "真机 Backpack Packing",
+          "metric": "成功率 / 阶段分",
+          "value": "85.00% / 9.50（π0.5 30.00% / 4.25）"
+        },
+        {
+          "name": "真机 Box Closing",
+          "metric": "成功率 / 阶段分",
+          "value": "95.00% / 9.88（π0.5 35.00% / 7.50）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "open",
+      "data": "unknown",
+      "license": "代码 Apache 2.0；checkpoint CC BY-NC-SA 4.0（官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2602.11075",
+      "github": "https://github.com/OpenDriveLab/RISE",
+      "hf": [],
+      "site": null
+    },
+    "summary": "π0.5 + 组合世界模型自改进，真机分拣 85%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Built on an efficient video diffusion model [ 59 , 28 ] , we pre-train our dynamics model on large-scale robot datasets"
+      },
+      {
+        "field": "backbone",
+        "quote": "The value model is initialized from a pre-trained VLA backbone [ 8 ] and adapted with both progress estimate"
+      },
+      {
+        "field": "actionHead",
+        "quote": "we fine-tune the pre-trained policy, i.e. , pi_0.5 [ 8 ] , on offline collected data, comprising expert demonstrations, policy rollout with success and failure, and human-intervened correction."
+      },
+      {
+        "field": "architecture",
+        "quote": "These components are combined to compute advantages for candidate actions, enabling stable policy improvement via advantage-conditioned training."
+      },
+      {
+        "field": "hz",
+        "quote": "while the robot controller executes joint commands at a 30 Hz frequency"
+      },
+      {
+        "field": "benchmark",
+        "quote": "RISE (Ours) 85.00 9.78 85.00 9.50 95.00 9.88"
+      },
+      {
+        "field": "benchmark",
+        "quote": "pi_0.5 [ 8 ] 35.00 8.28 30.00 4.25 35.00 7.50"
+      },
+      {
+        "field": "openness",
+        "quote": "Training code and pre-trained dynamics model are released.（来源：官方仓库 README，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "All assets and code in this repository are under the Apache 2.0 license unless specified otherwise. The data and checkpoint are under CC BY-NC-SA 4.0.（来源：官方仓库 README，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 11 Feb 2026"
+      }
+    ]
+  },
+  {
+    "id": "egohumanoid-v2",
+    "name": "EgoHumanoid-V2",
+    "aliases": [
+      "EgoHumanoid-V2: Human-to-Humanoid Transfer of Coordinated Whole-Body Skills for Loco-Manipulation"
+    ],
+    "family": "VLA",
+    "org": "香港大学 OpenDriveLab / 阿里巴巴 / 上海创智学院 / 复旦大学 / 北京航空航天大学 / 四川大学 / Archon Robotics",
+    "released": "2026-09",
+    "venue": "arXiv 2609.37181",
+    "framework": {
+      "backbone": "π0.5（pi05_base）VLA 策略，每任务单独后训练 30k 步",
+      "actionHead": "策略输出动作序列：43 维 Unitree G1 状态、64 维 SONIC 运动 token 与左右手各 6 维 Revo2 手部指令，由 SONIC 全身控制器与 Revo2 驱动执行",
+      "architecture": "人类自视角（头戴 GoPro + 触觉手套）采集 → 离线动作对齐（运动初始化 H、运动学参考修正 K、动力学感知精修 D_s）+ 视觉对齐（渲染机器人手臂、图像增强）→ π0.5 后训练 → Unitree G1 零样本部署",
+      "params": "未公开（正文未报 π0.5 后训练模型参数量）"
+    },
+    "training": {
+      "data": "每任务 200 条人类演示（含 25/50/100/200 条预算对比），不依赖目标任务的机器人演示",
+      "compute": "每任务后训练 30,000 步、全局 batch 256（bfloat16，AdamW，峰值学习率 2.5e-5）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开策略闭环控制频率；正文的 50 Hz 是人体动捕/手部姿态与图像配对的同步采样率，不是控制器频率",
+      "benchmarks": [
+        {
+          "name": "真机 Close Laptop（零样本，200 条人类演示）",
+          "metric": "任务得分",
+          "value": "53.33%"
+        },
+        {
+          "name": "真机 Open Fridge",
+          "metric": "任务得分",
+          "value": "38.33%"
+        },
+        {
+          "name": "真机 Pull Curtain",
+          "metric": "任务得分",
+          "value": "53.33%"
+        },
+        {
+          "name": "真机 Close Drawer",
+          "metric": "任务得分",
+          "value": "61.67%"
+        },
+        {
+          "name": "真机四任务均值",
+          "metric": "任务得分",
+          "value": "51.67%（无对齐 H 仅 21.25%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache 2.0（官方仓库 LICENSE）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2609.37181",
+      "github": "https://github.com/OpenDriveLab/EgoHumanoid-V2",
+      "hf": [],
+      "site": "https://opendrivelab.com/EgoHumanoid-V2/"
+    },
+    "summary": "π0.5 后训练人形全身技能，四任务均值 51.67%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "we post-train one pi_0.5 policy ( Intelligence et al., 2025 ) per task without target-task robot demonstrations."
+      },
+      {
+        "field": "actionHead",
+        "quote": "is a SONIC motion token, and h_t^L/RinmathbbR^6 are Revo2 hand commands."
+      },
+      {
+        "field": "architecture",
+        "quote": "Offline action alignment converts human motion into SONIC tokens ( Luo et al., 2026 ) ."
+      },
+      {
+        "field": "hz",
+        "quote": "These streams are synchronized at 50 Hz."
+      },
+      {
+        "field": "benchmark",
+        "quote": "H+K+D_s 53.33 38.33 53.33 61.67 51.67"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Increasing the budget from 25 to 200 raises the mean from 38.33% to 51.67%"
+      },
+      {
+        "field": "trainingData",
+        "quote": "policies trained on 200 human demonstrations per task achieve a mean score of 51.67% without target-task robot demonstrations"
+      },
+      {
+        "field": "compute",
+        "quote": "post-train pi_0.5 from pi05_base in bfloat16 for 30,000 steps with global batch size 256"
+      },
+      {
+        "field": "openness",
+        "quote": "EgoHumanoid-V2 transfers these coordinated skills to a humanoid through coarse-to-fine action alignment（来源：官方仓库 README，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "License Apache%202.0（来源：官方仓库 README，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 29 Sep 2026"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenDriveLab/EgoHumanoid-V2（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "vipa-vla",
+    "name": "VIPA-VLA",
+    "aliases": [
+      "VIPA-VLA: Visual-Physical-Alignment-VLA",
+      "Spatial-Aware VLA Pretraining through Visual-Physical Alignment from Human Videos"
+    ],
+    "family": "VLA",
+    "org": "北京大学 / 中国人民大学 / BeingBeyond",
+    "released": "2025-12",
+    "venue": "arXiv 2512.13080",
+    "framework": {
+      "backbone": "InternVL3.5-2B 语义视觉-语言主干，外挂 Cut3R 3D 视觉编码器，构成双编码器（cross-attention 融合层 + 可学习缩放残差 α）",
+      "actionHead": "后训练接 DiT 动作头，按 flow matching 从动作 query 的隐状态 + 机器人状态条件生成动作 chunk",
+      "architecture": "三阶段：Stage1 冻结主干只训融合层做 3D 视觉对齐 → Stage2 扩词表加 motion token、训 LLM 做 3D 动作预训练 → Stage3 机器人后训练（冻结视觉/3D 编码器，只更新 LLM 与动作头）",
+      "params": "约 2B（主干 InternVL3.5-2B）"
+    },
+    "training": {
+      "data": "自建 Hand3D：Hand3D-visual 300,368 条 3D 视觉 VQA（9 个人类视频源）+ Hand3D-action 1,030,850 条 3D 动作样本；预训练不用机器人数据",
+      "compute": "Stage1 约 6 小时、Stage2 约 20 小时（各 8×A800）；LIBERO/真机后训练 30K 步约 5 小时，RoboCasa 60K 步约 40 小时"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率与单步延迟",
+      "benchmarks": [
+        {
+          "name": "LIBERO（双视角，4 个 suite 各 500 trials）",
+          "metric": "平均成功率",
+          "value": "96.8%（Spatial 96.6 / Object 98.6 / Goal 97.0 / Long 95.0）"
+        },
+        {
+          "name": "LIBERO（单视角）",
+          "metric": "平均成功率",
+          "value": "92.4%（92.6 / 97.2 / 94.2 / 85.6）"
+        },
+        {
+          "name": "RoboCasa（24 任务，每任务 50 trials，仅 50 条人类演示）",
+          "metric": "平均成功率",
+          "value": "45.8%（Pick&Place 20.8 / Doors&Drawers 67.7 / Others 52.8）"
+        },
+        {
+          "name": "真机 Franka Research 3（Put-Three-Obj / Wipe-Board / Water-Plant）",
+          "metric": "子任务成功率 / 整任务成功率",
+          "value": "52%/10%、83%/60%、57%/50%"
+        },
+        {
+          "name": "真机未见环境（Put-Three-Obj-Unseen / Wipe-Board-Unseen）",
+          "metric": "子任务成功率 / 整任务成功率",
+          "value": "44%/20%、83%/50%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "README 标 MIT 徽章，但仓库暂未放 LICENSE 文件"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2512.13080",
+      "github": "https://github.com/BeingBeyond/VIPA-VLA",
+      "hf": [],
+      "site": "https://beingbeyond.github.io/VIPA-VLA"
+    },
+    "summary": "InternVL3.5-2B 双编码器，LIBERO 96.8%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "VIPA-VLA is initialized from InternVL3.5-2B [ 84 ] ."
+      },
+      {
+        "field": "backbone",
+        "quote": "we propose VIPA-VLA , a dual-encoder architecture that integrates both semantic and spatial visual representations"
+      },
+      {
+        "field": "actionHead",
+        "quote": "combined with the robot state and processed by a flow-matching action head to predict actions for robotic manipulation."
+      },
+      {
+        "field": "architecture",
+        "quote": "During training, only the LLM backbone and the action head f_theta are updated to adapt the model to action execution."
+      },
+      {
+        "field": "params",
+        "quote": "VIPA-VLA is initialized from InternVL3.5-2B [ 84 ] ."
+      },
+      {
+        "field": "benchmark",
+        "quote": "VIPA-VLA ✗ 96.6 98.6 97.0 95.0 96.8"
+      },
+      {
+        "field": "benchmark",
+        "quote": "VIPA-VLA ✗ 92.6 97.2 94.2 85.6 92.4"
+      },
+      {
+        "field": "benchmark",
+        "quote": "pi_0.5 21.5 57.8 44.9 41.4 VIPA-VLA 20.8 67.7 52.8 45.8"
+      },
+      {
+        "field": "benchmark",
+        "quote": "VIPA-VLA 52% / 10% 83% / 60% 57% / 50%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "VIPA-VLA 44% / 20% 83% / 50%"
+      },
+      {
+        "field": "trainingData",
+        "quote": "Total 300,368 100%"
+      },
+      {
+        "field": "compute",
+        "quote": "We pretrain VIPA-VLA with Hand3D-visual for a single epoch in the first stage, cost around 6 hours on 8 NVIDIA A800 GPUs."
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 15 Dec 2025"
+      },
+      {
+        "field": "openness",
+        "quote": "仓库当前只有 README 与 docs，README 写明 Code is coming soon（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/BeingBeyond/VIPA-VLA（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "unitachand",
+    "name": "UniTacHand",
+    "aliases": [
+      "UniTacHand: Unified Spatio-Tactile Representation for Human to Robotic Hand Skill Transfer"
+    ],
+    "family": "Perception",
+    "org": "北京大学 / BeingBeyond",
+    "released": "2025-12",
+    "venue": "arXiv 2512.21233",
+    "framework": {
+      "backbone": "双流编码器：CNN 主干处理 MANO UV 图触觉（U_H / U_R），另一路 MLP 处理低维手部位姿；下游策略是 MLP（one-shot 任务再接 ResNet-18 视觉编码器）",
+      "actionHead": "下游策略头为 MLP（SoftHardPickPlace 用 Gumbel Routing MLP，动作块 16 步）；不含视觉-语言主干，也没有语言指令输入",
+      "architecture": "把人类手套与机器人手的触觉都投影到 MANO 2D UV 面 → 用 10 分钟配对数据做对比学习，对齐到统一潜空间 → 用该潜空间训练策略，实现零样本与 one-shot 人→机策略迁移",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "10 分钟配对（人-机）触觉数据训练对齐编码器；策略侧含人类演示与 1 条真机触觉演示的混合数据",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率；正文的 40 Hz 是触觉/轨迹数据采集帧率，不是策略控制频率",
+      "benchmarks": [
+        {
+          "name": "真机 SoftHardPickPlace（零样本，20 次试验）",
+          "metric": "成功率",
+          "value": "85.0%（PatchMatch 25.0%）"
+        },
+        {
+          "name": "真机 ObjectLocating（零样本，20 次试验）",
+          "metric": "成功率",
+          "value": "100.0%（PatchMatch 55.0%）"
+        },
+        {
+          "name": "真机 ObjectClassification 测试集",
+          "metric": "准确率",
+          "value": "38.6%（PatchMatch 15.7%）"
+        },
+        {
+          "name": "真机 One-Shot Manipulation（人类数据 + 1 条真机演示）",
+          "metric": "成功率",
+          "value": "73.3%（仅真机数据 50.0%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "README 标 MIT 徽章，但仓库暂未放 LICENSE 文件"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2512.21233",
+      "github": "https://github.com/BeingBeyond/UniTacHand",
+      "hf": [],
+      "site": "https://beingbeyond.github.io/UniTacHand/"
+    },
+    "summary": "MANO UV 图对齐人机触觉，零样本 85%/100%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Each encoder has a two-stream architecture: a CNN backbone processes the high-dimensional tactile UV map ( U_H or U_R ), while a separate MLP processes the low-dimensional pose information"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Network Architecture MLP w/ Gumbel Routing Multi-Head MLP Tactile Encoder (MLP) + Policy (MLP)"
+      },
+      {
+        "field": "architecture",
+        "quote": "we introduce a contrastive learning method to align them into a unified latent space, trained on only 10 minutes of paired data from our data collection system."
+      },
+      {
+        "field": "hz",
+        "quote": "688 trajectories of data (16k frames at 40 Hz)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "SoftHardPickPlace 25.0 85.0 ObjectLocating 55.0 100.0"
+      },
+      {
+        "field": "benchmark",
+        "quote": "ObjectClassification Real Robot Test Set 15.7 18.9 38.6"
+      },
+      {
+        "field": "benchmark",
+        "quote": "UV-Direct 63.3 Human Data w/ One-Shot Robot Data UniTacHand (Ours) 73.3"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 24 Dec 2025"
+      },
+      {
+        "field": "openness",
+        "quote": "仓库当前只有 README 与 docs，无训练/推理代码（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」触觉表征模块：输入是触觉信号/触觉图，输出给上层策略用，本身不产生动作，故归「感知」而非 VLA"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/BeingBeyond/UniTacHand（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "jala",
+    "name": "JALA",
+    "aliases": [
+      "JALA: Joint-Aligned Latent Action",
+      "Joint-Aligned Latent Action: Towards Scalable VLA Pretraining in the Wild"
+    ],
+    "family": "VLA",
+    "org": "北京大学 / 中国人民大学 / BeingBeyond",
+    "released": "2026-02",
+    "venue": "arXiv 2602.21736（CVPR 2026，据官方仓库）",
+    "framework": {
+      "backbone": "InternVL3-2B 视觉-语言主干（28 层 attention），视觉编码器为 DINOv3 或 V-JEPA2，接入 Latent Action Perceiver（LAP）",
+      "actionHead": "DiT 策略头（16 层、32 头、隐维 2048）做 flow matching，推理 4 步去噪输出机器人动作",
+      "architecture": "两阶段：在 UniHand-Mix 混合人类视频上做联合对齐潜动作预训练（Masked Chunk Prediction + LAP/LSP 非对称 EMA 更新），再用 flow-matching 头后训练到机器人动作空间",
+      "params": "约 2B（InternVL3-2B 主干，论文归入 ≤3B 组）"
+    },
+    "training": {
+      "data": "UniHand-Mix：7.5M 视频、>2,000 小时，实验室标注 + in-the-wild 人类操作视频（新增 2.5M 野外样本）",
+      "compute": "后训练 30k 步约 8 小时（LIBERO）、60k 步约 16 小时（RoboCasa）；预训练硬件配置未给绝对卡数"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率；仅给出推理 4 步去噪，未折算成 Hz",
+      "benchmarks": [
+        {
+          "name": "LIBERO（双视角）",
+          "metric": "平均成功率",
+          "value": "96.9%（JALA-dino）"
+        },
+        {
+          "name": "LIBERO（单视角，≤3B 组）",
+          "metric": "平均成功率",
+          "value": "92.3%（Long suite 87.2%）"
+        },
+        {
+          "name": "RoboCasa（每任务 50 条演示）",
+          "metric": "成功率",
+          "value": "合成数据 27.58% / 人类数据 35.42%（GR00T N1.5 20.83 / 35.17）"
+        },
+        {
+          "name": "GR1 Tabletop（50 条演示）",
+          "metric": "成功率",
+          "value": "26.33%（GR00T N1.5 20.41%）"
+        },
+        {
+          "name": "真机三任务（子任务完成率，每任务 10 rollouts）",
+          "metric": "子任务完成率",
+          "value": "Put-Three-Obj 60.0/58.0、Wipe-Board 83.3/80.0、Water-Plant 73.3（seen/unseen）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "README 标 MIT 徽章，但仓库暂未放 LICENSE 文件"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2602.21736",
+      "github": "https://github.com/BeingBeyond/JALA",
+      "hf": [],
+      "site": "https://research.beingbeyond.com/jala"
+    },
+    "summary": "联合对齐潜动作预训练，LIBERO 96.9%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "JALA follows the Being-H0 design and is built on InternVL3-2B [ 62 ] as the vision-language backbone of 28 attention layers"
+      },
+      {
+        "field": "actionHead",
+        "quote": "we fine-tune JALA on LIBERO, RoboCasa and real-world tasks using a flow-matching head."
+      },
+      {
+        "field": "architecture",
+        "quote": "JALA bypasses full visual dynamic reconstruction, instead learns a predictive action embedding aligned with both inverse dynamics and real actions."
+      },
+      {
+        "field": "params",
+        "quote": "JALA-dino achieves a new SoTA average success rate of 92.3% among models with comparable backbone scale (<3B parameters)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "JALA-dino attains the highest overall average success rate of 96.9% without any pretraining on robotic data"
+      },
+      {
+        "field": "benchmark",
+        "quote": "JALA-dino achieves a new SoTA average success rate of 92.3% among models with comparable backbone scale (<3B parameters)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Model RoboCasa Syn. RoboCasa Human GR1 Tabletop GR00T N1.5 20.83 35.17 20.41"
+      },
+      {
+        "field": "benchmark",
+        "quote": "JALA 27.58 35.42 26.33"
+      },
+      {
+        "field": "benchmark",
+        "quote": "JALA-dino 60.0 58.0 83.3 80.0 73.3"
+      },
+      {
+        "field": "trainingData",
+        "quote": "UniHand-Mix , a 7.5M video corpus (>2,000 hours) blending laboratory and in-the-wild footage"
+      },
+      {
+        "field": "compute",
+        "quote": "30k steps ( ~ 8 hours) on LIBERO, 60k steps ( ~ 16 hours) on RoboCasa"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 25 Feb 2026"
+      },
+      {
+        "field": "openness",
+        "quote": "仓库当前只有 README 与 docs，无训练/推理代码（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/BeingBeyond/JALA（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "supernav",
+    "name": "SuperNav-1.5",
+    "aliases": [
+      "SuperNav",
+      "SuperNav-1.5: Structured Spatial Memory For Agentic Navigation Systems"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "浙江大学 / 比亚迪新技术研究院 / 深圳大学",
+    "released": "2026-11",
+    "venue": "arXiv 2611.29912",
+    "framework": {
+      "backbone": "推理内核为 GPT-5.6-terra（agent 模型）；关键帧字幕用 Qwen3.5-2B 异步生成",
+      "actionHead": "agent 通过工具调用给出目标区域/航点，几何执行器把占据图转成 cost-map、A* 求路并编译成底层动作，由移动底盘执行",
+      "architecture": "结构化空间记忆：实时 2D SLAM 建区域分割占据图，agent 自行在选定位置创建带描述的记忆节点；多会话用 agent 引导重定位（先推区域先验再约束几何匹配）",
+      "params": "未公开（推理模型与字幕模型均为外部现成模型，论文未报系统参数量）"
+    },
+    "training": {
+      "data": "未公开（无自训练；agent 与几何执行器均为零样本/规则组合）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "无闭环控制频率：高层决策走推理模型 API 往返，底层导航由几何执行器（A*）按事件触发；正文未给单步延迟",
+      "benchmarks": [
+        {
+          "name": "HM3D-OVON val-unseen（1 m 阈值，500 步预算）",
+          "metric": "SR / SPL",
+          "value": "78.33% / 0.4354（AstraNav-Memory 62.50 / 0.3490）"
+        },
+        {
+          "name": "HM3D-OVON val-unseen（1 m 阈值，3600 s 预算）",
+          "metric": "SR / SPL",
+          "value": "80.00% / 0.4317（SuperNav 73.33 / 0.4105）"
+        },
+        {
+          "name": "Habitat-GS 单物体导航（150 任务）",
+          "metric": "SR / SPL",
+          "value": "79.33% / 0.4246（SuperNav 78.00 / 0.4127）"
+        },
+        {
+          "name": "Habitat-GS 多物体导航（150 任务）",
+          "metric": "SR / SPL",
+          "value": "52.00% / 0.2494（SuperNav 34.00 / 0.1388）"
+        },
+        {
+          "name": "Demand-Bench 需求驱动导航（70 单 + 130 多物体）",
+          "metric": "SR / SPL",
+          "value": "61.00% / 0.3867（SuperNav 59.50 / 0.1801）"
+        },
+        {
+          "name": "Habitat-GS 多会话记忆复用（第二会话不同出生点）",
+          "metric": "SPL",
+          "value": "0.5022（无记忆 0.4364）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "PRL v1.0（Project Registration License，官方仓库 LICENSE）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.29912",
+      "github": "https://github.com/zju3dv/SuperNav",
+      "hf": [],
+      "site": "https://zju3dv.github.io/SuperNav-1.5/"
+    },
+    "summary": "GPT-5.6 智能体 + 结构化空间记忆，HM3D 80%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Following SuperNav, we use GPT-5.6-terra [ 17 ] as the agent model and the same geometry-based executor."
+      },
+      {
+        "field": "backbone",
+        "quote": "We therefore record keyframe images and their poses during execution and asynchronously caption them with Qwen3.5-2B [ 18 ]"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Our key insight is to use a geometric map as the spatial backbone while letting the agent decide where to retain useful memories."
+      },
+      {
+        "field": "architecture",
+        "quote": "The memory consists of an area-segmented occupancy map annotated with agent-maintained, map-grounded memory nodes."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours 80.00 0.4317"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours 78.33 0.4354"
+      },
+      {
+        "field": "benchmark",
+        "quote": "SuperNav [ 35 ] 78.00 0.4127 34.00 0.1388 Ours 79.33 0.4246 52.00 0.2494"
+      },
+      {
+        "field": "benchmark",
+        "quote": "SuperNav [ 35 ] 59.50 0.1801 Ours 61.00 0.3867"
+      },
+      {
+        "field": "benchmark",
+        "quote": "memory reuse raises SPL from 0.4364 to 0.5022 compared with the no-memory setting"
+      },
+      {
+        "field": "openness",
+        "quote": "This repository collects the SuperNav series. From navigation agent harness (v1) to structured spatial memory (v1.5).（来源：官方仓库 README，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "Project Registration License (PRL) v1.0（来源：官方仓库 LICENSE，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 23 Nov 2026"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/zju3dv/SuperNav（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "vebrain",
+    "name": "VeBrain",
+    "aliases": [
+      "Visual Embodied Brain",
+      "Visual Embodied Brain: Let Multimodal Large Language Models See, Think, and Control in Spaces"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "中国科学技术大学 / 上海交通大学 / 商汤科技 / 浙江大学 / 南京大学 / 清华大学 / 厦门大学 / 上海 AI Lab",
+    "released": "2025-05",
+    "venue": "arXiv 2506.00123",
+    "framework": {
+      "backbone": "Qwen2.5-VL-7B 多模态大模型（ViT stride 14 + projector + LLM）",
+      "actionHead": "把机器人控制重写成 2D 视觉空间的文本任务（关键点检测 + 具身技能识别），robotic adapter 把 MLLM 的文本控制信号转成底层运动策略：点跟踪模型（Jetson Orin，15 Hz）+ 低层控制器",
+      "architecture": "统一 MLLM 框架：多模态理解、空间推理与机器人控制共享同一套文本式目标与映射空间；配套 VeBrain-600k 多模态 CoT 指令数据引擎",
+      "params": "7B（基于 Qwen2.5-VL-7B）"
+    },
+    "training": {
+      "data": "VeBrain-600k：数百小时采集/清洗/标注的指令数据，用多模态 chain-of-thought 把不同能力混进同一段对话",
+      "compute": "学习率 5e-6、1 个 epoch，约 2 天 32×NVIDIA A100"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率：MLLM 部署在云端 Tesla A100，推理频率 0.5 Hz；点跟踪模型跑在 Jetson Orin，15 Hz",
+      "benchmarks": [
+        {
+          "name": "四足机器人（Unitree Go2）7 任务",
+          "metric": "成功率（每任务 10 次）",
+          "value": "Overall 86.4%（Qwen2.5-VL-7B 42.1%，VLA 32.1%）"
+        },
+        {
+          "name": "机械臂（Franka + Robotiq）7 任务",
+          "metric": "成功率",
+          "value": "Overall 74.3%（pi_0 31.4%，OpenVLA 11.4%）"
+        },
+        {
+          "name": "MMVet（多模态理解）",
+          "metric": "准确率",
+          "value": "72.7%（Qwen2.5-VL-7B 67.1%）"
+        },
+        {
+          "name": "13 个多模态 benchmark 归一化均值",
+          "metric": "归一化平均分",
+          "value": "77.1（Qwen2.5-VL-7B 76.9）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "MIT（官方仓库 LICENSE）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2506.00123",
+      "github": "https://github.com/OpenGVLab/VeBrain",
+      "hf": [
+        "OpenGVLab/VeBrain"
+      ],
+      "site": "https://internvl.github.io/blog/2025-05-26-VeBrain/"
+    },
+    "summary": "Qwen2.5-VL-7B 关键点控制，四足 86.4%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "VeBrain is implemented based on Qwen2.5-VL-7B [ 8 ]"
+      },
+      {
+        "field": "backbone",
+        "quote": "While building upon Qwen2.5-VL as our pretrained backbone, we uniquely employ a keypoint-based control mechanism"
+      },
+      {
+        "field": "actionHead",
+        "quote": "a novel robotic adapter is proposed to convert textual control signals from MLLMs to motion policies of real robots."
+      },
+      {
+        "field": "architecture",
+        "quote": "VeBrain reformulates robotic control into common text-based MLLM tasks in the 2D visual space, thus unifying the objectives and mapping spaces of different tasks."
+      },
+      {
+        "field": "params",
+        "quote": "VeBrain is implemented based on Qwen2.5-VL-7B [ 8 ]"
+      },
+      {
+        "field": "hz",
+        "quote": "VeBrain is deployed to a Tesla A100 GPU in the cloud, running at 0.5Hz. The tracking model is deployed on the NVIDIA Jetson Orin with a 15Hz running frequency."
+      },
+      {
+        "field": "benchmark",
+        "quote": "VeBrain (Ours) ✓ 100.0 100.0 90.0 80.0 85.0 90.0 60.0 86.4"
+      },
+      {
+        "field": "benchmark",
+        "quote": "VeBrain (Ours) 70.0 70.0 90.0 60.0 90.0 60.0 80.0 74.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "VeBrain (Ours) 83.7 72.7 56.6 2322 63.1 71.0 85.3 94.4 83.1 87.7 80.5 70.7 866 77.1"
+      },
+      {
+        "field": "compute",
+        "quote": "taking approximately 2 days on 32 NVIDIA A100 GPUs"
+      },
+      {
+        "field": "openness",
+        "quote": "[[🤗 Model]](https://huggingface.co/OpenGVLab/VeBrain)（来源：官方仓库 README，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "This project is released under the MIT License（来源：官方仓库 README，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 30 May 2025"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenGVLab/VeBrain（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://internvl.github.io/blog/2025-05-26-VeBrain/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  }
+]
