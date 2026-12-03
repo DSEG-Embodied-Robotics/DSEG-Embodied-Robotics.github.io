@@ -1,4 +1,4 @@
-# VLA / WAM 雷达（静态站）
+# 具身雷达（静态站）
 
 一个纯静态网页，把视觉-语言-动作模型（VLA）与动作世界模型（WAM）放在一张表里对比：框架、参数规模、控制频率、benchmark 成绩、开源情况、热度。每个数字都能点回论文正文原句。
 
@@ -16,7 +16,7 @@
 - `LAN:   http://<本机 IP>:8000/` ← 发给同一局域网的人
 - `local: http://127.0.0.1:8000/`
 
-也可以直接双击 `dist/vla-wam-radar.html`（单文件版，数据已内嵌，离线可用，适合发微信/邮件）。
+也可以直接双击 `dist/embodied-radar.html`（单文件版，数据已内嵌，离线可用，适合发微信/邮件）。
 
 ## 部署到任何静态托管
 
@@ -64,7 +64,7 @@ data/radar.json         数据（唯一每天变化的东西）
 data/candidates.json    发现阶段的候选池
 data/cache/<id>.txt     论文全文的本地缓存（可删，会自动重抓）
 docs/DATA-SOURCES.md    逐条核对记录（每条数据的正文出处）
-dist/vla-wam-radar.html 单文件离线版
+dist/embodied-radar.html 单文件离线版
 tools/                  发现 / 抽取 / 合并 / 热度 / 报告 / 构建 / 服务
 ```
 

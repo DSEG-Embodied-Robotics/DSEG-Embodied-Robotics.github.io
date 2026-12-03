@@ -104,7 +104,7 @@ git add -A && git commit -m "data: 新增 N 条（已核对）" && git push
 
 ## 五、现在这台机器上已经在跑的「每日更新」
 
-这台机器上已经有一个 **DSH 定时任务**（每天 08:00 北京时间，标题「每日刷新 VLA/WAM 雷达」）在跑 agent 核对，产物落在 `data/verified-2026-<字母>.json`。它和 GitHub Actions 的分工建议是：
+这台机器上已经有一个 **DSH 定时任务**（每天 08:00 北京时间，标题「每日刷新 VLA/WAM 雷达」（旧名，可改为「每日刷新具身雷达」））在跑 agent 核对，产物落在 `data/verified-2026-<字母>.json`。它和 GitHub Actions 的分工建议是：
 
 | 环节 | 谁来做 | 说明 |
 | --- | --- | --- |

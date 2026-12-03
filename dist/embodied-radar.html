@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VLA / WAM / Agent 雷达</title>
+<title>具身雷达 · VLA / WAM / VLN / Agent / 世界模型</title>
 <style>
   :root{
     color-scheme:dark;
@@ -46,8 +46,11 @@
 
   /* ---------- Hero ---------- */
   .hero{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:44px;align-items:end;padding:66px 0 46px}
-  .hero-glow{position:absolute;left:-16%;top:-40%;width:78%;height:230%;pointer-events:none;
-    background:radial-gradient(closest-side, rgba(200,241,78,.16), transparent 72%);filter:blur(4px)}
+  .hero-glow{position:absolute;left:-16%;top:-40%;width:78%;height:150%;pointer-events:none;
+    background:radial-gradient(closest-side, rgba(200,241,78,.16), transparent 72%);filter:blur(4px);
+    /* 下缘淡出，避免光晕溢到吸顶导航栏下面被 backdrop-filter 采样成一个方块 */
+    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 62%,transparent 92%);
+    mask-image:linear-gradient(to bottom,#000 0%,#000 62%,transparent 92%)}
   .hero-grid{position:absolute;inset:-10% -6%;pointer-events:none;opacity:.5;
     background-image:linear-gradient(to right, rgba(255,255,255,.055) 1px, transparent 1px),
                      linear-gradient(to bottom, rgba(255,255,255,.055) 1px, transparent 1px);
@@ -56,6 +59,11 @@
     mask-image:radial-gradient(60% 70% at 30% 40%, #000 0%, transparent 78%)}
   .hero-main{position:relative}
   h1{margin:0;font-size:clamp(40px,5.4vw,78px);line-height:.93;letter-spacing:-.035em;font-weight:700}
+  .kicker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink-3);margin-bottom:14px}
+  .kicker span{color:var(--ink-2)}
+  .kicker em{color:var(--acc);font-style:normal;opacity:.75}
+  html.js .kicker{opacity:0;animation:fadeUp .5s var(--e-enter) forwards}
+  html.static .kicker{opacity:1!important;animation:none!important}
   .h1-line{display:block;overflow:hidden}
   .h1-line > span{display:block;transform:none}
   html.js .h1-line > span{transform:translateY(108%);animation:riseIn .8s var(--e-enter) forwards;animation-delay:calc(var(--i,0)*80ms)}
@@ -434,8 +442,9 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
     <div class="hero-glow" aria-hidden="true"></div>
     <div class="hero-grid" aria-hidden="true"></div>
     <div class="hero-main">
-      <h1><span class="h1-line"><span style="--i:0">VLA <em class="slash">/</em> WAM</span></span><span class="h1-line"><span style="--i:1">雷达</span></span></h1>
-      <p class="sub">视觉-语言-动作模型、动作世界模型与具身智能体 —— 框架、规模、速度、成功率、开源与热度，每个数字都能回到论文原句。</p>
+      <div class="kicker"><span>VLA</span><em>/</em><span>WAM</span><em>/</em><span>VLN</span><em>/</em><span>AGENT</span><em>/</em><span>WORLD MODEL</span></div>
+      <h1><span class="h1-line"><span style="--i:0">具身雷达</span></span></h1>
+      <p class="sub">视觉-语言-动作模型、动作世界模型、视觉语言导航与具身智能体 —— 框架、规模、速度、成功率、开源与热度，每个数字都能回到论文原句。</p>
       <div class="rail" id="meta"></div>
     </div>
     <aside class="hero-card" id="heroCard" aria-label="热度最高的模型"></aside>
@@ -1159,7 +1168,7 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
     var blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'vla-wam-radar-' + ((DATA && DATA.updatedAt) || 'export') + '.csv';
+    a.download = 'embodied-radar-' + ((DATA && DATA.updatedAt) || 'export') + '.csv';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
   }
 
@@ -1176,7 +1185,7 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
     decorate();
     syncModalState();
     document.getElementById('foot').innerHTML =
-      'VLA / WAM 雷达 · 数据版本 ' + esc((DATA && DATA.updatedAt) || '—') + ' · ' + entries().length + ' 条 · ' +
+      '具身雷达 · 数据版本 ' + esc((DATA && DATA.updatedAt) || '—') + ' · ' + entries().length + ' 条 · ' +
       '每个数字都标注了正文出处，成功率按各自 benchmark 记录不做跨榜排名 · ' +
       (DATA && DATA.repo ? '仓库 ' + esc(DATA.repo) : '') +
       ' · 更新方式：每日自动扫描 + 人工确认';

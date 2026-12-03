@@ -5,7 +5,7 @@
  *
  *   src/template.html  +  data/radar.json
  *     → index.html            (served over HTTP, still fetches fresh data)
- *     → dist/vla-wam-radar.html  (one file, no requests, double-click to open)
+ *     → dist/embodied-radar.html  (one file, no requests, double-click to open)
  *
  * Usage: node tools/build.mjs
  */
@@ -45,8 +45,8 @@ const html = template.replace(marker, payload)
 
 fs.writeFileSync(path.join(root, 'index.html'), html, 'utf8')
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true })
-fs.writeFileSync(path.join(root, 'dist', 'vla-wam-radar.html'), html, 'utf8')
+fs.writeFileSync(path.join(root, 'dist', 'embodied-radar.html'), html, 'utf8')
 
 const kib = (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1)
 console.log(`entries ${data.entries.length} · updatedAt ${data.updatedAt} · ${kib} KiB`)
-console.log('wrote index.html and dist/vla-wam-radar.html')
+console.log('wrote index.html and dist/embodied-radar.html')
