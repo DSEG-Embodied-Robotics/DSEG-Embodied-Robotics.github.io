@@ -43,30 +43,42 @@ git push -u origin main
 
 > 如果仓库名就叫 `<账号>.github.io`，地址会变成 `https://<账号>.github.io/`，路径更短。
 
-## 三、每日自动更新在哪处理
+## 三、每日自动更新在哪处理（已改为本机）
 
-**在 GitHub Actions 里**，文件是 `.github/workflows/daily.yml`：
+每日更新**跑在这台 Mac 上**，云端只负责部署。
 
-```yaml
-on:
-  schedule:
-    - cron: '10 0 * * *'    # UTC 00:10 = 北京时间 08:10
-  workflow_dispatch: {}      # 也可以手动点一下
+| 环节 | 位置 | 时间 |
+| --- | --- | --- |
+| 开论文正文核对数字 | DSH 定时任务（agent） | 每天 08:00 |
+| 拉候选 / 采热度 / 审计 / 重建 / 冒烟 / 提交推送 | 本机 launchd `com.radar.daily` | 每天 09:00 |
+| 部署 | GitHub Actions `pages.yml` | 每次 push 自动 |
+
+本机任务由 `tools/local-daily.sh` 驱动，launchd 配置在 `tools/com.radar.daily.plist`：
+
+```bash
+# 安装 / 重装
+cp tools/com.radar.daily.plist ~/Library/LaunchAgents/
+launchctl load -w ~/Library/LaunchAgents/com.radar.daily.plist
+
+# 查看是否在跑、手动触发一次
+launchctl list | grep radar
+launchctl kickstart -k "gui/$(id -u)/com.radar.daily"
+
+# 日志
+tail -f runs/local-daily-$(date +%F).log
 ```
 
-它调用 `tools/ci-daily.mjs`，每天做四件**不会产生幻觉**的事：
+**云端定时已关闭**：`daily.yml` 现在只剩 `workflow_dispatch`（手动触发），避免两边同时改 `data/radar.json`。
 
-1. 拉最近 3 天的 arXiv 候选 → 写 `runs/candidates-<日期>.json`（只进 artifact，不入库）
-2. 采样热度：GitHub Stars / HF 下载 / 论文引用
-3. 审计所有链接可达性（404 只报告，不阻断）
-4. 重新生成台账 `docs/DATA-SOURCES.md`、重建 `index.html`、跑 20 项冒烟测试
-5. 有变化就 `git commit` + `push`，Pages 自动重新部署
+### 网络不稳时的行为
 
-### 它**不**做什么（重要）
+这台机器走代理，GitHub SSH/HTTPS 会间歇性被掐断。`tools/publish.sh` 因此做了：
 
-**「逐条开论文正文核对数字」这一步不在 Actions 里跑。** 原因很实际：那一步要读论文全文、摘原句、判断哪些字段真的没公开，需要 LLM 参与；Actions 里没有你本地的 agent 运行器（codex / claude 之类），硬塞一个 API key 进去等于让模型在无人监督下往库里写数字——这正是这个站最不能出的错。
+- 拉取/推送各重试 3 次；
+- 推不上去**不算失败**：提交留在本地，写 `runs/PENDING_PUSH` 标记，脚本仍以 0 退出（launchd 不会每天报错）；
+- 下次运行时**先尝试补推**，成功后清掉标记。
 
-所以每日任务的边界是：**只刷新热度、只重算派生内容、只做体检**，绝不自作主张加新模型。
+所以哪怕连着几天推不上去，数据也不会丢，网络恢复后自动补。
 
 ## 四、新模型怎么进库（两条路）
 
