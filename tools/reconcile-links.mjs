@@ -39,17 +39,19 @@ function paperText(arxivId) {
   return { text, html }
 }
 
+// 三态：true=可达，false=确定 404，null=网络错误（不能据此删链接）
 async function reachable(url) {
   for (const method of ['HEAD', 'GET']) {
     try {
       const res = await fetch(url, { method, headers: { 'user-agent': 'vla-wam-radar/1.0' }, redirect: 'follow' })
       if (res.status === 405 && method === 'HEAD') continue
+      if (res.status === 404) return false
       return res.status >= 200 && res.status < 400
     } catch {
-      if (method === 'GET') return false
+      if (method === 'GET') return null
     }
   }
-  return false
+  return null
 }
 
 const report = { kept: [], noted: [], dropped: [], downgraded: [], filled: [] }
@@ -88,15 +90,18 @@ for (const file of files) {
         dirty = true
         continue
       }
-      if (await reachable(url)) {
+      const ok = await reachable(url)
+      if (ok) {
         links[kind] = url
         evidence.push({ field: `links.${kind}`, quote: `${url}（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）` })
         report.noted.push(`${entry.id} ${kind} → ${url}`)
         dirty = true
-      } else {
+      } else if (ok === false) {
         delete links[kind]
-        report.dropped.push(`${entry.id} ${kind} → ${url}（不可访问）`)
+        report.dropped.push(`${entry.id} ${kind} → ${url}（404）`)
         dirty = true
+      } else {
+        report.noted.push(`${entry.id} ${kind} → ${url}（网络不可达，保留）`)
       }
     }
 
@@ -107,8 +112,9 @@ for (const file of files) {
         const slug = String(url).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
         const cited = (text && text.toLowerCase().includes(slug.toLowerCase()))
           || (html && html.toLowerCase().includes(slug.toLowerCase()))
-        if (cited || await reachable(url)) kept.push(url)
-        else report.dropped.push(`${entry.id} hf → ${url}（不可访问）`)
+        const okh = await reachable(url)
+        if (cited || okh !== false) kept.push(url)
+        else report.dropped.push(`${entry.id} hf → ${url}（404）`)
       }
       if (kept.length !== links.hf.length) dirty = true
       links.hf = kept

@@ -670,8 +670,8 @@
         "site": "https://flyingc2004.github.io/TouchMem/"
       },
       "popularity": {
-        "score": null,
-        "stars": 0,
+        "score": 6.7,
+        "stars": 1,
         "starsDelta": null,
         "forks": 0,
         "downloads": null,
@@ -687,7 +687,7 @@
           },
           {
             "d": "2026-12-03",
-            "stars": 0,
+            "stars": 1,
             "downloads": null,
             "likes": null
           }
@@ -990,7 +990,7 @@
       "id": "bioavnav",
       "name": "BioAVNav",
       "aliases": [],
-      "family": "EmbodiedAgent",
+      "family": "VLN",
       "org": "未公开",
       "released": "2026-12",
       "venue": "arXiv",
@@ -1098,6 +1098,10 @@
         {
           "field": "license",
           "quote": "License: CC BY 4.0"
+        },
+        {
+          "field": "family",
+          "quote": "「注」按任务性质归类：BioAVNav（音视导航），属视觉语言导航（VLN），不是通用智能体规划"
         }
       ]
     },
@@ -2896,8 +2900,8 @@
         "site": "https://microsoft.github.io/CogACT2"
       },
       "popularity": {
-        "score": 28,
-        "stars": 17,
+        "score": 28.6,
+        "stars": 18,
         "starsDelta": null,
         "forks": 0,
         "downloads": null,
@@ -2919,7 +2923,7 @@
           },
           {
             "d": "2026-12-03",
-            "stars": 17,
+            "stars": 18,
             "downloads": null,
             "likes": null
           }
@@ -3840,7 +3844,7 @@
       "id": "frontier-as-token",
       "name": "Frontier-as-Token (FaT)",
       "aliases": [],
-      "family": "EmbodiedAgent",
+      "family": "VLN",
       "org": "University of North Carolina at Chapel Hill",
       "released": "2026-11",
       "venue": "arXiv",
@@ -3952,6 +3956,10 @@
         {
           "field": "openness",
           "quote": "Code and models will be released."
+        },
+        {
+          "field": "family",
+          "quote": "「注」按任务性质归类：Frontier-as-Token（ObjectNav），属视觉语言导航（VLN），不是通用智能体规划"
         }
       ]
     },
@@ -4132,8 +4140,8 @@
         "site": "https://alaya-lab.github.io/AgentAssemble/"
       },
       "popularity": {
-        "score": 18.9,
-        "stars": 6,
+        "score": 21.3,
+        "stars": 8,
         "starsDelta": null,
         "forks": 0,
         "downloads": null,
@@ -4149,7 +4157,7 @@
           },
           {
             "d": "2026-12-03",
-            "stars": 6,
+            "stars": 8,
             "downloads": null,
             "likes": null
           }
@@ -5254,10 +5262,10 @@
         "site": "https://vlm-as-policy.github.io/RoMA"
       },
       "popularity": {
-        "score": 26.9,
-        "stars": 15,
+        "score": 30,
+        "stars": 21,
         "starsDelta": null,
-        "forks": 0,
+        "forks": 1,
         "downloads": null,
         "likes": null,
         "citations": 0,
@@ -5277,7 +5285,7 @@
           },
           {
             "d": "2026-12-03",
-            "stars": 15,
+            "stars": 21,
             "downloads": null,
             "likes": null
           }
@@ -5422,6 +5430,459 @@
         {
           "field": "org",
           "quote": "N. Sun and R. Firoozi are with the University of Waterloo, Waterloo, ON, Canada"
+        }
+      ]
+    },
+    {
+      "id": "lingbot-touch",
+      "name": "LingBot-Touch",
+      "aliases": [
+        "LingBot-Touch-Tiny",
+        "LingBot-Touch-Small"
+      ],
+      "family": "VLA",
+      "org": "Robbyant",
+      "released": "2026-11",
+      "venue": "arXiv 2611.12806",
+      "framework": {
+        "backbone": "JEPA 式触觉表征：模态专属 tokenizer（压阻/磁/视触觉）+ 共享 Haptic Transformer（HaT，12 层），统一到 canonical fingertip space",
+        "actionHead": "不直接出动作：冻结编码器把 16 帧触觉窗口编码为每手 40 个 token，经可训练 cross-attention readout 线性投影进 Diffusion Policy / π0.5 / LingBot-VLA / T-Rex 的条件输入",
+        "architecture": "Tactile-JEPA 潜空间掩码预测（mask warm-up + layout augmentation），EMA 目标编码器；Tiny 5.46M / Small 21.76M，两个尺寸都是 12 层、embedding 192/384",
+        "params": "21.76M（Small）/ 5.46M（Tiny），含 tokenizer 与共享 HaT 主干，不含预训练 predictor 与下游任务头"
+      },
+      "training": {
+        "data": "约 5,000 小时触觉语料：464K episodes、13.3 亿帧，来自人类触觉手套与遥操作机器人手，覆盖压阻、磁、光学三类传感、24 个任务类别",
+        "compute": "预训练在约 5,000 小时数据上做 JEPA 掩码潜预测；下游全冻结；未报 GPU 型号与卡时"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "触觉信号 30 Hz 采样、下游用 16 帧窗口（约 0.53 s）；冻结编码器只做前向，正文未给闭环控制频率",
+        "benchmarks": [
+          {
+            "name": "真机 26 任务（Sharpa Wave 20 + XHand1 6，每任务 20 trials；LingBot-VLA 为底模）",
+            "metric": "成功率",
+            "value": "48.3% → 73.1%",
+            "note": null
+          },
+          {
+            "name": "真机 26 任务（π0.5 为底模）",
+            "metric": "成功率",
+            "value": "48.1% → 69.9%",
+            "note": null
+          },
+          {
+            "name": "仿真 RL 12 个灵巧任务（PPO，3 seeds）",
+            "metric": "成功率",
+            "value": "69%（任务专用 CNN 特征 46%、无触觉 21%）",
+            "note": null
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "partial",
+        "license": "Apache-2.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2611.12806",
+        "github": "https://github.com/Robbyant/lingbot-touch",
+        "hf": [
+          "robbyant/lingbot-touch-tiny"
+        ],
+        "site": "https://technology.robbyant.com/lingbot-touch"
+      },
+      "popularity": {
+        "score": 55.5,
+        "stars": 933,
+        "starsDelta": null,
+        "forks": 15,
+        "downloads": 931,
+        "likes": 14,
+        "citations": 0,
+        "sampledAt": "2026-12-03",
+        "history": [
+          {
+            "d": "2026-12-03",
+            "stars": 933,
+            "downloads": 931,
+            "likes": 14
+          }
+        ]
+      },
+      "summary": "JEPA 触觉表征，LingBot-VLA 成功率 48.3%→73.1%",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/abs/2611.12806",
+        "https://github.com/Robbyant/lingbot-touch"
+      ],
+      "evidence": [
+        {
+          "field": "params",
+          "quote": "We pretrain two sizes of the Haptic Transformer: LingBot-Touch-Tiny and LingBot-Touch-Small, with 5.46M and 21.76M parameters, respectively"
+        },
+        {
+          "field": "backbone",
+          "quote": "trained with Tactile-JEPA, a latent-prediction objective adapted to sparse, unlabeled tactile signals"
+        },
+        {
+          "field": "actionHead",
+          "quote": "40 tokens per hand, which are linearly projected to each policy’s conditioning dimension"
+        },
+        {
+          "field": "architecture",
+          "quote": "Tactile-JEPA, a latent-prediction objective adapted to sparse, unlabeled tactile signals through a mask warm-up and layout augmentation"
+        },
+        {
+          "field": "benchmark",
+          "quote": "raise the success rate of Diffusion Policy from 21.6% to 35.6%, of π0.5 from 48.1% to 69.9%, of LingBot-VLA from 48.3% to 73.1%"
+        },
+        {
+          "field": "benchmark",
+          "quote": "reinforcement learning on LingBot-Touch features succeeds on 69% of attempts across twelve dexterous tasks"
+        },
+        {
+          "field": "trainingData",
+          "quote": "5,000 hours of recordings, 464K episodes, and 1.33 billion frames"
+        },
+        {
+          "field": "hz",
+          "quote": "16-frame tactile windows sampled at 30 Hz"
+        },
+        {
+          "field": "code",
+          "quote": "https://github.com/robbyant/lingbot-touch"
+        },
+        {
+          "field": "weights",
+          "quote": "Tiny 与 Small 检查点托管在 HF/ModelScope（robbyant/lingbot-touch-tiny、-small），下载需有该模型仓库权限的账号；LICENSE 为 Apache-2.0（来源：官方仓库 README，非论文正文）"
+        },
+        {
+          "field": "license",
+          "quote": "仓库 LICENSE 徽章 Apache-2.0（来源：官方仓库 README，非论文正文）"
+        },
+        {
+          "field": "data",
+          "quote": "The inference code, a small set of sample tactile recordings, and checkpoints for the Tiny and Small"
+        },
+        {
+          "field": "hz",
+          "quote": "「注」controlHz 记「未公开」——触觉表征模块不闭环控制，正文只给 30 Hz 采样率"
+        }
+      ]
+    },
+    {
+      "id": "lingbot-map-2",
+      "name": "LingBot-Map 2.0",
+      "aliases": [
+        "LingBot-Map V2",
+        "GCR"
+      ],
+      "family": "Perception",
+      "org": "Robbyant",
+      "released": "2026-11",
+      "venue": "arXiv 2611.36099",
+      "framework": {
+        "backbone": "24 层 frame attention / GCA 交替骨干，前 12 层 committed 保持因果、后 12 层 revisable；图像编码器从 LingBot-Vision-L 初始化，patch 16、长边 512",
+        "actionHead": "无动作输出。输出相机位姿、内参、深度与置信度",
+        "architecture": "Geometric Context Reconsolidation（GCR）：同一套权重下上层可在 causal / bidirectional 注意力间切换，任意时刻触发重固化，把精修后的关键帧回写 KV cache，无需回环检测或位姿图优化",
+        "params": "未公开（论文正文未给总参数量）。官方 HF 模型卡 robbyant/lingbot-map-v2-base-streaming 记为 1,156,796,676 参数，约 1.16B（来源：官方模型卡，非论文正文）"
+      },
+      "training": {
+        "data": "36 个真实与合成数据源（Table 1），覆盖室内房间、室外街道、航拍与物体中心采集，并排除全部评测 benchmark",
+        "compute": "未公开（正文只给 Muon+AdamW、峰值学习率 5e-5、16 路 context parallelism）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "非控制策略。causal 在线模式实测 27.51 views/s（实时）；重固化模式是对保留关键帧的单次前向，正文未给其单独耗时",
+        "benchmarks": [
+          {
+            "name": "VBR（长轨迹，在线流式）",
+            "metric": "ATE",
+            "value": "17.01 m",
+            "note": null
+          },
+          {
+            "name": "VBR（重固化 Context Reconsolidation）",
+            "metric": "ATE",
+            "value": "4.72 m",
+            "note": null
+          },
+          {
+            "name": "Oxford Spires（在线 / 重固化）",
+            "metric": "ATE",
+            "value": "6.17 m / 3.92 m",
+            "note": null
+          },
+          {
+            "name": "KITTI（在线 / 重固化）",
+            "metric": "ATE",
+            "value": "17.56 m / 9.42 m",
+            "note": null
+          },
+          {
+            "name": "VBR / Oxford Spires / KITTI（重固化）",
+            "metric": "AUC@5",
+            "value": "37.94 / 74.71 / 41.00",
+            "note": null
+          },
+          {
+            "name": "CroCoDL（稠密重建，在线 / 重固化）",
+            "metric": "F1",
+            "value": "67.03 / 77.14",
+            "note": null
+          },
+          {
+            "name": "EuRoC（稠密重建，重固化）",
+            "metric": "F1",
+            "value": "97.71",
+            "note": null
+          },
+          {
+            "name": "Tanks and Temples / Princeton365（重固化）",
+            "metric": "AUC@15",
+            "value": "93.33 / 53.17",
+            "note": null
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "unknown",
+        "license": "CC BY-NC 4.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2611.36099",
+        "github": "https://github.com/Robbyant/lingbot-map-v2",
+        "hf": [
+          "https://huggingface.co/robbyant/lingbot-map-v2-base-streaming"
+        ],
+        "site": "https://technology.robbyant.com/lingbot-map-v2"
+      },
+      "popularity": {
+        "score": 52.9,
+        "stars": 661,
+        "starsDelta": null,
+        "forks": 26,
+        "downloads": 15203,
+        "likes": 14,
+        "citations": 1,
+        "sampledAt": "2026-12-03",
+        "history": [
+          {
+            "d": "2026-12-03",
+            "stars": 661,
+            "downloads": 15203,
+            "likes": 14
+          }
+        ]
+      },
+      "summary": "同一套权重可重固化纠漂的流式 3D 重建",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/abs/2611.36099",
+        "https://github.com/Robbyant/lingbot-map-v2"
+      ],
+      "evidence": [
+        {
+          "field": "backbone",
+          "quote": "The image encoder is initialized from LingBot-Vision-L[24], whose local geometric representations outperform DINOv3-L[66]under strict pose thresholds"
+        },
+        {
+          "field": "architecture",
+          "quote": "The two modes share identical weights and differ only in the use of causal versus bidirectional attention"
+        },
+        {
+          "field": "hzNote",
+          "quote": "Among causal methods that preserve long-horizon geometry, Ours(Online)runs in real time at 27.51 views/s while achieving 77.28 AUC@30"
+        },
+        {
+          "field": "benchmark",
+          "quote": "nearly halving ATE on VBR from 29.21 m to 17.01 m"
+        },
+        {
+          "field": "benchmark",
+          "quote": "reducing ATE to 4.72 m on VBR, 3.92 m on Oxford Spires, and 9.42 m on KITTI without place retrieval or pose-graph optimization"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Context Reconsolidation more than doubles AUC@5 over the strongest loop-closure competitors on VBR(37.94)and Oxford Spires(74.71), while still leading on KITTI at 41.00"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Consolidating keyframes in a unified world frame online allows Ours(Online)to reach 67.03 F1 on CroCoDL and 94.63 F1 on Oxford Spires"
+        },
+        {
+          "field": "benchmark",
+          "quote": "reconsolidation halves Acc from 0.18 m to 0.09 m to reach 97.71 F1"
+        },
+        {
+          "field": "benchmark",
+          "quote": "edging past pi^3 and DA3 on Tanks and Temples at 93.33 AUC@15 and establishing a clear lead across all 57 Princeton365 scanning sequences with 53.17 AUC@15"
+        },
+        {
+          "field": "params",
+          "quote": "HF 模型卡 robbyant/lingbot-map-v2-base-streaming 的 numParameters 为 1156796676（约 1.16B）（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "weights",
+          "quote": "README：Release model weights ✅，HF collection 名为 LingBot-Map-V2「Geometric Streaming Base Model」（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "weights",
+          "quote": "「注」已发布的是 geometric streaming base model（不含 GCR 代码路径），因此重固化（Reconsolidation）那一列成绩不能开箱复现；本条目 weights/code 仍判 open（权重与流式代码均可下载）"
+        },
+        {
+          "field": "license",
+          "quote": "README 徽标为 License: CC BY-NC 4.0（来源：官方仓库，非论文正文）"
+        }
+      ]
+    },
+    {
+      "id": "lingbot-navi",
+      "name": "LingBot-Navi",
+      "aliases": [
+        "Scene-aware Navigation with Spatial Memory"
+      ],
+      "family": "VLN",
+      "org": "Robbyant",
+      "released": "2026-11",
+      "venue": "arXiv 2611.35914",
+      "framework": {
+        "backbone": "Qwen3.5-4B（40 亿参数视觉语言模型，权重公开）做视觉-语言内核，ViT 冻结",
+        "actionHead": "trajectory decoder 用 learned queries 表示路线位置并以 flow matching 生成场景级路点，再由 local planner 执行；不直接出低层关节指令",
+        "architecture": "三模块：spatial memory encoder（把冻结 ViT 的 patch 特征锚到重建表面，组成 3D visual token）、vision-language decoder（理解请求）、trajectory decoder（预测路线）；支持 frontier 目标探索、在线记忆更新与目标歧义澄清",
+        "params": "4B（Qwen3.5-4B 骨干）"
+      },
+      "training": {
+        "data": "511 个实采场景 / 7 个域 / 超 103,000 m² 可通行面积，36 个场景留作评测；单次训练提供 53,855 个物体实例、7,396,283 个候选相机位姿、139,663 个探索起点",
+        "compute": "未公开（正文未报 GPU 型号、卡数与训练时长）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "无控制频率（输出路线级路点）。TensorRT BF16 单请求总耗时：Jetson Thor（T5000）上物体描述导航 593.08 ms、坐标导航 377.97 ms、参考图导航 629.01 ms；RTX A6000 上物体描述导航 382.71 ms。空间记忆一次性编码 18,846 点 3.002 s（Thor）/ 1.859 s（A6000），峰值显存 18.07 GiB",
+        "benchmarks": [
+          {
+            "name": "GOAT-Bench Val-Unseen（匹配子集，模拟器几何，目标预测组）",
+            "metric": "SR",
+            "value": "68.60%",
+            "note": null
+          },
+          {
+            "name": "GOAT-Bench Val-Unseen（匹配子集，同上）",
+            "metric": "SPL",
+            "value": "38.04%",
+            "note": null
+          },
+          {
+            "name": "GOAT-Bench（动作生成组，匹配子集）",
+            "metric": "SR",
+            "value": "56.09%（GPT-6 Astra 51.97%）",
+            "note": null
+          },
+          {
+            "name": "LingBot-Navi benchmark（动作生成组，全量 360 episodes）",
+            "metric": "SR",
+            "value": "30.65%",
+            "note": null
+          },
+          {
+            "name": "LingBot-Navi benchmark（动作生成组，全量）",
+            "metric": "SPL",
+            "value": "15.73%",
+            "note": null
+          },
+          {
+            "name": "LingBot-Navi benchmark（目标预测组，子集 / 全量）",
+            "metric": "SR",
+            "value": "47.78% / 47.76%",
+            "note": null
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "open",
+        "license": "Apache-2.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2611.35914",
+        "github": "https://github.com/Robbyant/lingbot-navi",
+        "hf": [
+          "https://huggingface.co/robbyant/lingbot-navi",
+          "https://huggingface.co/datasets/robbyant/LingBot-Navi"
+        ],
+        "site": "https://technology.robbyant.com/lingbot-navi"
+      },
+      "popularity": {
+        "score": 46.7,
+        "stars": 172,
+        "starsDelta": null,
+        "forks": 7,
+        "downloads": 0,
+        "likes": 14,
+        "citations": 0,
+        "sampledAt": "2026-12-03",
+        "history": [
+          {
+            "d": "2026-12-03",
+            "stars": 172,
+            "downloads": 0,
+            "likes": 14
+          }
+        ]
+      },
+      "summary": "场景感知导航 + 3D 空间记忆，Qwen3.5-4B",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/abs/2611.35914",
+        "https://github.com/Robbyant/lingbot-navi"
+      ],
+      "evidence": [
+        {
+          "field": "params",
+          "quote": "Qwen3.5-4B , a four-billion-parameter vision-language model(VLM)with publicly available weights"
+        },
+        {
+          "field": "actionHead",
+          "quote": "We use flow matching for scene-level routes"
+        },
+        {
+          "field": "architecture",
+          "quote": "The spatial memory encoder processes surface tokens, the vision-language decoder processes the request and its images"
+        },
+        {
+          "field": "trainingData",
+          "quote": "we collect a dataset comprising 511 captured scenes across seven domains, covering over 103,000 m 2 of mapped free floor area"
+        },
+        {
+          "field": "benchmark",
+          "quote": "With simulator geometry, LingBot-Navi reaches 68.60% SR and 38.04% SPL. Its SR exceeds MSGNav’s by 10.36 percentage points on this subset"
+        },
+        {
+          "field": "benchmark",
+          "quote": "LingBot-Navi has higher SR than GPT-6 Astra(56.09% versus 51.97%), and GPT-6 Astra has higher SPL(39.28% versus 28.98%"
+        },
+        {
+          "field": "benchmark",
+          "quote": "LingBot-Navi reaches 47.78% SR on the subset and 47.76% on the full split"
+        },
+        {
+          "field": "benchmark",
+          "quote": "With the same sensor inputs, LingBot-Navi reaches 30.65% SR and 15.73%"
+        },
+        {
+          "field": "hzNote",
+          "quote": "encoding 18,846 points in three blocks took 3.002 s on a Jetson Thor(T5000)and 1.859 s on an RTX A6000"
+        },
+        {
+          "field": "weights",
+          "quote": "README News：2026-11-26 First public release of LingBot-Navi, including the inference code, model weights, and dataset；Model 页 robbyant/lingbot-navi（来源：官方仓库，非论文正文）"
         }
       ]
     },
@@ -8066,6 +8527,532 @@
       ]
     },
     {
+      "id": "lingbot-vla-2",
+      "name": "LingBot-VLA-2",
+      "aliases": [
+        "LingBot-VLA 2.0"
+      ],
+      "family": "VLA",
+      "org": "Robbyant",
+      "released": "2026-07",
+      "venue": "arXiv 2607.06403",
+      "framework": {
+        "backbone": "更强的 VLM 主干（正文只说 “a stronger VLM backbone”，未点名）；官方仓库训练配置为 Qwen3-VL-4B-Instruct",
+        "actionHead": "动作专家内嵌 token 级稀疏 MoE（SwiGLU 专家、sigmoid 路由、共享专家隔离、auxiliary-loss-free 负载均衡），仍走 Flow Matching 出动作 chunk",
+        "architecture": "MoE-VLA：VLM 主干 + MoE 动作专家；再用 Dual-Query 蒸馏把 DINO-Video 语义时序先验与 LingBot-Depth 几何先验注入当前/未来 query",
+        "params": "6B（官方发布权重 lingbot-vla-v2-6b；论文正文未给总参数量）"
+      },
+      "training": {
+        "data": "约 60,000 小时预训练数据：50,000 小时机器人轨迹（20 种构型，单臂/双臂/移动）+ 10,000 小时第一视角人类视频；统一动作表征覆盖臂、末端、夹爪、灵巧手、腰、头、移动底盘",
+        "compute": "未公开（正文未给 GPU 型号与卡时）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "正文未出现 Hz，也未报推理时延或动作块执行频率，没有闭环控制频率口径",
+        "benchmarks": [
+          {
+            "name": "GM-100 双臂通用策略（9 任务混合训练，Agilex Cobot Magic）",
+            "metric": "进度分 / 成功率",
+            "value": "66.2 / 34.4",
+            "note": null
+          },
+          {
+            "name": "GM-100 双臂通用策略（9 任务混合训练，Galaxea R1 Pro）",
+            "metric": "进度分 / 成功率",
+            "value": "34.6 / 15.6",
+            "note": null
+          },
+          {
+            "name": "长程移动操作（Astribot S1，in-domain）",
+            "metric": "进度分 / 成功率",
+            "value": "77.1 / 60.0",
+            "note": null
+          },
+          {
+            "name": "长程移动操作（Cobot Magic-ARX X5，in-domain）",
+            "metric": "进度分 / 成功率",
+            "value": "84.3 / 66.7",
+            "note": null
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "unknown",
+        "license": "Apache-2.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2607.06403",
+        "github": "https://github.com/Robbyant/lingbot-vla-v2",
+        "hf": [],
+        "site": "https://technology.robbyant.com/lingbot-vla-v2"
+      },
+      "popularity": {
+        "score": 57.9,
+        "stars": null,
+        "starsDelta": null,
+        "forks": null,
+        "downloads": null,
+        "likes": null,
+        "citations": 68,
+        "sampledAt": "2026-12-03",
+        "history": [
+          {
+            "d": "2026-12-03",
+            "stars": null,
+            "downloads": null,
+            "likes": null
+          }
+        ]
+      },
+      "summary": "6B MoE-VLA，6 万小时数据，GM-100 双臂 SR 34.4%",
+      "confidence": "medium",
+      "sources": [
+        "https://arxiv.org/abs/2607.06403",
+        "https://github.com/Robbyant/lingbot-vla-v2"
+      ],
+      "evidence": [
+        {
+          "field": "actionHead",
+          "quote": "we instantiate token-level sparse MoE layers within the action expert, enabling each action token to adaptively select experts based on its intrinsic features"
+        },
+        {
+          "field": "architecture",
+          "quote": "we introduce a token-level loss-free MoE architecture for large-scale multi-embodiment VLA pretraining"
+        },
+        {
+          "field": "backbone",
+          "quote": "adopts a stronger VLM backbone with enhanced grounding capability"
+        },
+        {
+          "field": "params",
+          "quote": "官方发布权重为 lingbot-vla-v2-6b（6B），训练从 Qwen3-VL-4B-Instruct 初始化；论文正文未给总参数量（来源：官方仓库 README，非论文正文）"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Overall average 36.3 17.8 59.1 32.2 58.2 30.0 66.2 34.4"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Overall average 16.4 5.6 27.4 8.9 32.7 15.6 34.6 15.6"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Astribot S1 Sort objects into refrigerator In-domain 77.1 / 60.0"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Cobot Magic-ARX X5 Stove cleaning In-domain 84.3 / 66.7"
+        },
+        {
+          "field": "trainingData",
+          "quote": "curate around 60,000 hours of data for pretraining"
+        },
+        {
+          "field": "weights",
+          "quote": "模型卡 lingbot-vla-v2-6b 与 lingbot-vla-v2-6b-robotwin 已发布；LICENSE 徽章 Apache-2.0（来源：官方仓库 README，非论文正文）"
+        },
+        {
+          "field": "code",
+          "quote": "https://github.com/robbyant/lingbot-vla-v2"
+        },
+        {
+          "field": "hz",
+          "quote": "「注」controlHz 记「未公开」——正文无 Hz、无推理时延、无动作块频率"
+        }
+      ]
+    },
+    {
+      "id": "lingbot-world-2",
+      "name": "LingBot-World-2",
+      "aliases": [
+        "LingBot-World 2.0",
+        "LingBot-World-Infinity"
+      ],
+      "family": "WorldModel",
+      "org": "Robbyant",
+      "released": "2026-07",
+      "venue": "arXiv 2607.07534",
+      "framework": {
+        "backbone": "自研因果 DiT 视频主干（14B），配 Mixture of Bidirectional and Autoregressive Attention Mask 与因果 cross-attention；蒸馏出 1.3B 轻量实时版",
+        "actionHead": "不输出机器人动作：交互输入为相机位姿与文本 prompt；外层 pilot agent 决定角色行为、director agent 生成新环境事件",
+        "architecture": "原生因果预训练（抗漂移）+ 少步蒸馏；部署侧加 spatio-temporal refiner、动态 KV cache 管理、增量流式解码与多卡混合并行",
+        "params": "14B 主模型 + 1.3B 轻量版"
+      },
+      "training": {
+        "data": "自采第一视角视频 + 游戏/Unreal Engine 合成数据 + 大规模网络视频；三阶段数据引擎做技术过滤、VLM 质量画像与多粒度（全局 caption / chunk 级局部 caption）标注",
+        "compute": "未公开（正文只给部署侧编译器优化、高效 attention kernel 与多卡混合并行，未报卡时）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "世界模型不闭环控制：蒸馏实时版驱动 720p 视频流 60 fps，单次连续生成 >1 小时无可见质量衰减",
+        "benchmarks": [
+          {
+            "name": "交互式世界模型对比（Table 1，对比 M-G 3.0 / D-W / LingBot-World / HappyOyster / Genie 3）",
+            "metric": "连续生成时长",
+            "value": "Hours (Infinite)；五个基线均为 Minutes",
+            "note": null
+          },
+          {
+            "name": "实时生成（蒸馏版）",
+            "metric": "分辨率 / 帧率",
+            "value": "720p @ 60 fps",
+            "note": null
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "unknown",
+        "license": "CC BY-NC-SA 4.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2607.07534",
+        "github": "https://github.com/Robbyant/lingbot-world-v2",
+        "hf": [
+          "robbyant/lingbot-world-v2-14b-causal-fast"
+        ],
+        "site": "https://technology.robbyant.com/lingbot-world-v2"
+      },
+      "popularity": {
+        "score": 61.6,
+        "stars": null,
+        "starsDelta": null,
+        "forks": null,
+        "downloads": 0,
+        "likes": 125,
+        "citations": 113,
+        "sampledAt": "2026-12-03",
+        "history": [
+          {
+            "d": "2026-12-03",
+            "stars": null,
+            "downloads": 0,
+            "likes": 125
+          }
+        ]
+      },
+      "summary": "14B 因果世界模型，720p 60 fps 无限交互，另有 1.3B 蒸馏版",
+      "confidence": "medium",
+      "sources": [
+        "https://arxiv.org/abs/2607.07534",
+        "https://github.com/Robbyant/lingbot-world-v2"
+      ],
+      "evidence": [
+        {
+          "field": "params",
+          "quote": "We pair our primary 14B model with a lightweight 1.3B counterpart, which supports effortless deployment on a single GPU"
+        },
+        {
+          "field": "backbone",
+          "quote": "we propose Mixture of Bidirectional and Autoregressive Attention Mask"
+        },
+        {
+          "field": "actionHead",
+          "quote": "we support two forms of user input, camera poses and prompts, as actions, enabling rich interactive control"
+        },
+        {
+          "field": "architecture",
+          "quote": "a causal self-attention mask where a bidirectional component is appended to the teacher forcing [ 50 ] mask"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Generation Duration Minutes Minutes Minutes Minutes Minutes Hours (Infinite)"
+        },
+        {
+          "field": "benchmark",
+          "quote": "distill a real-time model that sustains an unbounded, drift-free world at 720p and 60 fps"
+        },
+        {
+          "field": "hz",
+          "quote": "generate a single uninterrupted session of over one hour"
+        },
+        {
+          "field": "hz",
+          "quote": "720p video streams at 60 fps"
+        },
+        {
+          "field": "code",
+          "quote": "https://github.com/robbyant/lingbot-world-v2"
+        },
+        {
+          "field": "weights",
+          "quote": "权重 lingbot-world-v2-14b-causal-pretrain / 14b-causal-fast / 1.3b-causal-fast 已发布；LICENSE.txt 为 CC BY-NC-SA 4.0（来源：官方仓库 README，非论文正文）"
+        },
+        {
+          "field": "license",
+          "quote": "LICENSE.txt 为 CC BY-NC-SA 4.0（非商用）（来源：官方仓库 README，非论文正文）"
+        },
+        {
+          "field": "hz",
+          "quote": "「注」controlHz 记「未公开」——世界模型不闭环控制，只给分辨率与帧率"
+        }
+      ]
+    },
+    {
+      "id": "lingbot-video",
+      "name": "LingBot-Video",
+      "aliases": [
+        "LingBot-Video-MoE",
+        "LingBot-Video-A2V"
+      ],
+      "family": "WorldModel",
+      "org": "Robbyant",
+      "released": "2026-07",
+      "venue": "arXiv 2607.07675",
+      "framework": {
+        "backbone": "单流扩散 Transformer（DiT）：视觉与条件 token 走同一条序列，只按模态做轻量输入投影；FFN 换成 token-choice 稀疏 MoE（默认 E=128 专家，细粒度专家切分 + 共享专家隔离）",
+        "actionHead": "无动作输出。纯视频生成（T2I/T2V/TI2V）；另有 LingBot-Video-A2V 以动作为条件做 action-to-video 后训练，产出的是视频而非控制指令",
+        "architecture": "任务统一的单流 DiT + 稀疏 MoE 做「容量-计算解耦」，配级联 refiner、多维奖励 RL（GRPO）与 DMD 8 步蒸馏学生",
+        "params": "MoE 30B-A3B（默认发布，总参 30.08B / 激活 3B）；缩放族 13B-A1.4B / 30B-A3B / 60B-A6B / 120B-A11B；另有 Dense 1.3B"
+      },
+      "training": {
+        "data": "互联网视频 + 机器人向素材（操作、导航、第一视角）非对称处理；全部训练数据配 dense structured JSON 标注，覆盖图像/视频/VLA 视频等四类；README 称含 70,000+ 小时具身数据",
+        "compute": "未公开（正文只给 MoE 配方与序列长度实验，未报 GPU 型号与卡数）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "非策略模型，无控制频率。正文只给推理时延比：1M token 下 MoE 30B-A3B 相对 Dense 3B / 6B / 14B / 30B 分别为 0.97x / 1.50x / 2.59x / 3.18x；绝对值未报",
+        "benchmarks": [
+          {
+            "name": "RBench（650 条 text-image prompt，平均分）",
+            "metric": "平均得分",
+            "value": "0.620（开源第一，Cosmos3 Super 0.581）",
+            "note": null
+          },
+          {
+            "name": "Physics-IQ Verified（I2V 模式）",
+            "metric": "得分",
+            "value": "40.4（开源第一，Cosmos 3 为 39.5）",
+            "note": null
+          },
+          {
+            "name": "内部 benchmark（T2V / TI2V，通用质量与具身域）",
+            "metric": "相对排名",
+            "value": "TI2V 开源第一（两项均第一）；T2V 通用质量第二、具身域超 Cosmos",
+            "note": null
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "unknown",
+        "license": "Apache-2.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2607.07675",
+        "github": "https://github.com/Robbyant/lingbot-video",
+        "hf": [
+          "https://huggingface.co/collections/robbyant/lingbot-video"
+        ],
+        "site": "https://technology.robbyant.com/lingbot-video"
+      },
+      "popularity": {
+        "score": 47.8,
+        "stars": null,
+        "starsDelta": null,
+        "forks": null,
+        "downloads": null,
+        "likes": null,
+        "citations": 32,
+        "sampledAt": "2026-12-03",
+        "history": [
+          {
+            "d": "2026-12-03",
+            "stars": null,
+            "downloads": null,
+            "likes": null
+          }
+        ]
+      },
+      "summary": "首个开源 MoE 视频预训练基座，30B-A3B",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/abs/2607.07675",
+        "https://github.com/Robbyant/lingbot-video"
+      ],
+      "evidence": [
+        {
+          "field": "params",
+          "quote": "increasing the total parameter count from 13 B to 120 B , with active parameters scaled proportionally from 1.4 B to 11 B"
+        },
+        {
+          "field": "params",
+          "quote": "both MoE 13B-A1.4B and MoE 30B-A3B consistently outperform dense models with roughly twice their active parameter scale"
+        },
+        {
+          "field": "backbone",
+          "quote": "adopt a streamlined single-stream diffusion transformer backbone"
+        },
+        {
+          "field": "architecture",
+          "quote": "Sparse MoE Architecture. In each transformer block, we preserve the single-stream FFN residual branch structure"
+        },
+        {
+          "field": "trainingData",
+          "quote": "we annotate all training data with dense structured JSON captions"
+        },
+        {
+          "field": "benchmark",
+          "quote": "LingBot-Video open-source 0.620 0.578 0.643 0.444 0.634 0.505 0.636 0.639 0.758 0.689"
+        },
+        {
+          "field": "benchmark",
+          "quote": "LingBot-Video obtains a Physics-IQ Verified score of 40.4, ranking first among the evaluated open-source models and narrowly surpassing Cosmos 3(39.5)"
+        },
+        {
+          "field": "hzNote",
+          "quote": "the speed ratios against Dense 6B , Dense 14B , and Dense 30B reach 1.50x , 2.59x , and 3.18x , respectively"
+        },
+        {
+          "field": "weights",
+          "quote": "| 💪 LingBot-Video-MoE | MoE (30B-A3B) + Refiner | T2I, T2V, TI2V, Refinement | 🤗 Huggingface & ModelScope |（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "license",
+          "quote": "GitHub 仓库 Robbyant/lingbot-video 的 license 为 Apache-2.0；HF 模型页 robbyant/lingbot-video-moe-30b-a3b 可下载（来源：官方仓库，非论文正文）"
+        }
+      ]
+    },
+    {
+      "id": "lingbot-vision",
+      "name": "LingBot-Vision",
+      "aliases": [
+        "LingBot-Vision-Giant",
+        "LingBot-Vision-Large"
+      ],
+      "family": "Perception",
+      "org": "Robbyant",
+      "released": "2026-07",
+      "venue": "arXiv 2607.05247",
+      "framework": {
+        "backbone": "ViT-g/16（SwiGLU FFN、fp32 RoPE、4 个 register token），约 1.1B 参数；再蒸馏出 ViT-L / ViT-B / ViT-S 学生",
+        "actionHead": "无动作输出。自监督视觉表征骨干，下游接线性探针、深度头或作为 LingBot-Depth 2.0 的编码器初始化",
+        "architecture": "masked boundary modeling：先自监督学 sub-pixel 边界场，再用 a-contrario 验证出的 boundary token 当掩码目标做 dense token 学习",
+        "params": "1.1B（ViT-g/16 教师）；蒸馏学生 ViT-L / ViT-B / ViT-S，其中 0.3B 学生对齐 7B DINOv3 的 NYUv2 精度"
+      },
+      "training": {
+        "data": "从约 2B 张原始图检索筛选出约 161M 张语料（沿用 DINOv2/DINOv3 的 curation 管线）",
+        "compute": "未公开（正文只给三阶段迭代数与 global batch：低分辨率预训练 300k iter @3072、Gram anchoring 100k、多分辨率适配 100k，未报 GPU 型号与卡数）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "非策略模型；正文未报推理 FPS 或单帧延迟，只报下游任务的精度增益",
+        "benchmarks": [
+          {
+            "name": "NYUv2 单目深度（线性探针，RMSE 越低越好）",
+            "metric": "RMSE",
+            "value": "0.296",
+            "note": null
+          },
+          {
+            "name": "KITTI 单目深度（线性探针）",
+            "metric": "RMSE",
+            "value": "2.552",
+            "note": null
+          },
+          {
+            "name": "ADE20K 语义分割（线性探针）",
+            "metric": "mIoU",
+            "value": "53.5",
+            "note": null
+          },
+          {
+            "name": "ImageNet-1K 分类（k-NN top-1）",
+            "metric": "top-1",
+            "value": "82.4%",
+            "note": null
+          },
+          {
+            "name": "深度补全（以 LingBot-Vision 初始化的 LingBot-Depth 2.0）",
+            "metric": "领先的 benchmark 数",
+            "value": "14 个深度补全 benchmark 领先",
+            "note": null
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "unknown",
+        "license": "Apache-2.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2607.05247",
+        "github": "https://github.com/Robbyant/lingbot-vision",
+        "hf": [
+          "https://huggingface.co/collections/robbyant/lingbot-vision",
+          "robbyant/lingbot-vision-vit-giant"
+        ],
+        "site": "https://technology.robbyant.com/lingbot-vision"
+      },
+      "popularity": {
+        "score": 19.7,
+        "stars": null,
+        "starsDelta": null,
+        "forks": null,
+        "downloads": 1,
+        "likes": 14,
+        "citations": 20,
+        "sampledAt": "2026-12-03",
+        "history": [
+          {
+            "d": "2026-12-03",
+            "stars": null,
+            "downloads": 1,
+            "likes": 14
+          }
+        ]
+      },
+      "summary": "边界掩码自监督视觉骨干，1.1B ViT-g",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/abs/2607.05247",
+        "https://github.com/Robbyant/lingbot-vision"
+      ],
+      "evidence": [
+        {
+          "field": "params",
+          "quote": "LingBot-Vision uses a ViT-g/16 backbone of roughly 1.1B parameters with SwiGLU feed-forward layers, rotary position embeddings computed in fp32, and four register to"
+        },
+        {
+          "field": "params",
+          "quote": "the 0.3B student matches the NYU-Depth v2 accuracy of the 7B DINOv3 with roughly 23x fewer parameters"
+        },
+        {
+          "field": "trainingData",
+          "quote": "we assemble a corpus of roughly 161M images, selected from 2B raw ones"
+        },
+        {
+          "field": "benchmark",
+          "quote": "LingBot-Vision attains the best NYUv2 RMSE of the entire table(0.296), ahead of the 7B-parameter DINOv3(0.309)and the 2B-parameter V-JEPA 2.1(0.307)"
+        },
+        {
+          "field": "benchmark",
+          "quote": "On KITTI, LingBot-Vision obtains the best RMSE among models below 2B parameters(2.552), surpassed only by the 7B DINOv3(2.346)and the 2B V-JEPA 2.1(2.461)"
+        },
+        {
+          "field": "benchmark",
+          "quote": "it trails by 1.3 mIoU on ADE20K(53.5 vs. 54.8)while matching it on Cityscapes and leading on VOC12"
+        },
+        {
+          "field": "benchmark",
+          "quote": "obtaining leading performance on 14 depth completion benchmarks"
+        },
+        {
+          "field": "weights",
+          "quote": "README：All released weights are backbone-only .pt checkpoints，ViT-g/16 教师约 1.1B，并蒸馏出 ViT-L/B/S（来源：官方仓库，非论文正文）"
+        }
+      ]
+    },
+    {
       "id": "cosmos-3",
       "name": "Cosmos 3",
       "aliases": [],
@@ -9983,6 +10970,153 @@
       ]
     },
     {
+      "id": "lingbot-map",
+      "name": "LingBot-Map",
+      "aliases": [
+        "LingBot-Map V1",
+        "GCT"
+      ],
+      "family": "Perception",
+      "org": "Robbyant",
+      "released": "2026-04",
+      "venue": "arXiv 2604.14141",
+      "framework": {
+        "backbone": "ViT 骨干从 DINOv2-Large（patch 14）初始化，后接 24 个 frame attention / cross-frame attention 交替 block（VGGT 式）；流式阶段把全局注意力换成 Geometric Context Attention（GCA）",
+        "actionHead": "无动作输出。几何重建模型：输出相机位姿、深度与稠密点云",
+        "architecture": "GCA 维护三类上下文——anchor context（坐标/尺度锚定）、pose-reference window（局部稠密几何）、trajectory memory（把历史压成 per-frame token 抑制长程漂移）；配 paged KV cache 与 context parallelism",
+        "params": "未公开（正文只写 DINOv2-Large 骨干 + 24 个交替 block，未给总参数量）"
+      },
+      "training": {
+        "data": "两阶段渐进课程：Stage 1 多样短序列 / 无序多视角，Stage 2 长轨迹视频；覆盖室内、室外、物体中心等数据集（Table 1）",
+        "compute": "基座阶段约两周 64 张 GPU，约 21,500 GPU 小时；FSDP + 梯度检查点 + bf16 混合精度"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "非控制策略。流式推理约 20 FPS @ 518x378（H800），RTX 4090 上 12 FPS，序列可超 10,000 帧；FlashInfer 实现 ~20 FPS，同结构 PyTorch 基线 ~10.5 FPS",
+        "benchmarks": [
+          {
+            "name": "Oxford Spires（稀疏设置 320 帧，位姿精度）",
+            "metric": "AUC@15",
+            "value": "63.22",
+            "note": null
+          },
+          {
+            "name": "Oxford Spires（轨迹误差，Sim(3) 对齐）",
+            "metric": "ATE",
+            "value": "5.37 m",
+            "note": null
+          },
+          {
+            "name": "ETH3D（点云重建）",
+            "metric": "F1",
+            "value": "86.80",
+            "note": null
+          },
+          {
+            "name": "7-Scenes（点云重建）",
+            "metric": "F1",
+            "value": "82.38",
+            "note": null
+          },
+          {
+            "name": "NRGBD（点云重建）",
+            "metric": "F1",
+            "value": "65.10",
+            "note": null
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "unknown",
+        "license": "Apache-2.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2604.14141",
+        "github": "https://github.com/Robbyant/lingbot-map",
+        "hf": [
+          "https://huggingface.co/robbyant/lingbot-map"
+        ],
+        "site": "https://technology.robbyant.com/lingbot-map"
+      },
+      "popularity": {
+        "score": 67.8,
+        "stars": null,
+        "starsDelta": null,
+        "forks": null,
+        "downloads": 29541,
+        "likes": 374,
+        "citations": 82,
+        "sampledAt": "2026-12-03",
+        "history": [
+          {
+            "d": "2026-12-03",
+            "stars": null,
+            "downloads": 29541,
+            "likes": 374
+          }
+        ]
+      },
+      "summary": "流式 3D 重建几何上下文 Transformer，20 FPS",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/abs/2604.14141",
+        "https://github.com/Robbyant/lingbot-map"
+      ],
+      "evidence": [
+        {
+          "field": "backbone",
+          "quote": "We initialize the ViT backbone from DINOv2-Large[48]with a patch size of 14 pixels, followed by 24 alternating blocks of frame attention and cross-frame attention"
+        },
+        {
+          "field": "architecture",
+          "quote": "an anchor context for coordinate and scale grounding, a local pose-reference window that retains dense visual features from recent frames"
+        },
+        {
+          "field": "architecture",
+          "quote": "a trajectory memory that compresses the full observation history into compact per-frame tokens for global consistency"
+        },
+        {
+          "field": "compute",
+          "quote": "This stage takes approximately two weeks on 64 GPUs, or about 21,500 GPU"
+        },
+        {
+          "field": "hzNote",
+          "quote": "enabling stable efficient inference at around 20 FPS on 518x 378 resolution inputs over long sequences exceeding 10,000 frames"
+        },
+        {
+          "field": "hzNote",
+          "quote": "yields an ATE of 5.3 while running at 20 FPS on an H800 and 12 FPS on an RTX 4090"
+        },
+        {
+          "field": "benchmark",
+          "quote": "LingBot-Map achieves an AUC@15 of 63.22, substantially exceeding the best offline method DA3[38](49.84)and more than doubling VGGT"
+        },
+        {
+          "field": "benchmark",
+          "quote": "LingBot-Map reduces ATE from 12.87(DA3)and 24.78(VGGT)to 5.37"
+        },
+        {
+          "field": "benchmark",
+          "quote": "On ETH3D, LingBot-Map reaches an F1 of 86.80, outperforming the runner-up Wint3R(77.28)by 9.52 points"
+        },
+        {
+          "field": "benchmark",
+          "quote": "On 7-Scenes, LingBot-Map achieves the best F1 of 82.38, exceeding Wint3R(78.81)by 3.57 points"
+        },
+        {
+          "field": "benchmark",
+          "quote": "On NRGBD, LingBot-Map achieves an F1 of 65.10, improving over Wint3R(56.96)by 8.14 points"
+        },
+        {
+          "field": "weights",
+          "quote": "README：Model Download 提供 robbyant/lingbot-map 权重（HF + ModelScope），License Apache-2.0（来源：官方仓库，非论文正文）"
+        }
+      ]
+    },
+    {
       "id": "psi-0",
       "name": "Ψ0",
       "aliases": [],
@@ -11599,6 +12733,546 @@
         {
           "field": "links.github",
           "quote": "「注」https://github.com/InternRobotics/InternVLA-A1（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+        }
+      ]
+    },
+    {
+      "id": "lingbot-vla",
+      "name": "LingBot-VLA",
+      "aliases": [
+        "LingBot-VLA 1.0",
+        "LingBot-VLA-4B"
+      ],
+      "family": "VLA",
+      "org": "Robbyant",
+      "released": "2026-01",
+      "venue": "arXiv 2601.18692",
+      "framework": {
+        "backbone": "Qwen2.5-VL 预训练 VLM（论文正文点名）；发布权重为 lingbot-vla-4b",
+        "actionHead": "“action expert” 动作专家 + Flow Matching 条件流匹配生成连续动作 chunk（预训练 chunk 长度 50）",
+        "architecture": "Mixture-of-Transformers：VLM 通路与动作通路各走独立 transformer block、共享 self-attention；三视角图像 + 指令 + 本体状态拼接为观测，块级因果注意力；可选深度通路把 LingBot-Depth 深度 token 用可学习 query 对齐",
+        "params": "4B（官方发布权重 lingbot-vla-4b；论文正文未给总参数量）"
+      },
+      "training": {
+        "data": "约 20,000 小时真机多本体数据，覆盖 9 种常见双臂机器人构型；GM-100 用 100 任务 × 4 平台评测",
+        "compute": "训练吞吐 261 samples/s（8 卡）；FSDP2 + 动作专家独立 shard group + bf16 存储/fp32 reduce；未报总卡时"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "全文 0 次出现 Hz，也未报每 chunk 延迟；只给训练吞吐 261 samples/s（8 卡），没有闭环控制频率口径",
+        "benchmarks": [
+          {
+            "name": "GM-100 真机（4 平台 × 100 任务，130 条/任务后训练；w/ depth）",
+            "metric": "成功率 SR / 进度分 PS",
+            "value": "平均 SR 16.87% / PS 35.16%（w/o depth 16.20% / 34.32%）",
+            "note": null
+          },
+          {
+            "name": "RoboTwin 2.0（50 任务，clean 场景，多任务训练）",
+            "metric": "平均成功率",
+            "value": "88.56%（w/o depth 86.50%，π0.5 82.74%）",
+            "note": null
+          },
+          {
+            "name": "RoboTwin 2.0（50 任务，randomized 场景）",
+            "metric": "平均成功率",
+            "value": "86.68%（w/o depth 85.34%，π0.5 76.76%）",
+            "note": null
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "partial",
+        "license": "Apache-2.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2601.18692",
+        "github": "https://github.com/Robbyant/lingbot-vla",
+        "hf": [
+          "robbyant/lingbot-vla-4b"
+        ],
+        "site": "https://technology.robbyant.com/lingbot-vla"
+      },
+      "popularity": {
+        "score": 49,
+        "stars": null,
+        "starsDelta": null,
+        "forks": null,
+        "downloads": 294,
+        "likes": 33,
+        "citations": 215,
+        "sampledAt": "2026-12-03",
+        "history": [
+          {
+            "d": "2026-12-03",
+            "stars": null,
+            "downloads": 294,
+            "likes": 33
+          }
+        ]
+      },
+      "summary": "4B VLA，2 万小时真机预训练，GM-100 SR 16.87%",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/abs/2601.18692",
+        "https://github.com/Robbyant/lingbot-vla"
+      ],
+      "evidence": [
+        {
+          "field": "backbone",
+          "quote": "LingBot-VLA integrates the pre-trained VLM ( i.e. , Qwen2.5-VL [ 2 ] ) with an initialized action generation module called ‘action expert’"
+        },
+        {
+          "field": "actionHead",
+          "quote": "We employ Flow Matching [ 16 ] for continuous action modeling"
+        },
+        {
+          "field": "architecture",
+          "quote": "organized via a Mixture-of-Transformers (MoT) architecture like BAGEL [ 10 ] , where vision-language and action modalities are processed through distinct transformer pathways"
+        },
+        {
+          "field": "params",
+          "quote": "官方发布权重为 lingbot-vla-4b（4B），论文正文只点名 Qwen2.5-VL 主干、未给总参数量（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "benchmark",
+          "quote": "16.20% 34.32% 16.87 % 35.16 %"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Average SR 82.74% 86.50% 88.56%"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Average SR 76.76% 85.34% 86.68%"
+        },
+        {
+          "field": "trainingData",
+          "quote": "pre-trained on an extensive corpus approximate 20,000 hours of multi-embodiment data"
+        },
+        {
+          "field": "compute",
+          "quote": "achieves a throughput of 261 samples per second on an 8-GPU cluster"
+        },
+        {
+          "field": "weights",
+          "quote": "we provide open access to the code, base model, and benchmark data"
+        },
+        {
+          "field": "code",
+          "quote": "https://github.com/robbyant/lingbot-vla"
+        },
+        {
+          "field": "license",
+          "quote": "LICENSE 徽章为 Apache-2.0；GM-100 benchmark 数据另放 huggingface.co/datasets/robbyant/gm100（来源：官方仓库 README，非论文正文）"
+        },
+        {
+          "field": "data",
+          "quote": "只放了 GM-100 benchmark 数据（huggingface.co/datasets/robbyant/gm100），2 万小时预训练语料未发布，故记 partial（来源：官方仓库 README，非论文正文）"
+        },
+        {
+          "field": "hz",
+          "quote": "「注」controlHz 记「未公开」——正文没有闭环控制频率、也没有每 chunk 延迟，只有训练吞吐"
+        }
+      ]
+    },
+    {
+      "id": "lingbot-va",
+      "name": "LingBot-VA",
+      "aliases": [
+        "LingBot-VA Base"
+      ],
+      "family": "WAM",
+      "org": "Robbyant",
+      "released": "2026-01",
+      "venue": "arXiv 2601.21998",
+      "framework": {
+        "backbone": "视频流初始化自 Wan2.2-5B（d_v=3072、30 层）；动作流同深度、宽度 d_a=768",
+        "actionHead": "动作流单层 MLP 编解码（hidden 256）+ 线性投影头；条件流匹配，推理 Euler 3 步出视频、10 步出动作，chunk K 训练时取自 [1,4]",
+        "architecture": "双流 DiT + Mixture-of-Transformers 跨模态注意力：视频帧按 τ=4 时间下采样，每个视频 token 后交错 4 个动作 token 组成统一序列自回归生成；因果 VAE（4×16×16）+ patchify 得每帧 192 个空间 token；KV cache + 异步预测/执行",
+        "params": "5.3B（视频流 Wan2.2-5B + 动作流约 350M）"
+      },
+      "training": {
+        "data": "先在整理的 in-the-wild 视频 + 机器人动作数据上预训练 1.4T tokens；下游用 RoboTwin 2.0（2,500 clean + 25,000 randomized 演示）与 LIBERO 四套件微调",
+        "compute": "bfloat16 混合精度、AdamW、峰值学习率 1e-4、梯度裁剪 2.0；RoboTwin 训 50K 步、LIBERO 微调 4K 步；未报 GPU 型号与卡时"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "训练口径：原 50 Hz 视频降采样到 12.5 Hz，动作保持 50 Hz（每个视频帧配 4 个动作）；推理用 KV cache + 异步执行把预测延迟藏在当前 chunk 执行之后，正文未给闭环控制频率",
+        "benchmarks": [
+          {
+            "name": "RoboTwin 2.0（50 任务，Easy 固定初始位姿）",
+            "metric": "平均成功率",
+            "value": "92.93%",
+            "note": null
+          },
+          {
+            "name": "RoboTwin 2.0（50 任务，Hard 随机位姿与场景）",
+            "metric": "平均成功率",
+            "value": "91.55%",
+            "note": null
+          },
+          {
+            "name": "LIBERO（Spatial/Object/Goal/Long 四套件，3 seeds × 500 trials）",
+            "metric": "平均成功率",
+            "value": "98.5%（Long 98.5%，Object 99.6%）",
+            "note": null
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "partial",
+        "license": "Apache-2.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2601.21998",
+        "github": "https://github.com/Robbyant/lingbot-va",
+        "hf": [
+          "robbyant/lingbot-va-base"
+        ],
+        "site": "https://technology.robbyant.com/lingbot-va"
+      },
+      "popularity": {
+        "score": 69.7,
+        "stars": null,
+        "starsDelta": null,
+        "forks": null,
+        "downloads": 0,
+        "likes": 35,
+        "citations": 626,
+        "sampledAt": "2026-12-03",
+        "history": [
+          {
+            "d": "2026-12-03",
+            "stars": null,
+            "downloads": 0,
+            "likes": 35
+          }
+        ]
+      },
+      "summary": "5.3B 因果世界模型，RoboTwin 92.9%，LIBERO 98.5%",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/abs/2601.21998",
+        "https://github.com/Robbyant/lingbot-va"
+      ],
+      "evidence": [
+        {
+          "field": "backbone",
+          "quote": "a video stream initialized from Wan2.2-5B (a large-scale pretrained video generation model with dimension d_v"
+        },
+        {
+          "field": "params",
+          "quote": "resulting in approximately 350M additional parameters and a total model size of 5.3B parameters"
+        },
+        {
+          "field": "actionHead",
+          "quote": "The action encoder phi and decoder are implemented as single-layer MLPs with hidden dimension 256"
+        },
+        {
+          "field": "architecture",
+          "quote": "we employ a Mixture-of-Transformers (MOT) architecture [ 5 , 43 , 19 ] , where video and action tokens are processed by separate transformer blocks at each layer"
+        },
+        {
+          "field": "benchmark",
+          "quote": "achieves an average success rate of 92.9% (Easy) and 91.6% (Hard)"
+        },
+        {
+          "field": "benchmark",
+          "quote": "we obtain an average success rate of 98.5%"
+        },
+        {
+          "field": "hz",
+          "quote": "We downsample the original 50 Hz video to 12.5 Hz while maintaining the action frequency at 50Hz"
+        },
+        {
+          "field": "trainingData",
+          "quote": "We pretrain LingBot-VA on the curated dataset for 1.4T tokens"
+        },
+        {
+          "field": "weights",
+          "quote": "https://github.com/robbyant/lingbot-va"
+        },
+        {
+          "field": "code",
+          "quote": "https://github.com/robbyant/lingbot-va"
+        },
+        {
+          "field": "license",
+          "quote": "LICENSE.txt 为 Apache-2.0；权重 lingbot-va-base 与 post-train 权重、RoboTwin/LIBERO 后训练数据集均已发布（来源：官方仓库 README，非论文正文）"
+        },
+        {
+          "field": "data",
+          "quote": "只发布后训练数据集 robbyant/robotwin-clean-and-aug-lerobot 与 robbyant/libero-long-lerobot，1.4T token 预训练语料未放，故记 partial（来源：官方仓库 README，非论文正文）"
+        },
+        {
+          "field": "hz",
+          "quote": "「注」controlHz 记「未公开」——正文只给训练时的动作频率，没有闭环控制频率"
+        }
+      ]
+    },
+    {
+      "id": "lingbot-world",
+      "name": "LingBot-World",
+      "aliases": [
+        "LingBot-World-Base",
+        "LingBot-World-Fast"
+      ],
+      "family": "WorldModel",
+      "org": "Robbyant",
+      "released": "2026-01",
+      "venue": "arXiv 2601.20540",
+      "framework": {
+        "backbone": "14B Wan2.2 图生视频扩散模型做初始化，沿用其两专家 MoE 设计（高噪声专家管全局结构、低噪声专家管细节）",
+        "actionHead": "不输出机器人动作：相机旋转用 Plücker embedding、键盘离散输入用 multi-hot，拼接后经 AdaLN 注入 DiT block 做动作条件生成",
+        "architecture": "三阶段：① 视频先验预训练 → ② 中间训练注入世界知识/长时动力学（MoE + 5 s→60 s 渐进课程 + 动作可控性）→ ③ 后训练把全时序注意力换成 block 因果注意力并做 DMD 少步蒸馏，得实时版 LingBot-World-Fast",
+        "params": "28B（两个约 14B 专家，每个去噪步只激活 1 个，推理算力与显存等同稠密 14B）"
+      },
+      "training": {
+        "data": "大规模开放域视频 + 机器人交互视频，经 VLM 语义分析筛质量；渐进课程把序列时长从 5 s 拉到 60 s；动作条件阶段注入相机位姿与键盘动作",
+        "compute": "沿用 Wan2.2 MoE 并行基础设施；未报 GPU 型号与总卡时"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "不是策略、不闭环控制：实时版 LingBot-World-Fast 在单 GPU 节点上 480p 生成 16 fps，端到端延迟 <1 s",
+        "benchmarks": [
+          {
+            "name": "VBench（100 段 >30 s 生成视频，对比 Yume-1.5 / HY-World 1.5）",
+            "metric": "Imaging / Aesthetic / Dynamic Degree",
+            "value": "0.6683 / 0.5660 / 0.8857",
+            "note": null
+          },
+          {
+            "name": "VBench 动态程度（Dynamic Degree）",
+            "metric": "分数",
+            "value": "0.8857（Yume-1.5 0.7612，HY-World 1.5 0.7217）",
+            "note": null
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "unknown",
+        "license": "Apache-2.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2601.20540",
+        "github": "https://github.com/Robbyant/lingbot-world",
+        "hf": [
+          "robbyant/lingbot-world-base-cam"
+        ],
+        "site": "https://technology.robbyant.com/lingbot-world"
+      },
+      "popularity": {
+        "score": 73.8,
+        "stars": null,
+        "starsDelta": null,
+        "forks": null,
+        "downloads": 0,
+        "likes": 349,
+        "citations": 280,
+        "sampledAt": "2026-12-03",
+        "history": [
+          {
+            "d": "2026-12-03",
+            "stars": null,
+            "downloads": 0,
+            "likes": 349
+          }
+        ]
+      },
+      "summary": "28B MoE 世界模型，480p 16 fps，动态度 0.8857",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/abs/2601.20540",
+        "https://github.com/Robbyant/lingbot-world"
+      ],
+      "evidence": [
+        {
+          "field": "params",
+          "quote": "Each expert contains approximately 14B parameters, resulting in a total model size of 28B parameters, while only one expert is activated at each denoising timestep"
+        },
+        {
+          "field": "backbone",
+          "quote": "we adopt the 14B-parameter Wan2.2 image-to-video diffusion model [ 77 ] as our pre-trained model"
+        },
+        {
+          "field": "actionHead",
+          "quote": "we represent camera rotation using Plücker embeddings, which provide a geometric representation suitable for continuous 3D transformations"
+        },
+        {
+          "field": "architecture",
+          "quote": "We replace full temporal attention with block causal attention, combining local bidirectional dependencies within chunks and global causality across chunks"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Ours 0.6683 0.5660 0.8857 0.9895 0.9648 0.2178"
+        },
+        {
+          "field": "benchmark",
+          "quote": "achieving a score of 0.8857 compared to 0.7612 for Yume-1.5 and 0.7217 for HY-World 1.5"
+        },
+        {
+          "field": "hz",
+          "quote": "achieving a latency of under 1 second when producing 16 frames per second"
+        },
+        {
+          "field": "hz",
+          "quote": "16 fps throughput when processing 480p videos on a system with one GPU node"
+        },
+        {
+          "field": "code",
+          "quote": "https://github.com/robbyant/lingbot-world"
+        },
+        {
+          "field": "weights",
+          "quote": "权重 lingbot-world-base-cam 与 lingbot-world-fast 已发布在 HF/ModelScope；LICENSE.txt 为 Apache-2.0（来源：官方仓库 README，非论文正文）"
+        },
+        {
+          "field": "hz",
+          "quote": "「注」controlHz 记「未公开」——世界模型不闭环控制，只报生成帧率与交互延迟"
+        }
+      ]
+    },
+    {
+      "id": "lingbot-depth",
+      "name": "LingBot-Depth",
+      "aliases": [
+        "LingBot-Depth-v0.5",
+        "MDM"
+      ],
+      "family": "Perception",
+      "org": "Robbyant",
+      "released": "2026-01",
+      "venue": "arXiv 2601.17895",
+      "framework": {
+        "backbone": "ViT-Large（ViT-L/14，24 层 self-attention）编码 RGB-D token，另留 [cls] token；深度由浅层 Transformer 解码器从 patch token 重建",
+        "actionHead": "无动作输出。输出精修后的 metric 深度图，供抓取/跟踪等下游使用",
+        "architecture": "Masked Depth Modeling（MDM）：把传感器缺失与噪声深度当天然掩码，RGB 与未掩码深度分别 patch embed 后联合编码，再预测被掩掉的深度",
+        "params": "未公开（正文只写 ViT-Large / ViT-L14 + 24 层编码器，未给总参数量）"
+      },
+      "training": {
+        "data": "3M 自采 RGB-D（2M 真实 + 1M 合成）+ 开源深度数据集，共约 10M 训练样本；数据管线另从 442 个室内场景渲染了 10M 合成样本；数据已随仓库发布",
+        "compute": "未公开（正文只给差分学习率策略，未报 GPU 型号与卡数）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "非控制策略；正文未报 FPS 或单帧延迟，只做逐帧推理，并称在不做时序建模的情况下改善了视频深度的时空一致性",
+        "benchmarks": [
+          {
+            "name": "iBims 深度补全（Protocol 1 块状掩码，极端档）",
+            "metric": "RMSE",
+            "value": "0.345 m（REL 0.083）",
+            "note": null
+          },
+          {
+            "name": "NYUv2 深度补全（Protocol 1，极端档）",
+            "metric": "RMSE",
+            "value": "0.181 m（REL 0.033）",
+            "note": null
+          },
+          {
+            "name": "ETH-SfM 稀疏 SfM 输入（室内 / 室外）",
+            "metric": "RMSE",
+            "value": "0.192 m / 0.664 m",
+            "note": null
+          },
+          {
+            "name": "真机抓取（透明收纳箱，20 试次）",
+            "metric": "成功率",
+            "value": "50%（原始传感器深度不可抓，N/A）",
+            "note": null
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "open",
+        "license": "Apache-2.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2601.17895",
+        "github": "https://github.com/Robbyant/lingbot-depth",
+        "hf": [
+          "https://huggingface.co/collections/robbyant/lingbot-depth",
+          "https://huggingface.co/datasets/robbyant/mdm_depth"
+        ],
+        "site": "https://technology.robbyant.com/lingbot-depth"
+      },
+      "popularity": {
+        "score": 56,
+        "stars": null,
+        "starsDelta": null,
+        "forks": null,
+        "downloads": null,
+        "likes": null,
+        "citations": 59,
+        "sampledAt": "2026-12-03",
+        "history": [
+          {
+            "d": "2026-12-03",
+            "stars": null,
+            "downloads": null,
+            "likes": null
+          }
+        ]
+      },
+      "summary": "掩码深度建模，把传感器缺失当掩码",
+      "confidence": "high",
+      "sources": [
+        "https://arxiv.org/abs/2601.17895",
+        "https://github.com/Robbyant/lingbot-depth"
+      ],
+      "evidence": [
+        {
+          "field": "backbone",
+          "quote": "which are fed into a ViT-Large encoder with 24 self-attention blocks"
+        },
+        {
+          "field": "architecture",
+          "quote": "we present LingBot-Depth , a depth completion model which leverages visual context to refine depth maps through masked depth modeling"
+        },
+        {
+          "field": "trainingData",
+          "quote": "Using 3 million self-curated RGB-D samples together with open-source depth datasets"
+        },
+        {
+          "field": "trainingData",
+          "quote": "total of 10M training samples for masked depth modeling"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Ours 0.175 0.020 0.223 0.038 0.289 0.060 0.345 0.083 0.089 0.014 0.124 0.021 0.146 0.027 0.181 0.033"
+        },
+        {
+          "field": "benchmark",
+          "quote": "reducing RMSE by 47%(indoor)and 38%(outdoor)compared to the best baseline"
+        },
+        {
+          "field": "benchmark",
+          "quote": "our model achieves a 50% success rate by producing geometrically plausible depth estimates, despite occasional inaccuracies on highly transparent surfaces"
+        },
+        {
+          "field": "data",
+          "quote": "We release the code, checkpoint, and 3M RGB-depth pairs(including 2M real data and 1M simulated data"
+        },
+        {
+          "field": "weights",
+          "quote": "README Model Zoo 列出 LingBot-Depth-v0.5 / v0.1 / LingBot-Depth-DC 三个 HF 权重，Apache-2.0（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "data",
+          "quote": "README：The curated 3M RGB-D dataset is now available at Hugging Face（robbyant/mdm_depth）（来源：官方仓库，非论文正文）"
         }
       ]
     },
@@ -16049,7 +17723,7 @@
       "id": "navid",
       "name": "NaVid",
       "aliases": [],
-      "family": "EmbodiedAgent",
+      "family": "VLN",
       "org": "Peking University",
       "released": "2024-02",
       "venue": "arXiv",
@@ -16160,6 +17834,10 @@
         {
           "field": "links.github",
           "quote": "「注」https://github.com/jzhzhang/NaVid-VLN-CE（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+        },
+        {
+          "field": "family",
+          "quote": "「注」按任务性质归类：NaVid（VLN-CE 视频导航），属视觉语言导航（VLN），不是通用智能体规划"
         }
       ]
     },
@@ -17283,6 +18961,9 @@
         "la-jepa",
         "roma",
         "codex",
+        "lingbot-touch",
+        "lingbot-map-2",
+        "lingbot-navi",
         "being-m07",
         "e0.5",
         "greenwam",
@@ -17302,6 +18983,10 @@
         "worldbagel",
         "turbovla",
         "world-models-to-world-action-models-tutorial",
+        "lingbot-vla-2",
+        "lingbot-world-2",
+        "lingbot-video",
+        "lingbot-vision",
         "cosmos-3",
         "guava",
         "kairos",
@@ -17316,6 +19001,7 @@
         "joyai-ra-0.1",
         "xembodied",
         "motubrain",
+        "lingbot-map",
         "psi-0",
         "abot-physworld",
         "unidex-vla",
@@ -17328,6 +19014,10 @@
         "being-h05",
         "pointworld",
         "internvla-a1",
+        "lingbot-vla",
+        "lingbot-va",
+        "lingbot-world",
+        "lingbot-depth",
         "gemini-robotics-1-5",
         "x-vla",
         "wall-oss",
@@ -17371,7 +19061,7 @@
         "saycan"
       ],
       "removed": [],
-      "note": "近三个月窗口内逐条开正文核对：128 条，带正文引用 128 条",
+      "note": "近三个月窗口内逐条开正文核对：140 条，带正文引用 140 条",
       "scanned": 619
     }
   ],
@@ -17411,7 +19101,7 @@
         "name": "论文正文（arXiv HTML 全文）",
         "detail": "每个数字都在正文定位并抄录原句，存进条目的 evidence 字段",
         "scannedAt": "2026-12-03",
-        "hits": 128
+        "hits": 140
       }
     ],
     "limits": "收录窗口 2022-01-01 ~ 2026-12-03。发现只覆盖 arXiv 与 GitHub 的公开检索，只在博客或 X 上发布的闭源模型会漏；关键词命中的候选里混有数据集、综述、benchmark 与个人复现，由人或 AI 判断后才会入库。论文普遍不公开训练算力，该字段大量为“未公开”。"

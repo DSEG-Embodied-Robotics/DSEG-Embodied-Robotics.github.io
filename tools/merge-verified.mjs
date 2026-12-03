@@ -122,7 +122,7 @@ const entries = incoming.map((e) => {
     id: str(e.id, 'unknown'),
     name: str(e.name, '未命名'),
     aliases: Array.isArray(e.aliases) ? e.aliases : [],
-    family: norm(e.family, ['VLA', 'WAM', 'WorldModel', 'EmbodiedAgent'], 'VLA'),
+    family: norm(e.family, ['VLA', 'WAM', 'WorldModel', 'EmbodiedAgent', 'VLN', 'Perception'], 'VLA'),
     org: str(e.org, '未公开'),
     released: str(e.released, '未公开'),
     venue: str(e.venue, `arXiv ${e.arxivId ?? ''}`.trim()),

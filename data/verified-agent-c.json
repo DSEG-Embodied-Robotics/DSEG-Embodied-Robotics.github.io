@@ -268,7 +268,7 @@
   {
     "id": "frontier-as-token",
     "name": "Frontier-as-Token (FaT)",
-    "family": "EmbodiedAgent",
+    "family": "VLN",
     "org": "University of North Carolina at Chapel Hill",
     "released": "2026-11",
     "framework": {
@@ -348,13 +348,17 @@
       {
         "field": "openness",
         "quote": "Code and models will be released."
+      },
+      {
+        "field": "family",
+        "quote": "「注」按任务性质归类：Frontier-as-Token（ObjectNav），属视觉语言导航（VLN），不是通用智能体规划"
       }
     ]
   },
   {
     "id": "bioavnav",
     "name": "BioAVNav",
-    "family": "EmbodiedAgent",
+    "family": "VLN",
     "org": "未公开",
     "released": "2026-12",
     "framework": {
@@ -430,6 +434,10 @@
       {
         "field": "license",
         "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "family",
+        "quote": "「注」按任务性质归类：BioAVNav（音视导航），属视觉语言导航（VLN），不是通用智能体规划"
       }
     ]
   },

@@ -574,7 +574,7 @@
   {
     "id": "navid",
     "name": "NaVid",
-    "family": "EmbodiedAgent",
+    "family": "VLN",
     "org": "Peking University",
     "released": "2024-02",
     "framework": {
@@ -653,6 +653,10 @@
       {
         "field": "links.github",
         "quote": "「注」https://github.com/jzhzhang/NaVid-VLN-CE（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」按任务性质归类：NaVid（VLN-CE 视频导航），属视觉语言导航（VLN），不是通用智能体规划"
       }
     ]
   },

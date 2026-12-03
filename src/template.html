@@ -12,6 +12,7 @@
     --ink:#f4f7fa; --ink-2:#a8b3c1; --ink-3:#7b8694;
     --acc:#c8f14e; --acc-2:#a6dd2f; --acc-ink:#0a0d04; --acc-soft:rgba(200,241,78,.10); --acc-line:rgba(200,241,78,.42);
     --fam-vla:#7aa7ff; --fam-wam:#b795ff; --fam-wm:#5ed3c7; --fam-agent:#f7b955;
+    --fam-vln:#f472b6; --fam-perc:#94a3b8;
     --ok:#5fd68d; --warn:#f0c25a; --bad:#ff8b80;
     --r:14px; --r-s:9px;
     --e-enter:cubic-bezier(.22,1,.36,1); --e-ui:cubic-bezier(.2,.8,.2,1);
@@ -190,6 +191,8 @@
   .fam-wam{color:var(--fam-wam);background:rgba(183,149,255,.10);border-color:rgba(183,149,255,.22)}
   .fam-wm{color:var(--fam-wm);background:rgba(94,211,199,.10);border-color:rgba(94,211,199,.22)}
   .fam-agent{color:var(--fam-agent);background:rgba(247,185,85,.10);border-color:rgba(247,185,85,.22)}
+  .fam-vln{color:var(--fam-vln);background:rgba(244,114,182,.10);border-color:rgba(244,114,182,.22)}
+  .fam-perc{color:var(--fam-perc);background:rgba(148,163,184,.10);border-color:rgba(148,163,184,.22)}
   .tag-classic{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-family:var(--mono);font-size:9.5px;line-height:15px;letter-spacing:.05em;color:var(--warn);background:rgba(240,194,90,.10);border:1px solid rgba(240,194,90,.25);vertical-align:1px}
   .dim{color:var(--ink-2)}
   .faint{color:var(--ink-3)}
@@ -446,10 +449,10 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
 (function () {
   var S = { tab: 'overview', query: '', family: 'all', openOnly: false, classicOnly: false, sort: { key: 'released', dir: 'desc' }, selected: [], detail: null, compare: false };
   var MAXC = 4;
-  var FAM = { VLA: 'VLA', WAM: 'WAM', WorldModel: 'WM', EmbodiedAgent: 'AGENT' };
-  var FAM_CLS = { VLA: 'fam-vla', WAM: 'fam-wam', WorldModel: 'fam-wm', EmbodiedAgent: 'fam-agent' };
-  var FAM_VAR = { VLA: 'var(--fam-vla)', WAM: 'var(--fam-wam)', WorldModel: 'var(--fam-wm)', EmbodiedAgent: 'var(--fam-agent)' };
-  var FAM_LABEL = { VLA: 'VLA', WAM: 'WAM', WorldModel: 'World Model', EmbodiedAgent: 'Agent' };
+  var FAM = { VLA: 'VLA', WAM: 'WAM', WorldModel: 'WM', EmbodiedAgent: 'AGENT', VLN: 'VLN', Perception: 'PERC' };
+  var FAM_CLS = { VLA: 'fam-vla', WAM: 'fam-wam', WorldModel: 'fam-wm', EmbodiedAgent: 'fam-agent', VLN: 'fam-vln', Perception: 'fam-perc' };
+  var FAM_VAR = { VLA: 'var(--fam-vla)', WAM: 'var(--fam-wam)', WorldModel: 'var(--fam-wm)', EmbodiedAgent: 'var(--fam-agent)', VLN: 'var(--fam-vln)', Perception: 'var(--fam-perc)' };
+  var FAM_LABEL = { VLA: 'VLA', WAM: 'WAM', WorldModel: 'World Model', EmbodiedAgent: 'Agent', VLN: 'VLN', Perception: '感知' };
 
   // 迷你折线（真实月度发布数，不做装饰性假数据）
   function monthlySeries(n) {
@@ -624,7 +627,7 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
     x: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
     search: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>'
   };
-  var FAMFULL = { VLA: 'VLA 策略', WAM: 'WAM 动作世界模型', WorldModel: '上游世界模型', EmbodiedAgent: '具身智能体（规划 / 记忆 / 工具调用）' };
+  var FAMFULL = { VLA: 'VLA 策略', WAM: 'WAM 动作世界模型', WorldModel: '上游世界模型', EmbodiedAgent: '具身智能体（规划 / 记忆 / 工具调用）', VLN: '视觉语言导航（VLN / ObjectNav / 音频导航）', Perception: '空间感知（深度 / 重建 / 视觉表征）' };
   var OPEN = { open: '开源', partial: '部分', closed: '闭源', unknown: '未见公开' };
   var CONF = { high: '高', medium: '中', unverified: '待核实' };
   var DATA = null;
@@ -914,7 +917,7 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
       '<div class="cov-item"><h3>逐条开正文</h3><p>每条数字都在论文正文（HTML 全文）里定位，并把原句抄进 <span class="kbd">evidence</span>；正文没有的一律写"未公开"，不用常识补全。</p></div>' +
       '<div class="cov-item"><h3>成功率不跨榜</h3><p>每条成绩记录自己的 benchmark（LIBERO / CALVIN / 真机任务集…），页面不做跨榜排名，只做同榜比较。</p></div>' +
       '<div class="cov-item"><h3>速度带口径</h3><p>控制频率一律附硬件与精度；口径不明的留空，不猜。具身智能体多数没有闭环控制频率，就记"未公开"并附决策频率或单步延迟。</p></div>' +
-      '<div class="cov-item"><h3>四类模型分开看</h3><p>VLA 是端到端动作策略；WAM 是输出动作的世界模型；World Model 只预测未来不出动作；Agent 是「规划 / 记忆 / 工具调用」的智能体，动作多由下层技能或 API 执行。四类的成绩与速度不可直接横比。</p></div>' +
+      '<div class="cov-item"><h3>六类模型分开看</h3><p>VLA 是端到端动作策略；WAM 是输出动作的世界模型；World Model 只预测未来不出动作；Agent 是「规划 / 记忆 / 工具调用」的智能体；VLN 专指视觉语言导航（含 ObjectNav / 音频导航）；感知类是深度、重建与视觉表征骨干。六类的成绩与速度不可直接横比。</p></div>' +
       '<div class="cov-item"><h3>热度是机器信号</h3><p>GitHub Stars 45% + HF 下载 30% + 点赞 10% + 论文引用 15%，对数归一化；缺失项按可用权重重新归一。</p></div>' +
       '</div>' +
       (cov.limits ? '<h2 class="sec">已知限制</h2><div class="cov"><div class="cov-item"><p>' + esc(cov.limits) + '</p></div></div>' : '');
