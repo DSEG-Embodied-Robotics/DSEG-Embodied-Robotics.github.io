@@ -1,10 +1,9 @@
 name: daily-update
 
 on:
-  schedule:
-    # UTC 00:10 = 北京时间 08:10；GitHub 定时任务在高峰期可能延迟几分钟到几十分钟
-    - cron: '10 0 * * *'
-  workflow_dispatch: {}          # 也可以手动点一下立刻跑
+  # 每日更新已搬到本机（tools/local-daily.sh + launchd，每天 08:30），
+  # 这里只保留手动触发，避免两边同时改 data/radar.json 打架。
+  workflow_dispatch: {}
 
 permissions:
   contents: write                # 需要提交刷新后的数据
