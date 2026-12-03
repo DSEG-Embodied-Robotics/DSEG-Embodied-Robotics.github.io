@@ -1,0 +1,640 @@
+[
+  {
+    "id": "scalevla",
+    "name": "ScaleVLA",
+    "family": "VLA",
+    "org": "Tsinghua University",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "DeepSeek-V4.1-Flash-1017（MoE，552B，冻结；只读 20 层 causal encoder 特征，不跑 decoder）",
+      "actionHead": "GR00T N1.7 式 action DiT：32 层 self/cross-attention，flow matching 4 步去噪出动作 chunk",
+      "architecture": "冻结 VLM 编码器 → feature adapter（2048 宽）→ action DiT；动作侧随机初始化、端到端只训动作头",
+      "params": "552B"
+    },
+    "training": {
+      "data": "LIBERO 全量演示（另做 5/10/25 条少样本扫描）、LIBERO-PRO 扰动评测、RoboCasa Gen-30/100、DexJoCo 5 任务×100 演示、真机 Plug In Charger 遥操作",
+      "compute": "64×H200（8 节点×8 卡），global batch 640，LIBERO 5,000 步；seed 42"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文未给 Hz，只报每 chunk 延迟：RoboCasa 216 ms/chunk（4×H200）、实机 384 ms/chunk；LIBERO 16 步 chunk 执行 8 步后重规划，DexJoCo 30 步 chunk 异步替换",
+      "benchmarks": [
+        {
+          "name": "LIBERO（四 suite 平均）",
+          "metric": "成功率",
+          "value": "96.1%"
+        },
+        {
+          "name": "LIBERO-PRO（env+obj 扰动平均）",
+          "metric": "成功率",
+          "value": "45.1%"
+        },
+        {
+          "name": "RoboCasa Gen-100（OOD 厨房）",
+          "metric": "成功率",
+          "value": "54.9%"
+        },
+        {
+          "name": "DexJoCo（object randomization，5 任务平均）",
+          "metric": "成功率",
+          "value": "42.1%"
+        },
+        {
+          "name": "RoboDojo Plug In Charger 真机（10 试次）",
+          "metric": "成功次数",
+          "value": "9/10（OOD 8/15）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.21607",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "552B MoE 骨干 + 动作 DiT 的 VLA，主打样本效率",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "as the vision-language backbone, a mixture-of-experts model with 552B parameters"
+      },
+      {
+        "field": "backbone",
+        "quote": "We run the causal encoder and read the features supplied to the attention operation of the next layer"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The action head follows the GR00T N1.7 architecture [ 58 ]"
+      },
+      {
+        "field": "architecture",
+        "quote": "The action DiT has 32 layers that alternate self-attention and cross-attention."
+      },
+      {
+        "field": "benchmarks.LIBERO",
+        "quote": "and reaches 96.1 for ScaleVLA, above the three policies from prior work"
+      },
+      {
+        "field": "benchmarks.LIBERO-PRO",
+        "quote": "under LIBERO-PRO perturbations, it achieves 45.1% average success, compared with at most 31.3% for the smaller backbones"
+      },
+      {
+        "field": "benchmarks.RoboCasa",
+        "quote": "whereas ScaleVLA reaches 30.7% and 54.9%"
+      },
+      {
+        "field": "benchmarks.DexJoCo",
+        "quote": "then to 42.1% for ScaleVLA"
+      },
+      {
+        "field": "benchmarks.real-robot",
+        "quote": "compared with 9 of 10 and 8 of 15 for ScaleVLA"
+      },
+      {
+        "field": "controlHz",
+        "quote": "It achieves a median inference latency of 216 ms per action chunk using four H200 GPUs ( table 6 )."
+      },
+      {
+        "field": "hzNote",
+        "quote": "ScaleVLA predicts 16-step chunks for LIBERO, where eight commands are executed before replanning, and 30-step chunks for DexJoCo."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Policies are trained on 64 NVIDIA H200 GPUs (eight nodes with eight GPUs each), with a global batch size of 640 and policy-training seed 42."
+      },
+      {
+        "field": "org",
+        "quote": "1]Tsinghua University"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2611.21607v1 [cs.RO] 16 Nov 2026"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  },
+  {
+    "id": "g0-7",
+    "name": "G0.7",
+    "family": "WAM",
+    "org": "Galaxea AI（Galaxea Team）",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "双专家 WAM：language expert 逐层调制共享 vision/action expert，上下文为视频 VAE latent 的滑动 KV cache（最长 5 分钟）",
+      "actionHead": "flow-matching 动作专家，16 步 action chunk；Fast 模式 5 步去噪直接出动作，IDM 模式先生成未来帧",
+      "architecture": "视频生成骨干上联合训练未来帧预测 + 动作；部署可跳过视频生成（Fast），也可先想象后行动（IDM），同一份权重两种模式",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "Galaxea R1 Pro/R1 Lite 遥操作 + DROID / RoboMIND / BridgeData + 第一人称人类 ego 视频；三层语言标注（episode/sub-goal/atomic）+ 动作质量过滤",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文未给 Hz，只报延迟：Fast 模式 60 ms/16 步 chunk（单卡 RTX 5090，FP8 部署），BF16 eager 下 156 ms vs IDM 457 ms；靠 real-time chunking 异步执行消掉 chunk 间停顿",
+      "benchmarks": [
+        {
+          "name": "五个仿真套件平均（LIBERO w.OOD / RoboTwin 2.0 / VLABench / RMBench / RoboDojo）",
+          "metric": "mean score",
+          "value": "70.8"
+        },
+        {
+          "name": "LIBERO w. OOD（LIBERO + Plus + Pro + Para 均值）",
+          "metric": "成功率",
+          "value": "83.5%"
+        },
+        {
+          "name": "LIBERO-Plus",
+          "metric": "成功率",
+          "value": "92.5%"
+        },
+        {
+          "name": "RMBench",
+          "metric": "成功率",
+          "value": "86.2%"
+        },
+        {
+          "name": "RoboTwin 2.0（C2R）",
+          "metric": "成功率",
+          "value": "79.4%"
+        },
+        {
+          "name": "VLABench",
+          "metric": "成功率",
+          "value": "63.3%"
+        },
+        {
+          "name": "RoboDojo",
+          "metric": "benchmark 自带得分",
+          "value": "41.46"
+        },
+        {
+          "name": "零样本实机 PnP（R1 Pro 25 试次 / R1 Lite 50 试次）",
+          "metric": "成功率",
+          "value": "48% / 54%"
+        },
+        {
+          "name": "in-context learning（shell game + sorting 平均）",
+          "metric": "成功率",
+          "value": "96.7% ID / 93.3% OOD"
+        },
+        {
+          "name": "真实后训练 7 任务",
+          "metric": "task progress",
+          "value": "86.9%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.31822",
+      "github": null,
+      "hf": [],
+      "site": "https://www.galaxea-ai.com/model-g07.html"
+    },
+    "summary": "快慢双模世界动作模型：16 步动作块 60 ms 出，视觉上下文最长 5 分钟",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.architecture",
+        "quote": "G0.7 builds on a standard dual-expert world action model architecture (Figure 1 )"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A language expert encodes the task instruction and visual context, conditioning at every layer a shared vision/action expert that operates over causal video VAE latents"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Fast mode skips video generation altogether and denoises the 16-step action chunk directly from the cached context in five steps"
+      },
+      {
+        "field": "controlHz",
+        "quote": "running in 60 ms per 16-step action chunk on a single RTX 5090"
+      },
+      {
+        "field": "hzNote",
+        "quote": "in FP8 on a single RTX 5090 (156 ms vs. 457 ms in unoptimized BF16 eager mode) and integrating directly with real-time chunking (RTC)"
+      },
+      {
+        "field": "benchmarks.mean",
+        "quote": "G0.7 achieves a 70.8 mean score across five simulation benchmark suites"
+      },
+      {
+        "field": "benchmarks.LIBERO",
+        "quote": "On LIBERO w. OOD, G0.7 reaches 83.5%"
+      },
+      {
+        "field": "benchmarks.LIBERO-Plus",
+        "quote": "reaching 92.5% on LIBERO-Plus (vs. 85.7%) and 88.3% on LIBERO-Para (vs. 71.4%)"
+      },
+      {
+        "field": "benchmarks.RMBench",
+        "quote": "where G0.7 reaches 86.2% while single-frame baselines stay below 12%"
+      },
+      {
+        "field": "benchmarks.RoboTwin",
+        "quote": "G0.7 also leads by a wide margin on RoboTwin 2.0 (79.4% vs. 69.0% for OpenWAM) and VLABench (63.3% vs. 58.9%)"
+      },
+      {
+        "field": "benchmarks.RoboDojo",
+        "quote": "On RoboDojo, G0.7 scores 41.46, more than double the strongest baseline (18.95 for G0.5)"
+      },
+      {
+        "field": "benchmarks.zero-shot",
+        "quote": "G0.7 succeeds in 12 of 25 trials (48%) on R1 Pro and 27 of 50 trials (54%) on R1 Lite"
+      },
+      {
+        "field": "benchmarks.ICL",
+        "quote": "ICL mid-training brings G0.7 to 96.7% ID and 93.3% OOD success across both tasks"
+      },
+      {
+        "field": "benchmarks.real-world",
+        "quote": "G0.7 achieves 86.9% mean task progress, compared with 64.3% for G0.5"
+      },
+      {
+        "field": "training.data",
+        "quote": "The robot corpus combines trajectories from our Galaxea R1 Pro and R1 Lite fleets with public datasets including DROID [ 13 ] , RoboMIND [ 22 ] , and BridgeData [ 20 ]"
+      },
+      {
+        "field": "org",
+        "quote": "Galaxea Team"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2611.31822v2 [cs.CV] 25 Nov 2026"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY-NC-SA 4.0"
+      }
+    ]
+  },
+  {
+    "id": "zeta0",
+    "name": "ζ0",
+    "family": "WAM",
+    "org": "Tongji University",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "冻结 VLM 骨干 2.13B（部署版；基于 GR00T N1.7 与另一开源人形 VLA 基座）",
+      "actionHead": "flow-matching 动作专家 + 共享因果 predictor：同时预测未来视觉特征与 29 个关节角（0.2/0.4/0.6 s）",
+      "architecture": "VLA → WAM：未来 encoder + EMA 教师 → 因果 predictor → dual-response transfer（教师项 + 执行策略项），动作接口 8 层 flow、宽 768、10 步",
+      "params": "2.59B（2.13B 冻结骨干 + 461M 部署任务模块）"
+    },
+    "training": {
+      "data": "HumanoidArena 7 个任务（仿真）+ 6 个真机任务（Unitree G1）；每任务 20,000 updates，与基座同演示同评测协议",
+      "compute": "未公开（只报部署侧单卡 RTX 4090 推理）"
+    },
+    "perf": {
+      "controlHz": "50",
+      "hzNote": "50 Hz 动作网格；30 步规划窗口，控制器执行 24 步、保留后 6 步作为下一 chunk 的 committed prefix；部署单卡 RTX 4090（BF16 骨干）单次策略调用 212 ms 均值、221 ms P95，占 6.3 GiB",
+      "benchmarks": [
+        {
+          "name": "HumanoidArena（7 任务联合，GR00T N1.7 基座）",
+          "metric": "成功率",
+          "value": "79.5%"
+        },
+        {
+          "name": "HumanoidArena（7 任务联合，另一 VLA 基座）",
+          "metric": "成功率",
+          "value": "63.6%"
+        },
+        {
+          "name": "真实世界 6 任务（Unitree G1，GR00T N1.7 基座）",
+          "metric": "成功率",
+          "value": "85.0%"
+        },
+        {
+          "name": "真实世界 6 任务（Unitree G1，另一 VLA 基座）",
+          "metric": "成功率",
+          "value": "78.3%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.29277",
+      "github": null,
+      "hf": [],
+      "site": "https://chenyizhi123.github.io/zeta0-project/"
+    },
+    "summary": "人形 VLA 上加场景+本体未来预测与双响应迁移的 WAM，2.59B",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "The deployed ( ) has 2.59B parameters, of which 2.13B form the frozen backbone and 461M the task modules."
+      },
+      {
+        "field": "controlHz",
+        "quote": "execution uses a 30-step planning window at 50 Hz: the controller executes 24 steps and retains the last six as the committed prefix of the next chunk"
+      },
+      {
+        "field": "hzNote",
+        "quote": "On one RTX 4090, a policy call takes 212 ms on average and 221 ms at the 95th percentile, using 6.3 GiB"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "forecast the 29 joint angles"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a teacher conditioned on recorded futures provides a reference action response, and dual-response transfer trains the causal predictor to match it"
+      },
+      {
+        "field": "benchmarks.HumanoidArena/GR00T",
+        "quote": "(GR00T) reaches 79.5% versus 70.5% for GR00T N1.7, a 9.0-point gain"
+      },
+      {
+        "field": "benchmarks.HumanoidArena/base",
+        "quote": "( ) reaches 63.6% mean success versus 44.8%"
+      },
+      {
+        "field": "benchmarks.real/GR00T",
+        "quote": "(GR00T) reaches 85.0% versus 75.0% for GR00T N1.7, gains of 16.7 and 10.0 points over the bases"
+      },
+      {
+        "field": "benchmarks.real/base",
+        "quote": "( ) reaches 78.3% mean success versus 61.7%"
+      },
+      {
+        "field": "training.data",
+        "quote": "each is trained separately on each task with the same demonstrations and 20,000 updates"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project page: https://chenyizhi123.github.io/zeta0-project/ ."
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Tongji University"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2611.29277v1 [cs.RO] 22 Nov 2026"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  },
+  {
+    "id": "cogact2",
+    "name": "CogACT2",
+    "family": "VLA",
+    "org": "Microsoft Research Asia",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "RynnBrain1.1-2B VLM（保留全部 final-layer 视觉/语言 token，不池化、不加 summary query）",
+      "actionHead": "action transformer：全 self-attention，AdaLN 注入状态 / 相机 FOV / flow time，10 步 flow-matching 出 chunk",
+      "architecture": "VLM + 动作 Transformer 端到端训练；camera-space EEF 动作统一异源数据，ImageAct 把静图转成几何运动目标做额外监督",
+      "params": "2.4B"
+    },
+    "training": {
+      "data": "异源机器人演示约 9.8K 小时 / 2.5M episodes（统一到相机空间）+ egocentric 人手数据 + ImageAct 静图几何监督",
+      "compute": "预训练约 6 天 × 32×B200；各 benchmark 微调 1–2 天 × 8×B200"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文未给 Hz；只报 93 ms/action chunk（单卡 RTX 5090，FlashAttention + CUDA graph，10 步 flow），未给 chunk 长度与执行步数",
+      "benchmarks": [
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "99.4%"
+        },
+        {
+          "name": "LIBERO-Plus",
+          "metric": "成功率",
+          "value": "94.6%"
+        },
+        {
+          "name": "LIBERO-Pro",
+          "metric": "成功率",
+          "value": "63.2%"
+        },
+        {
+          "name": "RoboTwin 2.0（仅 clean 训练，clean→random 迁移）",
+          "metric": "成功率",
+          "value": "74.0%"
+        },
+        {
+          "name": "RoboTwin 2.0（clean+random 训练）",
+          "metric": "成功率",
+          "value": "95.3%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.37948",
+      "github": "https://github.com/microsoft/cogact2",
+      "hf": [
+        "https://huggingface.co/collections/microsoft/cogact2"
+      ],
+      "site": "https://microsoft.github.io/CogACT2"
+    },
+    "summary": "2.4B 极简 VLA：VLM+动作 Transformer，靠数据监督取胜",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "Our model combines a vision-language model with an action transformer and contains only 2.4B total parameters."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use RynnBrain1.1-2B [ 37 ] as the pretrained VLM to jointly encode the images and instruction."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At inference, we use 10 flow-matching steps to transform the initial noise into an action chunk"
+      },
+      {
+        "field": "benchmarks.LIBERO",
+        "quote": "It achieves 99.4%, 94.6%, and 63.2% success on LIBERO, LIBERO-Plus, and LIBERO-Pro, respectively, leading all three comparisons ( Tab. 3 )."
+      },
+      {
+        "field": "benchmarks.RoboTwin",
+        "quote": "it achieves 94.6% on LIBERO-Plus [ 20 ] , and 74.0% on RoboTwin 2.0 [ 17 ] under clean-to-random transfer and 95.3% under its mixed clean/randomized training setting"
+      },
+      {
+        "field": "controlHz",
+        "quote": "Our model achieves a median inference latency of 93 ms per action chunk on a single NVIDIA GeForce RTX 5090 GPU"
+      },
+      {
+        "field": "training.data",
+        "quote": "The resulting corpus contains about 9.8K hours of demonstrations spanning 2.5M episodes."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Pretraining takes approximately 6 days on 32 NVIDIA B200 GPUs."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Models: https://huggingface.co/collections/microsoft/cogact2"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code: https://github.com/microsoft/cogact2"
+      },
+      {
+        "field": "org",
+        "quote": "Microsoft Research Asia Peking University Tsinghua University Eastern Institute of Tech., Ningbo"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2611.37948v1 [cs.RO] 27 Nov 2026"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  },
+  {
+    "id": "smolvla-moe",
+    "name": "SmolVLA-MoE",
+    "family": "VLA",
+    "org": "Huazhong Agricultural University",
+    "released": "2026-10",
+    "framework": {
+      "backbone": "SmolVLM2-500M（SigLIP 视觉编码器 + 语言模型，训练时冻结）",
+      "actionHead": "MoE 动作专家：每层 dense FFN 换成 4 个路由专家 + 共享专家 + token 级 router（top-1 激活），flow matching 10 步",
+      "architecture": "SmolVLA 上做 FFN 级稀疏 MoE（DeepSeek-MoE 共享专家 + AdaMoE 门控 + Sparse Upcycling 初始化）；总存储 800M，推理只激活 500M",
+      "params": "500M 激活（含冻结 VLM 骨干）"
+    },
+    "training": {
+      "data": "LIBERO 四个 suite（Spatial / Object / Goal / LIBERO-10），每任务 10 rollouts 评测",
+      "compute": "单卡 RTX 4090（24GB），batch 48，120,000 步 + 4,000 warmup"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文未给 Hz，也没有延迟数字；只说激活参数与推理效率与 dense SmolVLA 相同（500M 激活、top-1 单专家、10 步 flow-matching）",
+      "benchmarks": [
+        {
+          "name": "LIBERO（四 suite 平均）",
+          "metric": "成功率",
+          "value": "84.25%"
+        },
+        {
+          "name": "LIBERO-Goal",
+          "metric": "成功率",
+          "value": "93%"
+        },
+        {
+          "name": "LIBERO-10",
+          "metric": "成功率",
+          "value": "65%"
+        },
+        {
+          "name": "LIBERO-Object",
+          "metric": "成功率",
+          "value": "93%"
+        },
+        {
+          "name": "LIBERO-Spatial",
+          "metric": "成功率",
+          "value": "87%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.30732",
+      "github": "https://github.com/dudu435/smolvla-moe",
+      "hf": [],
+      "site": null
+    },
+    "summary": "SmolVLA 动作专家改稀疏 MoE：激活 500M/存储 800M",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "with a total activated parameter count of 500M including the frozen VLM backbone"
+      },
+      {
+        "field": "params.total",
+        "quote": "benefiting from the multi-expert representational capacity provided by 800M total stored parameters"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "SmolVLA-MoE replaces dense FFN layers with multiple parallel expert FFNs and a token-level router"
+      },
+      {
+        "field": "benchmarks.LIBERO",
+        "quote": "SmolVLA-MoE achieves an average success rate of 84.25% across all four suites, outperforming the dense baseline SmolVLA (82.75%)"
+      },
+      {
+        "field": "benchmarks.LIBERO-per-suite",
+        "quote": "SmolVLA-MoE matches SmolVLA on Spatial (87%) and Object (93%), while achieving a 5 percentage point improvement on Goal"
+      },
+      {
+        "field": "benchmarks.LIBERO-10",
+        "quote": "and a 2 percentage point gain on LIBERO-10 (63% 65%)"
+      },
+      {
+        "field": "controlHz",
+        "quote": "while maintaining comparable inference efficiency"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate SmolVLA-MoE on the LIBERO benchmark [ 19 ] , which provides four task suites (Spatial, Object, Goal, and LIBERO-10)"
+      },
+      {
+        "field": "training.compute",
+        "quote": "All experiments are conducted on a single NVIDIA RTX 4090 GPU (24GB VRAM)."
+      },
+      {
+        "field": "openness.code",
+        "quote": "Our code is publicly available at https://github.com/dudu435/smolvla-moe ."
+      },
+      {
+        "field": "org",
+        "quote": "College of Informatics, Huazhong Agricultural University"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2610.30732v1 [cs.CV] 22 Oct 2026"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」论文写 \"our code is publicly available at https://github.com/dudu435/smolvla-moe\"，但该 URL 在核对时返回 404，故 code 记为 partial"
+      }
+    ]
+  }
+]

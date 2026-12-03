@@ -1,0 +1,727 @@
+[
+  {
+    "id": "law",
+    "name": "LAW",
+    "family": "WAM",
+    "org": "北京大学（Peking University）",
+    "released": "2026-10",
+    "framework": {
+      "backbone": "Fast-WAM 世界动作模型骨干（可换 OpenWAM-α）+ 2B 冻结 VLM 骨干（LoRA 角色专家）",
+      "actionHead": "MoTE-WAM：视频/动作共享专家 + 模态私有专家，联合扩散生成动作块",
+      "architecture": "闭环 VLM–WAM：规划/状态/价值三专家共用冻结骨干，双流层级记忆 + 子任务局部价值学习",
+      "params": "2B（VLM 部分）"
+    },
+    "training": {
+      "data": "RoboTwin 50 任务（每任务 50 clean + 500 随机化示教）+ RoboDojo 3,500 条轨迹 + 真机 3 任务各 300 条遥操轨迹",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未给控制频率数值；只说规划、动作选择与执行监控按不同频率异步进行",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 50 任务",
+          "metric": "成功率",
+          "value": "94.21%（换 OpenWAM-α 骨干后 95.56%）"
+        },
+        {
+          "name": "真机 3 个长程任务（Puzzle / Domino / Organize）",
+          "metric": "成功率",
+          "value": "65.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.23334",
+      "github": "https://github.com/hey-cjj/LAW",
+      "hf": [],
+      "site": "https://hey-cjj.github.io/LAW-project/"
+    },
+    "summary": "VLM–WAM 闭环，用子任务进度当语言与动作的接口",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "Despite having only 2B parameters, our VLM also outperforms variants using Embodied-R1.5 and GPT-5.5 High."
+      },
+      {
+        "field": "architecture",
+        "quote": "The LAW agent uses a hybrid-expert VLM with role-selected planner, state, and value experts on a shared frozen backbone."
+      },
+      {
+        "field": "actionHead",
+        "quote": "Within the world-action model, Mixture-of-Transformer Experts integrates modality-specific and shared computation for joint video–action modeling."
+      },
+      {
+        "field": "hzNote",
+        "quote": "The LAW agent coordinates planning, action selection, and execution monitoring at different frequencies, using feedback to continue or switch subtasks."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "LAW achieves 94.21% average success across 50 RoboTwin tasks. Replacing the WAM backbone with OpenWAM- alpha further raises the average success rate to 95.56%"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "On three long-horizon real-robot tasks, LAW achieves 65% average success, compared with 28.33% for pi_0.5 and 25% for Fast-WAM."
+      },
+      {
+        "field": "data",
+        "quote": "its public Aloha-AgileX release provides 50 clean and 500 domain-randomized demonstrations per task"
+      },
+      {
+        "field": "data",
+        "quote": "The official RoboDojo training release contains 3,500 trajectories across 35 task directories"
+      },
+      {
+        "field": "data",
+        "quote": "we collect 300 teleoperated trajectories per task on the AgileX Cobot Magic platform, totaling 900 trajectories"
+      },
+      {
+        "field": "org",
+        "quote": "1 State Key Laboratory of Multimedia Information Processing, School of Computer Science, Peking University"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY-NC-SA 4.0"
+      },
+      {
+        "field": "links",
+        "quote": "Webpage: https://hey-cjj.github.io/LAW-project/ Code: https://github.com/hey-cjj/LAW"
+      }
+    ]
+  },
+  {
+    "id": "kairos",
+    "name": "Kairos",
+    "family": "WAM",
+    "org": "未公开",
+    "released": "2026-06",
+    "framework": {
+      "backbone": "原生统一理解–生成–预测的 DiT：Video DiT + Action DiT，混合线性注意力（Gated DeltaNet + 滑窗/膨胀滑窗）",
+      "actionHead": "Action DiT 预测未来动作 token，与 Video DiT 经混合注意力耦合进同一序列",
+      "architecture": "把动作当作世界演化的一部分：共享世界-动作状态 Z_t，理解/生成/预测三接口 + 多尺度线性注意力记忆",
+      "params": "4B（Kairos-4B）"
+    },
+    "training": {
+      "data": "阶段式数据课程：百万小时级互联网视频 + 约 10^5 小时人类第一视角数据 + 机器人数据（AgiBotWorld-Beta、Droid）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未给控制频率；只给了 A800 上的显存/时延对比（Kairos-4B 仅占 23.5 GB）",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0",
+          "metric": "成功率",
+          "value": "平均 96.1%（Clean 96.9 / Randomized 95.2）"
+        },
+        {
+          "name": "LIBERO-Plus",
+          "metric": "成功率",
+          "value": "平均 89.0%（Kairos-joint 90.8%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2606.16533",
+      "github": "https://github.com/kairos-agi/kairos",
+      "hf": [
+        "https://huggingface.co/kairos-agi"
+      ],
+      "site": null
+    },
+    "summary": "4B 原生世界-动作模型栈，RoboTwin 2.0 平均 96.1%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "Despite having only 4B parameters, Kairos-4B attains the best overall performance, outperforming substantially larger competitors"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The Action DiT predicts future action tokens and follows the same architectural logic while using a smaller scale for deployment efficiency."
+      },
+      {
+        "field": "architecture",
+        "quote": "By using Video DiT for future visual tokens, Action DiT for future action tokens, and mixed attention to couple video and action streams"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Kairos-4B demonstrates outstanding efficiency: it consumes only 23.5 GB of memory"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "It leads on the Clean setting (96.9) and achieves the highest average success rate (96.1), while MotuBrain attains the best Randomized score (96.1)."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Kairos 95.5 72.6 86.8 97.7 95.8 96.8 81.5 89.0 Kairos-joint 95.9 74.6 95.3 97.1 97.1 95.4 83.8 90.8"
+      },
+      {
+        "field": "data",
+        "quote": "Open-world videos (Phase I, on the order of millions of hours of internet-scale clips) provide broad physical regularities"
+      },
+      {
+        "field": "data",
+        "quote": "Human-centric data (Phase II, on the order of 10^5 hours of human behavioral and ego-centric data) provides intentional behavior"
+      },
+      {
+        "field": "links",
+        "quote": "[Code] https://github.com/kairos-agi/kairos"
+      },
+      {
+        "field": "links",
+        "quote": "[Hugging Face] https://huggingface.co/kairos-agi"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "motionwam",
+    "name": "MotionWAM",
+    "family": "WAM",
+    "org": "Mondo Robotics（+ 香港科技大学广州校区）",
+    "released": "2026-06",
+    "framework": {
+      "backbone": "Cosmos-Predict2.5-2B 视频 DiT 世界模型，三阶段适配第一视角与人形本体",
+      "actionHead": "MotionDiT（DiT-B）扩散头，输出 66 维 Unitree G1 全身动作块",
+      "architecture": "用视频世界模型中间去噪特征条件化策略，统一上下身动作空间，实时人形 loco-manipulation",
+      "params": "2.5B（可训练参数）"
+    },
+    "training": {
+      "data": "约 2,136 小时第一视角人类视频 + 人形机器人视频预训练，再跨本体动作后训练与 G1 全身遥操微调",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "4.9",
+      "hzNote": "chunk 级频率：单张 A100 上每秒可发出 4.9 个完整动作块；3.4 节标题即 Real-Time Inference Frequency",
+      "benchmarks": [
+        {
+          "name": "真机 9 项 Unitree G1 全身 loco-manipulation 任务",
+          "metric": "成功率",
+          "value": "76.1%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2606.09215",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "把视频世界模型去噪特征喂给策略的实时人形全身 WAM",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "MotionWAM (Ours) 2.5B 4.9 Hz Table 3: Deployment efficiency with a single NVIDIA A100."
+      },
+      {
+        "field": "controlHz",
+        "quote": "The reported frequency is the chunk-wise rate at which the policy emits a whole action chunk."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "MotionWAM wins on every task and lifts the overall success rate from 43.9% (the strongest baseline, GR00T-N1.7) to 76.1%"
+      },
+      {
+        "field": "backbone",
+        "quote": "The Video DiT backbone is initialised from Cosmos-Predict2.5-2B [ 39 ] , with text and VAE encoders frozen throughout all three stages."
+      },
+      {
+        "field": "actionHead",
+        "quote": "we modify the action head to generate a 66-dimensional action vector for the Unitree G1, which includes the two gripper states."
+      },
+      {
+        "field": "data",
+        "quote": "We assemble roughly 2,136 hours of egocentric human video and humanoid-robot video, and pretrain the video branch alone on future-frame generation."
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Mondo Robotics Affiliation: HKUST (GZ) Teli Ma Affiliation: Mondo Robotics"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  },
+  {
+    "id": "wh0",
+    "name": "Wh0",
+    "family": "VLA",
+    "org": "上海创智学院（Shanghai Innovation Institute）",
+    "released": "2026-06",
+    "framework": {
+      "backbone": "PaliGemma 视觉-语言骨干（VITRA 风格策略，FoV 作为辅助 token）",
+      "actionHead": "扩散动作解码器，在 MANO 统一动作空间输出 102 维双手动作",
+      "architecture": "世界模型生成 WM-H 人手操作视频 → 重建手部动作 + 换成机器手外观，与少量真机数据共训 VLA",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "WM-H 5 万条生成视频（50k）+ 400 条真机遥操示教；骨干在 VITRA 人类视频（Ego4D 等）上预训练",
+      "compute": "4×H200（batch 256、最多 40k steps）；推理单张 RTX 4090"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未给控制频率；只说推理用 10 步 DDIM + CFG 5.0，没有 Hz 数值",
+      "benchmarks": [
+        {
+          "name": "真机 18 项灵巧操作任务（4 个场景，均为未见过任务，零样本，每任务 20 trials）",
+          "metric": "成功率",
+          "value": "38.9%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2606.22136",
+      "github": "https://github.com/chenyt31/Wh0",
+      "hf": [],
+      "site": "https://chenyt31.github.io/wh0.github.io/"
+    },
+    "summary": "用生成式世界模型造 5 万条人手视频，零样本灵巧操作提升",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "benchmarks",
+        "quote": "Wh0 improves zero-shot success on unseen tasks from 8.3% to 38.9%"
+      },
+      {
+        "field": "architecture",
+        "quote": "a PaliGemma [ 4 ] vision-language backbone encodes the current observation and language instruction (with FoV as an auxiliary token for viewpoint cues)"
+      },
+      {
+        "field": "data",
+        "quote": "We then co-finetune on a 125:1 mixture of 50k WM-H samples and 400 real teleoperated robot demonstrations."
+      },
+      {
+        "field": "data",
+        "quote": "a 50k-episode dataset of egocentric human-object interaction videos"
+      },
+      {
+        "field": "compute",
+        "quote": "Training is conducted on 4 NVIDIA H200 GPUs with a per-GPU batch size of 64, giving a total batch size of 256."
+      },
+      {
+        "field": "hzNote",
+        "quote": "At inference, the policy is deployed on a single NVIDIA RTX 4090 GPU, using DDIM sampling with 10 steps and classifier-free guidance with scale 5.0."
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Shanghai Innovation Institute Affiliation: Nanjing University"
+      },
+      {
+        "field": "links",
+        "quote": "Videos and open-source code can be found on our project website: https://chenyt31.github.io/wh0.github.io/"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/chenyt31/Wh0（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "paiworld",
+    "name": "PAIWorld",
+    "family": "WorldModel",
+    "org": "中国科学院工业人工智能研究院",
+    "released": "2026-06",
+    "framework": {
+      "backbone": "Cosmos-Predict2.5 flow-matching DiT 视频世界模型，文本用 Cosmos-Reason1 编码",
+      "actionHead": "无独立动作头：动作作为条件输入，生成动作条件化的多视角未来视频",
+      "architecture": "多视角 3D 一致世界模型：Geo-RoPE（射线+位姿）+ 几何感知跨视角注意力 + Latent 3D-REPA",
+      "params": "约 14B"
+    },
+    "training": {
+      "data": "约 250 万条多视角操作视频（AgiBot-World 35% / RoboMIND 20% / Galaxea 15% / RoboTwin 15% / RoboCOIN 15%）",
+      "compute": "单卡 H200 上约 3 万 GPU 小时（3 万次迭代）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "只做视频世界模型，正文没有任何控制频率或每 chunk 延迟的口径",
+      "benchmarks": [
+        {
+          "name": "WorldArena（多视角世界模型）",
+          "metric": "EWMScore",
+          "value": "72.31%（第 1）"
+        },
+        {
+          "name": "AgiBot-Challenge2026 榜单",
+          "metric": "EWMScore",
+          "value": "82.45%（第 2）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2606.18375",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "多视角 3D 一致的机器人世界基础模型，14B，不直接出动作",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "Our full model has approximately 14B parameters."
+      },
+      {
+        "field": "backbone",
+        "quote": "We build PAIWorld upon Cosmos-Predict2.5 [ 53 ] , a flow-matching diffusion transformer (DiT) world foundation model operating in the latent space of a pretrained video VAE."
+      },
+      {
+        "field": "data",
+        "quote": "We curate a large-scale multi-view robotic manipulation dataset of approximately 2.5M video clips from five sources"
+      },
+      {
+        "field": "compute",
+        "quote": "All training experiments are conducted with NVIDIA H200 GPU and takes approximately 30k GPU-hours."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "2nd on the AgiBot-Challenge2026 leaderboard (EWMScore 82.45%)"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "it ranks 1st on the WorldArena benchmark (best overall EWMScore 72.31%, with the best Motion Quality among all entries)"
+      },
+      {
+        "field": "org",
+        "quote": "The PAIWorld Team Affiliation: Institute of AI for Industries, Chinese Academy of Sciences"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "demavla",
+    "name": "DeMaVLA",
+    "family": "VLA",
+    "org": "美的集团 AIRC（Midea Group）",
+    "released": "2026-05",
+    "framework": {
+      "backbone": "Qwen3-VL 骨干（视觉编码器 0.4B + 语言模型 4.0B）",
+      "actionHead": "层对齐剪枝的动作专家（2.2B），flow matching 输出连续双臂动作块",
+      "architecture": "VLM 骨干 + 隔层剪枝动作专家，配合训练期 RTC 与真机 Human-in-the-Loop DAgger 后训练",
+      "params": "6.6B（视觉 0.4B + 语言 4.0B + 动作专家 2.2B）"
+    },
+    "training": {
+      "data": "约 5,000 小时真机双臂示教预训练 + 混合折叠数据与 DAgger 纠错轨迹后训练",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文只讨论推理时延对动作块执行的影响（训练期 RTC 模拟延迟），未给控制频率或每 chunk 延迟数值",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0（50 仿真任务）",
+          "metric": "成功率",
+          "value": "Clean 88.42% / Randomized 86.78%"
+        },
+        {
+          "name": "真机 4 项折叠任务（ALOHA 双臂）",
+          "metric": "成功率",
+          "value": "平均 92.5%（单任务 100%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2605.31286",
+      "github": "https://github.com/midea-ai/DeMaVLA",
+      "hf": [
+        "https://huggingface.co/Midea-AIRC/DeMaVLA"
+      ],
+      "site": "https://demavla.github.io/"
+    },
+    "summary": "6.6B 双臂 VLA，5 千小时真机预训练专攻布料折叠",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "Module Name Total Params Vision Encoder 0.4B Base Language Model 4.0B Action Expert 2.2B Total Model 6.6B"
+      },
+      {
+        "field": "backbone",
+        "quote": "DeMaVLA adopts Qwen3-VL [ 1 ] as the VLM backbone."
+      },
+      {
+        "field": "actionHead",
+        "quote": "our action expert is built from the LLM component of Qwen3-VL, enabling it to share the same transformer architecture as the language backbone"
+      },
+      {
+        "field": "architecture",
+        "quote": "DeMaVLA follows a VLM-conditioned action-generation architecture for real-world bimanual manipulation"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Standard action-chunking policies may suffer from inference latency: while the model is generating the next action chunk"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "DeMaVLA achieves the best average performance under both settings, reaching 88.42% in the clean setting and 86.78% in the randomized setting."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "DeMaVLA achieves a higher average SR than pi_0 across the four tasks, improving from 76.3% to 92.5%"
+      },
+      {
+        "field": "data",
+        "quote": "DeMaVLA is first pre-trained on approximately 5,000 hours of selected real-world dual-arm demonstrations"
+      },
+      {
+        "field": "org",
+        "quote": "1]AIRC, Midea Group 2]Tongji University"
+      },
+      {
+        "field": "links",
+        "quote": "[Project Page] https://demavla.github.io/"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/midea-ai/DeMaVLA（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "unidex-vla",
+    "name": "UniDex-VLA",
+    "family": "VLA",
+    "org": "上海期智研究院（Shanghai Qizhi Institute）",
+    "released": "2026-03",
+    "framework": {
+      "backbone": "PaliGemma + Uni3D 点云编码器替换 SigLIP（沿用 pi_0 结构）",
+      "actionHead": "条件 flow-matching 动作专家，推理用 forward-Euler 积分出动作块",
+      "architecture": "3D 点云输入的 pi_0 式 VLA + FAAS 统一动作空间，先在 UniDex-Dataset 上预训练再每任务微调",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "UniDex-Dataset：9M 图文点云动作帧、5 万+ 轨迹、8 种灵巧手；下游任务每任务仅 50 条示教",
+      "compute": "8×H800，预训练约 24 小时（~30k steps）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未给控制频率；只说推理时用 forward-Euler 积分生成动作块，没有频率或延迟数值",
+      "benchmarks": [
+        {
+          "name": "真机 5 项工具使用任务（7-DoF Franka + 两类灵巧手，每任务 20 trials）",
+          "metric": "成功率",
+          "value": "最终成功率 76.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2603.22264",
+      "github": "https://github.com/unidex-ai/UniDex",
+      "hf": [
+        "https://huggingface.co/UniDex-ai/UniDex"
+      ],
+      "site": "https://unidex-ai.github.io/"
+    },
+    "summary": "第一视角人手视频预训练、点云输入的灵巧手 VLA",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "architecture",
+        "quote": "The UniDex-VLA architecture largely follows pi_0 [ 7 ] , with modifications for pointcloud inputs."
+      },
+      {
+        "field": "actionHead",
+        "quote": "We train the policy with a conditional flow-matching objective and generate denoised action chunks at inference time via forward–Euler integration"
+      },
+      {
+        "field": "data",
+        "quote": "UniDex-Dataset is a unified foundation dataset comprising 9M paired image–pointcloud–action frames and over 50K trajectories across eight dexterous hand platforms"
+      },
+      {
+        "field": "compute",
+        "quote": "During pre-training, we use 8 NVIDIA H800 GPUs with a total batch size of 128."
+      },
+      {
+        "field": "compute",
+        "quote": "trained for 3 epochs ( ~ 30k steps), which takes around 24 hours"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Final Success Rate (avg) 22.0+- 22.5% 30.0+- 18.7% 35.0+- 10.0% 23.0+- 12.0% 76.0+- 17.8%"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "with only 50 demonstrations per task, UniDex-VLA attains high success rates on these challenging, long-horizon tool-use tasks"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Each task/algorithm uses 20 trials"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Shanghai Qizhi Institute"
+      },
+      {
+        "field": "links",
+        "quote": "https://unidex-ai.github.io/"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/unidex-ai/UniDex（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "internvla-a1",
+    "name": "InternVLA-A1",
+    "family": "VLA",
+    "org": "上海人工智能实验室（Shanghai AI Laboratory）",
+    "released": "2026-01",
+    "framework": {
+      "backbone": "MoT 三专家共用掩码自注意力：理解专家 InternVL3-1B（2B 版）/ Qwen3-VL-2B（3B 版）",
+      "actionHead": "Qwen2.5 / Qwen3 动作专家，flow matching 输出连续动作",
+      "architecture": "Mixture-of-Transformers 统一「理解 / 视觉预见生成 / 动作执行」三专家，两个规模分别 1.8B 与 3.2B",
+      "params": "1.8B（2B 版）/ 3.2B（3B 版）"
+    },
+    "training": {
+      "data": "预训练混合：InternData-A1 仿真 396M 帧 + AgiBot-World 206M + EgoDex 68M + RoboTwin 17M + RoboMind 5M",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "13",
+      "hzNote": "单张 RTX 4090 开 torch.compile 实测约 13 Hz（2B 与 3B 同速）；数据生成侧 8×RTX 4090 日产 209.7 小时仿真数据",
+      "benchmarks": [
+        {
+          "name": "真机 10 项静态操作任务（AgiBot Genie-1 / ARX Lift-2 / ARX AC One，每任务 30 rollouts）",
+          "metric": "成功率",
+          "value": "3B 版 75.1%；2B 版 64.7%"
+        },
+        {
+          "name": "真机 2 类动态操作任务（Express Sorting / In-motion Ingredient Picking）",
+          "metric": "成功率",
+          "value": "3B 版 86.7%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2601.02456",
+      "github": "https://github.com/InternRobotics/InternVLA-A1",
+      "hf": [
+        "https://huggingface.co/InternRobotics/InternVLA-A1-3B"
+      ],
+      "site": null
+    },
+    "summary": "MoT 三专家 VLA：理解、视频预见、动作同网，约 13 Hz",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "we instantiate InternVLA-A1 at 2B and 3B parameter scales"
+      },
+      {
+        "field": "params",
+        "quote": "InternVLA-A1 (2B) 1.8B InternVL3 (0.94B) Qwen2.5 (0.36B) Qwen2.5 (0.36B) ~ 13 Hz InternVLA-A1 (3B) 3.2B"
+      },
+      {
+        "field": "controlHz",
+        "quote": "both InternVLA-A1 (2B) and InternVLA-A1 (3B) run at approximately 13 Hz with torch.compile on one RTX 4090 GPU"
+      },
+      {
+        "field": "architecture",
+        "quote": "This model employs a unified Mixture-of-Transformers architecture, coordinating three experts for scene understanding, visual foresight generation, and action execution."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "our smaller InternVLA-A1 (2B) achieves an average success rate of 64.7%, surpassing the 60.6% average of the larger pi_0 (3.3B) baseline"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "InternVLA-A1 (3B) delivers a clear performance gain, reaching an average success rate of 75.1%"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Overall, InternVLA-A1 (3B) achieves an average success rate of 86.7% across these two dynamic tasks."
+      },
+      {
+        "field": "data",
+        "quote": "InternData-A1 Sim. 396M 0.64 RoboTwin Sim. 17M 0.08 AgiBot-World (Beta) Real 206M 0.18 RoboMind Real 5M 0.02 EgoDex Human 68M 0.08"
+      },
+      {
+        "field": "hzNote",
+        "quote": "it generates 209.7 hours of simulation data per day on 8 RTX 4090 GPUs"
+      },
+      {
+        "field": "org",
+        "quote": "1 1 footnotetext: Shanghai AI Laboratory"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/InternRobotics/InternVLA-A1（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  }
+]

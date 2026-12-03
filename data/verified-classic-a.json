@@ -1,0 +1,769 @@
+[
+  {
+    "id": "pi0",
+    "name": "π0",
+    "family": "VLA",
+    "org": "Physical Intelligence",
+    "released": "2024-10",
+    "framework": {
+      "backbone": "PaliGemma 3B VLM（论文只给「开源 3B VLM」口径，未拆视觉/语言模块），用预训练权重初始化",
+      "actionHead": "flow matching 动作专家（300M，从零初始化）：用条件向量场积分出连续动作 chunk",
+      "architecture": "VLM 骨干 + 独立 action expert，两路通过 self-attention 交互（MoE 式结构）；前缀完全 mask",
+      "params": "3.3B（PaliGemma 3B + 300M action expert；另有 470M 的 π0-small 对照）"
+    },
+    "training": {
+      "data": "自有灵巧操作数据约 10,000 小时，覆盖 7 种机器人构型、68 个任务，另混入 OXE/Bridge v2/DROID（占混合比 9.1%）",
+      "compute": "未公开（正文未报 GPU/TPU 型号、卡数与训练时长）"
+    },
+    "perf": {
+      "controlHz": "50",
+      "hzNote": "正文称最高 50 Hz（高频率动作 chunk，用于叠衣服等灵巧任务）；bussing 任务 20 Hz。按上限记 50。",
+      "benchmarks": [
+        {
+          "name": "预训练后 5 项灵巧任务（shirt folding / bussing easy / bussing hard / grocery bagging / toast out of toaster，每任务 10 trials 平均分）",
+          "metric": "归一化得分",
+          "value": ">50%（满分 1.0）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2410.24164",
+      "github": "https://github.com/Physical-Intelligence/openpi",
+      "hf": [],
+      "site": "https://physicalintelligence.company/blog/pi0"
+    },
+    "summary": "首个大规模 flow matching VLA，灵巧操作基座",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We add 300M parameters for the action expert (which is initialized from scratch) for a total of 3.3 billion parameters"
+      },
+      {
+        "field": "backbone",
+        "quote": "PaliGemma is an open-source 3 billion parameter VLM that offers a convenient tradeoff between size and performance"
+      },
+      {
+        "field": "actionHead",
+        "quote": "adding a separate action expert that produces continuous actions via flow matching"
+      },
+      {
+        "field": "architecture",
+        "quote": "This design is analogous to a mixture of experts [ 45 , 25 , 12 , 16 ] with two mixture elements"
+      },
+      {
+        "field": "trainingData",
+        "quote": "pre-training on over 10,000 hours of robot data"
+      },
+      {
+        "field": "trainingData",
+        "quote": "Our pre-training mixture consists of 10,000 hours of dexterous manipulation data from 7 different robot configurations and 68 tasks"
+      },
+      {
+        "field": "controlHz",
+        "quote": "This enables our model to control robots at frequencies of up to 50 Hz for dexterous tasks such as laundry folding"
+      },
+      {
+        "field": "benchmark",
+        "quote": "The full pre-trained pi_0 model attains more than 50% of the maximum score across all of the tasks"
+      },
+      {
+        "field": "site",
+        "quote": "https://physicalintelligence.company/blog/pi0"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "For all models, we provide base model checkpoints, pre-trained on 10k+ hours of robot data. （来源：官方仓库/模型卡，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "π₀ | Fine-Tuning | Base π₀ model for fine-tuning | gs://openpi-assets/checkpoints/pi0_base （来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "pi0-fast",
+    "name": "π0-FAST",
+    "family": "VLA",
+    "org": "Physical Intelligence",
+    "released": "2025-01",
+    "framework": {
+      "backbone": "π0 的 PaliGemma-3B 骨干（同一 VLM），自回归解码用完整 2B 语言模型主干",
+      "actionHead": "FAST（DCT + BPE）动作 token 化 + 自回归 next-token 预测；不额外加 300M action expert",
+      "architecture": "把 1 秒动作 chunk 用压缩式 tokenizer 变成离散 token，塞进 VLM 词表后自回归生成（替代扩散式动作专家）",
+      "params": "π0-FAST = PaliGemma-3B 骨干（自回归解码用其中 2B 语言模型），无独立 300M action expert"
+    },
+    "training": {
+      "data": "沿用 π0 的跨本体混合数据：903M timesteps 自有数据 + 9.1% 开源数据（BRIDGE v2 / DROID / OXE）；FAST+ tokenizer 用约 100 万个 1 秒动作 chunk 训练",
+      "compute": "未公开具体卡型/卡数；正文只称训练所需 GPU 小时比扩散版 π0 少 5x"
+    },
+    "perf": {
+      "controlHz": "50",
+      "hzNote": "真机任务按各自频率：T-Shirt Folding 50 Hz、Table Bussing 20 Hz、DROID 15 Hz；正文未给统一控制频率，按最高任务频率记 50。",
+      "benchmarks": [
+        {
+          "name": "真机评测（T-Shirt Folding 50 Hz / Table Bussing 20 Hz / DROID 15 Hz，每策略 44 trials，按任务进度 rubric 打分）",
+          "metric": "任务进度得分",
+          "value": "未公开"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2501.09747",
+      "github": "https://github.com/Physical-Intelligence/openpi",
+      "hf": [],
+      "site": "https://pi.website/research/fast"
+    },
+    "summary": "动作 token 化让自回归 VLA 训练更省算力",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "use the full 2B parameter language model backbone for autoregressive decoding (vs. a 300M parameter “action expert” for diffusion pi_0 )"
+      },
+      {
+        "field": "backbone",
+        "quote": "For most of our experiments, we use pi_0 [ 7 ] , a VLA based on PaliGemma-3B [ 5 ]"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Based on FAST, we release FAST+, a universal robot action tokenizer, trained on 1M real robot action trajectories"
+      },
+      {
+        "field": "trainingData",
+        "quote": "It includes 903M timesteps from our own datasets. Additionally, 9.1% of the training mixture consists of the open-source datasets BRIDGE v2 [ 60 ] , DROID [ 38 ] , and OXE [ 52 ]"
+      },
+      {
+        "field": "compute",
+        "quote": "required 5x fewer GPU hours for training than the pi_0 model from Black et al. [7]"
+      },
+      {
+        "field": "controlHz",
+        "quote": "T-Shirt Folding (50Hz)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Each trial is scored with a task progress rubric (e.g., 1 point for picking up the correct object, 1 point for placing it in the correct receptacle)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "pi_0 -FAST matches the performance of diffusion pi_0 while requiring significantly less compute for training"
+      },
+      {
+        "field": "code",
+        "quote": "Code release. We release our pre-trained universal action tokenizer, FAST+, in a convenient HuggingFace AutoProcessor class"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "site",
+        "quote": "https://pi.website/research/fast"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "π₀-FAST | Fine-Tuning | Base autoregressive π₀-FAST model for fine-tuning | gs://openpi-assets/checkpoints/pi0_fast_base （来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "pi05",
+    "name": "π0.5",
+    "family": "VLA",
+    "org": "Physical Intelligence",
+    "released": "2025-04",
+    "framework": {
+      "backbone": "沿用 π0 结构：PaliGemma VLM（2B）+ 独立 action expert",
+      "actionHead": "FAST token 自回归预测（含高层子任务）+ flow matching 连续动作积分，双路训练、推理时用 flow 出连续动作",
+      "architecture": "离散+连续混合：同一模型既自回归采 FAST 动作 token，又回归 flow 向量场；注意力 mask 分隔两路",
+      "params": "2B VLM + 300M action expert（正文未给总参数量）"
+    },
+    "training": {
+      "data": "约 400 小时移动机械臂数据（约 100 个真实家庭）+ 非移动机器人数据 + 实验室任务数据 + 网页数据；97.6% 的首阶段样本来自非移动机械臂",
+      "compute": "未公开（正文未报算力）"
+    },
+    "perf": {
+      "controlHz": "50",
+      "hzNote": "手臂/夹爪/升降与底座速度目标以 50 Hz 下发，并配合 action chunking；由 PD 控制器跟踪。",
+      "benchmarks": [
+        {
+          "name": "真机家庭评测（3 个厨房 + 3 个卧室，均为训练未见场景）多阶段清洁/整理任务",
+          "metric": "任务进度",
+          "value": "未公开"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2504.16054",
+      "github": "https://github.com/Physical-Intelligence/openpi",
+      "hf": [],
+      "site": "https://pi.website/blog/pi05"
+    },
+    "summary": "首个在真实家庭环境开环泛化的 VLA",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "builds upon pi_0 and adopts the PaliGemma VLM [ 5 ] as the backbone for visual-language understanding as well as an “action expert” for fast action generation"
+      },
+      {
+        "field": "params",
+        "quote": "for the action expert with 300M parameters"
+      },
+      {
+        "field": "params",
+        "quote": "for the 2B VLM initialized from PaliGemma weights"
+      },
+      {
+        "field": "actionHead",
+        "quote": "trained to predict actions both through autoregressive sampling of tokens (using the FAST tokenizer) and iterative integration of the flow field, combining the best of both worlds"
+      },
+      {
+        "field": "trainingData",
+        "quote": "about 400 hours of data of mobile manipulators performing household tasks in about 100 different home environments"
+      },
+      {
+        "field": "controlHz",
+        "quote": "target base velocities at 50 Hz (with action chunking)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "The results in Figure 7 show that pi_0.5 was able to consistently succeed on a variety of tasks in each home"
+      },
+      {
+        "field": "site",
+        "quote": "https://pi.website/blog/pi05"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "[Sept 2025] We released pi05, an upgraded version of pi0 with better open-world generalization. （来源：官方仓库/模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "π₀.₅ | Fine-Tuning | Base π₀.₅ model for fine-tuning | gs://openpi-assets/checkpoints/pi05_base （来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "openvla",
+    "name": "OpenVLA",
+    "family": "VLA",
+    "org": "Stanford University",
+    "released": "2024-06",
+    "framework": {
+      "backbone": "Prismatic-7B VLM：600M 视觉编码器（SigLIP + DinoV2 双路）+ 7B Llama 2 语言模型",
+      "actionHead": "动作离散化为每维 256 bin，作为语言 token 自回归预测（7 维 + 1 维终止）",
+      "architecture": "标准 VLM 结构 + 动作 token 化，端到端 next-token 训练，无额外动作头",
+      "params": "7B"
+    },
+    "training": {
+      "data": "Open X-Embodiment 中 970k 真实机器人演示（单臂/双臂多种本体）",
+      "compute": "64 张 A100 训练 14 天，共 21,500 A100-hours，batch size 2048"
+    },
+    "perf": {
+      "controlHz": "6",
+      "hzNote": "单张 RTX 4090、bfloat16、无编译/投机解码等加速下约 6 Hz；量化后可降低显存。",
+      "benchmarks": [
+        {
+          "name": "BridgeData V2 WidowX 17 任务全套（170 rollouts，Table 4）",
+          "metric": "平均成功率",
+          "value": "70.6% ± 3.2%"
+        },
+        {
+          "name": "Google Robot 12 任务（60 rollouts，Table 6）",
+          "metric": "平均成功率",
+          "value": "85.0% ± 4.6%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2406.09246",
+      "github": null,
+      "hf": [],
+      "site": "https://openvla.github.io"
+    },
+    "summary": "首个开源 7B 通用 VLA，成为社区基线",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "we introduce OpenVLA, a 7B-parameter open-source VLA trained on a diverse collection of 970k real-world robot demonstrations"
+      },
+      {
+        "field": "backbone",
+        "quote": "we build on the Prismatic-7B VLM [ 44 ] . Prismatic follows the same standard architecture described above, with a 600M-parameter visual encoder"
+      },
+      {
+        "field": "actionHead",
+        "quote": "we discretize each dimension of the robot actions separately into one of 256 bins"
+      },
+      {
+        "field": "trainingData",
+        "quote": "fine-tuned on a large, diverse dataset of 970k robot manipulation trajectories from the Open-X Embodiment [ 1 ] dataset"
+      },
+      {
+        "field": "compute",
+        "quote": "trained on a cluster of 64 A100 GPUs for 14 days, or a total of 21,500 A100-hours, using a batch size of 2048"
+      },
+      {
+        "field": "controlHz",
+        "quote": "runs at approximately 6Hz on one NVIDIA RTX 4090 GPU (without compilation, speculative decoding, or other inference speed-up tricks)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Mean Success Rate 18.5 +- 2.7% 20.0 +- 2.6% 50.6 +- 3.5% 70.6 +- 3.2%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Mean Success Rate 33.3 +- 6.1% 26.7 +- 5.8% 78.3 +- 5.4% 85.0 +- 4.6%"
+      },
+      {
+        "field": "openness",
+        "quote": "We release training data, code and model weights for reproducing OpenVLA on top of these components"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "site",
+        "quote": "https://openvla.github.io"
+      }
+    ]
+  },
+  {
+    "id": "openvla-oft",
+    "name": "OpenVLA-OFT",
+    "family": "VLA",
+    "org": "Stanford University",
+    "released": "2025-02",
+    "framework": {
+      "backbone": "OpenVLA：SigLIP + DINOv2 融合视觉骨干 + Llama-2 7B + 3 层 MLP projector，全参数微调",
+      "actionHead": "并行解码 + action chunking + 连续动作表示，用 L1 回归单次前向出整段动作（替代自回归离散 token）",
+      "architecture": "保持原 VLM 结构，只改微调配方（解码方式/动作表示/损失）；OFT+ 额外加 FiLM 注入本体状态与前臂相机",
+      "params": "OpenVLA 7.5B"
+    },
+    "training": {
+      "data": "LIBERO 四个任务套件的专家演示；真机 ALOHA 双臂任务（微调）；另在 BridgeData V2 上验证可扩展性",
+      "compute": "8 张 A100/H100，batch size 64-128，每 50K 步测一次 checkpoint"
+    },
+    "perf": {
+      "controlHz": "25",
+      "hzNote": "ALOHA 真机以 25 Hz 控制（从原始 50 Hz 降频以便更快训练）。A100 上动作生成吞吐 77.9 Hz、延迟 0.321 s（Table III，chunk K=25）。",
+      "benchmarks": [
+        {
+          "name": "LIBERO 四个任务套件（平均，Table II）",
+          "metric": "平均成功率",
+          "value": "97.1%"
+        },
+        {
+          "name": "LIBERO 原版自回归 OpenVLA 基线（对照）",
+          "metric": "平均成功率",
+          "value": "76.5%"
+        },
+        {
+          "name": "ALOHA 双臂真机任务平均（Table XVI）",
+          "metric": "平均成功率",
+          "value": "69.2%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2502.19645",
+      "github": null,
+      "hf": [],
+      "site": "https://openvla-oft.github.io"
+    },
+    "summary": "把自回归 VLA 微调成并行连续动作，又快又准",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "while OpenVLA has 7.5B parameters"
+      },
+      {
+        "field": "backbone",
+        "quote": "We use OpenVLA [ 23 ] as our representative base VLA, a 7B-parameter manipulation policy created by fine-tuning the Prismatic VLM"
+      },
+      {
+        "field": "backbone",
+        "quote": "OpenVLA combines a fused vision backbone (with both SigLIP [ 55 ] and DINOv2 [ 35 ] vision transformers), a Llama-2 7B language model [ 51 ]"
+      },
+      {
+        "field": "actionHead",
+        "quote": "an instantiation of an Optimized Fine-Tuning (OFT) recipe that integrates parallel decoding and action chunking, continuous action representations, and an L1 regression objective"
+      },
+      {
+        "field": "trainingData",
+        "quote": "training once offline on a fixed dataset of expert task demonstrations"
+      },
+      {
+        "field": "compute",
+        "quote": "using a batch size of 64-128 across 8 A100/H100 GPUs"
+      },
+      {
+        "field": "controlHz",
+        "quote": "It operates at 25 Hz (reduced from the original 50 Hz to enable faster training while still maintaining smooth robotic control)"
+      },
+      {
+        "field": "hzNote",
+        "quote": "OpenVLA-OFT+ 77.9 0.321"
+      },
+      {
+        "field": "benchmark",
+        "quote": "OpenVLA-OFT establishes a new state of the art by achieving 97.1% average success rate across four task suites, outperforming both fine-tuned OpenVLA policies [ 23 ] (76.5%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "OpenVLA-OFT surpasses OpenVLA on average across these tasks (69.2% versus 65.8%, respectively)"
+      },
+      {
+        "field": "openness",
+        "quote": "We release code for OFT and pretrained model checkpoints at https://openvla-oft.github.io"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "site",
+        "quote": "https://openvla-oft.github.io"
+      }
+    ]
+  },
+  {
+    "id": "rt-2",
+    "name": "RT-2",
+    "family": "VLA",
+    "org": "Google DeepMind",
+    "released": "2023-07",
+    "framework": {
+      "backbone": "两个 VLM 变体：RT-2-PaLI-X（ViT-22B 视觉 + 32B/50 层 encoder-decoder）与 RT-2-PaLM-E（12B）",
+      "actionHead": "把动作写成数字/特殊 token 字符串，直接作为语言输出（每维 256 bin 离散化）",
+      "architecture": "VLA 形式：动作与文本共享同一输出空间，无新增参数；用 co-fine-tuning 同时训网页数据与机器人数据",
+      "params": "55B（RT-2-PaLI-X-55B 最大；另有 5B 与 PaLM-E-12B 版本）"
+    },
+    "training": {
+      "data": "RT-1 机器人演示（移动机械臂、7 类技能指令）+ 网页视觉语言数据（WebLI 等）联合 co-fine-tuning；机器人数据在混合中约占 50%（PaLI-X 版）",
+      "compute": "未公开（只说明 55B 模型部署在多 TPU 云服务上、经网络查询，未报训练算力）"
+    },
+    "perf": {
+      "controlHz": "3",
+      "hzNote": "55B 版经云端多 TPU 服务查询，控制频率 1-3 Hz；5B 版约 5 Hz。按上限记 3。",
+      "benchmarks": [
+        {
+          "name": "RT-1 机器人评测：seen tasks（Table 6，RT-2-PaLI-X-55B）",
+          "metric": "成功率",
+          "value": "91%"
+        },
+        {
+          "name": "泛化评测：unseen objects/backgrounds/environments 平均（Table 6）",
+          "metric": "成功率",
+          "value": "62%"
+        },
+        {
+          "name": "Emergent skills 平均（Table 7，符号理解/推理/人物识别）",
+          "metric": "成功率",
+          "value": "60%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2307.15818",
+      "github": null,
+      "hf": [],
+      "site": "https://robotics-transformer2.github.io"
+    },
+    "summary": "首个把网页知识迁移到机器人控制的 VLA",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "The largest model trained in this work uses 55B parameters"
+      },
+      {
+        "field": "backbone",
+        "quote": "The PaLI-X model architecture consists of a ViT-22B Dehghani et al. (2023) to process images"
+      },
+      {
+        "field": "backbone",
+        "quote": "we adapt two previously proposed VLMs to act as VLA models: PaLI-X ( Chen et al., 2023a ) and PaLM-E ( Driess et al., 2023 )"
+      },
+      {
+        "field": "actionHead",
+        "quote": "representing actions as tokens in the model’s output, which are treated in the same way as language tokens"
+      },
+      {
+        "field": "trainingData",
+        "quote": "The robotics dataset is based on the dataset from Brohan et al. (2022) . This consists of demonstration episodes collected with a mobile manipulation robot"
+      },
+      {
+        "field": "controlHz",
+        "quote": "The largest model we evaluated, the 55B parameter RT-2-PaLI-X-55B model, can run at a frequency of 1-3 Hz"
+      },
+      {
+        "field": "benchmark",
+        "quote": "RT-2-PaLI-X-55B (ours) 91 70 62 96 48 63 35 62"
+      },
+      {
+        "field": "benchmark",
+        "quote": "RT-2-PaLI-X-55B (ours) 93 60 93 82 25 52 48 58 46 53 53 53 60"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Google DeepMind"
+      },
+      {
+        "field": "site",
+        "quote": "https://robotics-transformer2.github.io"
+      }
+    ]
+  },
+  {
+    "id": "open-x-embodiment",
+    "name": "Open X-Embodiment (RT-X)",
+    "family": "VLA",
+    "org": "Open X-Embodiment Collaboration（21 家机构联合）",
+    "released": "2023-10",
+    "framework": {
+      "backbone": "RT-1-X：FiLM 条件化的 EfficientNet + Transformer（35M）；RT-2-X：VLM 骨干（55B）",
+      "actionHead": "动作离散化为 256 bin × 8 维（7 维末端运动 + 1 维终止），统一成 7 DoF 末端执行器动作空间",
+      "architecture": "不做架构创新：把多本体数据统一成同一动作/观测格式后，按 RT-1 / RT-2 配方分别训练 RT-1-X 与 RT-2-X",
+      "params": "RT-1-X 35M；RT-2-X 55B"
+    },
+    "training": {
+      "data": "60 个数据集、22 种机器人本体、21 家机构，527 类技能（160,266 个任务），统一转为 RLDS 格式；RT-2-X 用约 1:1 的 VLM 数据与机器人数据 co-fine-tuning",
+      "compute": "未公开（正文未报算力与训练时长）"
+    },
+    "perf": {
+      "controlHz": "10",
+      "hzNote": "正文只给推理口径：按机器人所需速率运行（3-10 Hz），RT-1 本地跑、RT-2 走云服务。按上限记 10。",
+      "benchmarks": [
+        {
+          "name": "Bridge@IRIS（WidowX）RT-2-X（Table I）",
+          "metric": "成功率",
+          "value": "50%"
+        },
+        {
+          "name": "RT-1 论文 6 skills（Google Robot）RT-2-X（Table I）",
+          "metric": "成功率",
+          "value": "91%"
+        },
+        {
+          "name": "Bridge@IRIS（WidowX）RT-1-X（Table I）",
+          "metric": "成功率",
+          "value": "27%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2310.08864",
+      "github": null,
+      "hf": [],
+      "site": "https://robotics-transformer-x.github.io"
+    },
+    "summary": "首个大规模跨本体数据集与 RT-X 模型",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "RT-1 [ 8 ] is a 35M parameter network built on a Transformer architecture [ 118 ] and designed for robotic control"
+      },
+      {
+        "field": "params",
+        "quote": "RT-2-X (55B)"
+      },
+      {
+        "field": "backbone",
+        "quote": "RT-1-X is an architecture designed for robotics, with a FiLM [ 116 ] conditioned EfficientNet [ 117 ] and a Transformer [ 118 ]"
+      },
+      {
+        "field": "actionHead",
+        "quote": "the action is tokenized into 256 bins uniformly distributed along each of eight dimensions"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We assemble a dataset from 22 different robots collected through a collaboration between 21 institutions, demonstrating 527 skills ( 160266 tasks)"
+      },
+      {
+        "field": "controlHz",
+        "quote": "each model is run at the rate required for the robot (3-10 Hz)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "RT-1 40% 30% 92% RT-1-X 27% 27% 73% RT-2-X (55B) 50% 30% 91%"
+      },
+      {
+        "field": "openness",
+        "quote": "an open-source repository which includes large-scale data along with pre-trained model checkpoints for X-embodied robot learning research"
+      },
+      {
+        "field": "org",
+        "quote": "We propose an open, large-scale dataset for robot learning curated from 21 institutions across the globe"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "site",
+        "quote": "robotics-transformer-x.github.io"
+      }
+    ]
+  },
+  {
+    "id": "octo",
+    "name": "Octo",
+    "family": "VLA",
+    "org": "UC Berkeley",
+    "released": "2024-05",
+    "framework": {
+      "backbone": "通用 Transformer 主干（消融显示 ViT 图像编码最好；任务/观测各自 token 化后用块状注意力）",
+      "actionHead": "扩散头（diffusion head）：主干单次前向，多步去噪全在小的 diffusion head 内完成；带 action chunking",
+      "architecture": "模块化 token 进 / token 出的 transformer：可增删观测输入与动作输出头，无需改结构即可适配新机器人",
+      "params": "27M（Octo-small）/ 93M（Octo-base）"
+    },
+    "training": {
+      "data": "800k 机器人演示（从 Open X-Embodiment 约 1.5M episodes 中筛出）",
+      "compute": "ViT-B 训练 300k 步、batch size 2048，用 TPU v4-128 pod 共 14 小时"
+    },
+    "perf": {
+      "controlHz": "15",
+      "hzNote": "Berkeley Pick-Up 真机上动作按 15 Hz 预测（R2D2 Franka 控制器）；WidowX 用 10 Hz 的 Polymetis 控制器。正文未给模型级统一频率，取 15。",
+      "benchmarks": [
+        {
+          "name": "6 个真机域微调平均（Table I，每域约 100 条演示）",
+          "metric": "平均成功率",
+          "value": "72%"
+        },
+        {
+          "name": "WidowX 零样本分布内（Octo-small，Table VII）",
+          "metric": "成功率",
+          "value": "85%"
+        },
+        {
+          "name": "WidowX 零样本未见技能（Octo-small，Table VII）",
+          "metric": "成功率",
+          "value": "5%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2405.12213",
+      "github": null,
+      "hf": [
+        "https://huggingface.co/rail-berkeley/octo-base"
+      ],
+      "site": "https://octo-models.github.io"
+    },
+    "summary": "首个完全开源、可灵活适配新机器人的通用策略",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We provide pretrained Octo model checkpoints with 27M and 93M parameters"
+      },
+      {
+        "field": "backbone",
+        "quote": "a transformer backbone, support for both language and goal image specification, and a diffusion head to model expressive action distributions"
+      },
+      {
+        "field": "actionHead",
+        "quote": "after which the multi-step denoising process is carried out entirely within the small diffusion head"
+      },
+      {
+        "field": "trainingData",
+        "quote": "800k robot demonstrations from the Open X-Embodiment dataset"
+      },
+      {
+        "field": "compute",
+        "quote": "The ViT-B was trained for 300k steps with a batch size of 2048 using a TPU v4-128 pod, which took 14 hours"
+      },
+      {
+        "field": "controlHz",
+        "quote": "Actions are predicted at 15 Hz, and executed on the robot using the R2D2 Franka controller"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Octo (Ours) 70% 75% 50% 60% 100% 80% 72%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "In-distribution Put carrot on plate 80% 85% Put eggplant in pot 90%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Novel skill Flip cup on its side 10% 5% Put block in slot 0%"
+      },
+      {
+        "field": "openness",
+        "quote": "the first generalist robot manipulation policy that is fully open-source, including the training pipeline, model checkpoints, and data"
+      },
+      {
+        "field": "hf",
+        "quote": "OctoModel . load_pretrained ( \"hf://rail-berkeley/octo-base\" )"
+      },
+      {
+        "field": "org",
+        "quote": "Dibya Ghosh Affiliation: UC Berkeley"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "site",
+        "quote": "https://octo-models.github.io"
+      }
+    ]
+  }
+]

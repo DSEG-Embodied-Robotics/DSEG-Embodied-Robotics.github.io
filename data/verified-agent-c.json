@@ -1,0 +1,707 @@
+[
+  {
+    "id": "robonoid",
+    "name": "RoboNoid",
+    "family": "EmbodiedAgent",
+    "org": "Beijing Academy of Artificial Intelligence (BAAI)",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "System 1 空间动作规划器基于 Qwen3-VL（4B 或 8B）；System 2 高层规划与自反思层的具体 LLM 未指明",
+      "actionHead": "System 0 物理实现层：由策略、工具、模型与控制器组成的模块化技能库执行；System 1 输出参数化移动/视角指令与操作请求，由技能库落地",
+      "architecture": "可组合三层能力架构（System 2 审议与任务上下文 / System 1 空间动作规划与验证 / System 0 物理实现），配共享状态、证据与记忆；各能力可独立开发、联合评估、逐步协同演化",
+      "params": "4B / 8B（System 1 规划器）"
+    },
+    "training": {
+      "data": "以 RGB 为中心的可规模化视觉数据（跨来源、跨本体采集）；正文未报具体数据量",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文 0 次出现 Hz，也未报决策频率或单次延迟；只定性描述「不同抽象与时间尺度上分层决策」",
+      "benchmarks": []
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0（论文许可，非代码许可）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.41507",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "BAAI 人形具身智能体，三层架构配技能库，仅定性报告",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "The model is based on Qwen3-VL (4B or 8B) and can produce parameterized movement and viewpoint commands, manipulation requests, and actions related to human interaction."
+      },
+      {
+        "field": "architecture",
+        "quote": "Interacting agentic loops coordinate deliberation and adaptation (System 2), spatial grounding and verification (System 1), and physical realization and control (System 0)."
+      },
+      {
+        "field": "architecture",
+        "quote": "we propose a composable agent architecture that allows capabilities to be independently developed, jointly evaluated, and progressively co-evolved"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Physical realization (System 0) The execution side comprises policies, tools, models, and controllers rather than necessarily one universal motor policy."
+      },
+      {
+        "field": "trainingData",
+        "quote": "The former motivates an RGB-centric approach to learning, making use of visual data that can be acquired at scale across diverse sources and embodiments."
+      },
+      {
+        "field": "org",
+        "quote": "Beijing Academy of Artificial Intelligence (BAAI)"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY-NC-SA 4.0"
+      }
+    ]
+  },
+  {
+    "id": "roboverify",
+    "name": "RoboVerify",
+    "family": "EmbodiedAgent",
+    "org": "未公开（致谢列 Stanford 各实验室与 Stanford HAI，正文未标单位）",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "System 2 为工具调用型 LLM 智能体，主用 DeepSeek-V4.1-Flash，前沿对照为 GPT-6 Astra；System 1 为 π0.5 VLA 策略",
+      "actionHead": "VLA 策略执行多数操作步；失败时 agent 发工具调用给出目标位姿，机器人端 IK 服务器转成关节目标并按 25 Hz 跟踪；一轮=20 控制步（0.8 s）",
+      "architecture": "分层接管 + 免训练自验证：每个决策采样多个候选动作，由同一模型依据代码算出的几何证据（而非模型自述）做 grounded 校验后择优；几何检查表 + 采样池化，多轮可靠性复合",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "无训练、不用失败数据：TakeOver-520 由 π0.5 在 RoboDojo/RoboCasa/PolaRiS 中的真实失败回放构成（520 集 / 35 任务）",
+      "compute": "未公开（只报相对 API 成本 7.4–10.3 倍更低）"
+    },
+    "perf": {
+      "controlHz": "25",
+      "hzNote": "本体 IK 跟踪 25 Hz；agent 按轮决策（20 控制步≈0.8 s），单集上限 300 步=12 s；PolaRiS 仿真以 15 Hz 运行",
+      "benchmarks": [
+        {
+          "name": "TakeOver-520（RoboDojo+RoboCasa+PolaRiS，520 集，恢复成功率）",
+          "metric": "成功率",
+          "value": "46.0%（单样本 19.8%；前沿 GPT-6 Astra 51.4%）"
+        },
+        {
+          "name": "TakeOver-520 / RoboDojo（220 集，恢复成功率）",
+          "metric": "成功率",
+          "value": "50.5%（单样本 25.0%；Astra 55.0%）"
+        },
+        {
+          "name": "TakeOver-520 / RoboCasa（180 集，恢复成功率）",
+          "metric": "成功率",
+          "value": "33.3%（单样本 9.4%；Astra 38.3%）"
+        },
+        {
+          "name": "TakeOver-520 / PolaRiS（120 集，恢复成功率）",
+          "metric": "成功率",
+          "value": "56.7%（单样本 25.8%；Astra 64.2%）"
+        },
+        {
+          "name": "真机 Franka 任务（整任务成功率，6 任务）",
+          "metric": "成功率",
+          "value": "75.0%（单样本 20.8%；Astra 79.2%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开（arXiv perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.40769",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "免训练自验证框架，采样+几何证据校验，便宜模型逼近前沿",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "a vision-language-action (VLA) policy (System 1) executes most manipulation steps, and a tool-using agent (System 2) takes over only when it fails"
+      },
+      {
+        "field": "backbone",
+        "quote": "On TakeOver-520, RoboVerify closes 83% of the gap in recovery success between DeepSeek-V4.1-Flash and the frontier agent GPT-6 Astra"
+      },
+      {
+        "field": "architecture",
+        "quote": "the verifier judges candidates against code-computed geometric evidence pooled across samples, not their explanations"
+      },
+      {
+        "field": "actionHead",
+        "quote": "a server on the robot host converts the targets into joint targets by inverse kinematics and tracks them at 25 Hz. A round spans 20 control steps (0.8 s)"
+      },
+      {
+        "field": "controlHz",
+        "quote": "converts the targets into joint targets by inverse kinematics and tracks them at 25 Hz"
+      },
+      {
+        "field": "trainingData",
+        "quote": "we build TakeOver-520, a benchmark of 520 real pi_0.5 failures in three simulation suites (RoboDojo, RoboCasa, PolaRiS)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Over all 520 episodes, RoboVerify raises recovery success from 19.8% to 46.0%, against 51.4% for Astra"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On RoboDojo, it raises recovery success from 25.0% to 50.5%, against 55.0% for Astra"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On RoboCasa, it raises recovery success from 9.4% to 33.3% ( Astra : 38.3%), and on PolaRiS from 25.8% to 56.7% ( Astra : 64.2%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On the real robot, RoboVerify raises the success rate from 20.8% with a single sample to 75.0%, close to the frontier agent’s 79.2%"
+      },
+      {
+        "field": "compute",
+        "quote": "at 7.4–10.3 x lower cost"
+      }
+    ]
+  },
+  {
+    "id": "vimrobo",
+    "name": "VimRobo",
+    "family": "EmbodiedAgent",
+    "org": "未公开",
+    "released": "2026-12",
+    "framework": {
+      "backbone": "Qwen3.5-4B / Qwen3.5-9B 多模态大模型，经 SFT + RL 训练成具身推理模型",
+      "actionHead": "不直接输出低层动作：以「感知 / 检索 / 作答」动作在上下文内重构场景关系，并调用任务专用技能与工具组织、视觉核验证据",
+      "architecture": "在线上下文内场景关系重构：视觉记忆 + 运动记忆构建 → 多视角记忆检索（按空间或时间任务锚点重排）→ 用技能在图式上下文中组织证据并视觉核验",
+      "params": "4B / 9B"
+    },
+    "training": {
+      "data": "自建具身 Q&A 合成管线（3 s 片段、2 fps）+ 人工核验的 RoboMemBench 诊断集；用 SFT 与 RL 对齐推理与上下文塑形",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "无闭环控制频率；只报生成延迟低于 ReAct / Mem1（Fig.7a），未给毫秒数",
+      "benchmarks": [
+        {
+          "name": "NaVQA（Qwen3.5-9B，描述准确率 Overall）",
+          "metric": "准确率",
+          "value": "72.0%"
+        },
+        {
+          "name": "NaVQA（Qwen3.5-9B，空间准确率 Overall，strict/relaxed）",
+          "metric": "准确率",
+          "value": "21.1% / 54.9%"
+        },
+        {
+          "name": "NaVQA（Qwen3.5-9B，时间准确率 Overall，strict/relaxed）",
+          "metric": "准确率",
+          "value": "53.8% / 74.4%"
+        },
+        {
+          "name": "RoboMemBench（Qwen3.5-9B，描述 Binary 准确率）",
+          "metric": "准确率",
+          "value": "60.0%"
+        },
+        {
+          "name": "RoboMemBench（Qwen3.5-9B，时空准确率，strict/relaxed）",
+          "metric": "准确率",
+          "value": "22.2% / 46.7%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开（arXiv perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.37268",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "上下文内场景关系重构，长时序具身记忆推理，4B/9B 双规模",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "For embodied reasoning model, we use Qwen3.5-4B and Qwen3.5-9B [ 25 ] for training and inference."
+      },
+      {
+        "field": "architecture",
+        "quote": "we propose visual and motion memory from embodied experience and design multi-perspective memory retrieval to distinguish semantically similar observations"
+      },
+      {
+        "field": "actionHead",
+        "quote": "using task-specific skills to organize and visually verify retrieved evidence within this memory, shaping the agent’s context for reasoning about scene relations"
+      },
+      {
+        "field": "trainingData",
+        "quote": "we develop a Q&A synthesis pipeline and construct RoboMemBench to assess cross-instance reasoning"
+      },
+      {
+        "field": "benchmark",
+        "quote": "VimRobo (Ours) 69.0 71.1 80.0 72.0 26.3 / 68.4 15.0 / 55.0 21.9 / 46.9 21.1 / 54.9 55.6 / 77.8 66.7 / 75.0 44.4 / 72.2 53.8 / 74.4"
+      },
+      {
+        "field": "benchmark",
+        "quote": "VimRobo (Ours) 46.7 20.0 / 24.4 60.0 22.2 / 46.7"
+      },
+      {
+        "field": "benchmark",
+        "quote": "At the 9B scale, VimRobo improves relaxed spatio-temporal accuracy by 17.8 percentage points over ReMEmbR"
+      }
+    ]
+  },
+  {
+    "id": "frontier-as-token",
+    "name": "Frontier-as-Token (FaT)",
+    "family": "EmbodiedAgent",
+    "org": "University of North Carolina at Chapel Hill",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "Qwen3-VL-8B 做前沿候选的比较式推理；YOLOE 做开放词表检测",
+      "actionHead": "输出前沿选择与 STOP 决策：前沿 token 化后由 VLM 在 Set-of-Marks 表征上排序，贝叶斯证据累积决定终止；5 cm/cell 占据栅格图",
+      "architecture": "单层闭环决策：持久前沿 token + 多模态结构表征 + SPRT 式概率承诺终止 + 实例级空间隔离抑制重复误检",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "零样本，无训练；评测用 HM3Dv1（20 场景/2000 集）、HM3Dv2（36 场景/1000 集）、MP3D（11 场景/2195 集）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "无控制频率与延迟数据；按 episode 预算 T_max=500 步决策，计算开销仅在附录 IV-E 定性比较",
+      "benchmarks": [
+        {
+          "name": "HM3Dv2 ObjectNav（零样本）",
+          "metric": "成功率",
+          "value": "SR 79.1% / SPL 0.401"
+        },
+        {
+          "name": "HM3Dv1 ObjectNav（零样本）",
+          "metric": "成功率",
+          "value": "SR 63.2% / SPL 0.348"
+        },
+        {
+          "name": "MP3D ObjectNav（零样本）",
+          "metric": "成功率",
+          "value": "SR 41.8% / SPL 0.196"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开（arXiv perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.40343",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "前沿 token 化+贝叶斯终止，零样本 ObjectNav 提 SR/SPL",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We use YOLOE [ 25 ] (0.4 confidence threshold) for open-vocabulary detection and Qwen3-VL-8B [ 9 ] for VLM reasoning."
+      },
+      {
+        "field": "architecture",
+        "quote": "FaT assigns persistent identities to frontier tokens and constructs a structured multimodal representation that enables comparative VLM reasoning over spatially grounded candidates"
+      },
+      {
+        "field": "actionHead",
+        "quote": "FaT replaces threshold-based stopping with Bayesian evidence accumulation, integrating detection confidence, geometric consistency, and VLM verification"
+      },
+      {
+        "field": "org",
+        "quote": "Mulang Shi and Mingyu Ding are with the Department of Computer Science, University of North Carolina at Chapel Hill."
+      },
+      {
+        "field": "trainingData",
+        "quote": "HM3Dv1 [ 30 ] (6 categories, 20 validation scenes, 2000 episodes), HM3Dv2 [ 31 ] (6 categories, 36 validation scenes, 1000 episodes), and MP3D [ 32 ]"
+      },
+      {
+        "field": "benchmark",
+        "quote": "FaT achieves state-of-the-art performance across all benchmarks, reaching 79.1% SR and 0.401 SPL on HM3Dv2 and 63.2% SR / 0.348 SPL on HM3Dv1"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours (FaT) 63.2 star .348 79.1 .401 41.8 .196"
+      },
+      {
+        "field": "openness",
+        "quote": "Code and models will be released."
+      }
+    ]
+  },
+  {
+    "id": "bioavnav",
+    "name": "BioAVNav",
+    "family": "EmbodiedAgent",
+    "org": "未公开",
+    "released": "2026-12",
+    "framework": {
+      "backbone": "非 LLM：视觉编码器 + OWLv2 开放词表检测 + 音频编码器（卷积层 + BiLSTM 的定位-语义映射网络）",
+      "actionHead": "输出导航动作/航点：由 PFC 式控制器结合当前多感官证据与多尺度空间记忆选择决策相关历史后动作",
+      "architecture": "生物启发两层：STS 式音视一致性门（按目标身份、空间一致性、任务 schema 相关性打分）+ PFC 式选择性信息调控（目标与场景 schema 过滤证据、检索多尺度空间记忆）",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "Habitat + Matterport3D + SoundSpaces 渲染，音频取自 BeDAViN；多源干扰测试集 10 场景 × 100 episode（每集约 5.8 个同类视觉干扰、2.9 个音频干扰）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "无控制频率与延迟数据；按离散导航动作逐步决策",
+      "benchmarks": [
+        {
+          "name": "多源音视导航测试集（Matterport3D+SoundSpaces，Overall）",
+          "metric": "成功率",
+          "value": "SR 50.4% / SPL 29.2%"
+        },
+        {
+          "name": "多源音视导航（One-room Traversal）",
+          "metric": "成功率",
+          "value": "SR 63.5% / SPL 29.8%"
+        },
+        {
+          "name": "多源音视导航（Five-room Traversal）",
+          "metric": "成功率",
+          "value": "SR 31.3% / SPL 19.4%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文许可）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.01439",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "生物启发音视一致性门 + 前额叶式调控，多源音视导航",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "A visual encoder extracts the feature z_t^V from the RGB-D observation, and OWLv2 detects candidate regions in a shared vision–language semantic space"
+      },
+      {
+        "field": "architecture",
+        "quote": "A congruency gate inspired by the superior temporal sulcus (STS) scores audio–visual event pairs using target identity, spatial agreement, and task-schema relevance"
+      },
+      {
+        "field": "architecture",
+        "quote": "A controller inspired by the prefrontal cortex (PFC) uses the task goal and inferred scene schema to filter current multi-sensory evidence and query multi-scale spatial memory"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We conduct all experiments in the Matterport3D indoor environments ( Chang et al. 2017 ) using the Habitat simulation platform."
+      },
+      {
+        "field": "benchmark",
+        "quote": "BioAVNav 50.4% 29.2% 40.0% 5.4 63.5% 29.8% 51.9% 4.1 64.4% 38.0% 52.7% 3.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "BioAVNav 49.4% 30.5% 37.5% 4.4 41.5% 27.1% 30.7% 6.1 31.3% 19.4% 21.9% 9.5"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  },
+  {
+    "id": "mobilecopilot",
+    "name": "MobileCopilot",
+    "family": "EmbodiedAgent",
+    "org": "Massachusetts Institute of Technology (MIT)",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "LLM 编码智能体：Codex（gpt-5.6-sol / gpt-6-astra）与 Claude Code（claude-opus-4-8）",
+      "actionHead": "不直接控机器人：把需求写成 MobileDSL 程序，编译器推导装配变换与依赖配置、检查跨模块约束并生成控制器与导航参数，再由 Gazebo 仿真执行",
+      "architecture": "DSL-as-tool 智能体：检索组件库（SigLIP 2 文本/图像检索）→ 生成 MobileDSL 程序 → 用编译器诊断信息迭代修正，装配与系统集成成为编译的一部分",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "无训练；自建 50 个移动机器人设计任务基准 + 仿真执行检查 harness",
+      "compute": "未公开（报每任务 API 成本 0.550–1.485 美元）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "无控制频率；报生成耗时 151–285 s/任务与 API 成本，属离线设计生成而非闭环控制",
+      "benchmarks": [
+        {
+          "name": "移动机器人设计基准（50 任务，仿真中完成既定行为的系统比例，Codex gpt-6-astra）",
+          "metric": "成功率",
+          "value": "82%（直接写 ROS/Gazebo 为 40%）"
+        },
+        {
+          "name": "移动机器人设计基准（50 任务，Codex gpt-5.6-sol）",
+          "metric": "成功率",
+          "value": "74%（ROS/Gazebo 为 24%）"
+        },
+        {
+          "name": "移动机器人设计基准（50 任务，Claude Code claude-opus-4-8）",
+          "metric": "成功率",
+          "value": "64%（ROS/Gazebo 为 22%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文许可）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.38523",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "MobileDSL 编译器当工具的编码智能体，机器人设计成功率翻倍",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We compare Codex with gpt-5.6-sol or gpt-6-astra, and Claude Code with claude-opus-4-8."
+      },
+      {
+        "field": "architecture",
+        "quote": "Given a user request, a coding agent retrieves components, writes a program, and refines the design using compiler feedback."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The agent selects components and specifies their assembly and behavior in a MobileDSL program; the compiler derives assembly transforms"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We develop a benchmark of 50 mobile robot design tasks and an evaluation harness that runs the generated systems in simulation."
+      },
+      {
+        "field": "benchmark",
+        "quote": "gpt-6-astra MobileDSL 100 82 46.8 39.06 419.05 382.84 36.21 2.52 151 0.871 ROS/Gazebo 78 40"
+      },
+      {
+        "field": "benchmark",
+        "quote": "MobileDSL increases the proportion of systems that complete their programmed behavior by 42–50 percentage points, while reducing API cost by approximately 33–61%"
+      },
+      {
+        "field": "org",
+        "quote": "Massachusetts Institute of Technology (MIT)"
+      }
+    ]
+  },
+  {
+    "id": "agentassemble",
+    "name": "AgentAssemble",
+    "family": "EmbodiedAgent",
+    "org": "Alaya Lab（第一单位）、The University of Tokyo",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "Executor 为 LLM 智能体（gpt-6-astra / gpt-6.1-sol，迁移实验另用 claude-opus-5-5、gpt-6.1-terra）；Skill Evolver 为另一个 LLM",
+      "actionHead": "通过工具调用操作持久 Python 会话里的自建仿真/渲染引擎 SDK 与冻结的 Assembly SDK，自写几何辅助工具完成关节装配",
+      "architecture": "双层自改进：运行时装配循环（Executor + Runtime Validator 即时校验）+ 自改进循环（GT 评测器 → Skill Evolver 改 Skill → 回归策略双层门控，只接受提升的编辑）",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "自建 ArtiAssembly：300 个程序生成、带 GT URDF 与清理后部件网格的关节物体；测试集 40 个（Easy 11 / Medium 15 / Hard 14）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "无控制频率；离线装配任务，按轮次与工具调用次数计，不涉及闭环控制",
+      "benchmarks": [
+        {
+          "name": "ArtiAssembly 测试集（40 物体，Pass Rate，全关节正确的物体比例）",
+          "metric": "成功率",
+          "value": "52.5%（种子 Skill 30.0%）"
+        },
+        {
+          "name": "ArtiAssembly 测试集（fitness 综合分）",
+          "metric": "得分",
+          "value": "0.681（种子 Skill 0.474）"
+        },
+        {
+          "name": "ArtiAssembly 对比 USDCraft（同为 gpt-6-astra，全关节正确物体比例）",
+          "metric": "成功率",
+          "value": "92.5%（USDCraft 75.0%）"
+        },
+        {
+          "name": "ArtiAssembly 迁移到未见 Executor（gpt-6.1-terra，Pass Rate）",
+          "metric": "成功率",
+          "value": "39.2%（种子 Skill 18.3%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文许可）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.40798",
+      "github": "https://github.com/AlayaLab/AgentAssemble",
+      "hf": [],
+      "site": "https://alaya-lab.github.io/AgentAssemble/"
+    },
+    "summary": "自改进装配智能体，Skill 自演化把关节物体通过率提到 52.5%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "The Executor is the LLM agent implementing the policy pi_S . It reads the Skill S and one object x , and acts through tool calls to a persistent Python session"
+      },
+      {
+        "field": "architecture",
+        "quote": "the Skill Evolver proposes a revised Skill for the next round"
+      },
+      {
+        "field": "architecture",
+        "quote": "on train objects followed by a validation gate, keeps only the edits that improve the Skill"
+      },
+      {
+        "field": "trainingData",
+        "quote": "we introduce the ArtiAssembly benchmark, a set of 300 procedurally generated articulated objects with ground-truth URDFs"
+      },
+      {
+        "field": "benchmark",
+        "quote": "AgentAssemble raises the fitness on objects of held-out categories from 0.474 to 0.681"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Full method ( S_9 ) 0.681 52.5 +0.207+- 0.041"
+      },
+      {
+        "field": "benchmark",
+        "quote": "S_9 reaches 93.6% of the joints and 92.5+- 3.9% of the objects correct, against 75.0+- 6.9% of the objects"
+      },
+      {
+        "field": "benchmark",
+        "quote": "it raises the fitness of gpt-6.1-terra by 0.256+- 0.039 and its Pass Rate from 18.3% to 39.2%"
+      },
+      {
+        "field": "org",
+        "quote": "1]Alaya Lab 2]The University of Tokyo"
+      },
+      {
+        "field": "github",
+        "quote": "\\code https://github.com/AlayaLab/AgentAssemble"
+      },
+      {
+        "field": "site",
+        "quote": "\\project https://alaya-lab.github.io/AgentAssemble/"
+      }
+    ]
+  },
+  {
+    "id": "kard",
+    "name": "KARD（KnowinAgent-for-RoboDojo）",
+    "family": "EmbodiedAgent",
+    "org": "未公开",
+    "released": "2026-12",
+    "framework": {
+      "backbone": "固定编码 VLM：主用 GPT-6 Astra（xhigh reasoning），开源侧用 Qwen3.8-Flash-Next",
+      "actionHead": "任务 agent 写短 Python 程序，经程序化运行时为每条臂排动作队列（共享控制步）；毫米级接触对齐交给带步数/动作上限的本地 agent",
+      "architecture": "可演化 harness 四机制：程序化双臂控制 + in-episode skill 编辑与跨 run skill 复评（清掉场景坐标再冻结）+ 主动视角与度量感知工具 + 预算感知重规划（回 home 检查、阶段重规划）",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "无演示、无权重更新；在 RoboDojo 上按技能积累 practice episode（中位数 2 集/技能），跨任务族、跨仿真器、跨本体迁移",
+      "compute": "未公开（只报 practice 预算、prompt-cache 命中率与 API 成本）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "无 Hz 与延迟数据；按 step budget / practice episode 计量，另报恢复轮数与 prompt-cache 效率",
+      "benchmarks": [
+        {
+          "name": "RoboDojo（54 任务变体 / 270 episode，GPT-6 Astra 综合分）",
+          "metric": "得分",
+          "value": "87.60/100"
+        },
+        {
+          "name": "RoboTwin 2.0（未见 Clean + Randomized 场景，测试成功率）",
+          "metric": "成功率",
+          "value": "95.0%"
+        },
+        {
+          "name": "RoboDojo（Qwen3.8-Flash-Next，252 episode，综合分）",
+          "metric": "得分",
+          "value": "36.8（同协议基线 31.4；GPT-6 Astra+RoboProbe 29.0）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文许可）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.01893",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "可演化 harness，双臂程序化控制+技能自演化，RoboDojo 87.6",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "KARD connects a fixed coding vision-language model (VLM) to a dual-arm robot through a programmatic runtime"
+      },
+      {
+        "field": "actionHead",
+        "quote": "the task agent writes short Python programs that coordinate per-arm motion queues, assign arms by kinematic reachability, and pair motions with immediate outcome checks"
+      },
+      {
+        "field": "architecture",
+        "quote": "the agent edits and reloads instructions and Python helpers mid-episode during a few scored practice runs, and cross-run review removes scene-specific coordinates"
+      },
+      {
+        "field": "trainingData",
+        "quote": "Our main RoboDojo evaluation covers five episodes per task variant (54 variants, 270 episodes in total)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On RoboDojo ( Chen et al., 2026a ) across 54 task variants (270 episodes), KARD with GPT-6 Astra achieves an overall score of 87.60/100"
+      },
+      {
+        "field": "benchmark",
+        "quote": "KARD reaches 95.0% test success across unseen Clean and Randomized scenes"
+      },
+      {
+        "field": "benchmark",
+        "quote": "KARD improves the RoboDojo score from 31.4 (uni-robot-agent ( Yuan et al., 2026 ) ) to 36.8 under the same multi-seed protocol"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  }
+]

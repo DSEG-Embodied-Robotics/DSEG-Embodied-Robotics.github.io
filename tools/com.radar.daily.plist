@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Daily radar refresh for macOS launchd.
+
+  Install:
+    cp tools/com.radar.daily.plist ~/Library/LaunchAgents/
+    # 把下面两处 /Users/USERNAME 换成你的实际路径
+    launchctl load ~/Library/LaunchAgents/com.radar.daily.plist
+
+  Run it once now:
+    launchctl start com.radar.daily
+
+  Uninstall:
+    launchctl unload ~/Library/LaunchAgents/com.radar.daily.plist
+
+  Note: this runs tools/daily.sh, which refreshes popularity and rebuilds the
+  page. It only ingests new models when RADAR_AGENT_CMD is set, so a scheduled
+  run cannot add an unverified number on its own.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.radar.daily</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>/Users/USERNAME/Embodied Robotics/vla-wam-site/tools/daily.sh</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/USERNAME/Embodied Robotics/vla-wam-site</string>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>8</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/Users/USERNAME/Embodied Robotics/vla-wam-site/runs/launchd.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/USERNAME/Embodied Robotics/vla-wam-site/runs/launchd.err.log</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <!-- 有 GitHub token 就填上，能把 Stars 采样限额从 60 次/小时提到 5000 次/小时 -->
+    <!-- <key>GITHUB_TOKEN</key><string>ghp_xxx</string> -->
+  </dict>
+</dict>
+</plist>

@@ -1,0 +1,381 @@
+{
+  "verified": [
+    {
+      "id": "contact-wam",
+      "name": "Contact-WAM",
+      "aliases": [
+        "Unifying Geometry and Touch in World Action Models"
+      ],
+      "family": "WAM",
+      "org": "Northeastern University / University of Houston / Roboforce AI",
+      "released": "2026-12",
+      "venue": "arXiv 2612.01086",
+      "framework": {
+        "backbone": "共享 transformer（宽 3,072，28 层）+ 触觉专家经 Mixture-of-Transformers 接入；视频/动作流由 F3A 初始化，Qwen3-VL 文本编码器、视频 VAE、DINOv3 均冻结",
+        "actionHead": "flow matching 训练 + ODE decoder 单次前向解出整个 action chunk（比 few-step flow decoding 快 4.3×）",
+        "architecture": "统一预测未来外观、3D pointmap、DINO 语义特征与触觉，再连同动作一起生成；触觉是可选输入",
+        "params": "10.4B 可训练（摘要记 10.5B）"
+      },
+      "training": {
+        "data": "1,354 小时多本体 visuotactile 中训（UR5e / Flexiv Rizon4s / ARX X5 单双臂，30 Hz）+ 88 小时接触密集数据继续训练",
+        "compute": "未公开（正文未报 GPU 型号与卡数）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "ODE decoder 单次前向出 chunk，比 few-step flow decoding 快 4.3×；正文未给 ms 或 Hz",
+        "benchmarks": [
+          {
+            "name": "UniVTAC（单 checkpoint 多任务）",
+            "metric": "成功率",
+            "value": "90.3%"
+          },
+          {
+            "name": "OpenViTac（单 checkpoint 多任务）",
+            "metric": "成功率",
+            "value": "77.1%"
+          },
+          {
+            "name": "真机 USB / Ethernet 插入（各若干 trials）",
+            "metric": "成功率",
+            "value": "90% / 80%（pi_0.5 为 23% / 13%）"
+          },
+          {
+            "name": "真机插入去触觉消融",
+            "metric": "成功率",
+            "value": "85% → 28.3%"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "CC BY-SA 4.0（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.01086",
+        "github": null,
+        "hf": [],
+        "site": "https://roboforce-ai.github.io/contact-wam/"
+      },
+      "summary": "东北大学等 10.4B 视触觉 WAM，UniVTAC 90.3%、真机插入 90%/80%，ODE decoder 快 4.3×",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "field": "params",
+          "quote": "In total the model has 10.4 billion trainable parameters."
+        },
+        {
+          "field": "backbone",
+          "quote": "The shared transformer has width 3072 and processes every non-tactile stream, while the tactile expert processes touch"
+        },
+        {
+          "field": "actionHead",
+          "quote": "Contact-WAM therefore adds an ODE decoder [ 13 ], a small network that, instead of denoising the chunk, learns how the action changes from one control tick to the next"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Contact-WAM achieves state-of-the-art average success rates of 90.3% on UniVTAC and 77.1% on OpenViTac."
+        },
+        {
+          "field": "benchmark",
+          "quote": "Contact-WAM succeeds in 90% of USB and 80% of Ethernet insertions against 23% and 13% for pi_0.5"
+        },
+        {
+          "field": "benchmark",
+          "quote": "removing touch at test time lowers its average success from 85% to 28.3%"
+        },
+        {
+          "field": "trainingData",
+          "quote": "mid-train Contact-WAM on 1,354 hours of multi-embodiment data, and continue training it on contact-rich data with diverse tactile sensors."
+        },
+        {
+          "field": "hz",
+          "quote": "which makes each action chunk 4.3x faster than few-step flow decoding of the same model, with higher success."
+        },
+        {
+          "field": "license",
+          "quote": "License: CC BY-SA 4.0"
+        }
+      ]
+    },
+    {
+      "id": "biwam",
+      "name": "BiWAM",
+      "aliases": [
+        "Lightweight Bimanual World-Action Model"
+      ],
+      "family": "WAM",
+      "org": "上海交通大学（School of AI）/ Quicrobot / 浙江大学",
+      "released": "2026-12",
+      "venue": "arXiv 2612.01138",
+      "framework": {
+        "backbone": "冻结 Florence-2 视觉-语言编码器（base；BiWAM-L 换 large、输入 384×384）+ 共享 action expert",
+        "actionHead": "flow matching 4 步去噪，生成双臂 action chunk",
+        "architecture": "双臂状态学习 + 动作条件后果预测 + 因果后果-动作交互（后果 token 只对后续动作位置可见）",
+        "params": "0.44B 激活（BiWAM-L 0.84B）"
+      },
+      "training": {
+        "data": "RoboTwin 2.0 50 任务 clean-only 训练；RoboDojo 五能力评测；真机双臂包裹分拣",
+        "compute": "8×NVIDIA H20"
+      },
+      "perf": {
+        "controlHz": 20.05,
+        "latencyMs": null,
+        "hzNote": "RTX 4090，4 步 flow matching，峰值显存 1.96 GB",
+        "benchmarks": [
+          {
+            "name": "RoboTwin 2.0（clean-only 训练，0.44B，clean / randomized）",
+            "metric": "成功率",
+            "value": "71.18% / 49.30%"
+          },
+          {
+            "name": "RoboTwin 2.0（BiWAM-L 0.84B，clean / randomized）",
+            "metric": "成功率",
+            "value": "75.36% / 62.74%"
+          },
+          {
+            "name": "RoboDojo（五能力平均，0.44B）",
+            "metric": "成功率 / 任务进度分",
+            "value": "4.38% / 7.93"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv 永久非独占许可"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.01138",
+        "github": null,
+        "hf": [],
+        "site": "https://frank-f2022.github.io/projects/BiWAM/"
+      },
+      "summary": "上交等 0.44B 轻量双臂 WAM，RoboTwin 71.18%/49.30%，RTX 4090 20.05 Hz",
+      "confidence": "high",
+      "evidence": [
+        {
+          "field": "params",
+          "quote": "BiWAM, a lightweight world-action model for bimanual manipulation with only 0.44 B active parameters."
+        },
+        {
+          "field": "backbone",
+          "quote": "a shared Florence-2 encoder [ 47 ] produces a visual-language representation X_t"
+        },
+        {
+          "field": "actionHead",
+          "quote": "In the local RTX 4090 profile, it generates a bimanual action chunk using four flow-matching steps"
+        },
+        {
+          "field": "benchmark",
+          "quote": "BiWAM (0.44B) achieves 71.18% clean and 49.30% randomized success on RoboTwin 2.0, surpassing pi_0.5 (70.70% and 46.00%) at about 13% of its size."
+        },
+        {
+          "field": "benchmark",
+          "quote": "BiWAM-L (0.84B), with a larger backbone and higher resolution, further improves success to 75.36% and 62.74%."
+        },
+        {
+          "field": "benchmark",
+          "quote": "BiWAM x 0.44 7.93 4.38"
+        },
+        {
+          "field": "hz",
+          "quote": "BiWAM 0.44 1.96 20.05"
+        },
+        {
+          "field": "compute",
+          "quote": "Training uses eight NVIDIA H20 GPUs."
+        }
+      ]
+    },
+    {
+      "id": "gswam",
+      "name": "GSWAM",
+      "aliases": [
+        "Unified Gaussian World Action Model"
+      ],
+      "family": "WAM",
+      "org": "哈尔滨工业大学（深圳）",
+      "released": "2026-12",
+      "venue": "arXiv 2612.01342",
+      "framework": {
+        "backbone": "GSVAE 把 3D Gaussian Splatting 场景压成几何一致的 3D-anchor latent（由预训练图像 VAE 初始化）+ 3D-anchor 空间 diffusion transformer",
+        "actionHead": "flow matching 联合建模未来场景 latent 与动作，场景/动作使用解耦 flow timestep；动作 token 绑定末端 3D anchor",
+        "architecture": "在统一 3D 空间里联合生成未来 3DGS 场景与动作，可切 WAM / WM 两种推理模式",
+        "params": "未公开（VLM 骨干 PaliGemma2-3B）"
+      },
+      "training": {
+        "data": "LIBERO 四 suite；RLBench 10 任务；真机 Franka 五任务；GSVAE 额外在 ScanNet++ 上训练",
+        "compute": "单张 NVIDIA A100-PCIE-40GB（正文实验设置）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "正文未报控制频率或单次推理延迟",
+        "benchmarks": [
+          {
+            "name": "LIBERO（四 suite 平均）",
+            "metric": "成功率",
+            "value": "85.4%"
+          },
+          {
+            "name": "RLBench（single-view / multi-view 平均）",
+            "metric": "成功率",
+            "value": "65.7% / 74.3%"
+          },
+          {
+            "name": "真机五任务（Franka）",
+            "metric": "成功率",
+            "value": "61.6%"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv 永久非独占许可"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.01342",
+        "github": null,
+        "hf": [],
+        "site": "https://xyz1206.github.io/GSWAM/"
+      },
+      "summary": "哈工大深圳 3DGS WAM，LIBERO 85.4%、RLBench 多视角 74.3%、真机 61.6%",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "field": "backbone",
+          "quote": "Architecturally, GSVAE is initialized from a pretrained image VAE [ 17 ] to reuse its representation prior."
+        },
+        {
+          "field": "actionHead",
+          "quote": "we design a 3D-anchor-based spatial diffusion transformer, and use flow matching [ 38 ] to jointly model the velocity fields of future scene latents and robot actions"
+        },
+        {
+          "field": "benchmark",
+          "quote": "GSWAM achieves the highest average success rate of 85.4% on the LIBERO benchmark."
+        },
+        {
+          "field": "benchmark",
+          "quote": "GSWAM achieves average success rates of 65.7% and 74.3% under the single-view and multi-view settings, respectively"
+        },
+        {
+          "field": "benchmark",
+          "quote": "GSWAM achieves an average success rate of 61.6% across five real-world robotic manipulation tasks"
+        },
+        {
+          "field": "compute",
+          "quote": "All experiments are conducted on an Intel Xeon Silver 4316 @ 2.30GHz CPU and an NVIDIA A100-PCIE-40GB GPU."
+        },
+        {
+          "field": "trainingData",
+          "quote": "All GSWAM variants additionally use a GSVAE trained on ScanNet++"
+        }
+      ]
+    },
+    {
+      "id": "dexlawam",
+      "name": "DexLaWAM",
+      "aliases": [
+        "Geometry-Grounded Latent World Action Model"
+      ],
+      "family": "WAM",
+      "org": "上海交通大学",
+      "released": "2026-12",
+      "venue": "arXiv 2612.00916",
+      "framework": {
+        "backbone": "LaWAM 预训练 latent action model + VLM；2-block Q-Former 从当前/预测 DINO 特征抽手-物几何，压成固定数量 interaction token",
+        "actionHead": "flow action expert 通过 cross-attention 读 interaction token，生成 action chunk；推理不需要显式物体位姿",
+        "architecture": "几何监督的 latent WAM：训练时用未来物体位姿与手-物关系监督 token，推理只吃 RGB、本体状态与语言",
+        "params": "未公开（基于 LaWAM / pi_0.5 系动作专家）"
+      },
+      "training": {
+        "data": "DexJoCo 五个双臂任务（Hanoi / Microwave cook / Photograph / Assembly / Unlock iPad），每任务 100 条演示，演示 20 Hz、控制 30 Hz",
+        "compute": "4×NVIDIA A800 40GB，global batch 32，40k–60k updates"
+      },
+      "perf": {
+        "controlHz": 30,
+        "latencyMs": null,
+        "hzNote": "DexJoCo 数据/控制 30 Hz；正文未给单次推理延迟",
+        "benchmarks": [
+          {
+            "name": "DexJoCo（五任务平均，rand-obj，8 seeds × 50 rollouts）",
+            "metric": "成功率",
+            "value": "42.7%（LaWAM 34.4% / pi_0.5 31.9% / GR00T-N1.5 21.1%）"
+          },
+          {
+            "name": "DexJoCo（五任务联合训练单策略）",
+            "metric": "成功率",
+            "value": "37.6%"
+          },
+          {
+            "name": "DexArena（30 个 Sharpa-hand stage 平均）",
+            "metric": "成功率",
+            "value": "63.3%"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "unknown",
+        "license": "Apache-2.0（ModelScope 模型卡；GitHub 仓库未附 LICENSE）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.00916",
+        "github": "https://github.com/jiduster/DexLaWAM",
+        "hf": [],
+        "site": "https://DexLaWAM.github.io/"
+      },
+      "summary": "上交几何监督 latent WAM，DexJoCo 42.7%，代码与权重已开（ModelScope）",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "field": "backbone",
+          "quote": "and use a 2-block Q-Former to extract the hand-object geometry out of the original dense visual features via a set of learned queries"
+        },
+        {
+          "field": "actionHead",
+          "quote": "The action expert keeps its original visual, language, and dense feature conditioning, and additionally attends to the compact tokens."
+        },
+        {
+          "field": "benchmark",
+          "quote": "DexLaWAM reaches a task-average success rate of 42.7%, against 34.4% for LaWAM, 31.9% for pi_0.5 [ 11 ], and 21.1% for GR00T-N1.5 [ 12 ]"
+        },
+        {
+          "field": "benchmark",
+          "quote": "DexLaWAM reaches 37.6% on average, 7.1 points above LaWAM (30.5%). It is better on four of the five tasks"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Table 5 lists the per-task success rates. DexLaWAM has the highest average at 63.3%, followed by GR00T-N1.7 (61.4%), LaWAM (60.5%), and pi_0.5 (52.1%)."
+        },
+        {
+          "field": "hz",
+          "quote": "Data/control rate 30 Hz"
+        },
+        {
+          "field": "trainingData",
+          "quote": "We use all 100 episodes to train a single-task policy for each task."
+        },
+        {
+          "field": "compute",
+          "quote": "The training is run on 4 NVIDIA A800 40GB GPUs with a global batch size of 32."
+        },
+        {
+          "field": "code",
+          "quote": "「注」https://github.com/jiduster/DexLaWAM（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "weights",
+          "quote": "「注」ModelScope model weights → https://www.modelscope.cn/models/YuhengZhao/DexLaWAM（来源：官方仓库 README，非论文正文）"
+        }
+      ]
+    }
+  ]
+}

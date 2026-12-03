@@ -1,0 +1,417 @@
+[
+  {
+    "id": "dash",
+    "name": "DASH",
+    "family": "VLA",
+    "org": "XPENG Robotics（小鹏机器人）",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "Qwen3.5-0.8B / Qwen3-VL-2B/4B/8B（慢系统 VLM，冻结）",
+      "actionHead": "12 层、1024 宽 DiT + ResNet-152 视觉编码器，4 步 flow matching",
+      "architecture": "快慢解耦异步：VLM 与动作头以并发进程跑在 LCM 上，动作头独占控制频率",
+      "params": "0.8B–8B（VLM 主干）；动作头为 12 层 / 1024 宽 DiT"
+    },
+    "training": {
+      "data": "RoboTwin 50 任务演示 + 真机双臂灵巧手数据（训练规模未公开）",
+      "compute": "未公开（推理延迟测于 RTX 4090，480×640）"
+    },
+    "perf": {
+      "controlHz": "20",
+      "hzNote": "异步 RoboTwin，延迟按仿真时间计费；0.8B–8B 主干恒为 20 Hz，动作路径固定 50 ms（同步推理仅 9.7→4.1 Hz）",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 50 任务（异步延迟计费）",
+          "metric": "成功率",
+          "value": "69.5%（4B 主干）",
+          "note": "同配置同步推理 63.6%；0.8B / 8B 的 DASH 为 65.5% / 65.9%"
+        },
+        {
+          "name": "真机双臂灵巧手 pick-and-place",
+          "metric": "成功率",
+          "value": "23/24（95.8%）",
+          "note": "同步流水线 16/24（66.7%），每配置 24 次试验"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.11854",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "快慢解耦异步控制：主干 0.8B→8B 仍稳 20 Hz",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "The backbone is Qwen3.5-0.8B or Qwen3-VL-2B/4B/8B; the action head is the 12-layer, 1024-wide DiT with ResNet-152 and 4-step flow matching."
+      },
+      {
+        "field": "controlHz",
+        "quote": "whereas DASH holds 20  Hz at every size"
+      },
+      {
+        "field": "architecture",
+        "quote": "DASH splits the policy into a slow vision-language model (System 2) and a fast flow-matching action head (System 1)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "with the largest gain and the highest success ( 69.5% ) at 4B, the sweet spot of this suite."
+      },
+      {
+        "field": "benchmark",
+        "quote": "DASH succeeds in 23/24 pick-and-place trials against 16/24 for the synchronous pipeline."
+      },
+      {
+        "field": "controlHz",
+        "quote": "DASH holds a 50  ms action path and 20  Hz"
+      }
+    ]
+  },
+  {
+    "id": "sana-robot",
+    "name": "SANA-Robot",
+    "family": "WAM",
+    "org": "NVIDIA",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "Sana-Video 2 混合线性扩散 Transformer（8 组 GDN 线性注意力 + softmax 交替）",
+      "actionHead": "同一扩散 Transformer 联合生成未来视频与动作，按动作块自回归写入记忆",
+      "architecture": "统一 WAM + 混合线性记忆，常数成本维持分钟级记忆，支持策略/世界模拟双模式",
+      "params": "4.5B（SANA-Robot-AR）"
+    },
+    "training": {
+      "data": "23.8K 原始小时 → 19.4K 过滤小时、1.33 亿训练 chunk（真机遥操作 + 人类视频 + 仿真）",
+      "compute": "64× GB300 GPU，全局 batch 4096"
+    },
+    "perf": {
+      "controlHz": "30",
+      "hzNote": "RTX 5090 边缘卡，FP8 每动作块 135 ms / NVFP4 115 ms，闭环异步执行（Jetson Thor 288 ms）",
+      "benchmarks": [
+        {
+          "name": "LIBERO-Plus",
+          "metric": "成功率",
+          "value": "94.0%",
+          "note": "零样本扰动；InternW0-Δ 92.8%、Qwen-RobotManip-Context 91.4%"
+        },
+        {
+          "name": "LIBERO-Pro",
+          "metric": "成功率",
+          "value": "68.1%",
+          "note": "次优方法 64.0%；位置扰动 47.7%"
+        },
+        {
+          "name": "LIBERO-Max",
+          "metric": "成功率",
+          "value": "88.3%（base）/ 76.1%（动态）",
+          "note": "动态滚动比此前最好模型高近 10 个点"
+        },
+        {
+          "name": "RoboTwin 2.0（Clean2Random）",
+          "metric": "成功率",
+          "value": "82.6%（Clean 91.8 / Rand 73.3）"
+        },
+        {
+          "name": "RoboDojo",
+          "metric": "成功率",
+          "value": "34.31 / 27.09%（记忆维 52.33）",
+          "note": "约 5B 中等规模中最优"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-ND 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.28943",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "线性注意力混合记忆统一 WAM，边缘 30 Hz 实时",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "A request runs K denoising steps of the 4.5B-parameter backbone, plus the prefill"
+      },
+      {
+        "field": "controlHz",
+        "quote": "achieves closed-loop, real-time asynchronous robot control at 30 Hz on edge devices"
+      },
+      {
+        "field": "controlHz",
+        "quote": "In real-world deployment, SANA-Robot takes 135 ms per action chunk on an RTX 5090 with FP8 GEMMs and 115 ms with NVFP4 GEMMs"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On LIBERO-Plus ( Table 5 ), SANA-Robot-AR succeeds in 94.0% of all perturbed episodes"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On LIBERO-Pro ( Table 7 ), it achieves the best average, 68.1% against 64.0% for the next best method"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On LIBERO-Max ( Table 7 ), it achieves the highest success rate in both the base (88.3%) and the dynamic rollouts (76.1%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "SANA-Robot-AR | \n 91.8 | \n 73.3 | \n 82.6 |"
+      },
+      {
+        "field": "benchmark",
+        "quote": "SANA-Robot-AR achieves the best average among them, 34.31 / 27.09%."
+      },
+      {
+        "field": "trainingData",
+        "quote": "From 23.8K raw hours, the pipeline produces 19.4K filtered hours and 133M training chunks"
+      },
+      {
+        "field": "compute",
+        "quote": "The base model is trained with a global batch size of 4,096 on 64 GB300 GPUs."
+      }
+    ]
+  },
+  {
+    "id": "leanwam",
+    "name": "LeanWAM",
+    "family": "WAM",
+    "org": "University of Michigan",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "预训练视频模型（World Expert 输入 DINOv3 特征）+ 视觉语言主干，推理时不再跑视频模型",
+      "actionHead": "Action Expert，10 步去噪输出 16 步动作块、执行其中 10 步",
+      "architecture": "两阶段：先从冻结视频模型蒸馏潜在预测表征，再让精简策略从当前观测预测该表征并出动作",
+      "params": "1.4B（部署策略）"
+    },
+    "training": {
+      "data": "只用基准演示：LIBERO + RoboTwin 2.0 十个任务（5,338 条 / 1,161,718 帧），无大规模具身预训练",
+      "compute": "单节点 8× NVIDIA A100 80GB，DeepSpeed ZeRO-2 + BF16"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文未报闭环控制频率；A100 bs=1、JAX 实现每动作块 25.1 ms（论文换算 39.8 queries/s），PyTorch 实现 63.1 ms",
+      "benchmarks": [
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "98.4%",
+          "note": "四个 suite 平均，Long 98.0%"
+        },
+        {
+          "name": "LIBERO-Plus",
+          "metric": "成功率",
+          "value": "84.6%",
+          "note": "全部 10,030 个扰动 episode"
+        },
+        {
+          "name": "RoboTwin 2.0（10 任务）",
+          "metric": "成功率",
+          "value": "93.1%（Clean 93.9 / Rand 92.3）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.31740",
+      "hf": [],
+      "site": null
+    },
+    "summary": "冻结视频模型蒸馏潜在世界表示，1.4B 免具身预训练",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "With 1.4B parameters and no large-scale embodied pretraining, LeanWAM outperforms strong vision-language-action (VLA) and WAM baselines"
+      },
+      {
+        "field": "benchmark",
+        "quote": "LeanWAM reaches 98.4% average success, the highest in Table 1 , without large-scale embodied pretraining."
+      },
+      {
+        "field": "benchmark",
+        "quote": "LeanWAM (ours) | \n 1.4B | \n ✗ | \n 25.1 | \n 90.9 | \n 61.8 | \n 81.3 | \n 96.4 | \n 88.4 | \n 97.1 | \n 79.8 | \n 84.6 |"
+      },
+      {
+        "field": "benchmark",
+        "quote": "LeanWAM (ours) | \n 93.9 | \n 92.3 | \n 93.1 |"
+      },
+      {
+        "field": "latency",
+        "quote": "LeanWAM achieves the lowest latency in this comparison at 25.1 ms per action chunk."
+      },
+      {
+        "field": "compute",
+        "quote": "Both stages of LeanWAM are trained on a single node with 8 NVIDIA A100 GPUs (80 GB)"
+      },
+      {
+        "field": "trainingData",
+        "quote": "which leaves 5,338 demonstrations with 1,161,718 frames, and train a single model on all 10 tasks."
+      }
+    ]
+  },
+  {
+    "id": "turbowam",
+    "name": "TurboWAM",
+    "family": "WAM",
+    "org": "Huawei Noah's Ark Lab",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "Wan2.2-5B 预训练视频世界模型（VAE + 世界模型）+ T5 文本编码器",
+      "actionHead": "单 DiT-block 动作头，动作块长度 H=32",
+      "architecture": "世界表示只聚合前 m=24 层并做梯度调制，动作去噪复用缓存的骨干特征以压低延迟",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "LIBERO 四个 suite 各 500 条演示；RoboTwin 2.0 2,500 条干净 + 25,000 条随机化演示",
+      "compute": "4 GPU（型号未公开）；LIBERO 10 epoch、RoboTwin 5 epoch"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文只报单次推理延迟、未报控制频率：LIBERO 每动作块 49.7 ms（torch.compile 版 16.8 ms），RoboTwin 47.1 ms（编译版 21.8 ms）",
+      "benchmarks": [
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "99.0%",
+          "note": "四个 suite 平均；单 chunk 延迟 49.7 ms"
+        },
+        {
+          "name": "RoboTwin 2.0",
+          "metric": "成功率",
+          "value": "90.5%（Clean 90.4 / Rand 90.5）",
+          "note": "延迟 47.1 ms，编译版 21.8 ms"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.33941",
+      "hf": [],
+      "site": "https://turbowam.github.io/"
+    },
+    "summary": "只学该学的世界表示，LIBERO 99.0%、单块 49.7 ms",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We adopt the VAE and video world model from the pretrained Wan2.2-5B [ 20 ] and employ T5 [ 19 ] as the text encoder."
+      },
+      {
+        "field": "benchmark",
+        "quote": "on LIBERO, TurboWAM achieves the best average success rate of 99.0% and provides 6.8 x /1.5 x inference speedups over Fast-WAM/Faster-WAM."
+      },
+      {
+        "field": "benchmark",
+        "quote": "TurboWAM (ours) | \n ✗ | \n 99.4 | \n 99.8 | \n 98.6 | \n 98.0 | \n 99.0 | \n 49.7 | \n 90.4 | \n 90.5 | \n 90.5 | \n 47.1 |"
+      },
+      {
+        "field": "compute",
+        "quote": "We train TurboWAM for 10 epochs on LIBERO and 5 epochs on RoboTwin2.0 with 4 GPUs."
+      },
+      {
+        "field": "trainingData",
+        "quote": "we train TurboWAM using 2,500 demonstrations from clean scenes and 25,000 demonstrations from randomized scenes across all 50 tasks"
+      },
+      {
+        "field": "site",
+        "quote": "https://turbowam.github.io/"
+      }
+    ]
+  },
+  {
+    "id": "dfm-wam",
+    "name": "DFM-WAM",
+    "family": "WAM",
+    "org": "Shanghai Jiao Tong University",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "URSA-1.7B 离散视频主干（FSQ 视觉 token，离散 flow matching）",
+      "actionHead": "0.6B DFM Action Expert，在量化动作 bin 上做离散 flow matching",
+      "architecture": "全离散 WAM：视频专家与动作专家联合交叉熵训练，预训练 → SFT → RL 后训练",
+      "params": "2.3B（1.7B 视频专家 + 0.6B 动作专家）"
+    },
+    "training": {
+      "data": "约 8,800 小时；2.61 亿机器人训练窗口 + 2.97 亿纯视频窗口（InternData-A1 / AgiBot World / EgoDex / RoboMIND / DROID / Bridge 等）",
+      "compute": "32 GPU，全局 batch 1024"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文未报控制频率或单次推理延迟；文中 30/15/10/5 Hz 指训练数据采样帧率，不是控制频率",
+      "benchmarks": [
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "95.35%（无具身预训练）",
+          "note": "RL 后训练提升到 99.7%"
+        },
+        {
+          "name": "RoboTwin 2.0（50 任务）",
+          "metric": "成功率",
+          "value": "91.47%（Full）/ 54.74%（C2R）"
+        },
+        {
+          "name": "RoboTwin 2.0（8 任务）",
+          "metric": "成功率",
+          "value": "92.97%（RL 后）",
+          "note": "SFT 基线 83.25%，RL 提升后超越 8B 的 dVLA-RL（92.0%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.39651",
+      "hf": [],
+      "site": null
+    },
+    "summary": "全离散 DFM 视频+动作专家，2.3B 反超 5–8B 连续 WAM",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "a compact 2.3B model pairing a 1.7B Discrete Flow Matching (DFM) Video Expert with a 0.6B DFM Action Expert"
+      },
+      {
+        "field": "benchmark",
+        "quote": "With only 2.3B parameters, DFM-WAM achieves 95.35% on LIBERO [ 25 ] without embodied pretraining, and scales with embodied pretraining to 91.47% (Full) and 54.74%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "to 99.7% and RoboTwin eight-task success from 83.25% to 92.97%"
+      },
+      {
+        "field": "trainingData",
+        "quote": "The corpus contains 261,397,585 robot training windows and 296,530,527 video-only training windows."
+      },
+      {
+        "field": "compute",
+        "quote": "Each optimizer step uses a global batch of 1,024, with one microbatch of 32 samples on each of 32 GPUs."
+      }
+    ]
+  }
+]

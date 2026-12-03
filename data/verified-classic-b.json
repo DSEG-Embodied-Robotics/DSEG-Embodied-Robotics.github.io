@@ -1,0 +1,930 @@
+[
+  {
+    "id": "rdt-1b",
+    "name": "RDT-1B",
+    "family": "VLA",
+    "org": "Tsinghua University",
+    "released": "2024-10",
+    "framework": {
+      "backbone": "Diffusion Transformer（DiT）作可扩展骨干；图像 token 维度 1152，语言指令由冻结 T5-XXL 编码后经 MLP 投影进 token 空间",
+      "actionHead": "DiT 末层把线性解码器换成非线性 MLP 解码器，把 latent 投回物理动作空间，一次出 T_a=64 步 action chunk；推理用 Adaptive Action Ensemble、蒸馏到 5 步",
+      "architecture": "预训练+微调两段式；提出 Physically Interpretable Unified Action Space 统一异构机械臂动作表示，使多机器人联合预训练可行",
+      "params": "1.2B（消融版 RDT-small 仅 166M）"
+    },
+    "training": {
+      "data": "46 个机器人数据集、1M+ 轨迹、21TB 预训练语料（RT-1 / DROID / RH20T / BridgeData V2 / Calvin / Bimanual 等）；自采 Mobile ALOHA 双臂微调集：300+ 任务、6K+ 轨迹、3M+ 帧",
+      "compute": "48× H100 80GB 预训练一个月共 1M 步；微调 130K 步，约 3 天"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文只给 chunk 推理 6 Hz、平均动作推理 381 actions/s，未给实机控制环频率（原值 381 是动作推理速率，不是控制频率，已按统一口径改为未公开）",
+      "benchmarks": [
+        {
+          "name": "真机 Wash Cup（unseen cup 2，总成功率）",
+          "metric": "成功率",
+          "value": "50%"
+        },
+        {
+          "name": "真机 Pour Water（unseen room 3，总成功率）",
+          "metric": "成功率",
+          "value": "62.5%"
+        },
+        {
+          "name": "真机 Pour Water-L-1/3（correct amount 子任务）",
+          "metric": "成功率",
+          "value": "100%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "MIT"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2410.07864",
+      "hf": [],
+      "github": "https://github.com/thu-ml/RoboticsDiffusionTransformer",
+      "site": "https://rdt-robotics.github.io/rdt-robotics/"
+    },
+    "summary": "1.2B 扩散 Transformer 双臂基座，统一动作空间",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "scale it up to 1.2 B parameters, which is the largest diffusion-based pre-trained model for robotic manipulation. To f"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "RDT employs diffusion transformer (DiT) as its scalable backbone ("
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "we replace the final linear decoder with a nonlinear MLP decoder as a projection from the latent space back to the physical spac"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we further introduce a Physically Interpretable Unified Action Space, which can unify the action representations of various robots"
+      },
+      {
+        "field": "training.data",
+        "quote": "our collection of pre-training datasets includes 46 datasets of various robots, with a total "
+      },
+      {
+        "field": "training.compute",
+        "quote": "The model is pre-trained on 48 H100 80GB GPUs for a month, gi"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "achieving an action chunk inference frequency of 6 Hz (action chunks per second) and an average action inference frequency of 381 Hz (actions"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "RDT ( ours ) \n 50 \n 62.5 \n 100"
+      },
+      {
+        "field": "perf.benchmarks(任务命名)",
+        "quote": "tasks of Wash Cup (unseen cup 2, total success rate), Pour Water (unseen room 3, total success rate), and Pour Water-L-1/3 (correct amount sub-task). All t"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "We have fully open-sourced all our code, model weights, and fine-tuning dataset"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Department of Computer Science & Technology, Institute for AI, BNRist CenterTsinghua-Bosch Joint ML Center, THBI Lab, Tsinghua University\n "
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive licens"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 10 Oct 2024"
+      },
+      {
+        "field": "openness",
+        "quote": "We have fully open-sourced all our code, model weights, and fine-tuning datasets."
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/thu-ml/RoboticsDiffusionTransformer（官方仓库，实测 200；正文未印 URL，按 release 声明与仓库名对应）"
+      },
+      {
+        "field": "controlHz",
+        "quote": "achieving an action chunk inference frequency of 6 Hz (action chunks per second) and an average action inference frequency of 381 Hz (actions per second) on the target robot’s onboard RTX 4090 24GB GPU"
+      }
+    ]
+  },
+  {
+    "id": "rdt2",
+    "name": "RDT2",
+    "family": "VLA",
+    "org": "Tsinghua University",
+    "released": "2026-02",
+    "framework": {
+      "backbone": "Qwen2.5-VL 7B 预训练 VLM；视觉与语言走 Qwen encoder，动作走自训 RVQ tokenizer",
+      "actionHead": "400M 参数的 RDT-1B 变体动作专家（换成降延迟的注意力结构），flow-matching 训练后再蒸馏成单步生成器",
+      "architecture": "三阶段：Stage 1 用 RVQ 离散 token 做自回归预训练（词表留 1024 个最低频条目表示动作 token），Stage 2 flow-matching 训连续动作专家，Stage 3 扩散蒸馏成单步",
+      "params": "7B VLM + 400M 动作专家"
+    },
+    "training": {
+      "data": "自采 UMI 数据 10,000+ 小时人类演示（覆盖 100+ 家庭）+ 1,200 万视觉问答对（互联网视觉语言数据 + 具身 QA）",
+      "compute": "未公开 GPU 型号与总时长；附录给的 hybrid 训练配置为 Stage 1（AR 预训练）128K 步、Stage 2（CFM）66K 步，均 7 节点×8 GPU（每卡 batch 96，global 5,376 / 2,304）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文没有控制频率或单次推理延迟的数值；速度只在 Fig. 7 用柱状图对比（称 RDT2-UltraFast 最快），Stage 3 蒸馏成单步生成器是为了压低延迟",
+      "benchmarks": [
+        {
+          "name": "真机 Cloth Folding（衣物折叠，成功率）",
+          "metric": "成功率",
+          "value": "77%"
+        },
+        {
+          "name": "真机 Unzipping（拉拉链，成功率）",
+          "metric": "成功率",
+          "value": "45%"
+        },
+        {
+          "name": "真机 Table Tennis（1x 速度下的击球率）",
+          "metric": "击球率",
+          "value": "88%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "partial",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2602.03310",
+      "github": null,
+      "hf": [],
+      "site": "https://rdt-robotics.github.io/rdt2/"
+    },
+    "summary": "7B VLM + 400M 动作专家，UMI 万小时数据零样本跨本体",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We introduce RDT2, a robotic foundation model built upon a 7B parameter VLM desi"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "RDT2 is built upon a 7 B pretrained VLM, Qwen2.5-VL "
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "This expert, a 400M parameter variant of RDT-1B ("
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We reserved the 1024 least frequent entries in the vocabulary to represent these action tokens. The VLA model was trained fo"
+      },
+      {
+        "field": "training.data",
+        "quote": "over 10,000 hours of demonstrations in diverse families—"
+      },
+      {
+        "field": "training.compute",
+        "quote": "We trained for 128 K steps on 7 nodes (8 GPUs ea"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "we employ diffusion distillation ( Salimans and Ho, 2022 ; Chen et al., 2023 ) to convert the expert policy trained in Stage 2 into a single-step generator. As "
+      },
+      {
+        "field": "perf.benchmarks(ClothFolding)",
+        "quote": "Cloth \n Folding \n Success Rate(%) \n 77 \n 36 \n 29 "
+      },
+      {
+        "field": "perf.benchmarks(Unzipping)",
+        "quote": "Unzipping \n Success Rate(%) \n 45 \n 13 \n"
+      },
+      {
+        "field": "perf.benchmarks(TableTennis)",
+        "quote": "88 / 85 / \n 76 / 69 / \n 6"
+      },
+      {
+        "field": "openness.data",
+        "quote": "we collected one of the largest open-source robotic datasets—ove"
+      },
+      {
+        "field": "links.site",
+        "quote": "See project page for more information.\n"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Tsinghua University"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive licens"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 3 Feb 2026"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://rdt-robotics.github.io/rdt2/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://rdt-robotics.github.io/rdt2/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://rdt-robotics.github.io/rdt2/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "groot-n1",
+    "name": "GR00T N1",
+    "family": "VLA",
+    "org": "NVIDIA",
+    "released": "2025-03",
+    "framework": {
+      "backbone": "NVIDIA Eagle-2 VLM 作 System 2，取第 12 层表征喂给动作模块",
+      "actionHead": "DiT flow-matching 动作模块（System 1），一次出 16 个动作；含 VLM 的 state/action 编码器以处理不同本体维度",
+      "architecture": "双系统：System 2 VLM 10 Hz 慢推理 + System 1 DiT 120 Hz 闭环出动作；数据金字塔（真实遥操作 / 神经轨迹 / 仿真 / 人类视频）配 latent action 与 IDM 标注",
+      "params": "2.2B（其中 VLM 1.34B）"
+    },
+    "training": {
+      "data": "88 小时自采遥操作 → 生成 827 小时神经轨迹视频；780,000 条仿真轨迹（≈6,500 小时）；另用 140,000 条外部真机轨迹与人类视频",
+      "compute": "未公开（只说明训练集群为 H100 + NVIDIA Quantum-2 InfiniBand fat-tree，经 NVIDIA OSMO 编排）"
+    },
+    "perf": {
+      "controlHz": "120",
+      "hzNote": "System 1 以 120 Hz 生成闭环动作；System 2 VLM 在 L40 上跑 10 Hz；采样一个 16 动作 chunk 需 63.9 ms（L40，bf16）",
+      "benchmarks": [
+        {
+          "name": "RoboCasa（每任务 100 条演示）",
+          "metric": "成功率",
+          "value": "32.1%"
+        },
+        {
+          "name": "DexMimicGen（每任务 100 条演示）",
+          "metric": "成功率",
+          "value": "66.5%"
+        },
+        {
+          "name": "GR-1 仿真任务（每任务 100 条演示）",
+          "metric": "成功率",
+          "value": "50.0%"
+        },
+        {
+          "name": "三个仿真基准平均（100 条演示）",
+          "metric": "成功率",
+          "value": "45.0%",
+          "note": "论文表格的报表口径，不等于上方三项的算术均值（49.5%）"
+        },
+        {
+          "name": "GR-1 人形真机（全量数据微调，4 类任务平均）",
+          "metric": "成功率",
+          "value": "76.8%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2503.14734",
+      "github": "https://github.com/NVIDIA/Isaac-GR00T",
+      "hf": [
+        "https://huggingface.co/datasets/nvidia/PhysicalAI-Robotics-GR00T-X-Embodiment-Sim"
+      ],
+      "site": null
+    },
+    "summary": "NVIDIA 双系统人形基座，Eagle-2 VLM + DiT，2.2B",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "our publicly released GR00T-N1-2B model has 2.2B parameters in total, with 1.34B in the VLM"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use the NVIDIA Eagle-2 VLM ( Li et al., 2025 ) as the vision-language backbone.\nS"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "a DiT-based flow-matching policy that outputs high-frequency action"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The System 2 reasoning module is a pre-trained Vision-Language Model (VLM) that runs at 10Hz on an NVIDIA L40 GPU. It"
+      },
+      {
+        "field": "training.data",
+        "quote": "from 88 hours to 827 hours"
+      },
+      {
+        "field": "training.compute",
+        "quote": "The training cluster is equipped with H100 NVIDIA GPUs connected via NVIDIA Quantum-2 InfiniBand"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "generates closed-loop motor actions at a higher frequency (120Hz)"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The inference time for sampling a chunk of 16 actions is 63.9ms on an L40 GPU using bf"
+      },
+      {
+        "field": "perf.benchmarks(仿真)",
+        "quote": "GR00T-N1-2B \n 32.1% \n 66.5% \n 50.0% \n 45.0 % "
+      },
+      {
+        "field": "perf.benchmarks(真机)",
+        "quote": "GR00T-N1-2B (Full Data) \n 82.0 % \n 70.9 % \n 70.0 % \n 82.5 % \n 76.8 % \n"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Our GR00T-N1-2B model checkpoint, training data, and simulation benchmarks are publicly available here: GitHub and HuggingFace Datasets .\n 2 GR0"
+      },
+      {
+        "field": "org",
+        "quote": "An Open Foundation Model for Generalist Humanoid Robots\n NVID"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0\n"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 18 Mar 2025"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/NVIDIA/Isaac-GR00T（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/NVIDIA/Isaac-GR00T（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/NVIDIA/Isaac-GR00T（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "perf.benchmarks(平均)",
+        "quote": "RoboCasa DexMG GR-1 Average BC Transformer 26.3% 53.9% 16.1% 26.4% Diffusion Policy 25.6% 56.1% 32.7% 33.4% GR00T-N1-2B 32.1% 66.5% 50.0% 45.0 %"
+      }
+    ]
+  },
+  {
+    "id": "gemini-robotics-1-5",
+    "name": "Gemini Robotics 1.5",
+    "family": "VLA",
+    "org": "Gemini Robotics Team, Google DeepMind",
+    "released": "2025-10",
+    "framework": {
+      "backbone": "基于新一代 Gemini 的 VLA（GR 1.5）；配套 Gemini Robotics-ER 1.5 VLM 作 orchestrator",
+      "actionHead": "输出代表机器人动作的连续数值；Thinking VLA 先出自然语言思考 trace 再出动作",
+      "architecture": "VLA + ER VLM 组成 agentic 系统（ER 1.5 拆任务与做成功判定，VLA 出中短期动作）；Motion Transfer（MT）训练配方做多本体动作迁移，Embodied Thinking 支持出动作前推理",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "多本体机器人数据（ALOHA、双臂 Franka、Apollo 人形）+ 真实与合成人类视频（无需动作标注即可用）；正文未给数据规模与配比",
+      "compute": "未公开（只给硬件 TPU v4 / v5p / v6e，软件 JAX + ML Pathways）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文没有 VLA 控制频率或每次 chunk 延迟；唯一的 Hz 出现在附录，指用回放帧以 5 Hz 跑模型并模拟推理延迟来算成功判定精度（针对 ER 1.5，不是 VLA 控制频率）",
+      "benchmarks": [
+        {
+          "name": "长程 agent 评测（ALOHA / 双臂 Franka，GR 1.5 Agent 进度分）",
+          "metric": "进度分",
+          "value": "约 80%"
+        },
+        {
+          "name": "长程 agent 评测总失败率（GR-ER 1.5 作 orchestrator）",
+          "metric": "失败率",
+          "value": "22%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "closed",
+      "code": "closed",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2510.03342",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "Gemini 系 VLA + ER 双模型 agent，MT 跨本体迁移",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "Gemini Robotics 1.5 features a novel architecture and a Motion Transfer (MT) mechanism, w"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "generates continuous numerical values that represent robot actions, and additiona"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We refer to the new training recipe as Motion Transfer (MT) in our results"
+      },
+      {
+        "field": "training.data",
+        "quote": "control multiple robots, including the ALOHA, Bi-arm Franka, and Apollo humanoid robo"
+      },
+      {
+        "field": "training.compute",
+        "quote": "TPU v4, v5p and v6e."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "run the model at 5Hz and simulate inference late"
+      },
+      {
+        "field": "perf.benchmarks(进度分)",
+        "quote": "frequently achieves scores near 8"
+      },
+      {
+        "field": "perf.benchmarks(失败率)",
+        "quote": "Total failure rates \n 44.5% \n "
+      },
+      {
+        "field": "org",
+        "quote": "Gemini Robotics Team, Google DeepMind"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0\n"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 2 Oct 2025"
+      }
+    ]
+  },
+  {
+    "id": "smolvla",
+    "name": "SmolVLA",
+    "family": "VLA",
+    "org": "Hugging Face / Sorbonne University",
+    "released": "2025-06",
+    "framework": {
+      "backbone": "SmolVLM-2（SigLIP 视觉编码 + SmolLM2 语言解码）；只用前 16 层 LLM、每帧视觉 token 限 64 个（不用 image tiling）",
+      "actionHead": "flow matching 动作专家（≈100M），交替 cross-attention / self-attention 层，一次出 n=50 步动作 chunk，推理固定 10 步 flow",
+      "architecture": "VLM 冻结 + 动作专家单独训练；跳过部分 VLM 层加速；异步推理栈把动作执行与感知/预测解耦",
+      "params": "450M（动作专家约 100M）；另有 0.24B / 2.25B 变体"
+    },
+    "training": {
+      "data": "481 个社区数据集（≈10M episodes）+ 4 个自采真机数据集（SO100 / SO101）",
+      "compute": "约 30k GPU 小时；预训练用 4 卡（设计上单卡可训）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文没有 Hz 或单次 chunk 延迟的数值；只说明异步推理栈把动作执行与感知/预测解耦以提高控制率，chunk 长 50、真实评测用同步推理",
+      "benchmarks": [
+        {
+          "name": "LIBERO（四类任务平均）",
+          "metric": "成功率",
+          "value": "87.3%"
+        },
+        {
+          "name": "Meta-World MT50（平均）",
+          "metric": "成功率",
+          "value": "57.3%"
+        },
+        {
+          "name": "SO100 真机三任务（多任务训练平均）",
+          "metric": "成功率",
+          "value": "78.3%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2506.01844",
+      "github": null,
+      "hf": [
+        "https://huggingface.co/datasets/lerobot/svla_so100_pickplace",
+        "https://huggingface.co/datasets/lerobot/svla_so100_stacking",
+        "https://huggingface.co/datasets/lerobot/svla_so100_sorting",
+        "https://huggingface.co/datasets/lerobot/svla_so101_pickplace"
+      ],
+      "site": null
+    },
+    "summary": "450M 轻量 VLA，SmolVLM-2 骨干 + flow 动作头",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "contains 450 million parameters, with approximately 100 million dedicated to the action e"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we choose SmolVLM-2 ( Marafioti et al., 2025 ) , an efficient model optimized for multi-image and video in"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert is trained with flow matching to output chunks of n=50 act"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "an Action Expert of alternating cross-attention (gold) and self-attention (light yellow) blocks,"
+      },
+      {
+        "field": "training.data",
+        "quote": "we selected a subset of 481 community datasets obtained from Hugging Fa"
+      },
+      {
+        "field": "training.compute",
+        "quote": "the project consumed approximately 30k GPU hou"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "we introduce an asynchronous inference stack decoupling perception and action prediction from action execution, allowing higher control rates with chunked action generati"
+      },
+      {
+        "field": "perf.benchmarks(LIBERO)",
+        "quote": "SmolVLA (0.45B) \n No \n 90 \n 96 \n 92 \n 71 "
+      },
+      {
+        "field": "perf.benchmarks(MetaWorld)",
+        "quote": "SmolVLA (0.45B) \n No \n 82.5 \n 41.8 \n 45.0 \n 60."
+      },
+      {
+        "field": "perf.benchmarks(SO100)",
+        "quote": "SmolVLA (0.45B) \n 75 \n 90 \n 70 \n "
+      },
+      {
+        "field": "openness.weights",
+        "quote": "an open-source initiative featuring a compact yet capable VLA model, released alongside reproducible and efficient training and inference recipes"
+      },
+      {
+        "field": "org",
+        "quote": "Hugging Face, Sorbonne University"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive licens"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 2 Jun 2025"
+      }
+    ]
+  },
+  {
+    "id": "tinyvla",
+    "name": "TinyVLA",
+    "family": "VLA",
+    "org": "East China Normal University（与 Midea Group AI Lab、Shanghai University 合作）",
+    "released": "2024-09",
+    "framework": {
+      "backbone": "自训紧凑 VLM：Pythia 语言模型后端 + 沿用 LLaVA 训练流程的视觉-语言对齐模块，规模 70M–1.4B",
+      "actionHead": "Diffusion Policy（DDPM）策略头；VLM 特征经自适应池化 + 3 层 MLP 与本体状态拼接后作为 DP 的条件嵌入",
+      "architecture": "VLM 冻结 + LoRA 微调（可训练参数约 5%）+ DP 头全参训练；训练后把 LoRA 重参数化进语言模型以提速",
+      "params": "TinyVLA-S 422M / -B 740M / -H 1.3B（可训练参数 101M / 138M / 143M）"
+    },
+    "training": {
+      "data": "真机遥操作数据：Franka 单臂 5 任务 + 双臂 UR5 3 任务；MetaWorld 50 任务每任务 50 条演示；不需要大规模预训练",
+      "compute": "未公开（正文未给训练卡型、卡数与时长）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "未给控制频率；TABLE IV 报单次动作预测延迟 TinyVLA-1B 14 ms、OpenVLA-1B 140 ms、OpenVLA-7B 292 ms（同一块 A6000）",
+      "benchmarks": [
+        {
+          "name": "Meta-World 50 任务（平均）",
+          "metric": "成功率",
+          "value": "31.6%"
+        },
+        {
+          "name": "Franka 真机 5 任务（TinyVLA-H 平均）",
+          "metric": "成功率",
+          "value": "94.0%"
+        },
+        {
+          "name": "双臂 UR5 真机（PlaceBread / StackCubes / PlaceTennisBag）",
+          "metric": "成功率",
+          "value": "76.7% / 36.7% / 30.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2409.12514",
+      "github": "https://github.com/liyaxuanliyaxuan/TinyVLA",
+      "hf": [],
+      "site": "https://tiny-vla.github.io/"
+    },
+    "summary": "1.3B 以内小 VLA：自训 Pythia 系 VLM + 扩散头，免预训练",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "we trained a more compact vision-language model with parameters ranging from 70 million to 1.4 billio"
+      },
+      {
+        "field": "params(表格)",
+        "quote": "TinyVLA-H \n N/A \n 1.3B \n 143M \n"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Our model utilizes Pythia [ 30 ] as the language model backe"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "we leverage the Diffusion Policy(DP) [ 3 ] as our policy "
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we freeze the pre-trained parts and utilize the parameter-efficient fine-tuning technique LoRA ["
+      },
+      {
+        "field": "training.data",
+        "quote": "eliminating the need for pre-training st"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "292 ms rightarrow 140 ms \n 14 m"
+      },
+      {
+        "field": "perf.benchmarks(MetaWorld)",
+        "quote": "TinyVLA-H \n 77.6 \n 21.5 \n 11.4 \n 15.8 \n 3"
+      },
+      {
+        "field": "perf.benchmarks(Franka真机)",
+        "quote": "TinyVLA-H \n N/A \n 1.3B \n 143M \n 90.0 +- 0.2 \n 98.3 +- 0.1 \n 98.3 +- 0.1 \n 96.7 +- 0.3 \n 86.7 +- 0.1 "
+      },
+      {
+        "field": "perf.benchmarks(双臂UR5)",
+        "quote": "TinyVLA-H \n 143M \n 76.7 +- 2.3 \n 36.7 +- 2.3 \n 30 +- 1 \n F"
+      },
+      {
+        "field": "org",
+        "quote": "are with East China Normal University, Shanghai 200042, China. {jjwen, mjzhu"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0\n"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 19 Sep 2024"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "All the weights of VLM used in our paper are listed as following（仅 VLM 主干，策略 checkpoint 未发布）（来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "cogact",
+    "name": "CogACT",
+    "family": "VLA",
+    "org": "Tsinghua University / Microsoft Research Asia",
+    "released": "2024-11",
+    "framework": {
+      "backbone": "Prismatic 系 VLM 约 7B：DINOv2 + SigLIP 视觉模块，LLAMA-2 语言模块",
+      "actionHead": "Diffusion Action Transformer（DiT）作动作模块，最大 300M；配 Adaptive Action Ensemble 自适应融合历史动作预测",
+      "architecture": "认知（VLM）+ 动作（扩散 Transformer）解耦但端到端训练；系统研究动作模块的骨干结构与规模化",
+      "params": "约 7B VLM + 最大 300M 动作 DiT"
+    },
+    "training": {
+      "data": "Open X-Embodiment 子集：60 个数据集、22 个本体、1M+ 真机轨迹、22.5M 帧；真机微调每任务 100 条演示",
+      "compute": "16× A100，batch 256，135K 迭代、约 5 天（PyTorch FSDP）；每样本 8 步扩散"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文没有推理频率或延迟；只说明真机数据录制帧率 30 Hz（Realman）/ 5–6 Hz（Franka），训练时 Realman 数据下采样到 5 Hz",
+      "benchmarks": [
+        {
+          "name": "SIMPLER Google Robot（Visual Matching 四任务平均）",
+          "metric": "成功率",
+          "value": "74.8%"
+        },
+        {
+          "name": "Realman 真机三任务（平均）",
+          "metric": "成功率",
+          "value": "71.2%"
+        },
+        {
+          "name": "Franka 真机四任务（平均）",
+          "metric": "成功率",
+          "value": "61.4%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2411.19650",
+      "github": null,
+      "hf": [],
+      "site": "https://cogact.github.io/"
+    },
+    "summary": "7B VLM + 300M 扩散动作 Transformer 的模块化 VLA",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "Our vision and language modules are adapted from an existing VLM from [ 28 ] that has about 7B parameters"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "It consists of powerful vision transformers, DINOv2 [ 49 ] and SigLIP [ 74 ] "
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "we apply a diffusion transformer (DiT) [ 51 ] as a powerful backbone for the action decoding process.\n"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "An Adaptive Action Ensemble (AAE) algorithm is proposed to fuse the past action predictions in an adaptive manner, w"
+      },
+      {
+        "field": "training.data",
+        "quote": "It includes over 1 million real-world robotic trajectories collected from 60 datase"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training is conducted on 16 NVIDIA A100 GPUs with approximately 5 days "
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "We record video frames at 30 Hz for the Realman robot and 5 ~ 6 Hz for the Franka rob"
+      },
+      {
+        "field": "perf.benchmarks(SIMPLER)",
+        "quote": "Ours \n 91.3 \n 85.0 \n 71.8 \n 50.9 \n 74.8 "
+      },
+      {
+        "field": "perf.benchmarks(Realman)",
+        "quote": "Ours \n 75.0 \n 50.0 \n 87.5 \n 70.8 \n 95.8 \n 68.8 \n 82.3 \n 87.5 \n 33.3 \n 60.4 \n 71.2 \n Tabl"
+      },
+      {
+        "field": "perf.benchmarks(Franka)",
+        "quote": "Ours \n 63.6 \n 72.7 \n 72.7 \n 36.4 \n 61.4 "
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code and models can be found on our project page "
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Tsinghua University"
+      },
+      {
+        "field": "org(第二单位)",
+        "quote": "Affiliation: Microsoft Research Asia\n"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0\n"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 29 Nov 2024"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://cogact.github.io/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://cogact.github.io/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://cogact.github.io/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "dexvla",
+    "name": "DexVLA",
+    "family": "VLA",
+    "org": "Midea Group（美的 AI Lab，与 East China Normal University、Shanghai University 合作）",
+    "released": "2025-02",
+    "framework": {
+      "backbone": "Qwen2-VL 2B 作 VLM 骨干",
+      "actionHead": "10 亿参数的 ScaleDP 扩散动作专家（plug-in），32 层、hidden 1280，多头输出适配多本体",
+      "architecture": "三阶段课程：(1) 只用跨本体数据预训练扩散专家，(2) 把 VLA 对齐到目标本体，(3) 目标任务后训练；并用子步骤（substep）推理数据支撑长程任务",
+      "params": "Qwen2-VL 2B + 1B 扩散专家"
+    },
+    "training": {
+      "data": "约 100 小时自采演示、91 个任务（AgileX 双臂 + Franka 灵巧手），外加跨本体公开数据",
+      "compute": "未公开卡数与时长；只报「只训扩散专家」比「训整个 VLA」快 2.78 倍"
+    },
+    "perf": {
+      "controlHz": "60",
+      "hzNote": "自报在单张 A6000 上 60 Hz 运行；未给 chunk 长度与每 chunk 执行步数",
+      "benchmarks": [
+        {
+          "name": "LIBERO（Spatial / Object / Goal 平均）",
+          "metric": "成功率",
+          "value": "97.3%"
+        },
+        {
+          "name": "真机衬衫折叠（扩散专家 1B 版平均分）",
+          "metric": "归一化得分",
+          "value": "0.92"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2502.05855",
+      "github": "https://github.com/juruobenruo/DexVLA",
+      "hf": [],
+      "site": "https://dex-vla.github.io/"
+    },
+    "summary": "Qwen2-VL 2B + 1B 扩散专家，三阶段课程学长程任务",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "DexVLA features a novel diffusion-based action expert, scaled to one billion parameters,"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use Qwen2-VL [ 27 ] as the base VLM model."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Regarding our Diffusion Expert, the total number of parameters for this model is 1 billion parameters"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "pre-training the diffusion expert on cross-embodiment data, (2) aligning the VLA model to specific embodiments, and (3) post-train"
+      },
+      {
+        "field": "training.data",
+        "quote": "approximately 100 hours of collected data spanning 91 distinct tasks."
+      },
+      {
+        "field": "training.compute",
+        "quote": "training only the diffusion expert is 2.78 times faster than training the entire VLA model"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "runs at 60Hz on a single Nvidia A6000 GPU,"
+      },
+      {
+        "field": "perf.benchmarks(LIBERO)",
+        "quote": "DexVLA \n 97.2 \n 99.1 \n 95.6 \n 97."
+      },
+      {
+        "field": "perf.benchmarks(折叠)",
+        "quote": "Avg. Score \n 0.17 \n 0.63 \n 0.92"
+      },
+      {
+        "field": "org",
+        "quote": "1 Midea Group, 2 East China Normal University, 3 Shanghai University\n 1"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0\n"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 9 Feb 2025"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」https://github.com/juruobenruo/DexVLA（仓库只提供官方 Qwen2-VL 主干下载，DexVLA 自身策略权重未见发布）（来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  }
+]

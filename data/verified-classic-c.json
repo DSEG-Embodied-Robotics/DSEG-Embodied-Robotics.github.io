@@ -1,0 +1,776 @@
+[
+  {
+    "id": "univla",
+    "name": "UniVLA",
+    "family": "VLA",
+    "org": "The University of Hong Kong（OpenDriveLab / AgiBot）",
+    "released": "2025-05",
+    "framework": {
+      "backbone": "Prismatic-7B VLM（SigLIP 视觉编码器 + Llama LLM），视觉 token 与语言指令投影后自回归建模",
+      "actionHead": "自回归离散潜动作 token 规划 + 仅 10.8M 参数的轻量解码器还原可执行轨迹；动作头合计 12.6M",
+      "architecture": "任务中心潜动作（task-centric latent action）统一跨本体动作空间：潜动作学习 → 策略预训练 → 目标任务微调，三阶段",
+      "params": "约 123M 可训练参数（含 12.6M 动作头）；VLM 主干为 Prismatic-7B"
+    },
+    "training": {
+      "data": "OpenX 操作数据子集 + GNM 导航数据 + Ego4D 人类视频；只 Bridge-V2 也能训出 SOTA",
+      "compute": "960 A100-hours 预训练（OpenVLA 需 21,500 A100-hours）"
+    },
+    "perf": {
+      "controlHz": "10",
+      "hzNote": "单张 NVIDIA RTX 4090 上实时闭环 10 Hz；靠紧凑潜动作空间 + action chunk 规划做到",
+      "benchmarks": [
+        {
+          "name": "LIBERO（四套件平均，全量数据预训练）",
+          "metric": "成功率",
+          "value": "95.2%"
+        },
+        {
+          "name": "LIBERO（仅 Bridge-V2 预训练）",
+          "metric": "成功率",
+          "value": "92.5%"
+        },
+        {
+          "name": "CALVIN ABC→D（UniVLA Full）",
+          "metric": "成功率",
+          "value": "81.7%（平均完成长度 2.63）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "open",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2505.06111",
+      "github": "https://github.com/OpenDriveLab/UniVLA",
+      "hf": [
+        "qwbu/univla-latent-action-model"
+      ],
+      "site": null
+    },
+    "summary": "任务中心潜动作统一跨本体动作空间，LIBERO 95.2%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "With the addition of the action head comprising merely 12.6M parameters, the total number of trainable parameters is approximately 123M."
+      },
+      {
+        "field": "backbone",
+        "quote": "our generalist policy is built upon the Prismatic-7B [ 37 ] vision-language model (VLM)"
+      },
+      {
+        "field": "actionHead",
+        "quote": "we employ a lightweight decoder with only 10.8M parameters to translate latent actions into executable trajectories"
+      },
+      {
+        "field": "architecture",
+        "quote": "Our recipe for generalist policy consists of three key stages"
+      },
+      {
+        "field": "controlHz",
+        "quote": "closed-loop inference frequency of 10Hz on an NVIDIA RTX 4090 GPU"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We pretrain our full latent action model on manipulation data, navigation data and human videos data, which are a subset of Open X-Embodiment"
+      },
+      {
+        "field": "compute",
+        "quote": "Our approach achieves competitive results with only 960 A100-hours of pretraining"
+      },
+      {
+        "field": "benchmark",
+        "quote": "UniVLA achieves an average performance of 95.2% by pretraining on the full dataset"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Bridge-V2 dataset, UniVLA attains 92.5% average performance"
+      },
+      {
+        "field": "benchmark",
+        "quote": "UniVLA (Full) 93.3 2.87 100.0 2.33 46.7 2.47 86.7 2.87 81.7 2.63"
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/OpenDriveLab/UniVLA"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "univla-latent-action-model（仅潜动作模型权重在 HF 发布，策略权重未列入）（来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "spatialvla",
+    "name": "SpatialVLA",
+    "family": "VLA",
+    "org": "Fudan University",
+    "released": "2025-01",
+    "framework": {
+      "backbone": "PaliGemma2 主干（SigLIP 视觉编码器 + LLM）；额外注入 Ego3D Position Encoding 把 3D 位置编码进观测 token",
+      "actionHead": "Adaptive Action Grids：把机器人动作按自适应离散网格切成 token，接在 128k 词表后用 next-token 预测出连续动作",
+      "architecture": "在 VLM 上加空间表示（Ego3D 位置编码 + 自适应动作网格）的 VLA；先 1.1M 真机 episode 预训练，再跨本体后训练",
+      "params": "3.5B（对比 55B 的基线，参数少一个量级）"
+    },
+    "training": {
+      "data": "1.1M 真机 episode（OXE + RH20T）；后训练用 LIBERO、SimplerEnv 与 Franka/WidowX 真机数据",
+      "compute": "64×A100 训练 10 天，batch size 2048"
+    },
+    "perf": {
+      "controlHz": "20",
+      "hzNote": "单张 RTX 4090 上约 20 Hz（正文另一处写 21 Hz），显存占用 8.5GB；比 diffusion 解码慢，因为要逐 token 解出动作",
+      "benchmarks": [
+        {
+          "name": "LIBERO（四套件平均）",
+          "metric": "成功率",
+          "value": "78.1%"
+        },
+        {
+          "name": "LIBERO-Spatial",
+          "metric": "成功率",
+          "value": "88.2%"
+        },
+        {
+          "name": "SimplerEnv WidowX 零样本（7 任务平均）",
+          "metric": "成功率",
+          "value": "34.4%（微调后 42.7%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2501.15830",
+      "github": null,
+      "hf": [],
+      "site": "https://spatialvla.github.io"
+    },
+    "summary": "Ego3D 位置编码 + 自适应动作网格的空间增强 VLA",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "while using significantly fewer model parameters (3.5B vs 55B)"
+      },
+      {
+        "field": "backbone",
+        "quote": "The model is initialized from Paligemma2 backbone [ 62 ] and fits with 1.1 Million real robot"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Adaptive Action Grids to represent spatial robot movement actions with adaptive discretized action grids"
+      },
+      {
+        "field": "controlHz",
+        "quote": "runs at approximately 20Hz on one NVIDIA RTX 4090 GPU"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Although SpatialVLA achieves 21Hz inference speed, it is slower than diffusion decoding"
+      },
+      {
+        "field": "trainingData",
+        "quote": "pre-trained with 1.1 Million real-robot demonstrations from the OXE [ 13 ] and RH20T dataset"
+      },
+      {
+        "field": "compute",
+        "quote": "on a cluster of 64 A100 GPUs for 10 days, using a batch size of 2048"
+      },
+      {
+        "field": "benchmark",
+        "quote": "it obtains the highest average success rate of 78.1% and the first rank across all the policies"
+      },
+      {
+        "field": "benchmark",
+        "quote": "SpatialVLA achieves a remarkable 88.2% success rate on the LIBERO-Spatial"
+      },
+      {
+        "field": "benchmark",
+        "quote": "SpatialVLA (fine-tuning) 20.8% 16.7% 29.2% 25.0% 62.5% 29.2% 100.0% 100.0% 42.7%"
+      },
+      {
+        "field": "site",
+        "quote": "https://spatialvla.github.io"
+      }
+    ]
+  },
+  {
+    "id": "wall-oss",
+    "name": "WALL-OSS",
+    "family": "VLA",
+    "org": "X Square Robot（自变量机器人）",
+    "released": "2025-09",
+    "framework": {
+      "backbone": "QwenVL2.5-3B 主主干；用静态路由 MoE 给不同任务分配不同 FFN，形成紧耦合跨模态结构",
+      "actionHead": "flow matching 连续动作分支（与 VLM 共享同一主干，非外挂解码头）",
+      "architecture": "单模型 Uni-CoT：端到端学 指令 → CoT 推理/子任务 → 连续动作，推理时可自适应决定是否插入 CoT 或交织执行",
+      "params": "未公开（全文只披露主干为 QwenVL2.5-3B，未给总参数量）"
+    },
+    "training": {
+      "data": "自采真机动作数据 + 开源动作数据（DROID、BC-Z、BRIDGE 等）+ 多模态/具身 VQA；语料超 10,000 小时",
+      "compute": "未公开（全文未报 GPU 型号/卡数/时长）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文无推理频率或延迟数字，只笼统称 flow matching 适合\"高频连续控制\"，未给 Hz",
+      "benchmarks": [
+        {
+          "name": "Block-spell（自建真机任务，指令跟随准确率）",
+          "metric": "指令跟随准确率",
+          "value": "数字块 95%、字母块 87%（多模态共训）"
+        },
+        {
+          "name": "自建具身 VQA（Object Grounding）",
+          "metric": "准确率",
+          "value": "91.6%"
+        },
+        {
+          "name": "Collect-Waste（1000 演示，分布内）",
+          "metric": "成功率",
+          "value": "100%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2509.11766",
+      "github": "https://github.com/X-Square-Robot/wall-x",
+      "hf": [],
+      "site": "https://x2robot.com/en/research/68bc2cde8497d7f238dde690"
+    },
+    "summary": "单模型 Uni-CoT：VLM 推理与 flow matching 动作同主干",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We adopt QwenVL2.5-3B as the main backbone."
+      },
+      {
+        "field": "architecture",
+        "quote": "we adopt a single-model Uni - CoT formulation that learns end-to-end mappings from instruction to CoT, sub-tasks, and continuous actions"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Integration focuses on high-frequency continuous control with flow matching over real and unified open-source trajectories"
+      },
+      {
+        "field": "trainingData",
+        "quote": "The corpus exceeds 10,000 hours and comprises three complementary components"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Letter 87% 26% 9% Number 95% 80% 35%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "WALL-OSS 91.6% 87.6% 69.0%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "the pre-trained models—WALL-OSS and pi_0 —achieve a 100% success rate on the in-distribution (ID) task"
+      },
+      {
+        "field": "release",
+        "quote": "we also open-source comprehensive training code and model checkpoints"
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/X-Square-Robot/wall-x"
+      },
+      {
+        "field": "site",
+        "quote": "https://x2robot.com/en/research/68bc2cde8497d7f238dde690"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  },
+  {
+    "id": "gr-3",
+    "name": "GR-3",
+    "family": "VLA",
+    "org": "ByteDance Seed",
+    "released": "2025-07",
+    "framework": {
+      "backbone": "VLM 主干（技术报告未点名具体 VLM）；动作 DiT 层数为骨干一半，并只取骨干后半段层的 KV cache",
+      "actionHead": "flow matching 动作 DiT，DiT 内用 causal attention mask 建模 action chunk 内的时序依赖",
+      "architecture": "机器人轨迹与视觉语言数据联合训练：flow matching 学动作 + next-token 学视觉语言，另可用少量人类轨迹做 few-shot 泛化",
+      "params": "4B"
+    },
+    "training": {
+      "data": "机器人轨迹 + 视觉语言数据共训；泛化任务采 35k 轨迹 / 101 个物体 / 69 小时，另用人类轨迹做 few-shot",
+      "compute": "未公开（全文无 GPU 型号/卡数/时长）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文 0 次提到 Hz 或每 chunk 延迟，只描述 ByteMini 22-DoF 平台与 action chunk，未给控制频率",
+      "benchmarks": [
+        {
+          "name": "长程桌面清理（table bussing，IF 设定）",
+          "metric": "成功率",
+          "value": "97.5%"
+        },
+        {
+          "name": "未见物体泛化（45 物体、9 batch 选 1）",
+          "metric": "成功率",
+          "value": "57.8%"
+        },
+        {
+          "name": "未见指令泛化",
+          "metric": "成功率",
+          "value": "77.1%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2507.15493",
+      "github": null,
+      "hf": [],
+      "site": "https://seed.bytedance.com/GR3"
+    },
+    "summary": "字节 4B VLA，共训视觉语言数据换长程与灵巧操作",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "In total, GR-3 contains 4B parameters."
+      },
+      {
+        "field": "backbone",
+        "quote": "the action DiT contains half the number of layers compared to the VLM backbone and utilizes only the KV cache from the latter half of the VLM layers"
+      },
+      {
+        "field": "actionHead",
+        "quote": "GR-3 employs flow matching for action prediction"
+      },
+      {
+        "field": "architecture",
+        "quote": "GR-3 is co-trained on both robot trajectories and vision-language data with a flow-matching objective"
+      },
+      {
+        "field": "trainingData",
+        "quote": "we collected 35k robot trajectories covering 101 objects, accounting for a total of 69 hours for this task"
+      },
+      {
+        "field": "benchmark",
+        "quote": "especially in the IF setting (53.8% vs 97.5% in terms of success rate)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "It boosts the success rate from 40% to 77.1% in Unseen Instructions and from 40% to 57.8% in Unseen Objects."
+      },
+      {
+        "field": "org",
+        "quote": "GR-3 Technical Report ByteDance Seed"
+      },
+      {
+        "field": "site",
+        "quote": "https://seed.bytedance.com/GR3"
+      }
+    ]
+  },
+  {
+    "id": "x-vla",
+    "name": "X-VLA",
+    "family": "VLA",
+    "org": "Tsinghua University, Institute for AI Industry Research (AIR)",
+    "released": "2025-10",
+    "framework": {
+      "backbone": "soft-prompted 标准 Transformer 编码器（不用 VLM 解码器）；每个本体/相机/频率组合对应一段可学习 soft prompt",
+      "actionHead": "flow matching 动作头（紧凑架构，由标准 Transformer 编码器输出驱动）",
+      "architecture": "跨本体软提示 VLA：Phase I 在异构数据上预训练 soft prompt，Phase II 只调约 1% 参数（9M）适配到新本体/新域",
+      "params": "0.9B（X-VLA-0.9B 实例）"
+    },
+    "training": {
+      "data": "290K episode 异构混合：Droid + Robomind + Agibot，覆盖 7 个数据源、多个本体",
+      "compute": "64×A100 约 4 天，global batch 1024（0.9B 预训练）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文只把各数据集采集帧率（15/30Hz）写进 soft-prompt 模板，未报推理频率或每 chunk 延迟",
+      "benchmarks": [
+        {
+          "name": "LIBERO（仅调 9M 参数适配后）",
+          "metric": "成功率",
+          "value": "93%"
+        },
+        {
+          "name": "SimplerEnv WidowX",
+          "metric": "成功率",
+          "value": "54%"
+        },
+        {
+          "name": "Soft-Fold 真机叠布（自建 1200 轨迹）",
+          "metric": "成功率",
+          "value": "接近 100%，每小时完成 33 次折叠"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "CC BY-NC-ND 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2510.10274",
+      "github": null,
+      "hf": [
+        "2toINF/X-VLA-Pt"
+      ],
+      "site": "https://thu-air-dream.github.io/X-VLA/"
+    },
+    "summary": "0.9B 软提示 Transformer VLA，调 1% 参数即可跨本体",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We implement X-VLA-0.9B , a 0.9B instantiation of X-VLA"
+      },
+      {
+        "field": "backbone",
+        "quote": "relies exclusively on soft-prompted standard Transformer encoders, enjoying both scalability and simplicity"
+      },
+      {
+        "field": "actionHead",
+        "quote": "a neat flow-matching-based VLA architecture"
+      },
+      {
+        "field": "trainingData",
+        "quote": "a curated heterogeneous data mixture comprising 290K episodes from Droid"
+      },
+      {
+        "field": "compute",
+        "quote": "The pretraining of X-VLA-0.9B was carried out on 64 NVIDIA A100 GPUs with a global batch size of 1024, spanning approximately 4 days"
+      },
+      {
+        "field": "benchmark",
+        "quote": "X-VLA-0.9B achieves 93% success rate on LIBERO and 54% on Simpler-WidowX"
+      },
+      {
+        "field": "benchmark",
+        "quote": "our X-VLA-0.9B model achieves a throughput of nearly 100% success rate and 33 completed folds per hour"
+      },
+      {
+        "field": "dataRelease",
+        "quote": "Importantly, we will release the dataset to facilitate future research in dexterous manipulation"
+      },
+      {
+        "field": "site",
+        "quote": "https://thu-air-dream.github.io/X-VLA/"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY-NC-ND 4.0"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "We have released the LoRA fine-tuning code, along with checkpoints and the associated inference code. （来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "being-h0",
+    "name": "Being-H0",
+    "family": "VLA",
+    "org": "Peking University（BeingBeyond）",
+    "released": "2025-07",
+    "framework": {
+      "backbone": "InternVL3（InternViT-300M 视觉编码器 + 2 层 MLP projector）；1B/8B/14B 三个规模",
+      "actionHead": "部件级 GRQ 手部运动 tokenizer（每只手每秒 128 token），与视觉/语言共享注意力做自回归输出",
+      "architecture": "人类视频物理指令微调：视觉-语言-动作统一自回归，先把动作换成手部运动 token 预训练，再后训练接入机器人动作参数",
+      "params": "1B / 8B / 14B（InternVL3 三规模）"
+    },
+    "training": {
+      "data": "UniHand：>440K 任务轨迹、>1.3 亿帧、>1,100 小时视频，生成 >1.65 亿 运动-指令对",
+      "compute": "未公开（全文无 GPU 型号/卡数/时长）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文无推理频率或延迟；仅说明手部姿态按 15 FPS 采样后离散成 token",
+      "benchmarks": [
+        {
+          "name": "真机 Pour-Cup（20 试次）",
+          "metric": "成功率",
+          "value": "100%"
+        },
+        {
+          "name": "真机 Pick-Place-Toy（Seen，20 试次）",
+          "metric": "成功率",
+          "value": "75%"
+        },
+        {
+          "name": "真机 Pick-Place-Toy（Unseen，20 试次）",
+          "metric": "成功率",
+          "value": "65%"
+        },
+        {
+          "name": "真机 Close-Toolbox（20 试次）",
+          "metric": "成功率",
+          "value": "85%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2507.15597",
+      "github": null,
+      "hf": [],
+      "site": "https://beingbeyond.github.io/Being-H0"
+    },
+    "summary": "人类视频预训练的灵巧手 VLA，UniHand 1.65 亿样本",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "we consider three scales of InternVL3 (1B, 8B, and 14B) as the backbone"
+      },
+      {
+        "field": "backbone",
+        "quote": "This backbone comprises a pre-trained InternViT-300M as the visual encoder and a 2-layer MLP as the projector."
+      },
+      {
+        "field": "actionHead",
+        "quote": "we introduce an effective part-level motion tokenization based on grouped residual quantization (GRQ)"
+      },
+      {
+        "field": "trainingData",
+        "quote": "contains more than 440K task trajectories, covering over 130 million frames and over 1,100 hours of video"
+      },
+      {
+        "field": "trainingData",
+        "quote": "produces over 165 million motion-instruction pairs, offering large-scale supervision for dexterous VLA learning"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Being-H0 0.75 0.65 0.60 0.85 0.60 1.00 0.75"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Table 7 : Performance comparison: Success rates (%) of Being-H0 versus baseline models on real-world dexterous manipulation tasks."
+      },
+      {
+        "field": "org",
+        "quote": "1 Peking University 2 Renmin University of China 3 BeingBeyond"
+      },
+      {
+        "field": "site",
+        "quote": "https://beingbeyond.github.io/Being-H0"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "worldvla",
+    "name": "WorldVLA",
+    "family": "WAM",
+    "org": "DAMO Academy, Alibaba Group",
+    "released": "2025-06",
+    "framework": {
+      "backbone": "Chameleon（理解+生成统一模型）：图像用 VQ-GAN、文本用 BPE、动作单独 tokenizer，三者共享同一词表与 LLM",
+      "actionHead": "离散动作 token（每维 256 bin、共 7 token/步）+ action attention masking 做 action chunk",
+      "architecture": "自回归 action world model：同一个 LLM 交替预测\"下一帧图像\"与\"下一动作\"，动作注意力掩码抑制误差累积",
+      "params": "未公开（全文只说从 Chameleon 初始化，未给参数量）"
+    },
+    "training": {
+      "data": "LIBERO（LIBERO-90 做预训练，按 OpenVLA 口径过滤失败轨迹与空动作）",
+      "compute": "未公开（全文无 GPU 型号/卡数/时长）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文无 Hz 或每 chunk 延迟，只报成功率与 FVD（视频生成质量）",
+      "benchmarks": [
+        {
+          "name": "LIBERO（四套件平均，512×512）",
+          "metric": "成功率",
+          "value": "81.8%"
+        },
+        {
+          "name": "LIBERO（四套件平均，256×256）",
+          "metric": "成功率",
+          "value": "79.1%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2506.21539",
+      "github": "https://github.com/alibaba-damo-academy/WorldVLA",
+      "hf": [
+        "Alibaba-DAMO-Academy/RynnVLA-002"
+      ],
+      "site": null
+    },
+    "summary": "自回归动作世界模型，动作与视频预测互相增益",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We initilize the model from Chameleon ( Team, 2024 ) since it is a unified model for image understanding and generation."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The action tokenizer discretizes each dimension of continuous robot actions into one of 256 bins"
+      },
+      {
+        "field": "architecture",
+        "quote": "an autoregressive action world model for unified action and image understanding and generation"
+      },
+      {
+        "field": "trainingData",
+        "quote": "LIBERO-90 provides 90 short-horizon tasks for pretraining."
+      },
+      {
+        "field": "benchmark",
+        "quote": "WorldVLA (512 * 512) ✗ 87.6 96.2 83.4 60.0 81.8"
+      },
+      {
+        "field": "benchmark",
+        "quote": "WorldVLA (256 * 256) ✗ 85.6 89.0 82.6 59.0 79.1"
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/alibaba-damo-academy/WorldVLA"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY-NC-SA 4.0"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」[![hf_checkpoint](https://img.shields.io/badge/🤗-Checkpoints-9C276A.svg)](https://huggingface.co/Alibaba-DAMO-Academy/RynnVLA-002) （来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "uwm",
+    "name": "Unified World Models (UWM)",
+    "family": "WAM",
+    "org": "University of Washington（Paul G. Allen School）",
+    "released": "2025-04",
+    "framework": {
+      "backbone": "diffusion transformer（12 层 / 768 维 / 12 头 + 8 个 register token）；ResNet-18 观测编码器，图像走冻结 SDXL VAE 潜空间",
+      "actionHead": "动作经浅层 MLP 编成 token，与图像 patch 一起进同一 transformer；动作/图像各用自己的 diffusion 时间步",
+      "architecture": "统一世界模型：一个 transformer 同时跑动作扩散与视频扩散，靠独立 diffusion 时间步在 策略 / 前向动力学 / 逆动力学 / 视频生成 之间切换",
+      "params": "未公开（只给 Embed Dim 768、Depth 12 等结构超参，未报参数量）"
+    },
+    "training": {
+      "data": "DROID 机器人数据预训练，可与无动作视频共同训练；仿真实验用 LIBERO-90（4500 条轨迹）",
+      "compute": "DROID 上 100K steps 需 4×NVIDIA A100 跑 24 小时（PyTorch DDP）"
+    },
+    "perf": {
+      "controlHz": "10",
+      "hzNote": "真机 Franka（DROID 平台）控制频率 10 Hz，动作用 delta 末端位姿",
+      "benchmarks": [
+        {
+          "name": "LIBERO-10 五个任务（OOD 初始化，3 seeds×50 init）",
+          "metric": "成功率",
+          "value": "79%（平均，±0.11）"
+        },
+        {
+          "name": "真机 Stack-Bowls 分布内（预训练 / 共训）",
+          "metric": "成功率",
+          "value": "86% / 92%"
+        },
+        {
+          "name": "真机 Block-Cabinet 分布内（预训练 / 共训）",
+          "metric": "成功率",
+          "value": "76% / 84%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2504.02792",
+      "github": null,
+      "hf": [],
+      "site": "https://weirdlabuw.github.io/uwm/"
+    },
+    "summary": "动作与视频扩散耦合的统一世界模型，可直接当策略",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We then patchify the latent images using a spatiotemporal patchifier of size (4,4,2)"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The actions are encoded to tokens using a shallow MLP encoder share across timesteps."
+      },
+      {
+        "field": "architecture",
+        "quote": "a UWM integrates an action diffusion process and a video diffusion process within a unified transformer architecture, where independent diffusion timesteps govern each modality"
+      },
+      {
+        "field": "controlHz",
+        "quote": "The robot operates at a control frequency of 10 Hz, allowing us to have responsive and smooth task execution."
+      },
+      {
+        "field": "trainingData",
+        "quote": "we leverage the DROID dataset [ 25 ] as a source of pretraining data"
+      },
+      {
+        "field": "compute",
+        "quote": "takes 24 hours on 4 NVIDIA A100 GPUs using Pytorch DDP"
+      },
+      {
+        "field": "benchmark",
+        "quote": "UWM (Ours) 0.91 +- 0.07 0.93 +- 0.01 0.80 +- 0.02 0.68 +- 0.02 0.65 +- 0.01 0.79 +- 0.11"
+      },
+      {
+        "field": "benchmark",
+        "quote": "UWM (Ours) 0.86 / 0.92 0.76 / 0.84"
+      },
+      {
+        "field": "code",
+        "quote": "Videos and code are available at https://weirdlabuw.github.io/uwm/"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  }
+]

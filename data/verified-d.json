@@ -1,0 +1,410 @@
+[
+  {
+    "id": "wevo",
+    "name": "WEVO",
+    "family": "WAM",
+    "org": "Amazon",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "DreamDojo（基于 Cosmos 的动作条件视频世界模型）+ GR00T N1.7 VLA",
+      "actionHead": "flow-matching 动作头，输出 H=40 全身目标块",
+      "architecture": "VLA + SONIC–MuJoCo WBC + 视频 WM 组成闭环 RL 环境，仅微调动作头",
+      "params": "2B（沿用 DreamDojo 2B_G1_post-train 权重）"
+    },
+    "training": {
+      "data": "LEGS 仿真每任务 200 条合成示教 + 500 条 play 轨迹（11 小时）+ 每任务 20 条真机自主 rollout",
+      "compute": "8×H100：VLA 微调 3.5 小时，WM mid-train 10 小时，每轮 RL 约 12 小时"
+    },
+    "perf": {
+      "controlHz": "20",
+      "hzNote": "策略按 20 Hz 执行全身动作块；世界模型视频 10 fps；WBC 内环 50 Hz",
+      "benchmarks": [
+        {
+          "name": "真实 Unitree G1 三任务（Bottle 抓放 / 转放 / 双臂搬篮）",
+          "metric": "成功率",
+          "value": "75.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.25251",
+      "github": null,
+      "hf": [],
+      "site": "https://qianzhong-chen.github.io/wevo.github.io/"
+    },
+    "summary": "以视频世界模型为闭环 RL 环境，后训练全身人形 VLA",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We initialize from DreamDojo’s released 2B_G1_post-train checkpoint [ 41 ] and train in two stages."
+      },
+      {
+        "field": "controlHz",
+        "quote": "the WM is fine-tuned at 10  fps, whereas policy targets are executed at 20  Hz"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "video WM RL raises mean success from 23.3% to 75.0% , compared with 48.3% for real robot RL"
+      },
+      {
+        "field": "actionHead",
+        "quote": "A flow-matching action head generates an action chunk by integrating a learned velocity field"
+      },
+      {
+        "field": "compute",
+        "quote": "Training takes 3.5 hours on 8 NVIDIA H100 GPUs."
+      },
+      {
+        "field": "hzNote",
+        "quote": "Within each target interval, this feedback loop runs at 50  Hz"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Amazon  Stanford University  The University of Texas at Austin"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  },
+  {
+    "id": "la-jepa",
+    "name": "La-JEPA",
+    "family": "WAM",
+    "org": "Huawei Technologies",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "冻结 V-JEPA 2.1 ViT-L 特征编码器（不用 VLM/视频生成主干）",
+      "actionHead": "Action DiT，flow matching 去噪动作块（LIBERO 执行 10 个，RoboTwin 24 个）",
+      "architecture": "World DiT + Action DiT 双 DiT：训练时联合预测未来特征，推理只生成动作",
+      "params": "0.10B / 0.34B / 1.14B（S/B/L 可训练），XL 2.14B"
+    },
+    "training": {
+      "data": "目标示教为主：LIBERO、LIBERO-Plus、RoboTwin 2.0，加真机 4 任务各 100 条（10 Hz 采集）",
+      "compute": "未公开（只报单卡消费级 GPU 上的策略调用延迟）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文只报策略调用延迟：L 十步 59.72 ms、B 25.16 ms、S 17.78 ms（单卡），未给控制频率",
+      "benchmarks": [
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "98.1%"
+        },
+        {
+          "name": "LIBERO-Plus（修正指令）",
+          "metric": "成功率",
+          "value": "88.0%"
+        },
+        {
+          "name": "RoboTwin 2.0（全量训练，clean+randomized 均值）",
+          "metric": "成功率",
+          "value": "93.7%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.08156",
+      "github": "https://github.com/mt-clemente/lajepa",
+      "hf": [],
+      "site": null
+    },
+    "summary": "在 V-JEPA 潜空间从零训紧凑世界动作策略",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "which correspond to 0.10, 0.34, and 1.14 B trainable parameters respectively"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "and success increases monotonically from S to a 2.1B-parameter XL, which reaches the highest mean among policies without embodied pretraining (93.7, against 93.4 for ImageWAM)"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "La-JEPA L (ours) | \n scratch | \n 1.14 | \n 1.78 | \n 98.1 | \n 88.0 | \n 84.1 |"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Table 16: Policy-call latency (ms): batch size one, median of 100 calls after 20 warm-ups on one consumer GPU."
+      },
+      {
+        "field": "architecture",
+        "quote": "The model is made of two diffusion transformers (DiTs)"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Huawei Technologies Ltd.  University of Toronto  McGill University"
+      },
+      {
+        "field": "code",
+        "quote": "is available at https://github.com/mt-clemente/lajepa"
+      },
+      {
+        "field": "data",
+        "quote": "We record camera observations, robot state, end-effector pose, and gripper state at 10 Hz, collecting 100 demonstrations per task"
+      }
+    ]
+  },
+  {
+    "id": "roma",
+    "name": "RoMA",
+    "family": "VLA",
+    "org": "S-Lab, Nanyang Technological University",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "Qwen3.8-27B（视觉编码器冻结），VLM 以代码方式输出 Cartesian 原始动作",
+      "actionHead": "无独立动作头：每轮以文本推理 + 2D 定位 + 标定射线几何直接产出动作",
+      "architecture": "VLM 编码智能体合成 5000 个可执行仿真环境，策略在环境中多轮闭环推理",
+      "params": "27B"
+    },
+    "training": {
+      "data": "5000 个 VLM 自建仿真环境（自动成功校验），零外部机器人数据与人类示教",
+      "compute": "未公开（推理延迟在 2×H100 上测得）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "按轮次推理计时：单轮 4.75 s（2×H100，较 PEAR 快 8.9×），未给控制频率",
+      "benchmarks": [
+        {
+          "name": "LIBERO-Pro",
+          "metric": "成功率",
+          "value": "56.07%"
+        },
+        {
+          "name": "RoboLab-120（Isaac Sim 零样本）",
+          "metric": "成功率",
+          "value": "39.3%"
+        },
+        {
+          "name": "真机 30 试次（高精度插入/叠放/多阶段）",
+          "metric": "成功率",
+          "value": "76.7%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.41797",
+      "github": "https://github.com/vlm-as-policy/RoMA",
+      "hf": [
+        "https://huggingface.co/collections/h-siyuan/roma"
+      ],
+      "site": "https://vlm-as-policy.github.io/RoMA"
+    },
+    "summary": "VLM 自建 5000 个仿真环境训练，零样本迁移到真机",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "RoMA-27B is an end-to-end robot manipulation policy post-trained from Qwen3.8-27B [51] inside"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "100 to 5,000 environments lifts LIBERO-Pro success from 11.07% to 56.07%, with Spatial"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "RoMA-27B achieves the highest overall success at 39.3% and a 53.0 Score, outperforming both"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "In the real world, it achieves 76.7% success"
+      },
+      {
+        "field": "hzNote",
+        "quote": "turn inference latency to 4.75 s, an 8.9× speedup over PEAR-27B (Table 6), which is sufficient"
+      },
+      {
+        "field": "code",
+        "quote": "https://github.com/vlm-as-policy/RoMA"
+      },
+      {
+        "field": "weights",
+        "quote": "https://huggingface.co/collections/h-siyuan/roma"
+      },
+      {
+        "field": "org",
+        "quote": "S-Lab, Nanyang Technological University"
+      }
+    ]
+  },
+  {
+    "id": "codex",
+    "name": "CoDex",
+    "family": "VLA",
+    "org": "University of Waterloo",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "冻结视觉与视觉语言编码器（正文未指明具体 VLM 型号）",
+      "actionHead": "左右臂各自 DiT 扩散策略，输出动作块并做 real-time chunking",
+      "architecture": "CTDE：两臂分散扩散策略 + 紧凑通信通道 + SKAE 可供性 + 相位 3D 轨迹",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "RoboTwin 2.0 的 15 个双臂任务示教，OOD 场景（未见摆放/光照/背景）评测",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未给控制频率或单步延迟，只说明动作块与 real-time chunking 重规划",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0（15 任务，OOD 全任务成功率）",
+          "metric": "成功率",
+          "value": "79%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.37396",
+      "github": null,
+      "hf": [],
+      "site": "https://ningzesun.github.io/codex/"
+    },
+    "summary": "双臂各跑独立扩散策略，靠通信通道协调动作",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "benchmarks",
+        "quote": "CoDex averages 79% , level with pi_0.5 ( 80% ) and slightly behind DM0.5 ( 87% )"
+      },
+      {
+        "field": "architecture",
+        "quote": "Separate left-arm and right-arm conditioners and denoisers share no parameters"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Each policy is parameterized as a conditional diffusion model over action chunks of horizon"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Successive chunks are made consistent by real-time chunking [ 24 ]"
+      },
+      {
+        "field": "org",
+        "quote": "N. Sun and R. Firoozi are with the University of Waterloo, Waterloo, ON, Canada"
+      }
+    ]
+  },
+  {
+    "id": "movens-zero",
+    "name": "Movens-Zero",
+    "family": "VLA",
+    "org": "Zhejiang University",
+    "released": "2026-10",
+    "framework": {
+      "backbone": "Qwen2.5-Omni-3B 全模态编码器（冻结，条件 token 预计算）",
+      "actionHead": "flow-matching 动作专家：S 64.2M / M 187.9M / L 500.1M / XL 910.5M",
+      "architecture": "理解–生成–执行三级：全模态编码 → 关节注意力动作专家 + MM-RTC → 50 Hz 全身跟踪",
+      "params": "0.06B–0.91B（动作专家）+ 3B 主干"
+    },
+    "training": {
+      "data": "Movens-5M：1500 万条人体动作、500 万条可执行人形动作，>10000 小时，配文本/视频/语音/音乐",
+      "compute": "8-GPU DDP，最多 1e6 步，bfloat16（未给 GPU 型号与总时长）"
+    },
+    "perf": {
+      "controlHz": "50",
+      "hzNote": "全身跟踪控制器 50 Hz（目标轨迹 50 Hz 采样）；生成器按 30 帧 chunk、执行 20 帧/重叠 10 帧重规划",
+      "benchmarks": [
+        {
+          "name": "Movens-Intent 文本条件",
+          "metric": "R@3",
+          "value": "62.57%"
+        },
+        {
+          "name": "Movens-Intent 语音条件",
+          "metric": "R@3",
+          "value": "74.30%"
+        },
+        {
+          "name": "Movens-Intent 文本条件",
+          "metric": "追踪得分",
+          "value": "0.72"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.41877",
+      "github": null,
+      "hf": [],
+      "site": "https://movens-zero.github.io"
+    },
+    "summary": "用人类视频训人形动作基础模型，实时闭环执行",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We train four action-expert variants—S (64.2M), M (187.9M), L (500.1M), and XL (910.5M)—on the full Movens-5M training set"
+      },
+      {
+        "field": "controlHz",
+        "quote": "with 50 Hz control and four 0.005 s MuJoCo substeps"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Execute / overlap | \n 20 / 10 frames | \n 0.4 / 0.2 s"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "it achieves a text-conditioned R@3 of 62.57% (Table 3 )"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "achieves a speech-conditioned R@3 of 74.30%, exceeding the strongest baseline by 11.90 percentage points"
+      },
+      {
+        "field": "backbone",
+        "quote": "We initialize E_psi from Qwen2.5-Omni-3B"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "and Tracking Score increases from 0.18 to 0.72"
+      },
+      {
+        "field": "org",
+        "quote": "Zhejiang University  2  Unitree Robotics"
+      },
+      {
+        "field": "data",
+        "quote": "It contains 15 million human-motion sequences and 5 million physically executable humanoid-motion sequences spanning over 10,000 hours"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  }
+]

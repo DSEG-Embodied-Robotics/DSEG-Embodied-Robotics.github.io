@@ -1,0 +1,554 @@
+[
+  {
+    "id": "rynnvla-latent",
+    "name": "RynnVLA-Latent",
+    "family": "VLA",
+    "org": "CUHK（Hong Kong Embodied AI Lab）+ Alibaba DAMO Academy",
+    "released": "2026-10",
+    "framework": {
+      "backbone": "RynnBrain VLM（2B/4B 两档，Mixture-of-Transformers 双流）",
+      "actionHead": "窄宽 flow-matching action expert（与 VLM 同深、d_model=768、d_ff=2752）",
+      "architecture": "RynnLAM 用 3D 真值 latent action 离线打标 → MoT 策略 flow matching 预测 6 个 608 维 latent-action chunk → 机器人后训练重定向到原生动作",
+      "params": "2.51B / 5.04B（VLM 2.13B / 4.44B + 动作专家 0.38B / 0.60B）"
+    },
+    "training": {
+      "data": "25 个视频源约 30.1K 小时 / 3.057B 帧，产出 745.52M latent-action 描述子；后训练再加目标机器人示教与本体感知",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文明确说推理速度不作为评测项，未给策略控制频率；只有采集端数字：动捕重定向 100–120 Hz、机械臂指令下发 200 Hz、观测按 2 fps 采样",
+      "benchmarks": [
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "98.8%"
+        },
+        {
+          "name": "LIBERO-Plus（无 benchmark 专属适配）",
+          "metric": "成功率",
+          "value": "84.7%"
+        },
+        {
+          "name": "VLABench（五 track 平均）",
+          "metric": "成功率",
+          "value": "51.9%"
+        },
+        {
+          "name": "RoboTwin 2.0（Native 协议，双臂）",
+          "metric": "成功率",
+          "value": "88.6%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.34356",
+      "github": "https://github.com/alibaba-damo-academy/RynnVLA-Latent",
+      "hf": [
+        "https://huggingface.co/collections/Alibaba-DAMO-Academy/rynnvla-latent"
+      ],
+      "site": "https://alibaba-damo-academy.github.io/RynnVLA-Latent.github.io"
+    },
+    "summary": "3D 真值 latent action 预训练的可扩展开源 VLA",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "RynnVLA-Latent-4B 36 2560 4.44 B 768 0.60 B 5.04 B"
+      },
+      {
+        "field": "params.twoVariants",
+        "quote": "We instantiate RynnVLA-Latent with 2B and 4B VLM backbones while keeping the action expert narrow."
+      },
+      {
+        "field": "backbone",
+        "quote": "The VLM backbone is RynnBrain ( Li et al., 2026a ) ."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The action expert is a randomly initialized transformer stream with the same depth as the VLM but a smaller hidden width."
+      },
+      {
+        "field": "actionHead.width",
+        "quote": "The action expert matches the VLM depth but uses a smaller width ( d_model=768 , d_ff=2752 )"
+      },
+      {
+        "field": "architecture",
+        "quote": "RynnVLA-Latent adopts a Mixture-of-Transformers (MoT) architecture ( Liang et al., 2024 ) that couples a pretrained vision-language model with a narrow action expert."
+      },
+      {
+        "field": "training.data",
+        "quote": "We apply RynnLAM to 30.1K hours of human, robot, and simulation videos, producing 745.52M latent-action descriptors."
+      },
+      {
+        "field": "training.data.corpus",
+        "quote": "The corpus contains approximately 30.1K hours and 3.057B frames and yields 745.52M latent-action descriptors."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "This evaluation measures closed-loop task success; inference speed is not an evaluation metric."
+      },
+      {
+        "field": "benchmarks.LIBERO",
+        "quote": "The resulting 4B policy achieves 98.8% success on LIBERO, 84.7% on LIBERO-Plus without benchmark-specific adaptation"
+      },
+      {
+        "field": "benchmarks.VLABench",
+        "quote": "51.9% average success across five VLABench tracks"
+      },
+      {
+        "field": "benchmarks.RoboTwin",
+        "quote": "88.6% average success on the RoboTwin 2.0 bimanual benchmark"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Hong Kong Embodied AI Lab,"
+      },
+      {
+        "field": "org.coAffiliation",
+        "quote": "Affiliation: DAMO Academy, Alibaba Group,"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/alibaba-damo-academy/RynnVLA-Latent"
+      },
+      {
+        "field": "links.hf",
+        "quote": "https://huggingface.co/collections/Alibaba-DAMO-Academy/rynnvla-latent"
+      }
+    ]
+  },
+  {
+    "id": "nestedvla",
+    "name": "NestedVLA",
+    "family": "VLA",
+    "org": "The Hong Kong Polytechnic University",
+    "released": "2026-10",
+    "framework": {
+      "backbone": "π0.5（PaliGemma VLM 半 3.21B + 0.40B 动作专家），冻结基线；每个任务的 VLM 增量单独存为 1-bit top-10% 稀疏 patch",
+      "actionHead": "超网络按任务生成动作专家权重增量（162 个张量、per-task LoRA rank 1024 + 每任务 FC 头）",
+      "architecture": "patch 化参数 token + 任务编码超网络：动作专家增量按需生成，VLM 增量逐任务存放，二者加到冻结 π0.5 上实例化该任务策略",
+      "params": "3.61B（π0.5 基线；超网络可训 430M，三技能总存储 1.5×）"
+    },
+    "training": {
+      "data": "三个经 FlowSDE 强化学习微调的 π0.5 检查点（MetaWorld 32 任务 / ManiSkill 25 任务 / CALVIN），合并时不需要原训练数据",
+      "compute": "单张 NVIDIA A6000（48GB），每轮约 10 小时"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未给控制频率：方法是在 π0.5 上做权重压缩/合并与技能生成，评测只报成功率（MetaWorld/ManiSkill 用 success_once，CALVIN 用 success_at_end，3 个种子平均）",
+      "benchmarks": [
+        {
+          "name": "MetaWorld（success_once）",
+          "metric": "成功率",
+          "value": "37.9%"
+        },
+        {
+          "name": "ManiSkill（success_once）",
+          "metric": "成功率",
+          "value": "87.2%"
+        },
+        {
+          "name": "CALVIN（success_at_end）",
+          "metric": "成功率",
+          "value": "75.0%"
+        },
+        {
+          "name": "三基准平均",
+          "metric": "成功率",
+          "value": "66.7%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.23271",
+      "github": "https://github.com/WanyuGroup/NeurIPS2026-NestedVLA",
+      "hf": [],
+      "site": null
+    },
+    "summary": "用超网络按任务生成动作专家增量的 VLA 技能合并法",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "The total backbone is 3.61 B parameters."
+      },
+      {
+        "field": "backbone",
+        "quote": "a 3.21 B-parameter VLM half (a PaliGemma backbone with vision tower, language model, and projectors)"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Total trainable params 430 M"
+      },
+      {
+        "field": "actionHead.lora",
+        "quote": "Per-task LoRA rank r 1024"
+      },
+      {
+        "field": "architecture",
+        "quote": "Instead of merging all updates into one checkpoint, a hypernetwork embedded in the VLA generates action-expert weight updates for a selected task."
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate NestedVLA by consolidating three policies fine-tuned with reinforcement learning on MetaWorld, ManiSkill, and CALVIN."
+      },
+      {
+        "field": "training.compute",
+        "quote": "All experiments fit on a single NVIDIA A6000 GPU (48 GB memory)."
+      },
+      {
+        "field": "training.compute.wallclock",
+        "quote": "NVIDIA A6000 GPU ( 48 GB) at 10 h wall-clock per run"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "We report success_once (%) for MetaWorld and ManiSkill, and success_at_end (%) for CALVIN, averaged over 3 evaluation seeds"
+      },
+      {
+        "field": "benchmarks.table",
+        "quote": "NestedVLA 1.5 37.9 87.2 75.0 66.7"
+      },
+      {
+        "field": "benchmarks.avg",
+        "quote": "attains an average success rate of 66.7%"
+      },
+      {
+        "field": "benchmarks.ManiSkill",
+        "quote": "On ManiSkill , the multi-task hypernetwork reaches 87.2%"
+      },
+      {
+        "field": "benchmarks.CALVIN",
+        "quote": "NestedVLA reaches 75.0% success_at_end"
+      },
+      {
+        "field": "links.github",
+        "quote": "Code is available at https://github.com/WanyuGroup/NeurIPS2026-NestedVLA"
+      }
+    ]
+  },
+  {
+    "id": "concertina",
+    "name": "Concertina",
+    "family": "VLA",
+    "org": "University of Sydney",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "BARD-VL 扩散 VLM（复用其 masked blockwise corrupt-and-reconstruct 算子），4.46B",
+      "actionHead": "无独立动作头：位置逐维 action encoder 把完整 D 维动作投进隐藏空间成 1 个连续 latent action token（占 4.46B 的 0.21%）",
+      "architecture": "eVLM：每个控制步 = 1 个连续 latent action token，与视觉语言共享同一扩散骨干和原生重建目标，动作在物理坐标端到端监督",
+      "params": "4.46B（动作接口仅 0.21%，无独立动作生成层）"
+    },
+    "training": {
+      "data": "多具身预训练混合 146,433 episodes / 80.2M 帧，五个来源（AgiBotWorld-Alpha、DROID 30Hz 对齐、RoboMIND Franka/AgileX/FR3）",
+      "compute": "8 卡（型号未公开）：预训练 60k updates + 续训 30k updates，global batch 1,536（192/卡）；CALVIN 与 LIBERO 各微调 5k updates，LIBERO 用 batch 448"
+    },
+    "perf": {
+      "controlHz": "30",
+      "hzNote": "闭环时一次执行一个 K=10 的动作块（H_exec=10，30 Hz 下 0.33 s）再取新观测；预训练数据统一按 30 Hz 对齐",
+      "benchmarks": [
+        {
+          "name": "LIBERO（四 suite 平均）",
+          "metric": "成功率",
+          "value": "98.15%"
+        },
+        {
+          "name": "LIBERO-Plus（10,030 任务）",
+          "metric": "成功率",
+          "value": "85.9%"
+        },
+        {
+          "name": "CALVIN ABC–D（1,000 条链）",
+          "metric": "平均完成链长 AvgLen",
+          "value": "4.142"
+        },
+        {
+          "name": "CALVIN ABC–D",
+          "metric": "SR@1",
+          "value": "98.6%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.07513",
+      "github": "https://github.com/lose4578/Concertina",
+      "hf": [
+        "https://huggingface.co/collections/Traly/concertina"
+      ],
+      "site": null
+    },
+    "summary": "把动作塞进扩散 VLM 隐藏空间的 eVLM，无独立动作头",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "Active action projections account for only 0.21% of parameters in the 4.46B model with zero separate action-generator layers"
+      },
+      {
+        "field": "backbone",
+        "quote": "Concertina initializes F_ from BARD-VL ( Chen et al., 2026 ) , reusing its masked blockwise corrupt-and-reconstruct operator"
+      },
+      {
+        "field": "actionHead",
+        "quote": "a lightweight position-wise action encoder maps the complete D -dimensional action vector into a single continuous latent action token"
+      },
+      {
+        "field": "training.data",
+        "quote": "Multi-embodiment pretraining dataset mixture totaling 146,433 episodes and 80.2M frames across five robot manipulation sources."
+      },
+      {
+        "field": "training.compute",
+        "quote": "8 GPUs; global batch size 1,536 (192/GPU) for pretraining and CALVIN finetuning; global batch size 448 (56/GPU) for LIBERO finetuning"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "the robot executes one coherent K=10 action block ( H_exec=10 , corresponding to 0.33s at 30Hz )"
+      },
+      {
+        "field": "benchmarks.LIBERO",
+        "quote": "Concertina achieves 98.15% average success on regular LIBERO, 85.9% on the 10,030-task LIBERO-Plus benchmark"
+      },
+      {
+        "field": "benchmarks.CALVIN",
+        "quote": "Concertina reaches an average completed chain length of 4.142 across 1,000 chains, achieving 98.6% SR@1 and 93.8% SR@2"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/lose4578/Concertina",
+        "fromHtml": true
+      },
+      {
+        "field": "links.hf",
+        "quote": "https://huggingface.co/collections/Traly/concertina",
+        "fromHtml": true
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/lose4578/Concertina（来自 arXiv HTML 页面的代码链接，不在正文文本中）"
+      }
+    ]
+  },
+  {
+    "id": "spark-0",
+    "name": "Spark-0",
+    "family": "VLA",
+    "org": "Xspark AI",
+    "released": "2026-10",
+    "framework": {
+      "backbone": "Qwen3-VL-4B-Instruct（FlashAttention-2）；预训练另有冻结 Depth-Anything-3 几何教师提供 patch 特征",
+      "actionHead": "36 层 DiT 动作专家（width 1024、16 头、64 个 action query），逐层 cross-attend VLM 特征，flow matching 出 H=50 动作块",
+      "architecture": "VTLA：触觉通路编码区域力历史与 3D taxel 状态条件化动作专家；预训练用触觉手套接触图 + 几何特征监督视觉 token，两项目标推理时移除",
+      "params": "4B（VLM Qwen3-VL-4B-Instruct；含 36 层 DiT 动作专家与触觉编码器的总参数量未公开）"
+    },
+    "training": {
+      "data": "HumanTouch：1,000 小时全掌触觉人类操作（100+ 任务、32 名操作者、60 Hz 同步）＋自视角视频、机器人数据与仿真",
+      "compute": "12 节点 × 8 卡（96 GPU），global batch 576，400k 步"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文只给数据侧帧率：手套/手部/腕部相机 60 Hz 同步；策略侧只说 H=50 动作块，未给控制频率",
+      "benchmarks": [
+        {
+          "name": "SparkArena-Sim（7 个视觉-only 灵巧任务）",
+          "metric": "成功率",
+          "value": "36.86%"
+        },
+        {
+          "name": "Ego Humanoid Manipulation Benchmark（mean SR，28 任务）",
+          "metric": "成功率",
+          "value": "71.72%"
+        },
+        {
+          "name": "SparkArena-Real（5 个接触丰富真机任务）",
+          "metric": "成功率",
+          "value": "52.00%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.22342",
+      "github": "https://github.com/XsparkAI/Spark-0",
+      "hf": [
+        "TianxingChen/Spark-0"
+      ],
+      "site": "https://xsparkai.com/Spark-0"
+    },
+    "summary": "以触觉为预训练监督的灵巧手 VTLA",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "Qwen3-VL-4B-Instruct; FlashAttention-2"
+      },
+      {
+        "field": "backbone",
+        "quote": "It pairs Qwen3-VL-4B with a layerwise flow-matching action expert"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The action expert has L=36 DiT blocks of width 1024 , matching the VLM"
+      },
+      {
+        "field": "architecture",
+        "quote": "In parallel, a tactile pathway encodes regional force histories and 3D taxel states to condition the action expert."
+      },
+      {
+        "field": "architecture.trainOnly",
+        "quote": "these objectives are removed at inference"
+      },
+      {
+        "field": "training.data",
+        "quote": "we build HumanTouch , a 1,000 -hour dataset of full-hand tactile human manipulation, and pretrain Spark-0 on it together with egocentric video, robot data, and simulation."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training uses 12 nodes with 8 GPUs each."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "tracking, and head and wrist cameras synchronized at 60 Hz."
+      },
+      {
+        "field": "benchmarks.SparkArena-Sim",
+        "quote": "Spark-0 reaches 36.86% success and a 39.74 completion score"
+      },
+      {
+        "field": "benchmarks.EgoHumanoid",
+        "quote": "with an overall mean of 71.72%"
+      },
+      {
+        "field": "benchmarks.SparkArena-Real",
+        "quote": "Spark-0 reaches 52.00% success"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/XsparkAI/Spark-0"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」<a href=\"https://huggingface.co/TianxingChen/Spark-0\">[Checkpoint]</a> （来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "haf-vla",
+    "name": "HAF-VLA",
+    "family": "VLA",
+    "org": "Peking University",
+    "released": "2026-10",
+    "framework": {
+      "backbone": "PaliGemma（语言主干除 LoRA 外冻结，LoRA r=16/alpha=16，视觉编码器不冻结）＋gemma_300m 动作专家",
+      "actionHead": "π0.5 式 flow-matching action expert，改成三阶段分层去噪（腿+头 → 腰 → 手臂+手），每阶段 10 步去噪，跨阶段 KV-cache 条件",
+      "architecture": "分层动作流：共享全身动作空间分三阶段累积生成，前一阶段干净动作重编码成 action KV cache 条件下一阶段；receding-horizon 执行，H=100 动作块执行前 40 步再重规划",
+      "params": "未公开（PaliGemma 主干 + gemma_300m 动作专家；只训 LoRA、阶段嵌入与动作投影等新参数）"
+    },
+    "training": {
+      "data": "Tian Gong 3.0 / 2.0 人形真机同构遥操作，每任务 120 条示教；6 个主任务 + Box Carry 消融任务",
+      "compute": "50k 步、global batch 64（正文未给卡数与型号）；部署单卡 RTX 5090，三阶段完整推理约 0.12 s"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未给控制频率：三阶段完整推理约 0.12 s（单卡 RTX 5090），动作 horizon H=100，每次推理后先执行前 40 步再重规划",
+      "benchmarks": [
+        {
+          "name": "真实人形六任务主要基准（Tian Gong 3.0/2.0，归一化任务分平均，10 次 rollout）",
+          "metric": "归一化任务得分",
+          "value": "68.3%"
+        },
+        {
+          "name": "六任务之 Box Transfer（全任务成功率，10 次 rollout）",
+          "metric": "成功率",
+          "value": "80%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.26584",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "三阶段分层动作流的人形全身 loco-manipulation VLA",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "The action expert uses the gemma_300m variant and remains trainable."
+      },
+      {
+        "field": "backbone",
+        "quote": "The original weights of the PaliGemma language backbone are frozen except for the LoRA parameters."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The action expert uses the gemma_300m variant and remains trainable."
+      },
+      {
+        "field": "architecture",
+        "quote": "HAF-VLA progressively denoises a shared whole-body action space: first locomotion and head commands, then waist refinement, and finally full-body manipulation."
+      },
+      {
+        "field": "training.data",
+        "quote": "We collect 120 teleoperated demonstrations for each task."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Unless otherwise specified, the model is trained for 50k steps with a global batch size of 64."
+      },
+      {
+        "field": "actionHead.stages",
+        "quote": "HAF-VLA performs three sequential denoising stages with 10 flow-matching steps per stage"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "the complete three-stage inference takes approximately 0.12 seconds on a single RTX 5090 GPU, supporting real-time closed-loop humanoid loco-manipulation"
+      },
+      {
+        "field": "perf.hzNote.horizon",
+        "quote": "The robot executes the first 40 steps before the next inference call."
+      },
+      {
+        "field": "benchmarks.avg",
+        "quote": "Average 68.3 53.3 37.8 25.0 25.6"
+      },
+      {
+        "field": "benchmarks.avgNarrative",
+        "quote": "achieves the best or tied-best normalized score on all six tasks"
+      },
+      {
+        "field": "benchmarks.BoxTransfer",
+        "quote": "Box Transfer 80 [49, 94]"
+      }
+    ]
+  }
+]

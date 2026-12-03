@@ -1,0 +1,670 @@
+[
+  {
+    "id": "gr-2",
+    "arxivId": "2410.06158",
+    "name": "GR-2",
+    "family": "WAM",
+    "org": "ByteDance Research",
+    "released": "2024-10",
+    "framework": {
+      "backbone": "冻结 T5 文本编码器 + 冻结 VQGAN 图像 tokenizer + GPT 式 Transformer，自回归预测未来图像的离散 token",
+      "actionHead": "条件 VAE（cVAE）生成笛卡尔空间动作轨迹，与未来视频 token 在同一模型里联合预测",
+      "architecture": "两阶段：38M 视频片段（≈50B token）视频生成预训练 → 真机轨迹微调，联合输出未来多视角图像与动作轨迹；部署侧用 WBC 轨迹优化与实时跟踪",
+      "params": "230M（默认，其中 95M 可训练）；缩放实验 GR-2-S/B/L/XL 可训练参数分别为 30M/95M/312M/719M"
+    },
+    "training": {
+      "data": "预训练 38M 视频片段≈50B token（Howto100M、Ego4D、Something-Something V2、EPIC-KITCHENS、Kinetics-700，另加 RT-1/Bridge）；多任务微调 105 个任务约 40,000 条轨迹（每任务约 400 条）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文未给策略推理频率；WBC 把笛卡尔轨迹转成低层关节动作后以 200 Hz 在真机执行",
+      "benchmarks": [
+        {
+          "name": "真机 105 任务多任务学习（Simple 设置）",
+          "metric": "成功率",
+          "value": "97.7%"
+        },
+        {
+          "name": "CALVIN（连续完成 1 个任务）",
+          "metric": "成功率",
+          "value": "98.6%"
+        },
+        {
+          "name": "CALVIN（连续完成 5 个任务）",
+          "metric": "成功率",
+          "value": "85.9%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2410.06158",
+      "github": null,
+      "hf": [],
+      "site": "https://gr2-manipulation.github.io"
+    },
+    "summary": "VQGAN+GPT 式视频预训练，真机 105 任务成功率 97.7%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "If not specified otherwise, the default GR-2 model contains 230M parameters, of which 95M are trainable."
+      },
+      {
+        "field": "params",
+        "quote": "The number of trainable parameters is 30M (GR-2-S), 95M (GR-2-B), 312M (GR-2-L), and 719M (GR-2-XL), respectively."
+      },
+      {
+        "field": "backbone",
+        "quote": "The model, built upon a GPT-style transformer, takes the tokenized text and image sequence as inputs and outputs the discrete tokens of future images."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The action trajectory is generated with a conditional VAE (cVAE) [ 17 , 18 , 19 ] ."
+      },
+      {
+        "field": "architecture",
+        "quote": "After that, we fine-tune GR-2 on robot data to predict action trajectories and videos in tandem"
+      },
+      {
+        "field": "data",
+        "quote": "In total, the number of video clips used for pre-training is 38 million, equivalent to approximately 50 billion tokens."
+      },
+      {
+        "field": "data",
+        "quote": "In total, we collected about 40,000 trajectories, with an average of 400 trajectories per task."
+      },
+      {
+        "field": "controlHz",
+        "quote": "Subsequently, the WBC algorithm converts the Cartesian trajectory into low-level joint actions, which are executed on the real robot at a frequency of 200 Hz."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "GR-2 achieves a success rate of 97.7% on 105 tasks in the Simple setting, showcasing its powerful multi-task learning capability."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "It improves the success rate of GR-1 from 94.9% to 98.6% for 1 task and from 73.1% to 85.9% for 5 tasks. The average length is increased from 4.21 to 4.64."
+      },
+      {
+        "field": "released",
+        "quote": "License: CC BY 4.0 arXiv:2410.06158v1 [cs.RO] 08 Oct 2024"
+      },
+      {
+        "field": "site",
+        "quote": "Project page: https://gr2-manipulation.github.io ."
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: ByteDance Research"
+      }
+    ]
+  },
+  {
+    "id": "video-policy",
+    "arxivId": "2508.00795",
+    "name": "Video Generators are Robot Policies",
+    "family": "WAM",
+    "org": "Columbia University（与 Toyota Research Institute 合作）",
+    "released": "2025-08",
+    "framework": {
+      "backbone": "Image-To-Video Stable Video Diffusion（SVD）视频 U-Net + 冻结 SVD VAE，CLIP 文本嵌入经 cross-attention 条件化",
+      "actionHead": "1D CNN 动作 U-Net（改自 Diffusion Policy），以视频 U-Net 第 9/14/17/20/23 解码层特征的 CNN adapter 向量为条件；动作损失梯度不回传视频支路",
+      "architecture": "模块化：视频扩散与动作扩散在每个 denoising step 同步去噪（先出视频特征 h_i 再出动作块），8 帧/视角（Libero10 为 12 帧），预测 32 步动作",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "RoboCasa / Libero10 每个任务 50 条人类示教（仿真，256×256）；真机 5 个任务每任务 200 条手持夹爪示教",
+      "compute": "8×A100 微调约两周（再长训练无收益）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文未给控制频率；A100 上生成 25 帧 256×256 视频约 9 秒（30 步去噪、CFG 2.0），默认预测 32 步动作块",
+      "benchmarks": [
+        {
+          "name": "RoboCasa 验证集（多任务平均）",
+          "metric": "成功率",
+          "value": "66%"
+        },
+        {
+          "name": "Libero10（10 任务平均）",
+          "metric": "成功率",
+          "value": "94%"
+        },
+        {
+          "name": "真机 Pick and Place（位置/物体/背景三档泛化）",
+          "metric": "成功率",
+          "value": "100% / 90% / 80%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "partial",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2508.00795",
+      "github": null,
+      "hf": [],
+      "site": "https://videopolicy.cs.columbia.edu"
+    },
+    "summary": "SVD 视频生成做骨干、动作扩散头解码的机器人策略",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Building off of the Image-To-Video Stable Video Diffusion (SVD) [ 12 ] architecture, we condition the Video U-Net mu_theta via cross-attention on the CLIP [ 10 ] embedding phi(c)"
+      },
+      {
+        "field": "actionHead",
+        "quote": "We extend the architecture to decode actions using an action U-Net, alpha_theta , which is conditioned on intermediate features from the video denoising network."
+      },
+      {
+        "field": "architecture",
+        "quote": "This occurs per denoising step i , tightly integrating the video and action predicting, and allowing actions and videos to be generated simultaneously."
+      },
+      {
+        "field": "data",
+        "quote": "For each task, 200 demonstrations are collected for training."
+      },
+      {
+        "field": "compute",
+        "quote": "We fine-tuned the model on eight A100 GPUs over approximately two weeks and observed that training any further did not yield performance improvements."
+      },
+      {
+        "field": "hzNote",
+        "quote": "On an A100 GPU, a 25 frame video takes around 9 seconds to generate with a resolution of 256 × 256 and 30 diffusion steps."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Avg. Task Success Rate 0.06 0.23 0.41 0.43 0.50 0.51 0.57 0.50 0.63 0.66 Table 1"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Avg. Task Success Rate 0.53 0.58 0.54 0.00 0.85 0.60 0.90 0.94 Table 2"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Pick and Place 1.0 0.9 0.8 M&Ms to Cup 0.8 0.9 0.2"
+      },
+      {
+        "field": "code",
+        "quote": "We will release our code, models and implementation details for reproducibility."
+      },
+      {
+        "field": "released",
+        "quote": "License: CC BY 4.0 arXiv:2508.00795v1 [cs.RO] 01 Aug 2025"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Columbia University Toyota Research Institute videopolicy.cs.columbia.edu"
+      }
+    ]
+  },
+  {
+    "id": "dreamgen",
+    "arxivId": "2505.12705",
+    "name": "DreamGen",
+    "family": "WorldModel",
+    "org": "NVIDIA",
+    "released": "2025-05",
+    "framework": {
+      "backbone": "以 WAN 2.1 为基座视频世界模型（LoRA 微调到目标机器人本体）；DreamGen Bench 另评测 Hunyuan、CogVideoX、WAN 2.1、Cosmos",
+      "actionHead": "无端到端动作头：用 IDM（SigLIP-2 视觉编码器 + 扩散 Transformer，flow matching）或 LAPA 隐动作模型从生成的视频反解伪动作",
+      "architecture": "四阶段流水线：视频世界模型微调 → rollout 生成神经轨迹 → IDM/LAPA 伪动作标注 → 在神经轨迹上训练策略（GR00T N1 / π0 / Diffusion Policy）",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "RoboCasa 视频世界模型用 1,200 条人类示教、最多 24 万条神经轨迹；GR1 2,884 条轨迹、DROID 49,895 条；真机每任务 100 条示教（默认只用 10%）；LAPA 训练集合计 438.1M 帧 / 5,721 小时",
+      "compute": "生成 24 万条 RoboCasa 神经轨迹耗 54 小时 / 1,500 张 NVIDIA L40"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文未报控制频率；伪动作按 IDM 滑窗预测 H 步动作块、LAPA 以当前帧与 1 秒后帧为条件标注",
+      "benchmarks": [
+        {
+          "name": "RoboCasa 24 任务平均（300 条真机轨迹 + 神经轨迹）",
+          "metric": "成功率",
+          "value": "57.61%"
+        },
+        {
+          "name": "RoboCasa 24 任务平均（仅神经轨迹训练）",
+          "metric": "成功率",
+          "value": "20.55%"
+        },
+        {
+          "name": "真机 GR1 四任务平均（GR00T N1 + 神经轨迹）",
+          "metric": "成功率",
+          "value": "46.4%"
+        },
+        {
+          "name": "真机 GR1 新行为 14 任务平均",
+          "metric": "成功率",
+          "value": "43.2%"
+        },
+        {
+          "name": "真机 GR1 新环境 13 任务平均",
+          "metric": "成功率",
+          "value": "28.5%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2505.12705",
+      "github": null,
+      "hf": [],
+      "site": "https://research.nvidia.com/labs/gear/dreamgen"
+    },
+    "summary": "视频世界模型造神经轨迹给真机策略当数据",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "For the majority of our downstream robot experiments, we utilize WAN2.1 [ 9 ] as our base video world model."
+      },
+      {
+        "field": "actionHead",
+        "quote": "For the inverse dynamics model (IDM) architecture, we use diffusion transformers with SigLIP-2 vision encoder and train with a flow matching objective."
+      },
+      {
+        "field": "data",
+        "quote": "In this particular setup, we train our video world model on 1,200 original human demonstrations"
+      },
+      {
+        "field": "data",
+        "quote": "For real-world experiments, we collect 100 trajectories per task for the four GR1 and three Franka tasks."
+      },
+      {
+        "field": "compute",
+        "quote": "For instance, generating the 240k-sample RoboCasa dataset took 54 hours on 1500 NVIDIA L40 GPUs."
+      },
+      {
+        "field": "hzNote",
+        "quote": "we condition the latent action model on the current frame and the future frame (1 second ahead) of the trajectory"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Average 17.44 32.07 49.59 23.32 39.94 57.61 20.55"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "DreamGen show consistent gains on success rate across all robots: from 37% to 46.4% on average of 4 GR1 humanoid tasks"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "while DreamGen enables 43.2% success rates on new behaviors in seen environments and 28.5% in completely unseen environments"
+      },
+      {
+        "field": "released",
+        "quote": "License: CC BY 4.0 arXiv:2505.12705v2 [cs.RO] 17 Jun 2025"
+      },
+      {
+        "field": "site",
+        "quote": "https://research.nvidia.com/labs/gear/dreamgen Abstract We introduce DreamGen"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: NVIDIA"
+      }
+    ]
+  },
+  {
+    "id": "genie-envisioner",
+    "arxivId": "2508.05635",
+    "name": "Genie Envisioner",
+    "family": "WAM",
+    "org": "AgiBot Genie Team（智元机器人；另有 LV-NUS Lab、北航合作）",
+    "released": "2025-08",
+    "framework": {
+      "backbone": "GE-Base：指令条件多视角视频扩散 Transformer（DiT），基座选 LTX-Video 2B 或 COSMOS2 2B；三路相机 + 稀疏记忆帧 + 冻结 T5-XXL 文本编码",
+      "actionHead": "GE-Act：160M 参数自回归动作解码器，与视觉 DiT 并行、经 cross-attention 取视觉 latent，flow matching 出动作块（54 步）",
+      "architecture": "平台三件套：GE-Base（世界模型，分块自回归出视频）/ GE-Act（世界动作模型，不显式生成视频即可出动作）/ GE-Sim（动作条件神经仿真器）+ EWMBench 评测；慢快异步推理（视觉 DiT 1 步去噪、动作 5 步）",
+      "params": "GE-Act 动作解码器 160M；GE-Base 基于 2B 级视频 DiT（LTX-Video 2B 或 COSMOS2 2B）"
+    },
+    "training": {
+      "data": "AgiBot-World-Beta：约 100 万条真机双臂多视角视频-语言序列，合计 2,967 小时",
+      "compute": "Stage I 32×A100 约 7 天、Stage II 32×A100 约 3 天；GE-Act 动作预训练 16×A100 约 3 天"
+    },
+    "perf": {
+      "controlHz": "30",
+      "hzNote": "动作模型 30 Hz、视频 DiT 5 Hz（1:6 频率错配）；54 步整段前向在机载 RTX 4090 上 200 ms",
+      "benchmarks": [
+        {
+          "name": "AgiBot G1 红柱抓取入纸杯（305 条示教，40k 步，含通用视频预训练）",
+          "metric": "成功率",
+          "value": "SR 76% / E2E 89%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "partial",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2508.05635",
+      "github": null,
+      "hf": [],
+      "site": "https://genie-envisioner.github.io"
+    },
+    "summary": "世界模型 GE-Base 加 160M 动作头，30 Hz 跨本体控制",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "we select LTX-Video 2B ( HaCohen et al., 2024 ) and COSMOS2 2B ( Agarwal et al., 2025 ) as our base models."
+      },
+      {
+        "field": "actionHead",
+        "quote": "with a lightweight 160M-parameter autoregressive action decoder"
+      },
+      {
+        "field": "data",
+        "quote": "This dataset comprises approximately one million high-quality real-world dual-arm robotic manipulation episodes, totaling 2,967 hours, collected via human teleoperation."
+      },
+      {
+        "field": "compute",
+        "quote": "The model is trained end-to-end on the AgiBot-World-Beta dataset using 32 NVIDIA A100 GPUs for approximately seven days."
+      },
+      {
+        "field": "controlHz",
+        "quote": "The video DiT operates at 5 Hz, while the action model runs at 30 Hz, resulting in a temporal resolution ratio of 1 to 6."
+      },
+      {
+        "field": "controlHz",
+        "quote": "the forward pass for 54 steps is completed in 200 ms on an onboard NVIDIA RTX 4090 GPU mounted on a real-world robot"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "In contrast, in-domain pretraining achieves 64 SR and 81 E2E, which further improve to 76% and 89% when combined with general video pretraining."
+      },
+      {
+        "field": "code",
+        "quote": "All code, models, and benchmarks will be released publicly."
+      },
+      {
+        "field": "released",
+        "quote": "License: CC BY 4.0 arXiv:2508.05635v3 [cs.RO] 04 Nov 2025"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: AgiBot Genie Team"
+      }
+    ]
+  },
+  {
+    "id": "nvidia-cosmos",
+    "arxivId": "2501.03575",
+    "name": "NVIDIA Cosmos",
+    "family": "WorldModel",
+    "org": "NVIDIA",
+    "released": "2025-01",
+    "framework": {
+      "backbone": "两条线：扩散 WFM（Cosmos-Predict1-7B/14B Text2World·Video2World，DiT + Cosmos-Tokenize1 CV8×8×8 连续 tokenizer）与自回归 WFM（4B/5B/12B/13B transformer decoder + DV8×16×16 FSQ tokenizer）；T5-XXL 文本条件",
+      "actionHead": "无动作输出：只生成未来视频；动作与相机位姿是后训练的条件输入（ActionCond / CameraCond 变体）",
+      "architecture": "平台 = video tokenizer + 预训练 WFM + 后训练（相机控制、机器人指令/动作条件、自动驾驶多视角）；自回归线用 Medusa 投机解码与低分辨率适配做实时生成",
+      "params": "扩散 WFM 7B / 14B；自回归 WFM 4B / 5B / 12B / 13B"
+    },
+    "training": {
+      "data": "约 1 亿个 2–60 秒视频片段（取自 2,000 万小时视频库）；后训练用 Cosmos-1X 约 200 小时 / 1.2 万条、Bridge 约 2 万条、RDS 360 万段 20 秒环视片段",
+      "compute": "10,000 张 NVIDIA H100 训练三个月"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "非机器人控制频率；320×512 低分辨率适配后自回归 WFM 可在 8×H100 上以 10 FPS 生成视频",
+      "benchmarks": [
+        {
+          "name": "RealEstate10K（相机控制后训练，位姿重估成功率）",
+          "metric": "成功率",
+          "value": "82.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "NVIDIA Open Model License"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2501.03575",
+      "github": "https://github.com/NVIDIA/Cosmos",
+      "hf": [],
+      "site": null
+    },
+    "summary": "NVIDIA 世界基础模型平台：视频生成侧，开放权重",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "we present qualitative results generated by our Cosmos-Predict1-7B-Text2World and Cosmos-Predict1-14B-Text2World models."
+      },
+      {
+        "field": "params",
+        "quote": "Cosmos-Predict1-4B : a 4B transformer model for next video token prediction."
+      },
+      {
+        "field": "params",
+        "quote": "Cosmos-Predict1-13B-Video2World : a 13B transformer model derived from Cosmos-Predict1-12B"
+      },
+      {
+        "field": "data",
+        "quote": "We use the pipeline to extract about 100M clips of videos ranging from 2 to 60 seconds from a 20M hour-long video collection."
+      },
+      {
+        "field": "compute",
+        "quote": "We train all of the WFM models reported in the paper using a cluster of 10,000 NVIDIA H100 GPUs in a time span of three months."
+      },
+      {
+        "field": "hzNote",
+        "quote": "we report the average token throughput and frame generation speed achieved in this setup"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Camera Trajectory Alignment Video Generation Quality Pose estimation Rotation Translation FID downarrow FVD downarrow Method success rate (%) uparrow"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Cosmos-Predict1-7B-Video2World- 82.0% 1.646 0.038 14.30 120.49"
+      },
+      {
+        "field": "weights",
+        "quote": "we make Cosmos open-source and our models open-weight with permissive licenses available via NVIDIA Cosmos-Predict1"
+      },
+      {
+        "field": "license",
+        "quote": "we make our pre-trained world foundation models and tokenizers available under the NVIDIA Open Model License at NVIDIA Cosmos"
+      },
+      {
+        "field": "released",
+        "quote": "License: CC BY 4.0 arXiv:2501.03575v3 [cs.CV] 09 Jul 2025"
+      },
+      {
+        "field": "data",
+        "quote": "It comprises approximately 200 hours of egocentric videos captured by EVE, a humanoid robot from 1x.Tech"
+      },
+      {
+        "field": "org",
+        "quote": "Cosmos World Foundation Model Platform for Physical AI NVIDIA"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文声称开放但未给出仓库/权重链接，降级为 partial"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/NVIDIA/Cosmos（官方仓库，实测 200；论文未印 URL）"
+      }
+    ]
+  },
+  {
+    "id": "v-jepa-2",
+    "arxivId": "2506.09985",
+    "name": "V-JEPA 2",
+    "family": "WAM",
+    "org": "FAIR at Meta",
+    "released": "2025-06",
+    "framework": {
+      "backbone": "自监督视频编码器 ViT（最大约 1B 参数），预训练语料超过 100 万小时互联网视频；动作条件世界模型 V-JEPA 2-AC 为 300M 块因果注意力 transformer",
+      "actionHead": "无策略头：动作条件预测器自回归预测下一帧表征，靠 MPC/规划优化出动作序列",
+      "architecture": "三段式：V-JEPA 2 编码器预训练 → 与 LLM 对齐做视频问答 → 冻结编码器训练动作条件预测器（用 62 小时 Droid 无标注机器人视频），零样本规划抓取/放置",
+      "params": "编码器最大 1B（ViT-g）；V-JEPA 2-AC 300M"
+    },
+    "training": {
+      "data": ">1M 小时互联网视频与图像；动作条件阶段用 Droid 的 62 小时 / 23k 条无标注机器人视频",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文未给控制频率；MPC 规划下每个动作约 16 秒（Cosmos 基线每个动作约 4 分钟）",
+      "benchmarks": [
+        {
+          "name": "Franka 真机零样本 抓取（Table 2 平均）",
+          "metric": "成功率",
+          "value": "100%"
+        },
+        {
+          "name": "Franka 真机零样本 拾取放置（Table 2 平均）",
+          "metric": "成功率",
+          "value": "80% / 65%（Cup / Box）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2506.09985",
+      "github": "https://github.com/facebookresearch/vjepa2",
+      "hf": [
+        "facebook/vjepa2-vitg-fpc64-256"
+      ],
+      "site": "https://ai.meta.com/blog/v-jepa-2-world-model-benchmarks"
+    },
+    "summary": "自监督视频编码器加动作条件世界模型，零样本规划抓放",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We train the V-JEPA 2 encoder with up to 1 billion parameters and with more than 1 million hours of video."
+      },
+      {
+        "field": "params",
+        "quote": "Our action-conditioned world model is a 300M-parameter transformer network employing a block-causal attention mechanism"
+      },
+      {
+        "field": "actionHead",
+        "quote": "which autoregressively predicts the representation of the next video frame conditioned on an action and previous states."
+      },
+      {
+        "field": "data",
+        "quote": "using less than 62 hours of unlabeled robot videos from the Droid dataset"
+      },
+      {
+        "field": "hzNote",
+        "quote": "the V-JEPA 2-AC world model requires only 16 seconds per action and leads to higher performance across all considered robot skills."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "V-JEPA 2-AC (ours) Lab 1 100% 70% 30% 90% 80% 80% 80% Lab 2 100% 60% 20% 60% 70% 80% 50% Avg 100% 65% 25% 75% 75% 80% 65%"
+      },
+      {
+        "field": "code",
+        "quote": "Code: https://github.com/facebookresearch/vjepa2"
+      },
+      {
+        "field": "site",
+        "quote": "Blogpost: https://ai.meta.com/blog/v-jepa-2-world-model-benchmarks"
+      },
+      {
+        "field": "org",
+        "quote": "Mahmoud Assran Affiliation: FAIR at Meta Core Team"
+      },
+      {
+        "field": "released",
+        "quote": "License: CC BY 4.0 arXiv:2506.09985v1 [cs.AI] 11 Jun 2025"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "You can also use our pretrained checkpoints on Huggingface for V-JEPA 2. （来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "world-models-to-world-action-models-tutorial",
+    "arxivId": "2607.00836",
+    "name": "World Models → WAM (教程)",
+    "family": "WorldModel",
+    "org": "南方科技大学自动化与智能制造学院（Southern University of Science and Technology）",
+    "released": "2026-07",
+    "framework": {
+      "backbone": "无自有模型（综述/教程）：给出 world / task / policy / world model 的统一定义与设计空间",
+      "actionHead": "未公开",
+      "architecture": "教程式分类：观测空间世界模型（观测表示 + 动作表示）与状态空间世界模型（latent state / point track / neural-symbolic / physical state）；WAM 分四类（imagine-then-execute、video-feature-conditioned action prediction、joint video-action modeling、auxiliary video prediction）",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "未公开",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "综述/教程类论文，无自有模型与控制频率；不含实验",
+      "benchmarks": []
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2607.00836",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "综述/教程，非单一模型：统一世界模型与 WAM 定义和分类",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "summary",
+        "quote": "Rather than providing an exhaustive survey, this paper presents a concise tutorial on world models and world action models for robotics."
+      },
+      {
+        "field": "architecture",
+        "quote": "A one-step world model can be written as y_t+1~ p_theta(cdotmid o_t,a_t)"
+      },
+      {
+        "field": "code",
+        "quote": "Github page: World (Action) Models ."
+      },
+      {
+        "field": "org",
+        "quote": "Xiaoxiong Zhang Affiliation: School of Automation and Intelligent Manufacturing, Southern University of Science and Technology, Shenzhen, China"
+      },
+      {
+        "field": "released",
+        "quote": "License: CC BY 4.0 arXiv:2607.00836v8 [cs.RO] 08 Sep 2026"
+      }
+    ]
+  }
+]

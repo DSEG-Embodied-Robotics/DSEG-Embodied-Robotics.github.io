@@ -1,0 +1,1382 @@
+{
+  "window": {
+    "since": "2026-09-01",
+    "until": "2026-12-02"
+  },
+  "scannedAt": "2026-12-02T00:01:53.569Z",
+  "queries": {
+    "arxiv": 12,
+    "github": 3
+  },
+  "papers": [],
+  "repos": [
+    {
+      "source": "github",
+      "fullName": "NandhaKishorM/laya",
+      "url": "https://github.com/NandhaKishorM/laya",
+      "description": "Non-autoregressive System 1 decision engine. Typed choice, score and yes/no decisions over any text in a single forward pass, in 100+ languages, with a router that picks the right checkpoint per request.",
+      "stars": 36109,
+      "createdAt": "2026-09-18",
+      "pushedAt": "2026-11-30",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "JuneYaooo/rea-video",
+      "url": "https://github.com/JuneYaooo/rea-video",
+      "description": "Reverse-engineer any video, shot by shot: filmed, AI-generated or coded, and how to remake it. Breakdowns in the open VIDEO.md format. 逆向一切视频，逐个镜头看是拍的、AI 生成的还是代码做的，再告诉你怎么复刻；拆解结果按 VIDEO.md 格式输出。",
+      "stars": 15386,
+      "createdAt": "2026-10-29",
+      "pushedAt": "2026-11-30",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "kajisho5/ffmpeg-skill",
+      "url": "https://github.com/kajisho5/ffmpeg-skill",
+      "description": "Local video editor for coding agents: 42 FFmpeg tools with a machine-readable contract and an MCP server, for Claude Code, Cursor and Codex. Cut, captions, reframe, loudness, platform exports. No cloud, no API keys.",
+      "stars": 13373,
+      "createdAt": "2026-09-03",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Fei-Craft/DS-Bot",
+      "url": "https://github.com/Fei-Craft/DS-Bot",
+      "description": "A team of long-lived bots for DeepSeek Harness, with main bots, bot-to-bot messages and group chats.",
+      "stars": 9560,
+      "createdAt": "2026-10-07",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Revivedx/SavageWindRecomp",
+      "url": "https://github.com/Revivedx/SavageWindRecomp",
+      "description": "Work-in-progress static recompilation of The Legend of Zelda: Breath of the Wild (Switch, v1.9.0) for Windows and Linux. Bring your own dump: no game files, keys or dumping tools included.",
+      "stars": 5466,
+      "createdAt": "2026-10-16",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "punkpeye/awesome-remote-mcp-servers",
+      "url": "https://github.com/punkpeye/awesome-remote-mcp-servers",
+      "description": "A collection of remote MCP servers.",
+      "stars": 4646,
+      "createdAt": "2026-09-08",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "shanselman/gputaskman",
+      "url": "https://github.com/shanselman/gputaskman",
+      "description": "A GPU task manager for Windows, Linux, and WSL: per-process VRAM, GPU activity, and LLM model/KV-cache insights for NVIDIA, AMD, and Intel GPUs (plus Huawei Ascend on Linux).",
+      "stars": 3972,
+      "createdAt": "2026-11-03",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Contrastive-LM/CLM",
+      "url": "https://github.com/Contrastive-LM/CLM",
+      "description": "Contrastive Language Models (CLMs) are a new class of System One model trained with a contrastive learning objective that connects states and actions.",
+      "stars": 3220,
+      "createdAt": "2026-09-23",
+      "pushedAt": "2026-11-28",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "iamajmeena/neonclipping",
+      "url": "https://github.com/iamajmeena/neonclipping",
+      "description": "Paste a link, get captioned 9:16 clips in ~2 min. Free, local, open-source clipping engine (audio-first, YouTube captions, local LLM).",
+      "stars": 3190,
+      "createdAt": "2026-11-19",
+      "pushedAt": "2026-11-24",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "D3voz/openjutsu",
+      "url": "https://github.com/D3voz/openjutsu",
+      "description": "One-click character swap for videos: an open-source, local Higgsfield Genjutsu alternative built on ComfyUI and MiniMax H3, with FLUX.3 Klein relighting.",
+      "stars": 2753,
+      "createdAt": "2026-10-26",
+      "pushedAt": "2026-10-30",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "yibie/awesome-jev",
+      "url": "https://github.com/yibie/awesome-jev",
+      "description": "A curated list of public projects, integrations, and discussions built on Jev — TypeSafe AI's System One model for typed decisions.",
+      "stars": 2666,
+      "createdAt": "2026-09-17",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "andyhuo520/digital-human-koubo",
+      "url": "https://github.com/andyhuo520/digital-human-koubo",
+      "description": "AI digital-human talking-head videos from one photo: Renoise MCP generation + 5 editing styles + 48 creator-grade packaging components. Agent skill for Claude Code / Codex / OpenClaw / WorkBuddy …",
+      "stars": 2300,
+      "createdAt": "2026-10-26",
+      "pushedAt": "2026-10-31",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "biolend83/tubehaus",
+      "url": "https://github.com/biolend83/tubehaus",
+      "description": "A private YouTube client: self-hosted web version (one docker compose) and native apps for Android, Windows, macOS, Linux and iPad/iPhone. No Google account, no tracking. Not affiliated with YouTube or Google.",
+      "stars": 2214,
+      "createdAt": "2026-10-18",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "pallavi-shekhar/ai-engineering-interview-questions-company-wise",
+      "url": "https://github.com/pallavi-shekhar/ai-engineering-interview-questions-company-wise",
+      "description": "Your Cheat Sheet For AI Engineering Interviews at Top AI Companies - Questions and Answers.",
+      "stars": 2139,
+      "createdAt": "2026-09-19",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "wuyoscar/AISafetyHot",
+      "url": "https://github.com/wuyoscar/AISafetyHot",
+      "description": "AI Safety HOT: daily AI safety news, papers and incidents in one place — jailbreaks, prompt injection, alignment, evals, governance. Website, daily digest, RSS and MCP.",
+      "stars": 2035,
+      "createdAt": "2026-10-01",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "RainBowLuoCS/Gamer",
+      "url": "https://github.com/RainBowLuoCS/Gamer",
+      "description": "Official Implementation of Gamer: A Generalist Vision-Language-Action Foundation Model for Long-Horizon Real-Time Game Agents",
+      "stars": 1739,
+      "createdAt": "2026-10-30",
+      "pushedAt": "2026-11-16",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "dmoshehun-prog/learn-from-materials",
+      "url": "https://github.com/dmoshehun-prog/learn-from-materials",
+      "description": "Turn PDFs, books and papers into interactive learning webpages｜将复杂材料转化为可追溯、可测验、可做笔记的学习网页",
+      "stars": 1516,
+      "createdAt": "2026-09-08",
+      "pushedAt": "2026-10-19",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "ComputerUseAgent/AutoCua",
+      "url": "https://github.com/ComputerUseAgent/AutoCua",
+      "description": "Automate with computer use agent (ComputerUse / CUA) for macOS, Windows, Linux, Browser, iOS & Android. It sees the screen, clicks, types, browses and writes the code too. One agent, every computer.",
+      "stars": 1496,
+      "createdAt": "2026-10-08",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "reacher-z/Awesome-CUA",
+      "url": "https://github.com/reacher-z/Awesome-CUA",
+      "description": "Open, source-backed catalog of computer-use agents: reviewed papers, GUI models, datasets, benchmarks, tools, and reusable JSONL/SQLite data.",
+      "stars": 1480,
+      "createdAt": "2026-10-16",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "voxivoid/recipe-lab-sony-pmca",
+      "url": "https://github.com/voxivoid/recipe-lab-sony-pmca",
+      "description": null,
+      "stars": 1460,
+      "createdAt": "2026-09-08",
+      "pushedAt": "2026-11-28",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "OpenSenseNova/SenseNova-RoboRSI",
+      "url": "https://github.com/OpenSenseNova/SenseNova-RoboRSI",
+      "description": "A unified framework for building, evaluating, and recursively improving embodied agents. 🚀 ",
+      "stars": 1272,
+      "createdAt": "2026-10-09",
+      "pushedAt": "2026-11-27",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "zjwzcx/Awesome-Astra-Embodied-AI",
+      "url": "https://github.com/zjwzcx/Awesome-Astra-Embodied-AI",
+      "description": "GPT-6 Astra for embodied AI and robotics.",
+      "stars": 1254,
+      "createdAt": "2026-09-12",
+      "pushedAt": "2026-11-27",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "adswill/OnAir",
+      "url": "https://github.com/adswill/OnAir",
+      "description": "Free, open-source SDR receiver for macOS, Windows, Linux and Android, with 330+ modes: digital TV (DVB-T/T2/C/S2, ATSC 1.0/3.0, ISDB-T, DTMB), DAB+, FM/RDS, DRM, ADS-B, ACARS, AIS, weather satellites, GNSS, FT8 and ham modes, DMR/P25/TETRA, pagers and more. HackRF, RTL-SDR, Airspy, SDRplay, BladeRF, LimeSDR, Pluto, USRP.",
+      "stars": 1237,
+      "createdAt": "2026-10-01",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "amitshekhariitbhu/ai-system-design",
+      "url": "https://github.com/amitshekhariitbhu/ai-system-design",
+      "description": "AI System Design - Learn how to design AI systems built on LLMs, RAG, and AI Agents step by step.",
+      "stars": 1155,
+      "createdAt": "2026-09-25",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "heyjunpenn/awesome-jev",
+      "url": "https://github.com/heyjunpenn/awesome-jev",
+      "description": "A verified, community-maintained catalog of 997 open-source projects built with Jev.",
+      "stars": 1116,
+      "createdAt": "2026-09-19",
+      "pushedAt": "2026-11-12",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Mapika/decider",
+      "url": "https://github.com/Mapika/decider",
+      "description": "A family of System One-style models fine-tuned from Qwen3.5, designed for one-pass typed decisions with calibrated probabilities.",
+      "stars": 1035,
+      "createdAt": "2026-09-16",
+      "pushedAt": "2026-10-20",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "qiz029/dscode",
+      "url": "https://github.com/qiz029/dscode",
+      "description": "A DeepSeek coding agent harness: persistent shell, Ultra subagents, auto approval, Chrome MCP and session telemetry",
+      "stars": 1001,
+      "createdAt": "2026-09-11",
+      "pushedAt": "2026-11-25",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "jgm-source/jarvis-opensource",
+      "url": "https://github.com/jgm-source/jarvis-opensource",
+      "description": "JARVIS: assistente de voz em portugues que ouve, fala e controla o PC. Fork do MARK LV (FatihMakes) com plugins Trello, Cakto, Groq e mais.",
+      "stars": 830,
+      "createdAt": "2026-10-10",
+      "pushedAt": "2026-10-13",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "ctoldigital/axuse",
+      "url": "https://github.com/ctoldigital/axuse",
+      "description": "Accessibility-first browser & computer use for AI agents — one MCP server for every harness (Codex, Claude Code, OpenCode, Antigravity). Instruments the DOM/accessibility tree via CDP instead of screenshot loops: diffed snapshots, stable element refs, trusted input, typed errors. Zero dependencies",
+      "stars": 815,
+      "createdAt": "2026-10-14",
+      "pushedAt": "2026-11-03",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "ngocanhnckh/renderlint",
+      "url": "https://github.com/ngocanhnckh/renderlint",
+      "description": "Lint the rendered UI: catches overflowing text, low contrast, overlaps, broken responsive layouts, emoji icons and more in any web framework. Built for AI coding agents.",
+      "stars": 814,
+      "createdAt": "2026-10-25",
+      "pushedAt": "2026-11-30",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "himovo/movo",
+      "url": "https://github.com/himovo/movo",
+      "description": "Turn DeepSeek Harness into a self-hosted enterprise Agent platform with knowledge, deep research, content generation, vibe coding, browser automation, governance, and admin controls.",
+      "stars": 810,
+      "createdAt": "2026-09-01",
+      "pushedAt": "2026-11-27",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "razorback16/openjev",
+      "url": "https://github.com/razorback16/openjev",
+      "description": "Open, Jev-compatible System One decision server on DiffusionGemma",
+      "stars": 809,
+      "createdAt": "2026-09-18",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "amitshekhariitbhu/ai-engineering-course",
+      "url": "https://github.com/amitshekhariitbhu/ai-engineering-course",
+      "description": "AI Engineering Course - A free and complete AI Engineering Course to learn AI Engineering step by step - from Machine Learning, Neural Networks, and Transformers to LLMs, Fine-Tuning, RAG, AI Agents, LLM Inference, Evaluation, AI Safety, and AI System Design.",
+      "stars": 805,
+      "createdAt": "2026-09-23",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "mir-ashiq/canvix",
+      "url": "https://github.com/mir-ashiq/canvix",
+      "description": "Canvix — Free & open-source graphic design tool. A community-built Canva alternative with a drag-and-drop editor, templates, shapes, text, images & one-click export. Works on desktop, tablet & mobile.",
+      "stars": 805,
+      "createdAt": "2026-09-03",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "KrushnaVardhanReddy/PaperPilot",
+      "url": "https://github.com/KrushnaVardhanReddy/PaperPilot",
+      "description": "Your local AI copilot for documents",
+      "stars": 796,
+      "createdAt": "2026-09-28",
+      "pushedAt": "2026-11-30",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "coccofresco/TriAevum",
+      "url": "https://github.com/coccofresco/TriAevum",
+      "description": "Experimental native PC recompilation runtime for Ocarina of Time 3D. Windows x64, NRI/Vulkan, single-screen UI and ROM-only setup.",
+      "stars": 777,
+      "createdAt": "2026-09-07",
+      "pushedAt": "2026-11-12",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "NerverDevs/nervecenter",
+      "url": "https://github.com/NerverDevs/nervecenter",
+      "description": "new-api / sub2api 中转站账号管理中心：余额、API Key、用量、倍率、模型比价 | https://nvcenter.cc",
+      "stars": 774,
+      "createdAt": "2026-10-23",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "cobanov/awesome-fly",
+      "url": "https://github.com/cobanov/awesome-fly",
+      "description": "A curated list of fruit fly connectome projects: MaleCNS, FlyWire, brain simulations, embodied models, games, and research tools.",
+      "stars": 762,
+      "createdAt": "2026-09-12",
+      "pushedAt": "2026-11-22",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "AnotiaWang/awesome-decision-models",
+      "url": "https://github.com/AnotiaWang/awesome-decision-models",
+      "description": "A curated list of decision models (System One / typed decision models): hosted APIs, open-weight models, runtimes, SDKs, applications, benchmarks, and papers.",
+      "stars": 759,
+      "createdAt": "2026-09-17",
+      "pushedAt": "2026-11-27",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "logicrw/awesome-jev-projects",
+      "url": "https://github.com/logicrw/awesome-jev-projects",
+      "description": "Awesome Jev: source-backed open-source ecosystem radar, plain-language project discovery, and automatic GitHub sync",
+      "stars": 747,
+      "createdAt": "2026-09-18",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vision-language-action in:name,description,readme"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "emoPointer/supermimic_manipulation",
+      "url": "https://github.com/emoPointer/supermimic_manipulation",
+      "description": "SuperMimic world-model policy optimization for state-based robot manipulation in mjlab",
+      "stars": 130,
+      "createdAt": "2026-10-25",
+      "pushedAt": "2026-10-31",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "DAGroup-PKU/ViGAR",
+      "url": "https://github.com/DAGroup-PKU/ViGAR",
+      "description": "Rethinking World-Action Model for Compositional and In-context Robotic Manipulation",
+      "stars": 117,
+      "createdAt": "2026-09-28",
+      "pushedAt": "2026-10-25",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "FBddcz/Embodied-SuperMimic",
+      "url": "https://github.com/FBddcz/Embodied-SuperMimic",
+      "description": "Research preview: multi-embodiment robot manipulation with differentiable world models. Historical results and an in-progress safe-HOME evaluation protocol.",
+      "stars": 19,
+      "createdAt": "2026-11-04",
+      "pushedAt": "2026-11-09",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "iitimii/SmolWAM",
+      "url": "https://github.com/iitimii/SmolWAM",
+      "description": "SmolWAM: a 0.88B latent world-action model for robot manipulation on edge devices. NeurIPS 2026 Workshop on Robotics World Modeling.",
+      "stars": 18,
+      "createdAt": "2026-10-07",
+      "pushedAt": "2026-10-09",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "amazon-far/dreamfar",
+      "url": "https://github.com/amazon-far/dreamfar",
+      "description": "DreamFAR: a real-time, long-horizon action-conditioned world model for bimanual robot manipulation",
+      "stars": 17,
+      "createdAt": "2026-11-16",
+      "pushedAt": "2026-11-20",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "playground-systems/playground-serve",
+      "url": "https://github.com/playground-systems/playground-serve",
+      "description": "Open source serving for robot policies and LLM agents: run VLAs on serverless GPUs or robot-use language models through OpenRouter.",
+      "stars": 12,
+      "createdAt": "2026-11-14",
+      "pushedAt": "2026-11-18",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Skywalker-yqz/AffordanceWAM",
+      "url": "https://github.com/Skywalker-yqz/AffordanceWAM",
+      "description": "Official code for AffordanceWAM: Affordance-Aware Joint World-Action Modeling for Robot Manipulation.",
+      "stars": 11,
+      "createdAt": "2026-10-18",
+      "pushedAt": "2026-10-20",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Geeksongs/Weight-Space-Programming-VLA",
+      "url": "https://github.com/Geeksongs/Weight-Space-Programming-VLA",
+      "description": "Weight-Space Programming for VLAs: fix a robot policy by editing its weights directly. One number, zero training steps.",
+      "stars": 10,
+      "createdAt": "2026-11-04",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "HealorCai/Skel-WAM",
+      "url": "https://github.com/HealorCai/Skel-WAM",
+      "description": "Skel-WAM: A Hand-Skeleton-Conditioned World Action Model for Human-to-Robot Manipulation Transfer",
+      "stars": 9,
+      "createdAt": "2026-09-21",
+      "pushedAt": "2026-10-24",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "liuxjerry/awesome-frontier-models-as-robot-policies",
+      "url": "https://github.com/liuxjerry/awesome-frontier-models-as-robot-policies",
+      "description": "Frontier LLMs/VLMs (GPT, Claude, Gemini, Qwen) as robot policies: robot-use agents, agent-as-policy, code-as-policy, and what's left for System 1 VLAs. Leaderboards with who-measured-what.",
+      "stars": 8,
+      "createdAt": "2026-11-21",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "RoboDyna/robodyna",
+      "url": "https://github.com/RoboDyna/robodyna",
+      "description": "RoboDyna: Benchmarking Robotic Manipulation under Physically Realistic Dynamics (NeurIPS 2026 Workshop on Robot Learning with World Models)",
+      "stars": 6,
+      "createdAt": "2026-10-01",
+      "pushedAt": "2026-11-23",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "rzc156/Embodied-Robot-Intelligence",
+      "url": "https://github.com/rzc156/Embodied-Robot-Intelligence",
+      "description": "A research-grade textbook and engineering handbook on embodied robot intelligence: robotics foundations, manipulation, locomotion, loco-manipulation, VLA, world models, humanoid control, agentic robotics, and generalist embodied AI.",
+      "stars": 5,
+      "createdAt": "2026-09-17",
+      "pushedAt": "2026-10-15",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "robodeltas/worldpolicies",
+      "url": "https://github.com/robodeltas/worldpolicies",
+      "description": "Robocurve's registry of published robot-policy (VLA) checkpoints, indexed with eval numbers and validated by CI",
+      "stars": 4,
+      "createdAt": "2026-11-26",
+      "pushedAt": "2026-11-26",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "bageldotcom/Bagel-Robotics-1",
+      "url": "https://github.com/bageldotcom/Bagel-Robotics-1",
+      "description": "Bagel Labs’ open-weight world-action model for bimanual robot manipulation, trained on robot demonstrations, with training code and RoboDojo-Sim evaluation.",
+      "stars": 4,
+      "createdAt": "2026-11-21",
+      "pushedAt": "2026-11-30",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "KevinGeng3/TrajWAM",
+      "url": "https://github.com/KevinGeng3/TrajWAM",
+      "description": "Official repository for TrajWAM: An Efficient Trajectory-Guided World Action Model for Dynamic Robotic Manipulation",
+      "stars": 4,
+      "createdAt": "2026-09-28",
+      "pushedAt": "2026-10-20",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "zyshan0929/WAtcher",
+      "url": "https://github.com/zyshan0929/WAtcher",
+      "description": "Official repo of paper titled \"WAtcher: Watching Ahead for Safe Robotic Manipulation with Efficient World-Action Models\"",
+      "stars": 4,
+      "createdAt": "2026-11-07",
+      "pushedAt": "2026-11-26",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "001-Wang/PrecisionReach-GS",
+      "url": "https://github.com/001-Wang/PrecisionReach-GS",
+      "description": "Robot-aligned 3D Gaussian Splatting for precise reaching with wrist-camera VLA policies.",
+      "stars": 3,
+      "createdAt": "2026-09-17",
+      "pushedAt": "2026-11-23",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "bennidict23/memory-clock",
+      "url": "https://github.com/bennidict23/memory-clock",
+      "description": "Is your robot's memory just a clock? Null-event evaluation and event-indexed memory for memory-augmented VLA policies",
+      "stars": 3,
+      "createdAt": "2026-11-10",
+      "pushedAt": "2026-11-11",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "ChuyaoFu/Token-World",
+      "url": "https://github.com/ChuyaoFu/Token-World",
+      "description": "Token-World: World Modeling in Vision-Language Model Token Space for Robot Manipulation — project website",
+      "stars": 3,
+      "createdAt": "2026-09-30",
+      "pushedAt": "2026-11-05",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "VikramKaramsetty/SkillSmith",
+      "url": "https://github.com/VikramKaramsetty/SkillSmith",
+      "description": "A robot arm software that uses a code-as-policy alternative to VLA's to teach itself new tasks using Factory’s Droid agent.",
+      "stars": 2,
+      "createdAt": "2026-10-24",
+      "pushedAt": "2026-11-02",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "the-axiom-robotics/axiom-os",
+      "url": "https://github.com/the-axiom-robotics/axiom-os",
+      "description": "Deterministic #![no_std] Hard Real-Time microkernel & unified [-1, 1] ABI for Physical AI & robotics. 0.6 µs/tick at 1,000 Hz, zero heap allocations, kernel-level NaN sanitization, strict SI torque clamping, lock-free IPC, blackbox flight recorder, and zero-XML Python/C++ SDK to run any VLA or RL policy on any robot in minutes.",
+      "stars": 2,
+      "createdAt": "2026-11-26",
+      "pushedAt": "2026-11-26",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Sunilkumarchavhan9/horos-probe-1",
+      "url": "https://github.com/Sunilkumarchavhan9/horos-probe-1",
+      "description": "World  model for Humanoid Robotics · Physical Intelligence Research  A dedicated research repository for tactile perception, contact dynamics, uncertainty-aware adaptation, safe manipulation and experimental evaluation.",
+      "stars": 2,
+      "createdAt": "2026-11-01",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Xiaoye119/robot-policy-lab",
+      "url": "https://github.com/Xiaoye119/robot-policy-lab",
+      "description": "机器人策略研究与 Windows 复现实验：Astra / Code as Policy / VLA，quackd + MuJoCo，Isaac Lab + Newton。",
+      "stars": 1,
+      "createdAt": "2026-11-30",
+      "pushedAt": "2026-11-30",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "David1726/vla-preflight",
+      "url": "https://github.com/David1726/vla-preflight",
+      "description": "Replayable I/O and lifecycle checks for robot policy integrations. Offline traces, stage diffs, and CI reports.",
+      "stars": 1,
+      "createdAt": "2026-10-22",
+      "pushedAt": "2026-10-22",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "manupareekk/safety-blind-vla",
+      "url": "https://github.com/manupareekk/safety-blind-vla",
+      "description": "VLA policies keep task success next to a neighbor robot but collide ~25%; CBF deadlocks, coordination fixes it",
+      "stars": 1,
+      "createdAt": "2026-11-04",
+      "pushedAt": "2026-11-04",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "eddisonpham/vla.cu",
+      "url": "https://github.com/eddisonpham/vla.cu",
+      "description": "Fused 4-bit Triton and CUDA kernels for batch-1 inference of robot VLA policies, measured against bitsandbytes and fp32 on one consumer GPU. ",
+      "stars": 1,
+      "createdAt": "2026-11-18",
+      "pushedAt": "2026-11-24",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Rakeshdharan/learning-methods-so101",
+      "url": "https://github.com/Rakeshdharan/learning-methods-so101",
+      "description": "Five robot-learning policies (ACT, SmolVLA, X-VLA, VLA-JEPA, Multitask DiT), one 10-demo dataset, one low-cost SO-101 arm. Real-hardware results with LeRobot.",
+      "stars": 1,
+      "createdAt": "2026-09-06",
+      "pushedAt": "2026-10-28",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "jutrasd/CPE-595-Project---VLA-Robustness-Under-Environmental-Noise",
+      "url": "https://github.com/jutrasd/CPE-595-Project---VLA-Robustness-Under-Environmental-Noise",
+      "description": "We measure how robot manipulation policies fail as camera images degrade (motion blur, defocus blur, low light, fog) in the LIBERO simulator. We compare a vision-language-action model (SmolVLA) against a vision-only policy (ACT), then test whether training ACT with corruption augmentation helps on corruption types it never saw.",
+      "stars": 1,
+      "createdAt": "2026-11-04",
+      "pushedAt": "2026-11-28",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "airhiter/Awesome-Dexterous-Manipulation",
+      "url": "https://github.com/airhiter/Awesome-Dexterous-Manipulation",
+      "description": "A curated list of papers and resources on dexterous robotic manipulation, tactile sensing, VLA, reinforcement learning, and world models.",
+      "stars": 1,
+      "createdAt": "2026-11-26",
+      "pushedAt": "2026-11-30",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "derrickLL/SteerWAM",
+      "url": "https://github.com/derrickLL/SteerWAM",
+      "description": "SteerWAM: World-Action Model Post-Training and Inference Acceleration for Robotic Manipulation",
+      "stars": 1,
+      "createdAt": "2026-11-16",
+      "pushedAt": "2026-11-25",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "George-Sorial/humanoid-VLA-challenge",
+      "url": "https://github.com/George-Sorial/humanoid-VLA-challenge",
+      "description": "The goal of the challenge is to use real data collected by an applicant to drive a robotic manipulator in a simple simulation environment (e.g. Libero). The applicant is welcome to use a simple phone to record a small manipulation dataset and use it creatively showcasing their knowledge with VLA and/or World Models.",
+      "stars": 1,
+      "createdAt": "2026-10-09",
+      "pushedAt": "2026-10-09",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "pgq18/VLA-Policy-Lab",
+      "url": "https://github.com/pgq18/VLA-Policy-Lab",
+      "description": "A framework for training and evaluating robot policies in simulation and on physical robots.",
+      "stars": 0,
+      "createdAt": "2026-11-23",
+      "pushedAt": "2026-11-24",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "jiankimr/safe-vla-demo",
+      "url": "https://github.com/jiankimr/safe-vla-demo",
+      "description": "Demo rollouts: when a robot policy should refuse",
+      "stars": 0,
+      "createdAt": "2026-11-30",
+      "pushedAt": "2026-11-30",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Chatonz/vla-merge",
+      "url": "https://github.com/Chatonz/vla-merge",
+      "description": "TCR: Trajectory-Calibrated Regression for Robot Policy Merging. Source code and real-robot / LIBERO video demonstrations.",
+      "stars": 0,
+      "createdAt": "2026-09-25",
+      "pushedAt": "2026-09-25",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "applycoding/robot-learning-vla-demo",
+      "url": "https://github.com/applycoding/robot-learning-vla-demo",
+      "description": "SimReach: language-conditioned 2-link arm reaching; behavior cloning vs PPO vs VLA policies, CPU only",
+      "stars": 0,
+      "createdAt": "2026-10-13",
+      "pushedAt": "2026-10-13",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "khanhnd61-vr/small-vla-survey",
+      "url": "https://github.com/khanhnd61-vr/small-vla-survey",
+      "description": "27 vision-language-action robot policies under one billion parameters, compared",
+      "stars": 0,
+      "createdAt": "2026-11-13",
+      "pushedAt": "2026-11-14",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "imtisaalm/vla-inference-bench",
+      "url": "https://github.com/imtisaalm/vla-inference-bench",
+      "description": "Inference benchmark harness for robot policies: action-chunk latency, throughput, memory.",
+      "stars": 0,
+      "createdAt": "2026-09-23",
+      "pushedAt": "2026-09-26",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "vukrosic/vla-instruction-following",
+      "url": "https://github.com/vukrosic/vla-instruction-following",
+      "description": "Environment for researching whether vision-language robot policies follow their instructions",
+      "stars": 0,
+      "createdAt": "2026-11-04",
+      "pushedAt": "2026-11-28",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "k1000dai/xm-vla",
+      "url": "https://github.com/k1000dai/xm-vla",
+      "description": "Multi-Chunk Explorative Flow & End-to-End Policies (XM-MCP) for Robotic Manipulation & VLAs",
+      "stars": 0,
+      "createdAt": "2026-11-29",
+      "pushedAt": "2026-11-29",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "sacovo/edge-cloud-inference-vla",
+      "url": "https://github.com/sacovo/edge-cloud-inference-vla",
+      "description": "Edge–cloud split inference for robot policies: how small can an on-robot policy be when conditioned on a latent from a larger remote VLM?",
+      "stars": 0,
+      "createdAt": "2026-10-27",
+      "pushedAt": "2026-11-29",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "SXuanAlan/robot-learning-knowledge-base",
+      "url": "https://github.com/SXuanAlan/robot-learning-knowledge-base",
+      "description": "A bilingual robot learning knowledge base: policies, control, VLA, data, reinforcement learning, and Physical AI.",
+      "stars": 0,
+      "createdAt": "2026-11-11",
+      "pushedAt": "2026-11-11",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "jonajoy142/alpha-robotics",
+      "url": "https://github.com/jonajoy142/alpha-robotics",
+      "description": "Find the exact conditions where your robot policy breaks. Automated reliability boundary discovery and failure diagnosis for embodied AI & robot policies (VLA, Diffusion, ACT).",
+      "stars": 0,
+      "createdAt": "2026-11-06",
+      "pushedAt": "2026-11-06",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "piyush-bhansali/Robot-Policy-Learning-with-MuJoCo-and-PyTorch",
+      "url": "https://github.com/piyush-bhansali/Robot-Policy-Learning-with-MuJoCo-and-PyTorch",
+      "description": "Robot learning on MuJoCo Reacher-v5 with PyTorch: perception, learned dynamics, and policy training toward a VLA.",
+      "stars": 0,
+      "createdAt": "2026-10-07",
+      "pushedAt": "2026-10-20",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Kyle-Riss/decision-window-oversampling-vla-inference",
+      "url": "https://github.com/Kyle-Riss/decision-window-oversampling-vla-inference",
+      "description": "On-robot policy server (xArm6, Jetson AGX Orin) for Decision-Window Oversampling for Scene-Text Grounding VLA Policies",
+      "stars": 0,
+      "createdAt": "2026-12-01",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "aneeshkoti/vla-spatial-verification",
+      "url": "https://github.com/aneeshkoti/vla-spatial-verification",
+      "description": "Training-free spatial verification and action gating for vision-language-action robot policies",
+      "stars": 0,
+      "createdAt": "2026-10-18",
+      "pushedAt": "2026-10-18",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "tanvi2594/RoboFlow-VLA",
+      "url": "https://github.com/tanvi2594/RoboFlow-VLA",
+      "description": "Lightweight Vision-Language-Action policy for language-conditioned robotic manipulation using diffusion-based action prediction.",
+      "stars": 0,
+      "createdAt": "2026-10-15",
+      "pushedAt": "2026-10-15",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Cicici-Shi/mind-the-gripper",
+      "url": "https://github.com/Cicici-Shi/mind-the-gripper",
+      "description": "NUS CS5478 project: reusing frozen VLA policies on a new robot body",
+      "stars": 0,
+      "createdAt": "2026-11-21",
+      "pushedAt": "2026-11-22",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "hiak14/policy-failure-detection",
+      "url": "https://github.com/hiak14/policy-failure-detection",
+      "description": "Benchmarking failure prediction for robot learning policies / can a VLA tell it's about to fail, and how early?",
+      "stars": 0,
+      "createdAt": "2026-09-18",
+      "pushedAt": "2026-09-18",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "saigovardhank/realtime-vla-inference-runtime",
+      "url": "https://github.com/saigovardhank/realtime-vla-inference-runtime",
+      "description": "Benchmarking and optimizing real-time vision-language-action policy inference for robot manipulation tasks.",
+      "stars": 0,
+      "createdAt": "2026-09-08",
+      "pushedAt": "2026-09-08",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "rahulpatil0512/Intuitive-Robot-Agentic-AI-and-VLA",
+      "url": "https://github.com/rahulpatil0512/Intuitive-Robot-Agentic-AI-and-VLA",
+      "description": "Intuitive Robot - Agentic AI and VLA: voice-controlled pill sorting with an LLM agent, VLM perception and a smolVLA policy on an SO-101 arm",
+      "stars": 0,
+      "createdAt": "2026-11-19",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "ArashdeepSinghMaan/ROS2-VLA-Vision-Language-Action-Policy-for-Open-Vocabulary-Robot-Navigation",
+      "url": "https://github.com/ArashdeepSinghMaan/ROS2-VLA-Vision-Language-Action-Policy-for-Open-Vocabulary-Robot-Navigation",
+      "description": null,
+      "stars": 0,
+      "createdAt": "2026-09-16",
+      "pushedAt": "2026-09-16",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Jess-Dichakdjian/shared-autonomy-robot-learning",
+      "url": "https://github.com/Jess-Dichakdjian/shared-autonomy-robot-learning",
+      "description": "MSc thesis research on uncertainty-aware shared autonomy for robotic manipulation using VLA models, diffusion policies, and human corrective demonstrations.",
+      "stars": 0,
+      "createdAt": "2026-09-30",
+      "pushedAt": "2026-11-05",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "hmmnice/phone2policy",
+      "url": "https://github.com/hmmnice/phone2policy",
+      "description": "Phone videos of a hand to robot demonstrations. ACT and SmolVLA policies trained in LIBERO, 79% across ten tasks with one VLA.",
+      "stars": 0,
+      "createdAt": "2026-10-13",
+      "pushedAt": "2026-10-22",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "mhussainahmad/gauntlet",
+      "url": "https://github.com/mhussainahmad/gauntlet",
+      "description": "Robustness evaluation harness for robot manipulation policies (VLA): perturbation sweeps, failure clustering, reproducible reports.",
+      "stars": 0,
+      "createdAt": "2026-10-03",
+      "pushedAt": "2026-10-04",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "chengjianglong/vla-qwen",
+      "url": "https://github.com/chengjianglong/vla-qwen",
+      "description": "A compact vision-language-action (VLA) policy built on Qwen3-VL-2B-Instruct and fine-tuned with LoRA on the LIBERO benchmark to predict 8 robot actions at once from camera views, robot state, and a text instruction.",
+      "stars": 0,
+      "createdAt": "2026-11-17",
+      "pushedAt": "2026-11-20",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "tpshadow11/vla-self-correction-harness",
+      "url": "https://github.com/tpshadow11/vla-self-correction-harness",
+      "description": "GPU evaluation harness for failure recovery in Vision-Language-Action robot policies (OpenVLA-7B on LIBERO, run on Modal).",
+      "stars": 0,
+      "createdAt": "2026-11-25",
+      "pushedAt": "2026-11-25",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "psraynes/vla-liberoplus",
+      "url": "https://github.com/psraynes/vla-liberoplus",
+      "description": "Making compact vision-language-action (VLA) robot policies robust on LIBERO-Plus without losing standard LIBERO performance. Evaluation, fine-tuning and analysis on WPI's Turing cluster.",
+      "stars": 0,
+      "createdAt": "2026-11-21",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "vla robot policy in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "sunrainforest/wa-jepa-robot-manipulation",
+      "url": "https://github.com/sunrainforest/wa-jepa-robot-manipulation",
+      "description": "WA-JEPA-based world model for robotic grasping and cube transfer",
+      "stars": 0,
+      "createdAt": "2026-10-13",
+      "pushedAt": "2026-10-13",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "koushiktata/World-Value-Action-Model-for-Long-Horizon-Robotic-Manipulation-LIBERO-",
+      "url": "https://github.com/koushiktata/World-Value-Action-Model-for-Long-Horizon-Robotic-Manipulation-LIBERO-",
+      "description": null,
+      "stars": 0,
+      "createdAt": "2026-11-26",
+      "pushedAt": "2026-11-26",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "mohamedsobhi777/human-video-to-robot-manipulation",
+      "url": "https://github.com/mohamedsobhi777/human-video-to-robot-manipulation",
+      "description": "Phone videos to simulated manipulation: human keyframes, FiLM policy learning, three-arm replay, and world-model fidelity.",
+      "stars": 0,
+      "createdAt": "2026-10-11",
+      "pushedAt": "2026-10-16",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "ruijia-liu/tactile-aware-world-models",
+      "url": "https://github.com/ruijia-liu/tactile-aware-world-models",
+      "description": "Tactile sensing and action-conditioned world models for robotic manipulation in FlexiTac simulation.",
+      "stars": 0,
+      "createdAt": "2026-11-23",
+      "pushedAt": "2026-11-23",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Quangnef1804/Action-Conditioned-World-Model-for-Robotic-Arm-Manipulation-using-Depth-Sensing",
+      "url": "https://github.com/Quangnef1804/Action-Conditioned-World-Model-for-Robotic-Arm-Manipulation-using-Depth-Sensing",
+      "description": null,
+      "stars": 0,
+      "createdAt": "2026-09-14",
+      "pushedAt": "2026-09-14",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "yinghuagangshi/so101-vla-wam",
+      "url": "https://github.com/yinghuagangshi/so101-vla-wam",
+      "description": "ACT, VLA and World-Action Models for robotic manipulation",
+      "stars": 0,
+      "createdAt": "2026-09-17",
+      "pushedAt": "2026-10-23",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "ShawnLeung-SII/ShawnLeung-SII.github.io",
+      "url": "https://github.com/ShawnLeung-SII/ShawnLeung-SII.github.io",
+      "description": "Xiujian Liang | Robot manipulation, world models and embodied learning",
+      "stars": 0,
+      "createdAt": "2026-10-17",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Alexi1984/MT-WAM",
+      "url": "https://github.com/Alexi1984/MT-WAM",
+      "description": "MT-WAM: a world-action model for language-conditioned robot manipulation",
+      "stars": 0,
+      "createdAt": "2026-09-09",
+      "pushedAt": "2026-09-21",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "wzx16/ddm-project-page",
+      "url": "https://github.com/wzx16/ddm-project-page",
+      "description": "DDM: Dense Dynamics World Action Modeling for Physics-Sensitive Robotic Manipulation",
+      "stars": 0,
+      "createdAt": "2026-09-15",
+      "pushedAt": "2026-09-15",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "ddm-robo/ddm-robo.github.io",
+      "url": "https://github.com/ddm-robo/ddm-robo.github.io",
+      "description": "DDM: Dense Dynamics World Action Modeling for Physics-Sensitive Robotic Manipulation",
+      "stars": 0,
+      "createdAt": "2026-09-15",
+      "pushedAt": "2026-09-15",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "vanshraisaini/imitate-and-dream",
+      "url": "https://github.com/vanshraisaini/imitate-and-dream",
+      "description": "Imitation learning policy used with a world model for robot manipulation.",
+      "stars": 0,
+      "createdAt": "2026-10-12",
+      "pushedAt": "2026-12-01",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "huangkiki/huangkiki",
+      "url": "https://github.com/huangkiki/huangkiki",
+      "description": "Robotics Simulation Engineer | Simulation Platforms, Dexterous Manipulation Simulation, Physics Solvers, and World Models",
+      "stars": 0,
+      "createdAt": "2026-10-15",
+      "pushedAt": "2026-11-27",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "Anonymoussdaui/Cat",
+      "url": "https://github.com/Anonymoussdaui/Cat",
+      "description": "Change-Aware Test-Time Memory for World Action Models in Long-Horizon Robotic Manipulation",
+      "stars": 0,
+      "createdAt": "2026-10-19",
+      "pushedAt": "2026-11-15",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "skill-diver/ActPrune",
+      "url": "https://github.com/skill-diver/ActPrune",
+      "description": "ActPrune: Action-Sensitive Pruning of Gaussian World Models for Robotic Manipulation. Paper coming soon on arXiv; code will be released.",
+      "stars": 0,
+      "createdAt": "2026-11-29",
+      "pushedAt": "2026-11-29",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "suyashyadav21/SAWM",
+      "url": "https://github.com/suyashyadav21/SAWM",
+      "description": "A Safety-Aware World Model (SAWM) for Franka Panda robotic manipulation using MuJoCo simulation. The project explores predictive world modeling, uncertainty estimation, physical and contextual safety assessment, and safety-aware planning to enable safer autonomous robot decision-making.",
+      "stars": 0,
+      "createdAt": "2026-11-14",
+      "pushedAt": "2026-11-17",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "koyaneni-yaswanth/jarvis-piper",
+      "url": "https://github.com/koyaneni-yaswanth/jarvis-piper",
+      "description": "JARVIS-PiPER: An Open Embodied-AI Data Collection and Visual World Model Framework for PiPER Robotic Manipulation (ROS 2 Lyrical, V-JEPA, Multimodal)",
+      "stars": 0,
+      "createdAt": "2026-10-09",
+      "pushedAt": "2026-11-24",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    },
+    {
+      "source": "github",
+      "fullName": "muhamuttaqien/cwm-manipulator",
+      "url": "https://github.com/muhamuttaqien/cwm-manipulator",
+      "description": "Our codebase for a side research project titled “Curriculum-Based World Models for Robotic Manipulation,” targeted for submission to the 2027 International Conference on Robotics (ICIMIRA ITS) or arXiv preprint.",
+      "stars": 0,
+      "createdAt": "2026-09-13",
+      "pushedAt": "2026-09-14",
+      "matchedBy": [
+        "world model robot manipulation in:name,description"
+      ]
+    }
+  ]
+}

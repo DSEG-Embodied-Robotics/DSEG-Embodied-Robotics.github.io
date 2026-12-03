@@ -1,0 +1,701 @@
+[
+  {
+    "id": "worldbagel",
+    "name": "WorldBagel",
+    "family": "WAM",
+    "org": "Georgia Institute of Technology",
+    "released": "2026-07",
+    "framework": {
+      "backbone": "BAGEL（两塔 GEN/UND 统一多模态模型）",
+      "actionHead": "FFAD 傅里叶特征动作解码器（K=32 个傅里叶带）+ FFAT 动作 tokenizer",
+      "architecture": "在 BAGEL 双塔上扩展出 VLA 分支（UND 专家 + 33M 适配器做动作预测）与世界模型分支（GEN 专家做动作条件生成），用 sequence plan 交错训练",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "LIBERO、Language Table 与 IsaacSim 里的 Franka 操作环境（多任务 + 跨域实验）",
+      "compute": "8×H200，80K steps，global batch 32，结果取 5 个 seed 平均"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文通篇没有推理/控制频率或延迟数字，只有训练超参与世界模型指标（FVD/PSNR/SSIM/LPIPS）",
+      "benchmarks": [
+        {
+          "name": "LIBERO（四 suite 平均）",
+          "metric": "成功率",
+          "value": "98.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2607.03461",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "把 BAGEL 双塔扩成 VLA+世界模型统一框架，LIBERO 98.0%。",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "we introduce WorldBagel , a unified VLAW framework built on BAGEL, a modern multimodal unified model"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "FFAD is implemented as a lightweight adapter (33M parameters) on top of the BAGEL backbone"
+      },
+      {
+        "field": "perf.benchmarks.LIBERO",
+        "quote": "reaching an average success rate of 98.0%"
+      },
+      {
+        "field": "training.compute",
+        "quote": "All experiments are performed on 8 x H200 GPUs, while results are averaged over five seeds."
+      },
+      {
+        "field": "openness.code",
+        "quote": "The code and model checkpoints will become available after acceptance."
+      }
+    ]
+  },
+  {
+    "id": "being-h05",
+    "name": "Being-H0.5",
+    "family": "VLA",
+    "org": "BeingBeyond Team",
+    "released": "2026-01",
+    "framework": {
+      "backbone": "InternVL-3.5（2B 主干）",
+      "actionHead": "Mixture-of-Flow（MoF）动作专家，flow matching 生成动作 chunk",
+      "architecture": "Mixture-of-Transformers：统一动作空间把人类手部运动与多种机器人本体对齐，再用 MPG（Manifold-Preserving Gating）+ Universal Async Chunking 做跨本体异步部署；总参数与激活参数解耦",
+      "params": "2B（InternVL-3.5 主干）"
+    },
+    "training": {
+      "data": "UniHand-2.0：35,000 小时 / 120B tokens / 4 亿样本，含 16K 小时人类自我中心视频、14K 小时机器人操作（30 种本体）、5K 等效小时 VLM 数据",
+      "compute": "预训练算力未公开；LIBERO specialist 后训练为 45k steps on 4×A800"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文只给部署平台的执行频率区间（10 Hz 桌面机械臂到 50 Hz 人形），未给策略自身推理/控制频率，也没有延迟数字",
+      "benchmarks": [
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "98.9%"
+        },
+        {
+          "name": "RoboCasa（24 任务）",
+          "metric": "成功率",
+          "value": "53.9%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2601.12993",
+      "github": null,
+      "hf": [],
+      "site": "https://research.beingbeyond.com/being-h05"
+    },
+    "summary": "35,000 小时人机数据训单一 checkpoint，跨五种真机本体。",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "The backbone of Being-H0.5 is initialized from InternVL-3.5"
+      },
+      {
+        "field": "framework.params",
+        "quote": "uses RGB-only observations at 224 x 224 resolution with a 2B backbone"
+      },
+      {
+        "field": "training.data",
+        "quote": "35,000+ hours of data and 120 billion tokens, totaling more than 400 million samples"
+      },
+      {
+        "field": "training.compute",
+        "quote": "45k steps on 4 x A800 GPUs"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "10 Hz tabletop manipulators to 50 Hz humanoids"
+      },
+      {
+        "field": "perf.benchmarks.LIBERO",
+        "quote": "LIBERO (98.9%) and RoboCasa (53.9%)"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "we provide a comprehensive open-source release encompassing our model weights, training pipeline, and simulation scripts"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文声称开放但未给出仓库/权重链接，降级为 partial"
+      }
+    ]
+  },
+  {
+    "id": "being-h07",
+    "name": "Being-H0.7",
+    "family": "WAM",
+    "org": "BeingBeyond Team",
+    "released": "2026-04",
+    "framework": {
+      "backbone": "InternVL3.5 作理解专家 + Qwen3 作动作专家，视觉嵌入用 V-JEPA2.1",
+      "actionHead": "flow matching 动作专家（Qwen3），latent query 作推理接口，不生成未来帧",
+      "architecture": "Latent World-Action Model：在感知与动作之间插入可学习 latent queries，用未来感知的 posterior 分支做双分支联合对齐；预训练于大规模自我中心视频",
+      "params": "3B"
+    },
+    "training": {
+      "data": "按 UniHand 2.0 统一序列格式混合人类与机器人操作轨迹；预训练用大规模自我中心视频",
+      "compute": "未公开（只给序列打包后 effective global batch ≈128 个轨迹 chunk）"
+    },
+    "perf": {
+      "controlHz": "20",
+      "hzNote": "按平台的 Policy Freq.：PND Adam-U 20 Hz、Unitree G1 10 Hz、Franka FR3 20 Hz；未给单次推理延迟",
+      "benchmarks": [
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "99.2%"
+        },
+        {
+          "name": "LIBERO-plus（zero-shot）",
+          "metric": "成功率",
+          "value": "82.1%"
+        },
+        {
+          "name": "LIBERO-plus（finetune）",
+          "metric": "成功率",
+          "value": "84.8%"
+        },
+        {
+          "name": "RoboCasa-50",
+          "metric": "成功率",
+          "value": "62.1%"
+        },
+        {
+          "name": "GR1（人形灵巧操作）",
+          "metric": "成功率",
+          "value": "49.2%"
+        },
+        {
+          "name": "RoboTwin 2.0",
+          "metric": "成功率",
+          "value": "90.2% / 89.6%（clean / 强域随机化）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2605.00078",
+      "github": null,
+      "hf": [],
+      "site": "https://research.beingbeyond.com/being-h07"
+    },
+    "summary": "latent query 做未来感知推理，LIBERO 99.2%。",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "with InternVL3.5 [ 108 ] as the understanding expert and Qwen3 [ 109 ] as the action expert"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Being-H0.7 3B 99.2 82.1 84.8 62.1 49.2 4.67 4.48 90.2/89.6"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "PND Adam-U Upper-body humanoid 19 Linkerbot O6 (6 DoF) 31 2 ego-view cameras 20 Hz"
+      },
+      {
+        "field": "perf.benchmarks.LIBERO",
+        "quote": "On LIBERO , Being-H0.7 reaches a 99.2% average success rate"
+      },
+      {
+        "field": "perf.benchmarks.RoboCasa-50",
+        "quote": "our model achieves an exceptional 62.1% success rate"
+      },
+      {
+        "field": "perf.benchmarks.LIBERO-plus",
+        "quote": "Being-H0.7 secures a 82.1% zero-shot success rate"
+      },
+      {
+        "field": "perf.benchmarks.GR1",
+        "quote": "dexterous humanoid manipulation with a 49.2% average success rate"
+      },
+      {
+        "field": "perf.benchmarks.RoboTwin 2.0",
+        "quote": "sustaining an 89.6% success rate under severe visual domain randomization"
+      },
+      {
+        "field": "training.data",
+        "quote": "Pretraining is performed on mixed human and robot manipulation trajectories following the unified sequence format of UniHand 2.0"
+      }
+    ]
+  },
+  {
+    "id": "being-m07",
+    "name": "Being-M0.7",
+    "family": "WAM",
+    "org": "BeingBeyond Team",
+    "released": "2026-10",
+    "framework": {
+      "backbone": "视频-运动先验模型（30 层 / d=768 / 24 头，MoT 双流）+ DINO、DistilBERT 冻结编码器",
+      "actionHead": "未来条件化动作专家（30 层 / d=1024 / 32 头，flow matching）",
+      "architecture": "Latent World-Action Model：先在混合模态人类数据上预训练视频-运动先验，再经机器人 mid-training 与动作专家 post-training 落到 Unitree G1 全身控制；门控世界上下文跨层注入动作专家",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "超过 10,000 小时人类中心原始数据（Ego4D、Xperience、Nymeria、Bones-SEED、SnapMoGen、HumanML3D、Lafan1 等）+ 自采 G1 遥操作多任务轨迹",
+      "compute": "8 卡（预训练 batch/卡 256、mid/post-training 64），FP16 mixed，AdamW；卡型号未公开"
+    },
+    "perf": {
+      "controlHz": "50",
+      "hzNote": "命令执行间隔 0.02 s（50 Hz），动作 chunk 长 30；动作查询约 0.6 s / ~1.67 Hz，先验预测帧率 5 Hz",
+      "benchmarks": [
+        {
+          "name": "SIMPLE（仿真 6 任务 ×3 难度，180 试）",
+          "metric": "成功率",
+          "value": "71.1%（128/180）"
+        },
+        {
+          "name": "真机 Unitree G1 loco-manipulation（W2F/W2M/W2D，15 试）",
+          "metric": "成功率",
+          "value": "86.7%（13/15）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.11283",
+      "github": null,
+      "hf": [],
+      "site": "https://research.beingbeyond.com/being-m07"
+    },
+    "summary": "把人类视频-运动先验落到 G1 全身 loco-manipulation。",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "Transformer layers 30 Hidden width 768 Attention heads 24"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Action Expert Transformer layers 30 Hidden width 1024 Attention heads 32"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Command-execution interval / rate 0.02 s / 50 Hz"
+      },
+      {
+        "field": "perf.benchmarks.SIMPLE",
+        "quote": "128/180 successes ( 71.1% )"
+      },
+      {
+        "field": "perf.benchmarks.真机",
+        "quote": "achieves 13/15 successful trials ( 86.7% )"
+      },
+      {
+        "field": "training.data",
+        "quote": "more than 10,000 hours of raw human-centric data"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Effective batch sizes include all eight GPUs"
+      }
+    ]
+  },
+  {
+    "id": "qwen-vla",
+    "name": "Qwen-VLA",
+    "family": "VLA",
+    "org": "Qwen Team（阿里巴巴）",
+    "released": "2026-05",
+    "framework": {
+      "backbone": "Qwen3.5-4B（原生多模态，early-fusion ViT）",
+      "actionHead": "DiT flow-matching 动作专家（16 个 DiT block，约 1.15B）",
+      "architecture": "单一 VLA 统一操作、导航与轨迹生成：embodiment-aware prompt 描述平台/构型/控制频率/预测视野，统一动作与轨迹通道表示，四阶段训练（T2A 预训练 → CPT → SFT → 仿真 RL）",
+      "params": "约 5.15B（Qwen3.5-4B 主干 + 1.15B 动作专家）"
+    },
+    "training": {
+      "data": "公开+自采机器人操作轨迹、人类自我中心示教、InternData-A1 / GR00T-X-Embodiment-Sim 合成数据（约 7.2M 轨迹、>14,000 小时）、VLN 数据与视觉语言数据；交互数据合计 >10,000 小时",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "控制频率按 embodiment 由 prompt 逐条指定（模板里是 {FPS} Hz），正文没给单一推理频率或延迟；数据以 50 Hz 采集",
+      "benchmarks": [
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "97.9%"
+        },
+        {
+          "name": "SimplerEnv-WidowX",
+          "metric": "成功率",
+          "value": "73.7%"
+        },
+        {
+          "name": "RoboTwin（Easy / Hard）",
+          "metric": "成功率",
+          "value": "86.1% / 87.2%"
+        },
+        {
+          "name": "R2R（VLN）",
+          "metric": "成功率",
+          "value": "OSR 69.0%"
+        },
+        {
+          "name": "RxR（VLN）",
+          "metric": "成功率",
+          "value": "SR 59.6%"
+        },
+        {
+          "name": "真机 ALOHA（OOD）",
+          "metric": "成功率",
+          "value": "76.9%"
+        },
+        {
+          "name": "DOMINO（动态操作，zero-shot）",
+          "metric": "成功率",
+          "value": "26.6%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2605.30280",
+      "github": "https://github.com/QwenLM/Qwen-VLA",
+      "hf": [],
+      "site": "https://qwen.ai/blog?id=qwenvla"
+    },
+    "summary": "把操作、导航、轨迹生成统一进一个 VLA，LIBERO 97.9%。",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "Built on the Qwen3.5-4B vision-language backbone with a DiT-based flow-matching policy head"
+      },
+      {
+        "field": "framework.params",
+        "quote": "our action expert contains approximately 1.15B parameters"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Qwen-VLA-Instruct simultaneously achieves 97.9% on LIBERO, 73.7% on Simpler-WidowX, 86.1/87.2% on RoboTwin-Easy/Hard, 69.0% OSR on R2R, and 59.6% SR on RxR"
+      },
+      {
+        "field": "perf.benchmarks.DOMINO",
+        "quote": "76.9% average OOD success in real-world ALOHA experiments and 26.6% zero-shot success rate on DOMINO dynamic manipulation"
+      },
+      {
+        "field": "training.data",
+        "quote": "amounting to over 10,000 hours of interaction data across heterogeneous embodiments and task scenarios"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The control frequency is {FPS} Hz."
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」https://github.com/QwenLM/Qwen-VLA（代码仓库可访问；HF 模型页返回 401，权重未公开）（来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "xiaomi-robotics-0",
+    "name": "Xiaomi-Robotics-0",
+    "family": "VLA",
+    "org": "Xiaomi Robotics",
+    "released": "2026-02",
+    "framework": {
+      "backbone": "Qwen3-VL-4B-Instruct（MoT 双流）",
+      "actionHead": "DiT flow-matching 动作头（action chunk T=10）",
+      "architecture": "VLM + DiT 的 Mixture-of-Transformers；预训练两阶段（冻结 VLM 训 DiT、再联合 co-train 保视觉语言能力），后训练做异步执行（RTC 式前缀条件 + chunk 时间步对齐）",
+      "params": "4.7B"
+    },
+    "training": {
+      "data": "跨本体机器人轨迹（约 200M timesteps）+ 80M 视觉语言样本；自采 Lego Disassembly 338 小时、Towel Folding 400 小时遥操作数据",
+      "compute": "未公开（部署端为单张 RTX 4090）"
+    },
+    "perf": {
+      "controlHz": "30",
+      "hzNote": "输入按 30 Hz 统一时间线同步、每 tick 聚合观测；RTX 4090 上单次推理 t_inf=80 ms，靠异步 chunk 执行补延迟",
+      "benchmarks": [
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "98.7%"
+        },
+        {
+          "name": "SimplerEnv Google Robot（Visual Matching）",
+          "metric": "成功率",
+          "value": "85.5%"
+        },
+        {
+          "name": "SimplerEnv Google Robot（Variant Aggregation）",
+          "metric": "成功率",
+          "value": "74.7%"
+        },
+        {
+          "name": "SimplerEnv WidowX",
+          "metric": "成功率",
+          "value": "79.2%"
+        },
+        {
+          "name": "CALVIN（ABCD→D / ABC→D）",
+          "metric": "平均完成长度",
+          "value": "4.80 / 4.75"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2602.12684",
+      "hf": [],
+      "site": "https://xiaomi-robotics-0.github.io"
+    },
+    "summary": "4.7B VLA，单张 RTX 4090 上 80ms 异步实时执行。",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "It consists of a pre-trained vision-language model (VLM) ( i.e. , Qwen3-VL-4B-Instruct [ 1 ] ) and a diffusion transformer (DiT)"
+      },
+      {
+        "field": "framework.params",
+        "quote": "In total, the model has 4.7B parameters."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "we synchronize all input modalities by resampling them to a unified 30Hz timeline using timestamps"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Deployed on an NVIDIA GeForce RTX 4090 GPU, the model achieves an inference latency of"
+      },
+      {
+        "field": "perf.benchmarks.LIBERO",
+        "quote": "it achieves an average success rate of 98.7% on LIBERO"
+      },
+      {
+        "field": "perf.benchmarks.SimplerEnv",
+        "quote": "Xiaomi-Robotics-0 achieves average success rates of 85.5% and 74.7% in the Google Robot evaluations under Visual Matching and Variant Aggregation"
+      },
+      {
+        "field": "perf.benchmarks.SimplerEnv.WidowX",
+        "quote": "as well as 79.2% in the WidowX evaluations"
+      },
+      {
+        "field": "perf.benchmarks.CALVIN",
+        "quote": "improves the average length of completing 5 tasks in a row from 4.54 to 4.75 and from 4.67 to 4.80"
+      },
+      {
+        "field": "training.data",
+        "quote": "the entire robot trajectory dataset contains about 200M timesteps for training"
+      },
+      {
+        "field": "openness.code",
+        "quote": "code and model checkpoints are open-sourced at https://xiaomi-robotics-0.github.io"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文声称开放但未给出仓库/权重链接，降级为 partial"
+      }
+    ]
+  },
+  {
+    "id": "dm0",
+    "name": "DM0",
+    "family": "VLA",
+    "org": "Dexmal & StepFun",
+    "released": "2026-02",
+    "framework": {
+      "backbone": "Qwen3-1.7B + Perception Encoder（PE）视觉编码器",
+      "actionHead": "flow-matching 动作专家（动作 horizon 50 步）",
+      "architecture": "Embodied-Native VLA：预训练即混合 web/GUI/驾驶/具身语料；mid-training 同时监督对话 token、离散动作 token 与连续动作；具身数据上动作专家梯度不回传 VLM；Embodied Spatial Scaffolding 生成空间 CoT",
+      "params": "2B"
+    },
+    "training": {
+      "data": "多源预训练语料（web 知识、GUI、自动驾驶、具身交互）+ 跨本体机器人数据（UR5、Franka、ARX5、ALOHA）+ 仿真数据（LIBERO 四 suite、RoboTwin2.0 50 任务、自采导航轨迹）",
+      "compute": "mid-training 64×NVIDIA H20 一个 epoch；post-training 8–16×H20（batch 4/卡，40K–200K 迭代）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文没有 Hz / 延迟 / 推理耗时数字，只给动作 horizon 50 步与训练超参",
+      "benchmarks": [
+        {
+          "name": "RoboChallenge Table30（Specialist）",
+          "metric": "成功率",
+          "value": "62.0%"
+        },
+        {
+          "name": "RoboChallenge Table30（Generalist）",
+          "metric": "成功率",
+          "value": "37.3%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2602.14974",
+      "hf": [
+        "https://huggingface.co/collections/Dexmal/dm0"
+      ],
+      "site": null
+    },
+    "summary": "从零融合 web/驾驶/具身数据的 2B 原生 VLA。",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "a VLM built on the Qwen3-1.7B large language model (LLM)"
+      },
+      {
+        "field": "framework.params",
+        "quote": "despite having only 2B parameters"
+      },
+      {
+        "field": "perf.benchmarks.Specialist",
+        "quote": "DM0 -Specialist achieves an average 62.0% success rate for thirty Table30 tasks"
+      },
+      {
+        "field": "perf.benchmarks.Generalist",
+        "quote": "DM0 -Generalist produces an average 37.3% success rate"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Mid-training runs for one epoch on 64 x NVIDIA H20 GPUs"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Github : https://github.com/Dexmal/dexbotic"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文给的是团队通用代码库 https://github.com/Dexmal/dexbotic（非 DM0 专属仓库），故 code 记 partial"
+      }
+    ]
+  },
+  {
+    "id": "psi-0",
+    "name": "Ψ0",
+    "family": "VLA",
+    "org": "USC Physical Superintelligence (PSI) Lab",
+    "released": "2026-03",
+    "framework": {
+      "backbone": "Qwen3-VL-2B-Instruct",
+      "actionHead": "MM-DiT flow-matching 动作专家（约 500M，SD3 式结构）",
+      "architecture": "三阶段解耦训练：先在 EgoDex 类自我中心人类视频上自回归预训练 VLM 主干（下一动作 token），再在真机人形数据上后训练动作专家（主干冻结），最后域内遥操作微调；配 training-time real-time chunking 做异步推理",
+      "params": ">2.5B（Qwen3-VL-2B 主干 + ~500M 动作专家）"
+    },
+    "training": {
+      "data": "约 800 小时人类自我中心视频（EgoDex）+ 30 小时真机人形数据；post-training 用约 300 万帧真机遥操作数据（Humanoid Everyday）",
+      "compute": "预训练 Qwen3-VL-2B 变体用 64×A100，global batch 1024"
+    },
+    "perf": {
+      "controlHz": "30",
+      "hzNote": "服务端 Control Loop 30 Hz 负责观测更新与动作下发，底层 RL 控制线程 60 Hz；单次前向约 160 ms，靠 training-time RTC 异步补 chunk",
+      "benchmarks": [
+        {
+          "name": "真机人形 Task 7（Hold/Turn/Squat/Put，10 试，Table III）",
+          "metric": "成功率",
+          "value": "Overall 9/10"
+        },
+        {
+          "name": "真机人形 Task 8（Grasp/Pull/Walk/Drop，10 试，Table III）",
+          "metric": "成功率",
+          "value": "Overall 5/10"
+        },
+        {
+          "name": "双臂长程任务消融（TABLE I，10 试）",
+          "metric": "成功率",
+          "value": "Overall 9/10"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "partial",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2603.12263",
+      "hf": [],
+      "site": "https://psi-lab.ai/Psi0"
+    },
+    "summary": "人类视频预训练 + 真机后训练的开源人形 VLA。",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "We pre-train the Qwen3-VL-2B-Instruct variant using 64 A100 GPUs with a global batch size of 1024"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "post-train the action expert, containing approximately 500M parameters, on the Humanoid Everyday dataset"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Our Psi_0 model similarly comprises over 2.5 billion parameters, with a single forward pass taking approximately 160 ms."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The Control Loop (30Hz) coordinates observation updates and action dispatch"
+      },
+      {
+        "field": "perf.benchmarks.Task7-8",
+        "quote": "Psi_0 (Ours) 10/10 5/10 10/10 9/10 5/10 10/10 9/10 9/10 9/10 9/10"
+      },
+      {
+        "field": "perf.benchmarks.ablation",
+        "quote": "9/10 9/10 9/10 9/10 TABLE I: Ablation Studies"
+      },
+      {
+        "field": "training.data",
+        "quote": "Psi_0 achieves the best performance using only about 800 hours of human video data and 30 hours of real-world robot data"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We will open-source the entire ecosystem to the community, including a data processing and training pipeline, a humanoid foundation model, and a real-time action inference engine."
+      }
+    ]
+  }
+]

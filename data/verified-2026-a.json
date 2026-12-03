@@ -1,0 +1,787 @@
+[
+  {
+    "id": "rynnbrain",
+    "name": "RynnBrain",
+    "family": "VLA",
+    "org": "DAMO Academy, Alibaba Group",
+    "released": "2026-02",
+    "framework": {
+      "backbone": "Qwen3-VL 系列（Qwen3-VL-2B/8B/30B-A3B-Instruct）初始化：视觉编码器 + VL projector + LLM decoder，另加 DeepStack / Interleaved MRoPE",
+      "actionHead": "flow matching 预测 action chunk；VLM 骨干当单流 DiT，把条件与带噪动作拼成一个 packed 序列，加 3 个线性投影对齐维度",
+      "architecture": "decoder-only 视觉-语言架构（空间量用 [0,1000] 离散坐标 token）；RynnBrain-VLA 分支在 RynnBrain-2B 上接 flow-matching 动作头",
+      "params": "2B / 8B / 30B-A3B（MoE）"
+    },
+    "training": {
+      "data": "通用 MLLM 数据 + 多维度认知数据（物体/空间/计数/OCR/第一视角任务）+ 时空定位数据（框/区域/affordance/轨迹/抓取位姿）+ 物理感知规划数据；语料规模超 2000 万样本",
+      "compute": "未公开（正文只给优化超参与 global batch 128/256，未报 GPU 型号与卡数）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文 0 次提到 Hz 或每 chunk 延迟，只报\"comparable inference latency\"；RynnBrain-VLA 为 flow matching 出 action chunk，chunk 长度与推理时延均未公开",
+      "benchmarks": [
+        {
+          "name": "真机多物体抓取（RynnBrain-VLA，Table 8，3 任务×10 试次，Overall SR）",
+          "metric": "成功率",
+          "value": "77%"
+        },
+        {
+          "name": "VSI-Bench（RynnBrain-8B）",
+          "metric": "得分",
+          "value": "71.0"
+        },
+        {
+          "name": "RefSpatial-Bench",
+          "metric": "得分",
+          "value": "59.2"
+        },
+        {
+          "name": "R2R-CE（VLN-CE，RynnBrain-Nav-8B）",
+          "metric": "成功率",
+          "value": "SR 58.6%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache 2.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2602.14979",
+      "github": "https://github.com/alibaba-damo-academy/RynnBrain",
+      "hf": [
+        "https://huggingface.co/collections/Alibaba-DAMO-Academy/rynnbrain"
+      ],
+      "site": "https://alibaba-damo-academy.github.io/RynnBrain.github.io"
+    },
+    "summary": "阿里 DAMO 开源具身基座，2B/8B/30B-A3B 加 VLA 分支",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "RynnBrain family comprises three foundation model scales (2B, 8B, and 30B-A3B MoE) and four post-trained variants tailored for downstream embodied tasks"
+      },
+      {
+        "field": "backbone",
+        "quote": "It comprises a vision encoder, a vision-language projector, and a large language model (LLM) backbone initialized from Qwen3-VL variants (Qwen3-VL-2B/8B/30B-A3B-Instruct)."
+      },
+      {
+        "field": "actionHead",
+        "quote": "Generally, we adopt a flow matching framework to predict an action chunk Black et al. [2024] at each step."
+      },
+      {
+        "field": "trainingData",
+        "quote": "enabling the training corpus to scale over 20 million samples"
+      },
+      {
+        "field": "benchmark",
+        "quote": "on the spatial reasoning benchmark VSI-Bench, RynnBrain-8B achieves 71.0 score, surpassing the previous best result of 60.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On RefSpatial-Bench, it achieves 59.2, surpassing the base model (Qwen3-VL) by 5.8%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Achieving a top-ranked SR of 58.6% and the second-best SPL of 49.6% and the lowest NE of 4.92"
+      },
+      {
+        "field": "benchmark",
+        "quote": "RynnBrain-VLA \n 0.8 \n 1.0 \n 0.8 \n 0.7 \n 1.0 \n 0.7 \n 0.9 \n 0.9 \n 0.8 \n 0.8 \n 0.97 \n 0.77"
+      },
+      {
+        "field": "license",
+        "quote": "By openly releasing the full model family under the Apache 2.0 license"
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/alibaba-damo-academy/RynnBrain"
+      },
+      {
+        "field": "site",
+        "quote": "https://alibaba-damo-academy.github.io/RynnBrain.github.io"
+      }
+    ]
+  },
+  {
+    "id": "rynnbrain-1-1",
+    "name": "RynnBrain 1.1",
+    "family": "VLA",
+    "org": "DAMO Academy, Alibaba Group",
+    "released": "2026-07",
+    "framework": {
+      "backbone": "LLM 骨干从 Qwen3.5 变体初始化（2B/9B/122B-A10B 三档），视觉编码器 + VL projector + decoder",
+      "actionHead": "flow matching 出 action chunk（32 步）；VLM 与动作 token 在同一 packed 序列里做单流 DiT 去噪，支持 Real-Time Chunking",
+      "architecture": "统一跨本体 81 维动作空间（Arm-Joint 14D / Arm-EEF 18D / Gripper 2D / Hand 等分组）+ 本体特定 mask；模型层出 32 步 chunk，控制层双环",
+      "params": "2B / 9B / 122B-A10B"
+    },
+    "training": {
+      "data": "通用 MLLM + 多维认知 + 时空定位 + 3D-grounded + 接触点 + 物理感知规划；VLA 后训练用统一跨本体动作空间数据，真机在 Unitree G1、Astribot-S1、Tianji-Wuji 上采数",
+      "compute": "未公开（沿用 RynnBrain 1.0 的在线序列负载均衡基础设施，未报 GPU 规模）；真机推理在单张 RTX 4090 工作站上本地跑"
+    },
+    "perf": {
+      "controlHz": "30",
+      "hzNote": "模型推理侧低频环 30 Hz（负责推理节奏/UI/动作源切换），另设 200 Hz 高频环把 action chunk 插值到目标控制频率下发；真机推理在单张 RTX 4090 上本地执行",
+      "benchmarks": [
+        {
+          "name": "真机长程任务（Table 6，3 任务×20 试次，跨 Astribot/Tianji-Wuji/G1 平均）",
+          "metric": "成功率",
+          "value": "86.67%"
+        },
+        {
+          "name": "VSI-Bench（122B-A10B）",
+          "metric": "得分",
+          "value": "75.0"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2607.17977",
+      "github": "https://github.com/alibaba-damo-academy/RynnBrain",
+      "hf": [
+        "https://huggingface.co/collections/Alibaba-DAMO-Academy/rynnbrain-11"
+      ],
+      "site": "https://alibaba-damo-academy.github.io/RynnBrain"
+    },
+    "summary": "RynnBrain 第二代，2B/9B/122B-A10B 加统一跨本体 VLA",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We release RynnBrain 1.1, a new family of embodied foundation models spanning 2B, 9B, and 122B-A10B parameter scales."
+      },
+      {
+        "field": "backbone",
+        "quote": "large language model (LLM) backbone initialized from Qwen3.5 variants"
+      },
+      {
+        "field": "actionHead",
+        "quote": "A flow matching framework is adopted to predict an action chunk Black et al. [2024] at each step."
+      },
+      {
+        "field": "actionHead",
+        "quote": "Runs the VLA policy to produce a 32-step action chunk in the standard action space."
+      },
+      {
+        "field": "controlHz",
+        "quote": "a low-frequency loop (30 Hz) coordinating inference timing, the user interface, and action source switching"
+      },
+      {
+        "field": "controlHz",
+        "quote": "a high-frequency loop (200 Hz) that interpolates the model’s action chunk to the target control frequency"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Its average process score improves from 68.33% to 91.28%, while the average final success rate increases from 60.00% to 86.67%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "VSI-Bench \n 75.0   \n 60.9"
+      },
+      {
+        "field": "benchmark",
+        "quote": "our RynnBrain 1.1-122B-A10B surpasses all proprietary models as well as open-source models on VSI-Bench, MMSI, and RefSpatial-Bench"
+      },
+      {
+        "field": "compute",
+        "quote": "performed locally on a workstation equipped with a single NVIDIA GeForce RTX 4090 GPU"
+      },
+      {
+        "field": "trainingData",
+        "quote": "Table 2: Pretraining data mixture for RynnBrain 1.1."
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/alibaba-damo-academy/RynnBrain"
+      },
+      {
+        "field": "hf",
+        "quote": "https://huggingface.co/collections/Alibaba-DAMO-Academy/rynnbrain-11"
+      }
+    ]
+  },
+  {
+    "id": "cosmos-3",
+    "name": "Cosmos 3",
+    "family": "WAM",
+    "org": "NVIDIA",
+    "released": "2026-06",
+    "framework": {
+      "backbone": "从预训练 VLM 初始化，Mixture-of-Transformers（MoT）双塔结构：自回归子序列 + 扩散子序列双流联合注意力；图像/视频/音频/动作各有 encoder",
+      "actionHead": "动作作为一等模态：专用的 action token 类，走扩散子序列生成；策略后训练时直接回归 32 步绝对关节位置动作（并同时出 RGB 视频帧）",
+      "architecture": "单一 MoT 统一「推理器（自回归）+ 生成器（扩散）」，同一套权重可按输入输出配置切换成 VLM / 视频生成 / 世界模拟器 / 世界-动作模型",
+      "params": "Edge 4B（2B 稠密 transformer）/ Nano 16B（8B）/ Super 64B（32B）"
+    },
+    "training": {
+      "data": "推理器数据（空间/时序理解、2D grounding、机器人、驾驶、基建、医疗）+ 生成器数据（图像/视频/音频/动作，含 DROID、MolmoAct 轨迹与自建合成数据集）；多阶段课程逐步引入新模态",
+      "compute": "预训练：Nano 31.05T tokens / 1024×GB200，Super 17.86T tokens / 2048×GB200；中训练：Nano 2.4T、Super 1.9T tokens（同卡数）"
+    },
+    "perf": {
+      "controlHz": "15",
+      "hzNote": "Cosmos3-Nano-Policy-DROID 在 DROID 上后训练，预测 32 步绝对关节位置动作、按 15 Hz 执行；推理用 2×RTX Pro 6000，下游用 Franky 关节位置控制器。15 Hz 是 DROID 策略口径，不是全家族统一频率",
+      "benchmarks": [
+        {
+          "name": "RoboLab（120 任务×10 rollouts，specific 指令）",
+          "metric": "成功率",
+          "value": "39.7%"
+        },
+        {
+          "name": "RoboLab / RoboArena / MolmoSpaces 榜单",
+          "metric": "排名",
+          "value": "提交时均第 1 名"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "OpenMDW-1.1"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2606.02800",
+      "github": "https://github.com/nvidia/cosmos",
+      "hf": [
+        "https://huggingface.co/collections/nvidia/cosmos3",
+        "https://huggingface.co/nvidia/Cosmos3-Nano-Policy-DROID"
+      ],
+      "site": "https://research.nvidia.com/labs/cosmos-lab/cosmos3"
+    },
+    "summary": "NVIDIA 全模态世界模型，策略模式下直接出动作",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "Edge is a 4B-parameter model built upon a dense 2B-parameter transformer, Nano is a 16B-parameter model built upon a dense 8B-parameter transformer"
+      },
+      {
+        "field": "params",
+        "quote": "and Super is a 64B-parameter model built upon a dense 32B-parameter transformer"
+      },
+      {
+        "field": "backbone",
+        "quote": "All variants are initialized from pre-trained vision-language models (VLMs) and adopt the Mixture-of-Transformers (MoT) architecture"
+      },
+      {
+        "field": "architecture",
+        "quote": "omnimodal world models designed to jointly process and generate language, image, video, audio, and action sequences"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Cosmos 3 treats action as a core modality, introducing a dedicated class of action tokens."
+      },
+      {
+        "field": "controlHz",
+        "quote": "The policy is trained to predict 32 future absolute joint-position actions, along with auxiliary RGB video frames as additional outputs, operating at 15Hz."
+      },
+      {
+        "field": "compute",
+        "quote": "Cosmos3-Nano was trained on 31.05 T tokens using 1024 NVIDIA GB200 GPUs, while Cosmos3-Super was trained on 17.86 T tokens using 2048 NVIDIA GB200 GPUs"
+      },
+      {
+        "field": "benchmark",
+        "quote": "our policy achieves a 39.7% average success rate across 120 tasks with 10 rollouts per task, outperforming pi_0.5 at 28.1% and DreamZero at 25.2%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "it ranked first on RoboLab ( Yang et al., 2026a ) , RoboArena ( Atreya et al., 2025 ) , and MolmoSpaces ( Kim et al., 2026 )"
+      },
+      {
+        "field": "license",
+        "quote": "we make our code, model checkpoints, curated synthetic datasets, and evaluation benchmark available under the Linux Foundation’s OpenMDW-1.1 License"
+      },
+      {
+        "field": "github",
+        "quote": "github.com/nvidia/cosmos"
+      },
+      {
+        "field": "site",
+        "quote": "research.nvidia.com/labs/cosmos-lab/cosmos3"
+      }
+    ]
+  },
+  {
+    "id": "pokevla",
+    "name": "PokéVLA",
+    "family": "VLA",
+    "org": "CASIA（中科院自动化所）",
+    "released": "2026-04",
+    "framework": {
+      "backbone": "Prismatic-VLM 架构：Qwen2.5-0.5B 语言模型骨干 + MLP projector + SigLIP/DinoV2 双视觉编码器",
+      "actionHead": "transformer 动作头：对动作 latent 做自注意力，再分别对 VLM query 嵌入+机器人状态、视觉隐状态、<SEG> 嵌入做交叉注意力，一次出 T 步动作 chunk",
+      "architecture": "先在约 240 万条自建具身多模态数据上预训练 tiny VLM，再加 goal-aware 语义学习与几何对齐（3D 空间隐状态 + 目标分割嵌入），最后接动作头",
+      "params": "1.22B"
+    },
+    "training": {
+      "data": "约 240 万条自建多模态样本（通用理解 665K、推理 511K、grounding 694K 等，来自开源数据与仿真器）+ LIBERO/LIBERO-Plus 后训练数据",
+      "compute": "8×GPU（型号未公开），per-GPU batch 8，global batch 64，LIBERO 每 suite 150K 步，AdamW + LoRA，lr 1e-4"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文未出现 Hz，也未报延迟；只说明动作头一次预测 T 步动作 chunk，T 与推理时延均未公开",
+      "benchmarks": [
+        {
+          "name": "LIBERO（四 suite 合计）",
+          "metric": "成功率",
+          "value": "98.2%"
+        },
+        {
+          "name": "LIBERO-Plus（直接微调）",
+          "metric": "成功率",
+          "value": "83.5%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "partial",
+      "data": "partial",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2604.20834",
+      "github": null,
+      "hf": [],
+      "site": "https://getterupper.github.io/PokeVLA"
+    },
+    "summary": "1.22B 口袋级 VLA，靠具身预训练知识对齐拿 LIBERO-Plus",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "even with only 1.22B parameters"
+      },
+      {
+        "field": "backbone",
+        "quote": "a Qwen2.5-0.5B [ 54 ] language model backbone, a projector composed of MLPs, and a dual-component visual encoder comprising pretrained SigLIP"
+      },
+      {
+        "field": "actionHead",
+        "quote": "the action head consists of L layers, each comprising four modules responsible for"
+      },
+      {
+        "field": "trainingData",
+        "quote": "approximately 2.4 million samples, curated from open-source data and simulators"
+      },
+      {
+        "field": "compute",
+        "quote": "we train PokeVLA across 8 GPUs with a per-GPU batch size of 8, resulting in an effective global batch size of 64"
+      },
+      {
+        "field": "benchmark",
+        "quote": "on the standard LIBERO benchmark, PokeVLA achieves a total success rate of 98.2% with only 1.22 billion parameters"
+      },
+      {
+        "field": "benchmark",
+        "quote": "PokeVLA exhibits comprehensive and significant performance advantages, achieving a new state-of-the-art of 83.5% overall success rate"
+      },
+      {
+        "field": "openness",
+        "quote": "we will open-source our code, model weights, and the scripts for the curated pre-training dataset"
+      },
+      {
+        "field": "site",
+        "quote": "https://getterupper.github.io/PokeVLA"
+      }
+    ]
+  },
+  {
+    "id": "guava",
+    "name": "Guava",
+    "family": "VLA",
+    "org": "University of Maryland College Park",
+    "released": "2026-06",
+    "framework": {
+      "backbone": "Qwen3.5-4B（从该预训练 VLM 微调成 Guava-4B）",
+      "actionHead": "无连续动作头：走 agentic 路线，每轮输出 reasoning + 语义化 tool call（感知/机器人操作工具），执行后拿回结构化反馈再规划",
+      "architecture": "单环 agent 循环（观察-推理-工具调用-执行反馈）+ 共享 manipulation harness；GPT-5.4 当 teacher 在仿真里生成并验证轨迹，再 SFT 蒸馏到 4B",
+      "params": "4B"
+    },
+    "training": {
+      "data": "2,268 条仿真生成、物理验证过的 teacher 交互轨迹（其中 714 条扰动/恢复分支），覆盖 7 个 seen + 8 个 unseen 任务；另有 LIBERO-PRO 零样本评测",
+      "compute": "训练算力未公开；部署推理单张 RTX 5090 本地跑"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "无控制频率（agentic 串行闭环）：单卡 RTX 5090 本地推理平均每次模型调用 0.587 s（GPT-5.4 API 4.168 s），每 episode 模型请求时间 5.64 s、795 tokens",
+      "benchmarks": [
+        {
+          "name": "自建 agentic 仿真 benchmark（15 任务×30 试次，overall）",
+          "metric": "成功率",
+          "value": "87.1%"
+        },
+        {
+          "name": "自建 benchmark unseen 任务（8 任务×30 试次）",
+          "metric": "成功率",
+          "value": "90.8%"
+        },
+        {
+          "name": "LIBERO-PRO（零样本，position/task 扰动平均）",
+          "metric": "成功率",
+          "value": "41%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2606.18363",
+      "github": "https://github.com/hdacnw/guava-release",
+      "hf": [
+        "AIcell/guava-v13b-qwen3.5-4b"
+      ],
+      "site": "https://guava-harness.github.io"
+    },
+    "summary": "把前沿 VLM 的工具式操作能力蒸馏进 4B 小模型",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "Using GPT-5.4 as the teacher, we collect 2,268 interaction trajectories and fine-tune Qwen3.5-4B to obtain Guava-4B"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The agent conditions on images, end-effector state, tool feedback, and interaction history to generate reasoning and a semantic tool call."
+      },
+      {
+        "field": "trainingData",
+        "quote": "we collect 2,268 physically validated interaction trajectories, including 714 perturbation branches"
+      },
+      {
+        "field": "latency",
+        "quote": "local Guava-4B inference on a single RTX 5090 reduces mean model-call latency by a factor of 7.10"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Guava-4B achieves 87.1% overall success, substantially improving over Qwen3.5-4B (22.2%) and approaching GPT-5.4 (90.4%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Guava-4B achieves 90.8% success on unseen tasks, compared with 20.8% for Qwen3.5-4B and 93.8% for GPT-5.4"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Guava-4B achieves average success rates of 0.41 under both position and task perturbations, approaching GPT-5.4 (0.45 and 0.44)"
+      },
+      {
+        "field": "github",
+        "quote": "Code: https://github.com/hdacnw/guava-release"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」<a href=\"https://huggingface.co/AIcell/guava-v13b-qwen3.5-4b\">🤗 Guava-4B Model</a> （来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "galaxea-g0-5",
+    "name": "Galaxea G0.5",
+    "family": "VLA",
+    "org": "Galaxea",
+    "released": "2026-08",
+    "framework": {
+      "backbone": "Qwen3.5 2B 初始化，单个 transformer decoder 同时出 reasoning token 与 action token（同一套权重、同一目标函数）",
+      "actionHead": "自回归动作 token：学习式 VQ tokenizer 把 action chunk 压成离散码，配 active-DoF 预测只给需要动的关节出 token；27 维统一动作空间共享一个输出头",
+      "architecture": "单条自回归流（VLM-as-Actor），原生 CoT 与动作 token 交织，视觉记忆模块把数秒历史注入视觉编码器；跨本体靠 noop 填充槽位共享输出头",
+      "params": "2B"
+    },
+    "training": {
+      "data": "14 个本体（真实+仿真）的机器人预训练混合数据（不含 DROID，DROID 只用于后续后训练）+ 通用 web VQA / 具身 VQA 协同训练 + 多粒度自动标注（Gemini 3 / Doubao Seed 2.0 Pro）+ CoT 监督",
+      "compute": "未公开（正文未报 GPU 型号与卡数）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文 0 次提到 Hz，也未报延迟；单流自回归逐 token 出推理+动作，高频控制开销在正文里只做定性讨论",
+      "benchmarks": [
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "98.9%"
+        },
+        {
+          "name": "RoboTwin 2.0",
+          "metric": "成功率",
+          "value": "93.3%"
+        },
+        {
+          "name": "SimplerEnv-Bridge",
+          "metric": "成功率",
+          "value": "87.3%"
+        },
+        {
+          "name": "DROID 零样本（环境+物体级迁移）",
+          "metric": "成功率",
+          "value": "82.5%"
+        },
+        {
+          "name": "真机 R1-Lite / R1-Pro 微调",
+          "metric": "成功率",
+          "value": "76.7%"
+        },
+        {
+          "name": "BEHAVIOR Challenge 2025（50 个长程家务移动操作任务）",
+          "metric": "成功率",
+          "value": "31.4%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2608.11739",
+      "hf": [],
+      "site": "https://opengalaxea.github.io/G05/"
+    },
+    "summary": "单条自回归流同时出推理与动作的 2B VLA",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "Our model is initialized from Qwen3.5 2B [ 30 ]"
+      },
+      {
+        "field": "actionHead",
+        "quote": "A learning-based VQ tokenizer compresses action chunks into compact discrete codes, while active degree-of-freedom prediction avoids spending tokens"
+      },
+      {
+        "field": "architecture",
+        "quote": "a unified model with a single set of weights that generates both reasoning and actions within a single autoregressive token stream"
+      },
+      {
+        "field": "trainingData",
+        "quote": "The robot portion of the pre-training mixture covers 14 embodiments across diverse real-world and simulated robot ontologies."
+      },
+      {
+        "field": "benchmark",
+        "quote": "98.9% on LIBERO, 93.3% on RoboTwin 2.0, 87.3% on SimplerEnv-Bridge"
+      },
+      {
+        "field": "benchmark",
+        "quote": "82.5% on DROID with environment- and object-level zero-shot transfer, and 76.7% on the R1-Lite and R1-Pro platforms"
+      },
+      {
+        "field": "benchmark",
+        "quote": "the 2025 BEHAVIOR Challenge on 50 long-horizon household mobile manipulation tasks using a generalist policy (31.4% vs. 26.3% for pi_0.5 and 26.1% for the challenge winner)"
+      },
+      {
+        "field": "openness",
+        "quote": "the pretrained backbone we release provides a useful starting point for future work"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY-NC-SA 4.0"
+      },
+      {
+        "field": "site",
+        "quote": "https://opengalaxea.github.io/G05/"
+      }
+    ]
+  },
+  {
+    "id": "motus2",
+    "name": "Motus2",
+    "family": "WAM",
+    "org": "GensPI / Tsinghua University",
+    "released": "2026-08",
+    "framework": {
+      "backbone": "同一套 video–action 骨干从 foundation video diffusion model 初始化（UniDiffuser 式视频-动作联合建模），立体视频 latent 共享时间/垂直坐标、分占水平 RoPE 区间",
+      "actionHead": "动作 chunk 作为与视频同一骨干的模态直接生成；配轻量 tactile expert 做触觉条件动作细化与触觉预测，滑动窗口/全局自回归/混合工作记忆扩展上下文",
+      "architecture": "一套权重暴露三个接口：policy（world–action model）、simulator（action-conditioned world model）、evaluator（value model）；用 DiffusionNFT 做基于模型的策略提升（MBRL）实现自进化",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "自建约 13 万小时第一视角（单目+立体）语料（Egocentric-100K 100,500 h、Egocentric-10K 10,000 h、EgoVerse 1,200 h 等）+ 机器人域中训练数据",
+      "compute": "未公开（正文未报 GPU 型号与卡数）"
+    },
+    "perf": {
+      "controlHz": "30",
+      "hzNote": "动作率 30 Hz：每个 chunk 切成 8 个 6 动作子块，每块 0.2 s；触觉力信号按 90 Hz 采样，Sharpa Wave 每窗口另给 6 帧形变",
+      "benchmarks": [
+        {
+          "name": "真机灵巧操作（5 任务×20 rollouts，Motus2 Midtrain-SFT 平均）",
+          "metric": "成功率",
+          "value": "84%"
+        },
+        {
+          "name": "真机 MBRL + 测试时规划（2 任务×20 rollouts 平均）",
+          "metric": "成功率",
+          "value": "75.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2608.30237",
+      "github": null,
+      "hf": [],
+      "site": "https://motus-robotics.github.io/motus2"
+    },
+    "summary": "自进化视频-动作世界模型，真机灵巧操作平均 84%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Both stages use the same backbone initialized from a foundation video diffusion model [ 48 ]"
+      },
+      {
+        "field": "architecture",
+        "quote": "Motus2 jointly models executable action chunks, action-conditioned future observations, and task-progress values within a shared-parameter video–action model"
+      },
+      {
+        "field": "architecture",
+        "quote": "The policy proposes candidate action chunks, the simulator predicts their visual consequences, and the evaluator assesses"
+      },
+      {
+        "field": "controlHz",
+        "quote": "At the action rate of 30 Hz, the chunk is divided into eight six-action sub-chunks, each spanning 0.2 seconds"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We construct an approximately 130K-hour egocentric corpus from open-source and procured data"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Motus2 (Midtrain-SFT) further increases the average to 84%, a 33-point gain over Pretrain-SFT"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Motus2 + MBRL + Planning \n 70% \n 80% \n 75.0%"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "site",
+        "quote": "https://motus-robotics.github.io/motus2"
+      }
+    ]
+  },
+  {
+    "id": "rho",
+    "name": "Rho",
+    "family": "VLA",
+    "org": "Microsoft Research",
+    "released": "2026-09",
+    "framework": {
+      "backbone": "物理接地 Phi-family 骨干：SigLIP 2 视觉编码器 + 32 层、宽 3,072 的语言解码器（32 query heads / 32 KV heads，100,352 token 词表）",
+      "actionHead": "flow matching 动作专家：12 个宽 transformer block + grouped-query 自注意力 + 对 VLM 的交叉注意力，10 步 Euler 积分出连续 action chunk，542M 参数",
+      "architecture": "VLM 骨干 + 轻量 flow-matching 动作专家；在末端位姿（EEF）动作空间上做多任务多本体预训练，再本体中训练、任务微调，支持 latent 空间在线适配与 RTC",
+      "params": "5B（VLM 4.68B + 动作专家 542M）"
+    },
+    "training": {
+      "data": "Rho-Tomyum 预训练混合：机器人部分跨十几个单臂/双臂本体（XMI 520 h@30 Hz、YAM Box 1004 h@30 Hz、UR AI Trainer 263 h@50 Hz、FR3 Duo 278 h@30 Hz 等）+ 视觉-语言协同训练数据（RoboPoint / RefSpatial 等 VQA）",
+      "compute": "完整预训练用 48×NVIDIA B200（robot 全局 batch 3,072，VL 更新全局 batch 384）；下游适配 4×B200，global batch 128"
+    },
+    "perf": {
+      "controlHz": "18",
+      "hzNote": "真机评测按 18 Hz 执行（任务时域 1080 步 = 60 s @18 Hz）；论文明确预测时域与控制频率是可配置的训练配方属性而非架构常量，数据采集多为 30/50 Hz",
+      "benchmarks": [
+        {
+          "name": "LIBERO（适配后 Rho-base，四 suite 平均）",
+          "metric": "成功率",
+          "value": "97.9%"
+        },
+        {
+          "name": "RoboEval（Rho-base，8 任务×100 rollouts×3 遍）",
+          "metric": "成功率",
+          "value": "73.4%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2609.38164",
+      "github": "https://github.com/microsoft/rhobotics",
+      "hf": [
+        "https://huggingface.co/collections/microsoft/rho"
+      ],
+      "site": "https://microsoft.github.io/rhobotics"
+    },
+    "summary": "微软 5B 双臂 VLA，主打少量数据快速适配新任务",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "This report introduces Rho, an open-weights family of 5B-parameter physical AI models for bimanual robotic manipulation"
+      },
+      {
+        "field": "params",
+        "quote": "Full vision-language model 4.68B parameters"
+      },
+      {
+        "field": "params",
+        "quote": "the resulting action expert contains 542 million parameters"
+      },
+      {
+        "field": "backbone",
+        "quote": "Physically grounded Phi-family backbone"
+      },
+      {
+        "field": "actionHead",
+        "quote": "couples it to a flow-matching action expert that generates continuous action chunks"
+      },
+      {
+        "field": "controlHz",
+        "quote": "The execution horizon during evaluation was 1080 steps (60 seconds at 18 Hz)"
+      },
+      {
+        "field": "controlHz",
+        "quote": "The prediction horizon and control frequency are configurable properties of a training recipe rather than fixed architectural constants."
+      },
+      {
+        "field": "trainingData",
+        "quote": "Its robot-data portion spans more than a dozen single- and dual-arm embodiments"
+      },
+      {
+        "field": "compute",
+        "quote": "The full pretraining run uses 48 NVIDIA B200 GPUs."
+      },
+      {
+        "field": "benchmark",
+        "quote": "The adapted Rho-base policy reaches 97.9% average success across LIBERO’s 4 task suites"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Rho-base reaches 73.4% average success on RoboEval, outperforming the next-best baseline by 6.3 percentage points"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/microsoft/rhobotics"
+      },
+      {
+        "field": "hf",
+        "quote": "https://huggingface.co/collections/microsoft/rho"
+      }
+    ]
+  }
+]

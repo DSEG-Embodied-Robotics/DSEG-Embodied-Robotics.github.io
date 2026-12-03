@@ -1,0 +1,411 @@
+[
+  {
+    "id": "groot-n15",
+    "name": "GR00T N1.5",
+    "family": "VLA",
+    "org": "NVIDIA",
+    "released": "2025-05",
+    "framework": {
+      "backbone": "NVIDIA Eagle VLM（N1.5 起自 Eagle 2.5 调优，预训练与微调全程冻结）编码图像与文本；图像走 SigLIP2 ViT、文本走 T5，本体状态用按 embodiment ID 索引的 MLP 编码",
+      "actionHead": "flow matching 动作变换器（实现为 DiT，用 AdaLN 注入扩散步条件），一次出一段连续 action chunk；动作经每个 embodiment 独立的 MLP 编码/解码，输出为连续值向量，维度随机器人自由度而定",
+      "architecture": "VLM 的视觉-语言 embedding 与语言 token 拼成序列，DiT 通过交叉注意力读取并处理 proprioception 与加噪动作，推理时由高斯噪声迭代重建连续动作；N1.5 简化了视觉到 LLM 的 adapter MLP 并加 LayerNorm，训练时在 flow matching 损失外叠加 FLARE 未来 latent 对齐",
+      "params": "3B（GR00T-N1.5-3B 为中等规模版，safetensors 标注 3B params）；其中 VLM 为 2.1B"
+    },
+    "training": {
+      "data": "预训练混合：内部 GR-1 数据、OpenXE、仿真 GR-1（DexMG）、DreamGen 神经轨迹、AgiBot-Beta；官方另发布含 24,000 条人形运动轨迹的 Open-Source Physical AI Dataset 用于训练 GR00T N 系列（HF 模型卡关联数据集 nvidia/PhysicalAI-Robotics-GR00T-X-Embodiment-Sim）",
+      "compute": "250K steps、1K 张 H100、global batch 16384、AdamW + cosine（warmup 0.05）、FLARE 损失系数 0.2；官方称用 GR00T-Dreams 生成合成数据，36 小时完成 N1.5 开发（对比近三个月人工采数）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "新闻稿、HF 模型卡、GEAR 项目页三处都未给控制频率或推理时延，只说动作头 model a chunk of actions——chunk 长度与执行频率均未公开，故留未公开",
+      "benchmarks": [
+        {
+          "name": "Sim 语言条件基准 Language Table（从零训练，GR00T N1.5）",
+          "metric": "成功率",
+          "value": "93.2%（N1 52.8%）"
+        },
+        {
+          "name": "Sim GR-1 Language（五任务，从零训练）",
+          "metric": "成功率",
+          "value": "54.4%（N1 36.4%）"
+        },
+        {
+          "name": "真实 GR-1 语言跟随（两果选一放盘）",
+          "metric": "总体成功率",
+          "value": "83.0%（N1 43.3%）"
+        },
+        {
+          "name": "Unitree G1 后训练 1K 遥操作 demos（见过的果蔬）",
+          "metric": "成功率",
+          "value": "98.8%（N1 44.0%）"
+        },
+        {
+          "name": "RoboCasa 每任务 30 demos",
+          "metric": "成功率",
+          "value": "47.5（N1 17.4）"
+        },
+        {
+          "name": "DreamGen 12 个新动词任务（神经轨迹训练）",
+          "metric": "成功率",
+          "value": "38.3%（N1 13.1%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "NVIDIA License（仅限非商用）"
+    },
+    "links": {
+      "paper": "https://nvidianews.nvidia.com/news/nvidia-powers-humanoid-robot-industry-with-cloud-to-robot-computing-platforms-for-physical-ai",
+      "github": "https://github.com/NVIDIA/Isaac-GR00T/tree/main",
+      "hf": [
+        "https://huggingface.co/nvidia/GR00T-N1.5-3B"
+      ],
+      "site": "https://research.nvidia.com/labs/gear/gr00t-n1_5/"
+    },
+    "summary": "NVIDIA 人形 VLA 升级版，冻结 VLM 加 FLARE 对齐",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "May 18, 2025"
+      },
+      {
+        "field": "name",
+        "quote": "NVIDIA today announced NVIDIA Isaac GR00T N1.5"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Isaac GR00T N1.5-3B is the medium-sized version of our model built using pre-trained vision and language encoders"
+      },
+      {
+        "field": "framework.params",
+        "quote": "3B params"
+      },
+      {
+        "field": "framework.params(VLM)",
+        "quote": "GR00T N1.5 VLM 2.1B 40.4 89.6"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "As with N1, GR00T N1.5 uses an NVIDIA Eagle VLM to encode text and visual observations."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We have updated the VLM of GR00T N1.5, starting from Eagle 2.5 and tuned for better grounding capabilities and physical understanding."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The VLM model is frozen during both pretraining and finetuning."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Red, Green, Blue (RGB) camera frames are processed through a pre-trained vision transformer (SigLip2)."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "uses a flow matching action transformer to model a chunk of actions conditioned on vision, language and proprioception"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The flow matching transformer is implemented as a diffusion transformer (DiT), in which the diffusion step conditioning is implemented using adaptive layernorm (AdaLN)."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "In GR00T-N1.5, the MLP connector between the vision-language features and the diffusion-transformer (DiT) has been modified for improved performance on our sim benchmarks."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "In addition to the flow matching loss used by N1, for N1.5 we add Future LAtent Representation Alignment (see FLARE project)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We trained GR00T N1.5 for 250K steps on 1K H100 GPUs with global batch size 16384."
+      },
+      {
+        "field": "training.data",
+        "quote": "Our pretraining mixture included internal GR-1 data, OpenXE, simulated GR-1 (a.k.a. DexMG), neural trajectories from DreamGen , and AgiBot-Beta"
+      },
+      {
+        "field": "training.data",
+        "quote": "which now includes 24,000 high-quality humanoid robot motion trajectories used to develop GR00T N models"
+      },
+      {
+        "field": "training.compute",
+        "quote": "in just 36 hours, compared with what would have taken nearly three months of manual human data collection"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "to model a chunk of actions conditioned on vision, language and proprioception"
+      },
+      {
+        "field": "perf.benchmarks.LanguageTable",
+        "quote": "Language table 52.8% 93.2%"
+      },
+      {
+        "field": "perf.benchmarks.SimGR1Language",
+        "quote": "Sim GR-1 Language 36.4% 54.4%"
+      },
+      {
+        "field": "perf.benchmarks.realGR1",
+        "quote": "Overall success rate 43.3% 83.0%"
+      },
+      {
+        "field": "perf.benchmarks.unitreeG1",
+        "quote": "Success rate 44.0% 98.8% 84.2%"
+      },
+      {
+        "field": "perf.benchmarks.robocasa",
+        "quote": "RoboCasa, 30 Demos per Task 17.4 47.5"
+      },
+      {
+        "field": "perf.benchmarks.dreamGenVerbs",
+        "quote": "We find that GR00T N1.5 achieved a 38.3% success rate across 12 DreamGen tasks, versus 13.1% for GR00T N1."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "NVIDIA Isaac GR00T N1.5 is an open foundation model for generalized humanoid robot reasoning and skills."
+      },
+      {
+        "field": "openness.code",
+        "quote": "GitHub • Model Card"
+      },
+      {
+        "field": "openness.data",
+        "quote": "Our pretraining mixture included internal GR-1 data"
+      },
+      {
+        "field": "openness.license",
+        "quote": "This model is ready for non-commercial use."
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/NVIDIA/Isaac-GR00T/tree/main（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://research.nvidia.com/labs/gear/gr00t-n1_5/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/NVIDIA/Isaac-GR00T/tree/main（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://research.nvidia.com/labs/gear/gr00t-n1_5/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/NVIDIA/Isaac-GR00T/tree/main（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://research.nvidia.com/labs/gear/gr00t-n1_5/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "figure-helix",
+    "name": "Helix",
+    "family": "VLA",
+    "org": "Figure AI",
+    "released": "2025-02",
+    "framework": {
+      "backbone": "S2 为 7B 参数开源开放权重 VLM（互联网规模预训练）；S1 为 80M 参数交叉注意力 encoder-decoder 视觉运动 transformer，视觉骨干是全卷积多尺度网络、由纯仿真预训练初始化",
+      "actionHead": "无动作 token 化，S1 直接输出 35-DoF 上半身连续控制（腕部位姿、手指屈伸与外展、躯干与头部朝向），并额外附加一个合成的「任务完成百分比」动作让模型自判终止",
+      "architecture": "System 1 / System 2 双系统：S2 把语义信息蒸馏成单个连续 latent 向量，S1 每步接收该向量与视觉特征并出动作；端到端联合训练，梯度经 latent 从 S1 回传 S2，单一权重集、无 per-task action head",
+      "params": "S2 7B + S1 80M"
+    },
+    "training": {
+      "data": "约 500 小时多机器人、多操作员遥操作数据，用自动标注 VLM 生成 hindsight 语言指令；官方称约为既有 VLA 数据集的 <5%",
+      "compute": "未公开（页面只讲部署在每台机器人两块低功耗嵌入式 GPU 上，未给训练算力）"
+    },
+    "perf": {
+      "controlHz": "200",
+      "hzNote": "S1 以 200 Hz 输出上半身连续动作（35-DoF），S2 异步运行在 7-9 Hz；部署时两块低功耗嵌入式 GPU 分别跑 S2 / S1",
+      "benchmarks": [
+        {
+          "name": "零样本拾取家用小物件（官方系统性测试）",
+          "metric": "成功处理的未见物体数",
+          "value": "数千件（页面未给成功率）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "closed",
+      "code": "closed",
+      "data": "closed",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://www.figure.ai/news/helix",
+      "github": null,
+      "hf": [],
+      "site": "https://www.figure.ai/news/helix"
+    },
+    "summary": "双系统 VLA：S2 慢思考，S1 以 200 Hz 控上半身",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "February 20, 2025"
+      },
+      {
+        "field": "org",
+        "quote": "We find that Figure robots equipped with Helix can pick up virtually any small household object"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "S2 is built on a 7B-parameter open-source, open-weight VLM pretrained on internet-scale data."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "S1, an 80M parameter cross-attention encoder-decoder transformer, handles low-level control."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Using just one set of neural network weights (7B for System 2, 80M for System 1)"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Helix uses a single set of neural network weights to learn all behaviors"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "System 2 (S2): An onboard internet-pretrained VLM operating at 7-9 Hz for scene understanding and language comprehension"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "S1 outputs full upper body humanoid control at 200hz, including desired wrist poses, finger flexion and abduction control, and torso and head orientation targets."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Helix coordinates a 35-DoF action space at 200Hz"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "System 1 (S1): A fast reactive visuomotor policy that translates the latent semantic representations produced by S2 into precise continuous robot actions at 200 Hz."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "S1 executes as a separate real-time process, maintaining the critical 200Hz control loop required for smooth whole upper body action."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "each equipped with dual low-power-consumption embedded GPUs"
+      },
+      {
+        "field": "training.data",
+        "quote": "We collect a high quality, multi-robot, multi-operator dataset of diverse teleoperated behaviors, ~500 hours in total."
+      },
+      {
+        "field": "training.data",
+        "quote": "We train Helix with ~500 hours of high quality supervised data in total, a small fraction of the size of previously collected VLA datasets (<5%)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "In systematic testing, the robots successfully handled thousands of novel items in clutter"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://www.figure.ai/news/helix（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://www.figure.ai/news/helix（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://www.figure.ai/news/helix（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "genie-3",
+    "name": "Genie 3",
+    "family": "WorldModel",
+    "org": "Google DeepMind",
+    "released": "2025-08",
+    "framework": {
+      "backbone": "未公开",
+      "actionHead": "未公开",
+      "architecture": "自回归逐帧生成的可交互世界模型：按世界描述与用户动作逐帧模拟未来，额外支持文本式「promptable world events」改变天气或加入物体；官方称一致性是涌现能力，不依赖显式 3D 表示",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "未公开",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "非控制频率：生成的可交互世界以 24 fps、720p 实时运行，连续交互仅数分钟、视觉记忆可回溯约 1 分钟；页面未给模型规模、训练数据与算力",
+      "benchmarks": []
+    },
+    "openness": {
+      "weights": "closed",
+      "code": "closed",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/",
+      "github": null,
+      "hf": [],
+      "site": "https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/"
+    },
+    "summary": "实时可交互世界模型，24 fps 720p 只出世界不出动作",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "August 5, 2025"
+      },
+      {
+        "field": "family",
+        "quote": "a general purpose world model that can generate an unprecedented diversity of interactive environments"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Genie 3 can generate dynamic worlds that you can navigate in real time at 24 frames per second, retaining consistency for a few minutes at a resolution of 720p."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "with visual memory extending as far back as one minute ago"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The model can currently support a few minutes of continuous interaction, rather than extended hours."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "During the auto-regressive generation of each frame, the model has to take into account the previously generated trajectory that grows with time."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "which we refer to as promptable world events"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Other methods such as NeRFs and Gaussian Splatting also allow consistent navigable 3D environments, but depend on the provision of an explicit 3D representation."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "we are announcing Genie 3 as a limited research preview, providing early access to a small cohort of academics and creators"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  }
+]

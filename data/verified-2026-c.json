@@ -1,0 +1,932 @@
+[
+  {
+    "id": "abot-n0",
+    "arxivId": "2602.11598",
+    "name": "ABot-N0",
+    "family": "VLA",
+    "org": "AMAP CV Lab",
+    "released": "2026-02",
+    "framework": {
+      "backbone": "Qwen3-4B（预训练 LLM 作 Cognitive Brain）",
+      "actionHead": "Flow Matching Action Expert（输出连续轨迹）",
+      "architecture": "分层 Brain-Action：LLM 认知脑出战略路点（2Hz）+ 神经控制器做 10Hz 闭环，统一 5 类导航任务；配套 Data Engine 与 Agentic 导航系统",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "16.9M 专家轨迹 + 5.0M 推理样本，覆盖 7,802 个高保真 3D 场景（10.7 km²）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "10",
+      "hzNote": "10Hz 为闭环控制频率；机载端 VLA 推理仅 2Hz（Unitree Go2 + Jetson Orin NX，推理降频只损失 3% 性能），缺的频率由 Neural Controller 补",
+      "benchmarks": [
+        {
+          "name": "SocNav（闭环点目标导航）",
+          "metric": "成功率",
+          "value": "88.3%"
+        },
+        {
+          "name": "R2R-CE Val-Unseen",
+          "metric": "成功率",
+          "value": "66.4%"
+        },
+        {
+          "name": "RxR-CE Val-Unseen",
+          "metric": "成功率",
+          "value": "69.3%"
+        },
+        {
+          "name": "STT（单人目标跟踪，nominal）",
+          "metric": "成功率",
+          "value": "86.9%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2602.11598",
+      "github": null,
+      "hf": [],
+      "site": "https://amap-cvlab.github.io/ABot-Navigation/ABot-N0/"
+    },
+    "summary": "LLM 认知脑 + 流匹配动作头的统一导航 VLA",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "The backbone of ABot-N0 is a pre-trained LLM (Qwen3-4B [ 59 ] )."
+      },
+      {
+        "field": "actionHead",
+        "quote": "pairing an LLM-based Cognitive Brain for semantic reasoning with a Flow Matching-based Action Expert for precise, continuous trajectory generation"
+      },
+      {
+        "field": "architecture",
+        "quote": "our Agentic Navigation System integrates a planner with hierarchical topological memory"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "achieving 2Hz VLA inference and 10Hz closed-loop control in complex, dynamic real-world environments."
+      },
+      {
+        "field": "perf.controlHz.deploy",
+        "quote": "Ultimately, the edge-side VLA model achieves an onboard inference speed of 2Hz while suffering only a 3% reduction in performance."
+      },
+      {
+        "field": "training.data",
+        "quote": "curating 16.9M expert trajectories and 5.0M reasoning samples across 7,802 high-fidelity 3D scenes"
+      },
+      {
+        "field": "benchmarks.SocNav",
+        "quote": "It attains an 88.3% Success Rate, nearly doubling the performance of the baseline (47.8%)."
+      },
+      {
+        "field": "benchmarks.R2R-CE",
+        "quote": "On the R2R-CE Val-Unseen split, ABot-N0 achieves an SR of 66.4%"
+      },
+      {
+        "field": "benchmarks.RxR-CE",
+        "quote": "SR and SPL reach 69.3% and 60.0%"
+      },
+      {
+        "field": "benchmarks.STT",
+        "quote": "it achieves an SR of 86.9%"
+      },
+      {
+        "field": "org",
+        "quote": "AMAP CV Lab"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://amap-cvlab.github.io/ABot-Navigation/ABot-N0/"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2602.11598v1 [cs.RO] 12 Feb 2026"
+      }
+    ]
+  },
+  {
+    "id": "abot-physworld",
+    "arxivId": "2603.23376",
+    "name": "ABot-PhysWorld",
+    "family": "WorldModel",
+    "org": "AMAP CV Lab",
+    "released": "2026-03",
+    "framework": {
+      "backbone": "Wan2.1-I2V-14B-480P（Diffusion Transformer）+ 因果视频 VAE",
+      "actionHead": "无动作输出：动作经 action map 注入 VACE 并行的 context 分支，条件化生成视频",
+      "architecture": "14B DiT 上先做 TI2V 基础训练，再用 LoRA + 解耦 VLM 判别器的 Diffusion-DPO 做物理偏好对齐，最后复制 DiT 层作 action context 分支训 A2V",
+      "params": "14B"
+    },
+    "training": {
+      "data": "约 300 万条真实操作视频片段，合并 5 个公开具身数据集（BridgeData V2、AgiBot、Open X-Embodiment 等），带 physics-aware 标注",
+      "compute": "128 张 NVIDIA H20"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "离线视频世界模型，不闭环控制，全文未给控制频率或推理帧率；只给了生成配置（480×832、81 帧）",
+      "benchmarks": [
+        {
+          "name": "PBench（PAI-Bench 机器人子集）",
+          "metric": "Domain Score（物理合理性，MLLM 判分）",
+          "value": "0.9306"
+        },
+        {
+          "name": "PBench",
+          "metric": "Average Score",
+          "value": "0.8491"
+        },
+        {
+          "name": "EZSbench（零样本 OOD）",
+          "metric": "Overall Average Score",
+          "value": "0.8030"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2603.23376",
+      "github": "https://github.com/amap-cvlab/ABot-PhysWorld",
+      "hf": [],
+      "site": null
+    },
+    "summary": "DPO 对齐物理的动作可控 14B 视频世界模型",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "a 14B Diffusion Transformer model that generates visually realistic, physically plausible, and action-controllable"
+      },
+      {
+        "field": "backbone",
+        "quote": "we build upon Wan2.1-I2V-14B [ 5 ]"
+      },
+      {
+        "field": "actionHead",
+        "quote": "A parallel context block enables precise spatial action injection for cross-embodiment control."
+      },
+      {
+        "field": "architecture",
+        "quote": "we adopt the VACE framework on the fine-tuned TI2V model. We duplicate specific Diffusion Transformer layers"
+      },
+      {
+        "field": "training.data",
+        "quote": "We integrate three million real-world manipulation clips from five major open-source embodied datasets"
+      },
+      {
+        "field": "training.compute",
+        "quote": "We conduct all experiments on a cluster of 128 Nvidia H20 GPUs."
+      },
+      {
+        "field": "benchmarks.PBench.domain",
+        "quote": "our DPO-augmented model achieves the highest average score (0.8491) and sets a new state-of-the-art Domain Score (0.9306)"
+      },
+      {
+        "field": "benchmarks.EZSbench",
+        "quote": "our model achieves the highest overall average score (0.8030)"
+      },
+      {
+        "field": "org",
+        "quote": "AMAP CV Lab"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.github",
+        "quote": "Code Repository: https://github.com/amap-cvlab/ABot-PhysWorld"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2603.23376v2 [cs.CV] 27 Mar 2026"
+      }
+    ]
+  },
+  {
+    "id": "hy-embodied-0.5",
+    "arxivId": "2604.07430",
+    "name": "HY-Embodied-0.5",
+    "family": "VLA",
+    "org": "Tencent Robotics X × HY Vision Team",
+    "released": "2026-04",
+    "framework": {
+      "backbone": "HY-ViT 2.0 原生分辨率视觉编码器 + MoT（2B 档）/ MoE（32B 档）；含 visual latent tokens",
+      "actionHead": "Action Expert（沿用 π0 / π0.5 结构），与 MoT-2B 基座组成 VLA",
+      "architecture": "Mixture-of-Transformers 做模态自适应计算：小档 2B 激活/4B 总参、大档 32B 激活/407B 总参；后训练用迭代自演化 RL + 拒绝采样 SFT，再做大小模型 on-policy 蒸馏",
+      "params": "2B 激活 / 4B 总参；32B 激活 / 407B 总参"
+    },
+    "training": {
+      "data": "预训练语料 389B tokens 通用理解 + 236B tokens 具身与感知（其中空间与机器人数据占 43%），超 100M 训练样本",
+      "compute": "未公开（仅给 VLA 后训练：32 GPU × 每卡 batch 32 × 200K iterations）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文未给控制频率或推理时延；只在真机 3 个任务上给成功率（每任务 20 次试验）",
+      "benchmarks": [
+        {
+          "name": "真机 Precision Plug-in Packing（20 trials）",
+          "metric": "成功率",
+          "value": "85%"
+        },
+        {
+          "name": "真机 Tableware Stacking（20 trials）",
+          "metric": "成功率",
+          "value": "80%"
+        },
+        {
+          "name": "真机 Mug Hanging（20 trials）",
+          "metric": "成功率",
+          "value": "75%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2604.07430",
+      "github": "https://github.com/Tencent-Hunyuan/HY-Embodied",
+      "hf": [],
+      "site": null
+    },
+    "summary": "腾讯混元 2B/32B 具身基座，接动作专家可做 VLA",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params.small",
+        "quote": "(2B activated / 4B total parameters) optimized for real-time responsiveness and edge deployment"
+      },
+      {
+        "field": "params.large",
+        "quote": "(32B activated / 407B total parameters) engineered to tackle complex visual perception and embodied reasoning tasks"
+      },
+      {
+        "field": "backbone",
+        "quote": "The ViT model used in HY-Embodied-0.5 is an upgraded version of HY-ViT."
+      },
+      {
+        "field": "actionHead",
+        "quote": "we extend the Action Expert module following the structural design of pi 0 / pi 0.5 , resulting in the Vision-Language-Action (VLA) model for robot control experiments"
+      },
+      {
+        "field": "training.data",
+        "quote": "the training corpus comprises 389 billion tokens of general understanding data and 236 billion tokens of embodied and perception data"
+      },
+      {
+        "field": "training.data.samples",
+        "quote": "we build high-quality perception and embodied pre-training data of over 100M training samples"
+      },
+      {
+        "field": "training.compute",
+        "quote": "We use a per-GPU batch size of 32 across 32 GPUs, for a total of 200K iterations."
+      },
+      {
+        "field": "benchmarks.packing",
+        "quote": "For the Precision Plug-in Packing task, HY-Embodied-0.5 achieves a success rate of 85%, matching the performance of pi 0.5 and surpassing pi 0 (80%)."
+      },
+      {
+        "field": "benchmarks.stacking",
+        "quote": "our model attains an 80% success rate"
+      },
+      {
+        "field": "benchmarks.mug",
+        "quote": "HY-Embodied-0.5 demonstrates superior control capabilities, achieving a success rate of 75%"
+      },
+      {
+        "field": "org",
+        "quote": "Tencent Robotics X x HY Vision Team"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/Tencent-Hunyuan/HY-Embodied"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2604.07430v1 [cs.CV] 08 Apr 2026"
+      }
+    ]
+  },
+  {
+    "id": "joyai-ra-0.1",
+    "arxivId": "2604.20100",
+    "name": "JoyAI-RA 0.1",
+    "family": "VLA",
+    "org": "Joy Future Academy, JD",
+    "released": "2026-04",
+    "framework": {
+      "backbone": "VLM（论文未指名具体基座）+ 独立 perception-action expert",
+      "actionHead": "Perceiver 结构的 perception-action expert，在 flow-matching 下预测动作块速度场（AdaLN + 残差注意）",
+      "architecture": "语义与低层控制解耦：VLM 出多视角空间表征，Perceiver 专家以 latent bottleneck 融合后生成连续动作块；三阶段训练（VLM 共预训练 → VLA 共预训练 → 目标机器人后训练）",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "四源多源预训练：多模态网页数据（Cambrian-10M、RefSpatial、Galaxea、Cosmos-Reason1-SFT 等）、自建自我中心人类操作视频 EgoLive（1,969 物体类 / 1,796 动作类、超 10k 任务）、仿真生成轨迹、真机数据 JDAgibot",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文未给控制频率、动作块执行频率或推理时延",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0（Easy）",
+          "metric": "成功率",
+          "value": "90.48%"
+        },
+        {
+          "name": "RoboTwin 2.0（Hard）",
+          "metric": "成功率",
+          "value": "89.28%"
+        },
+        {
+          "name": "RoboCasa GR1 Tabletop",
+          "metric": "成功率",
+          "value": "63.2%"
+        },
+        {
+          "name": "真机 AgiBot（6 项家务任务均值）",
+          "metric": "成功率",
+          "value": "0.74"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2604.20100",
+      "hf": [],
+      "site": "https://joyai-ra.github.io/"
+    },
+    "summary": "融合自我中心人类视频的跨本体多源预训练 VLA",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "a vision-language model (VLM) handles vision-language understanding, and a perception-action expert, built upon a Perceiver [ 20 ] architecture"
+      },
+      {
+        "field": "actionHead",
+        "quote": "we formulate the perception-action expert as a conditional velocity field predictor under a flow-matching framework"
+      },
+      {
+        "field": "training.data",
+        "quote": "JoyAI-RA leverages a large-scale multi-source pretraining dataset built from four complementary sources: multi-modal web data, egocentric human manipulation videos"
+      },
+      {
+        "field": "training.data.egolive",
+        "quote": "spanning 1,969 object categories and 1,796 action categories"
+      },
+      {
+        "field": "benchmarks.robotwin",
+        "quote": "JoyAI-RA consistently outperforms all strong baselines under both the Easy and Hard settings, achieving average success rates of 90.48% and 89.28%"
+      },
+      {
+        "field": "benchmarks.robocasa",
+        "quote": "JoyAI-RA achieves a new state-of-the-art average success rate of 63.2%"
+      },
+      {
+        "field": "benchmarks.agibot",
+        "quote": "improving the cross-task average from 0.62 to 0.74"
+      },
+      {
+        "field": "org",
+        "quote": "Joy Future Academy"
+      },
+      {
+        "field": "org.parent",
+        "quote": "JD"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://joyai-ra.github.io/"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2604.20100v2 [cs.RO] 23 Apr 2026"
+      }
+    ]
+  },
+  {
+    "id": "xembodied",
+    "arxivId": "2604.18484",
+    "name": "XEmbodied",
+    "family": "VLA",
+    "org": "清华大学（Tsinghua University）",
+    "released": "2026-04",
+    "framework": {
+      "backbone": "Qwen3-VL-30B-A3B-Instruct（30B 总参 / 3B 激活 MoE）+ VGGT 3D 编码器几何流",
+      "actionHead": "未公开",
+      "architecture": "3D Adapter 做 3D 表征的 token 级注入，Efficient Image-Embodied Adapter（EIEA）把占用栅格/3D 框/BEV 等物理信号压成 64 个可解释 context token；四阶段递进训练 + GRPO 后训练",
+      "params": "30B（MoE 激活 3B）"
+    },
+    "training": {
+      "data": "聚合通用 / 自动驾驶 / 机器人多源 VQA：OmniDrive、SURDS、DriveLMM-o1、DrivingVQA、LingoQA、MapLMv2、BDD、RoboVQA、RoboRefIt、RefCOCO、VQAv2、GQA 等；策展流水线日处理超 1000 万样本",
+      "compute": "128 张 NVIDIA H20"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "不闭环控制：定位为云端标注/推理 VLM；正文只给单样本推理时延（DriveLMM-o1 最终模型 0.46 s/sample）",
+      "benchmarks": [
+        {
+          "name": "Ego3D-Bench",
+          "metric": "ACC",
+          "value": "59.53"
+        },
+        {
+          "name": "Ego3D-Bench",
+          "metric": "RMSE（越低越好）",
+          "value": "6.83"
+        },
+        {
+          "name": "DriveLMM-o1",
+          "metric": "准确率",
+          "value": "77.01"
+        },
+        {
+          "name": "DriveBench（OOD）",
+          "metric": "准确率",
+          "value": "57.33"
+        },
+        {
+          "name": "Cosmos-R1（OOD）",
+          "metric": "Score",
+          "value": "81.50"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "partial",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2604.18484",
+      "hf": [],
+      "site": null
+    },
+    "summary": "小米云端具身 VLM，注入 3D 几何与物理线索",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "XEmbodied (Full), 30B [3B]"
+      },
+      {
+        "field": "backbone",
+        "quote": "We use Qwen3-VL-30B-A3B-Instruct as the pre-trained model [ 2 ]"
+      },
+      {
+        "field": "backbone.geometry",
+        "quote": "Geometry Stream (VGGT 3D Encoder)"
+      },
+      {
+        "field": "architecture",
+        "quote": "XEmbodied introduces a 3D Adapter for structured token-level integration of 3D representations"
+      },
+      {
+        "field": "training.data",
+        "quote": "we aggregate multi-source VQA-style datasets from general, autonomous driving, and robotics domains"
+      },
+      {
+        "field": "training.data.pipeline",
+        "quote": "processing over 10 million samples daily"
+      },
+      {
+        "field": "training.compute",
+        "quote": "which supports large-scale training on 128 NVIDIA H20 GPUs"
+      },
+      {
+        "field": "perf.latency",
+        "quote": "6.89 x slower than our final model (0.46 s/sample)"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Stage-2 GRPO further enables end-to-end joint optimization, achieving 77.01, 57.33, and 59.53/6.83 accuracy/RMSE, respectively."
+      },
+      {
+        "field": "benchmarks.ego3d",
+        "quote": "reducing the previous best Ego3D RMSE from 15.70 to 6.83"
+      },
+      {
+        "field": "benchmarks.cosmosr1",
+        "quote": "it reaches 81.50 on the OOD Cosmos-R1 benchmark"
+      },
+      {
+        "field": "org",
+        "quote": "Tsinghua University"
+      },
+      {
+        "field": "org.co",
+        "quote": "Automotive and Robotics, Xiaomi Corporation"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/xiaomi-research/xiaomi_spatialembodied"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2604.18484v2 [cs.CV] 30 Sep 2026"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文声称开放但未给出仓库/权重链接，降级为 partial"
+      }
+    ]
+  },
+  {
+    "id": "e0.5",
+    "arxivId": "2610.36011",
+    "name": "E0.5",
+    "family": "WAM",
+    "org": "未公开",
+    "released": "2026-10",
+    "framework": {
+      "backbone": "VGGT-Omega（预训练 3D 基础模型，作主干的几何表示）",
+      "actionHead": "WAN2.2 DiT 结构的 action expert（hidden 1024）+ flow-matching；另有原生几何头预测未来深度/点图/相机参数",
+      "architecture": "几何原生 WAM：3D 基础模型与 action expert 以 MoT 耦合，动作块末帧对应的未来几何作为同一交互区间的世界状态目标；层间 geometry–action 注意力",
+      "params": "2.32B（policy core）"
+    },
+    "training": {
+      "data": "AgiBotWorld-Beta 上 160,010 条轨迹 / 177 个任务，约 2,645.64 小时（30 Hz 采样、285,728,736 同步时间步）；深度伪标签用 Depth Anything 3",
+      "compute": "56 张 PRO6000（7 台服务器 × 8 卡，96 GB）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "未给控制频率；推理 10 步去噪（CFG 1.0）、动作块 32 步、数据按 30 Hz 采样，几何目标为动作块末帧（约 1.067 s 后）",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0（Clean，C2R 协议）",
+          "metric": "成功率",
+          "value": "89.90%"
+        },
+        {
+          "name": "RoboTwin 2.0（Randomized）",
+          "metric": "成功率",
+          "value": "50.09%"
+        },
+        {
+          "name": "真机 AgileX Piper（ID，机器人预训练后）",
+          "metric": "成功率（三任务均值）",
+          "value": "96.7%"
+        },
+        {
+          "name": "真机 AgileX Piper（OOD，机器人预训练后）",
+          "metric": "成功率（三任务均值）",
+          "value": "73.3%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.36011",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "以 3D 基础模型为主干的几何原生世界-动作模型",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "Despite its comparatively small 2.32B-parameter policy core and the absence of embodied-data pretraining, E0.5 achieves 89.90% and 50.09% success rates"
+      },
+      {
+        "field": "backbone",
+        "quote": "Our implementation uses VGGT-Omega ( Wang et al., 2026a ) as an example of a pretrained 3D foundation model."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The action expert follows the DiT architecture of WAN2.2 ( Team Wan et al., 2025 ) , with the hidden dimension reduced to 1024."
+      },
+      {
+        "field": "architecture",
+        "quote": "VGGT-Omega and the action expert are coupled through a mixture-of-transformers (MoT) architecture"
+      },
+      {
+        "field": "training.data",
+        "quote": "the training corpus contains 160,010 trajectories spanning 177 tasks, corresponding to approximately 2,645.64 hours of robot demonstrations"
+      },
+      {
+        "field": "training.data.steps",
+        "quote": "285,728,736 synchronized time steps"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training uses 7 servers, each equipped with eight PRO6000 GPUs with 96 GB of memory, for a total of 56 GPUs."
+      },
+      {
+        "field": "perf.inference",
+        "quote": "At inference time, we use 10 denoising steps with a classifier-free guidance (CFG) scale of 1.0."
+      },
+      {
+        "field": "benchmarks.robotwin",
+        "quote": "E0.5 achieves 89.90% and 50.09% success rates in the Clean and Randomized settings, respectively"
+      },
+      {
+        "field": "benchmarks.piper.id",
+        "quote": "robot-pretrained E0.5 achieves 100% mouse-placement SR on both platforms"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2610.36011v1 [cs.RO] 26 Oct 2026"
+      }
+    ]
+  },
+  {
+    "id": "greenwam",
+    "arxivId": "2610.18774",
+    "name": "GreenWAM",
+    "family": "WAM",
+    "org": "Brain Team, Sber Robotics Center",
+    "released": "2026-10",
+    "framework": {
+      "backbone": "Cosmos 3 Edge 4B（MoT 的 reasoner + generator 双塔，因果视频 VAE，rectified flow）",
+      "actionHead": "从 generator 上拆出的 action expert（共享动作投影，79 个解剖槽位，腿/躯干/头/臂/手指）",
+      "architecture": "20 个机器人族映射到共享解剖动作空间，联合训练 visual / action-conditioned / world-action 三种模式；策略适配时把 action expert 从生成器上分出，并保留世界模型模式",
+      "params": "4B"
+    },
+    "training": {
+      "data": "20 个机器人族的公开数据合成语料，单一族最大占比 15%（Cosmos 3 为 81% 来自 AgiBot World）；79 个解剖槽位；单目或三路同步相机",
+      "compute": "64 张 H100，global batch 256，36,500 步 / 9.34M 采样样本"
+    },
+    "perf": {
+      "controlHz": "28.3",
+      "hzNote": "蒸馏后单步 student 在单张 RTX 4090 上 35.4 ms → 28.3 Hz（未蒸馏策略 435.9 ms → 2.3 Hz，12.32× 加速）；真机 Green 人形上 teacher 与学生同 replanning 节奏",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0（leaderboard 协议）",
+          "metric": "成功率（Clean）",
+          "value": "86.98%"
+        },
+        {
+          "name": "RoboTwin 2.0（leaderboard 协议）",
+          "metric": "成功率（Randomized）",
+          "value": "48.10%"
+        },
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "97.4%"
+        },
+        {
+          "name": "真机 Green 人形（ID）",
+          "metric": "成功率",
+          "value": "95.6%"
+        },
+        {
+          "name": "真机 Green 人形（OOD）",
+          "metric": "成功率",
+          "value": "84.0%"
+        },
+        {
+          "name": "CALVIN",
+          "metric": "平均完成指令数",
+          "value": "4.64"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "partial",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.18774",
+      "github": null,
+      "hf": [],
+      "site": "https://greenvla.github.io/GreenWAM"
+    },
+    "summary": "20 种本体共享动作空间的机器人大世界模型",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We initialize GreenWAM from the released Cosmos 3 Edge 4B checkpoint [58]."
+      },
+      {
+        "field": "backbone",
+        "quote": "backbone (Figure 3) couples a reasoner and a generator, with a causal video VAE and rectified-flow train"
+      },
+      {
+        "field": "actionHead",
+        "quote": "a policy is obtained by splitting an action expert off this genera"
+      },
+      {
+        "field": "architecture",
+        "quote": "GreenWAM maps the states of different robots into shared anatomical coordinates and trains one generator"
+      },
+      {
+        "field": "architecture.slots",
+        "quote": "its 79 anatomical slots cover legs, base, torso, head, arm joints and finger joints"
+      },
+      {
+        "field": "training.data",
+        "quote": "Cartesian states of 20 robot families, with the joints in a shared anatomical action space."
+      },
+      {
+        "field": "training.compute",
+        "quote": "training runs on 64 H100 GPUs with a global batch of 256 examples"
+      },
+      {
+        "field": "training.compute.steps",
+        "quote": "36 500 optimizer steps"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "+ distillation 35.4 28.3 ×12.32"
+      },
+      {
+        "field": "perf.controlHz.latency",
+        "quote": "the distilled policy answers in 35.4 ms, 3.8 times faster than the optimized teacher and 12.3 times faster"
+      },
+      {
+        "field": "benchmarks.robotwin",
+        "quote": "Our RoboTwin policy reaches 86.98% clean and 48.10% randomized success, averaging 67.54%, over 50"
+      },
+      {
+        "field": "benchmarks.libero",
+        "quote": "enters through the same interface and reaches 4.64 on CALVIN and 97.4% on LIBERO."
+      },
+      {
+        "field": "benchmarks.humanoid",
+        "quote": "GreenWAM succeeds in 95.6% of ID and 84.0% of OOD trials"
+      },
+      {
+        "field": "openness.release",
+        "quote": "We release the weights of the RoboTwin 2.0, LIBERO and CALVIN policies and of the WorldArena"
+      },
+      {
+        "field": "org",
+        "quote": "Brain Team, Sber Robotics Center"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文声称开放但未给出仓库/权重链接，降级为 partial"
+      }
+    ]
+  },
+  {
+    "id": "last-0.5",
+    "arxivId": "2611.14048",
+    "name": "LaST 0.5",
+    "family": "WAM",
+    "org": "北京大学 多媒体信息处理国家重点实验室（State Key Laboratory of Multimedia Information Processing）",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "World expert = Cosmos-Predict2.5-2B 扩散 Transformer；latent expert 由 Janus 初始化；另有 VLM 分支",
+      "actionHead": "action expert 由与 latent expert 相同的语言主干初始化，独立参数，用 flow-matching 精修整个动作块；双 noise token + MLP 头分别输出腕部运动与执行器指令",
+      "architecture": "MoT 三专家（world → latent → action）加 blockwise-causal 注意力：world expert 出未来 12 帧，latent expert 并行抽交互中心潜表示 Z，action expert 生成动作块；世界专家 K/V 被 detach；用 progress 值做 world-to-action 自适应传递",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "超 14k 小时机器人数据（附录表：2,479,441 条 episode / 14,892.6 小时），全部重采样到 10 Hz；来源含 AgiBot、InternData-A1、DROID、RoboMIND 等",
+      "compute": "8 张 NVIDIA H20"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "只给数据侧频率（全部重采样到 10 Hz）与推理配置（默认 10 步去噪、单次前向算好非动作 token 的 KV cache），未给控制频率",
+      "benchmarks": [
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "99.5%"
+        },
+        {
+          "name": "RLBench（10 个任务）",
+          "metric": "成功率（峰值均值）",
+          "value": "88.0%"
+        },
+        {
+          "name": "真机双臂 Tianji Marvin（4 任务）",
+          "metric": "成功率（均值）",
+          "value": "63.8%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.14048",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "加交互中心潜推理的通用世界-动作模型",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We instantiate it with Cosmos-Predict2.5-2B ( Ali et al. 2025 ) , a pretrained diffusion transformer."
+      },
+      {
+        "field": "backbone.latent",
+        "quote": "we introduce a latent expert initialized from Janus ( Wu et al. 2025a ) , a unified multimodal understanding and generation model."
+      },
+      {
+        "field": "actionHead",
+        "quote": "Initialized from the same language backbone as the latent expert but maintaining independent parameters"
+      },
+      {
+        "field": "actionHead.flow",
+        "quote": "it jointly refines the entire action chunk using a flow-matching objective mathcalL_act ."
+      },
+      {
+        "field": "architecture",
+        "quote": "These three experts operate within a unified attention stream of a Mixture-of-Transformers (MoT) architecture"
+      },
+      {
+        "field": "training.data",
+        "quote": "we pretrain LaST 0.5 on a large-scale robotic data corpus comprising over 14k hours of data"
+      },
+      {
+        "field": "training.data.hours",
+        "quote": "14,892 hours , all standardized to 10  Hz"
+      },
+      {
+        "field": "training.compute",
+        "quote": "All models are trained across tasks in a multi-task setting on an 8x NVIDIA H20 GPU cluster"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "first resample every trajectory to 10  Hz"
+      },
+      {
+        "field": "benchmarks.libero",
+        "quote": "On LIBERO, it achieves a 99.5% average success rate"
+      },
+      {
+        "field": "benchmarks.rlbench",
+        "quote": "LaST 0.5 reaches a peak mean success rate of 88.0%"
+      },
+      {
+        "field": "benchmarks.real",
+        "quote": "LaST 0.5 achieves a leading average success rate of 63.8% across real-world bimanual tasks"
+      },
+      {
+        "field": "org",
+        "quote": "State Key Laboratory of Multimedia Information Processing,"
+      },
+      {
+        "field": "org.school",
+        "quote": "School of Computer Science, Peking University"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2611.14048v1 [cs.RO] 10 Nov 2026"
+      }
+    ]
+  }
+]

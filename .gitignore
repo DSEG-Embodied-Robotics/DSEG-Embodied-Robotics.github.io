@@ -1,0 +1,11 @@
+# 论文全文缓存（22MB，可由 tools/extract.mjs 重新抓取）
+data/cache/
+# 中间产物
+data/candidates*.json
+data/shortlist*.json
+data/scored.json
+data/picked*.json
+runs/
+node_modules/
+.DS_Store
+*.log

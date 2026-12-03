@@ -1,0 +1,722 @@
+[
+  {
+    "id": "gigaevo-robotics",
+    "name": "GigaEvo-Robotics",
+    "family": "EmbodiedAgent",
+    "org": "Cognitive AI Systems Lab（MIRAI / NUST MISIS）",
+    "released": "2026-12",
+    "framework": {
+      "backbone": "编码智能体：Claude Opus 5.5（medium 思考档）与 GPT-6 Astra（high 档），正文 Table 18 记为「Agent and effort」",
+      "actionHead": "生成/变异可执行 Python 控制器程序，调用感知、导航、操作原语，在 RGB/RGB-D + 本体感觉上闭环跑；不训练策略网络",
+      "architecture": "编码智能体 + rollout 驱动程序变异 + 配对质量-多样性演化（行为存档、父代选择、回归感知准入）+ 任务内进化记忆（经验卡效用估计）+ 跨任务经验库（技能 / 文本洞见 / 完整 planner）+ 异步搜索与快照固定",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "不训参数；经验来自 rollout。BEHAVIOR-1K 分 scratch / development / validation / held-out 四套 episode；RoboMME-Plus Demo-only 轨道只给 50 条已发布训练演示",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文只给仿真时钟（物理 200 Hz、相机 30 Hz），未报智能体决策频率或单次决策延迟；演化出的控制器在仿真/真机上闭环运行",
+      "benchmarks": [
+        {
+          "name": "BEHAVIOR-1K（14 个报告任务，任务级 Q-score）",
+          "metric": "Q-score",
+          "value": "0.689"
+        },
+        {
+          "name": "MIKASA-Robo-VLA（90 任务，成功率）",
+          "metric": "成功率",
+          "value": "98.36%"
+        },
+        {
+          "name": "RoboMME Original（成功率）",
+          "metric": "成功率",
+          "value": "99.63%"
+        },
+        {
+          "name": "RoboCasa365 未见过厨房（冻结 planner）",
+          "metric": "成功率",
+          "value": "43/90 试次"
+        },
+        {
+          "name": "RoboMME-Plus Demo-only 轨道（仅 50 条演示、无目标环境 rollout）",
+          "metric": "成功率",
+          "value": "14.00%（112/800）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.02290",
+      "github": null,
+      "hf": [],
+      "site": "https://gigaevo-robotics.github.io/"
+    },
+    "summary": "编码智能体演化机器人控制器，边搜边攒可复用技能库",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Agent and effort Explicit choice Claude Opus 5.5, medium GPT-6 Astra, high"
+      },
+      {
+        "field": "actionHead",
+        "quote": "evolve executable closed-loop controllers operating on RGB or RGB-D observations and proprioception"
+      },
+      {
+        "field": "architecture",
+        "quote": "Experience accumulated during search is distilled into a persistent library of executable skills, textual insights, and complete planners"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Physics advances at 200 Hz and cameras publish at 30 Hz"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "with evolved planners achieving a mean task-level Q-score of 0.689 across the 14 reported BEHAVIOR-1K tasks"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "achieve 98.36% success across 90 MIKASA-Robo-VLA tasks and 99.63% on RoboMME Original"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "frozen planners complete 43 of 90 trials of individual kitchen tasks in new kitchens"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "The frozen controllers succeed in 112/800 test slots (14.00%)"
+      },
+      {
+        "field": "trainingData",
+        "quote": "the coding agent had access to 50 released training demonstrations across the suite"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  },
+  {
+    "id": "touchmem",
+    "name": "TouchMem",
+    "family": "EmbodiedAgent",
+    "org": "复旦大学 Institute of Trustworthy Embodied AI（上海市多模态具身智能重点实验室 / NeoteAI）",
+    "released": "2026-12",
+    "framework": {
+      "backbone": "CaP-X 多轮 Python sandbox 内由 GPT-6-Astra 生成控制程序（开 visual differencing）；离线技能蒸馏另用 Claude Code",
+      "actionHead": "code-as-policies：冻结 VLM 在 CaP-X 闭环里生成 Python 控制程序，程序直接查询触觉物理特征并调用感知/控制原语",
+      "architecture": "三件套：触觉表示（7 个紧凑物理特征）+ 两级记忆压缩（contact records + 可验证技能库，含测量支撑的技能更新）+ 检索（situation key 记录查找、任务级技能路由、live touch 在线验证）",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "初始技能库 B_0 由 50 条专家轨迹离线蒸馏出 30 个基础技能；评测为 TouchMem-Bench 8 任务仿真 + 2 个真机任务，每任务 20 试次",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "未报智能体决策频率；只提硬件为 1 kHz 的 Franka Emika Panda 臂 + Robotiq 2F 夹爪 + GelSight 触觉，评测按每任务 20 试次",
+      "benchmarks": [
+        {
+          "name": "TouchMem-Bench 表示评测（8 任务，Avg. SR）",
+          "metric": "成功率",
+          "value": "86.3%"
+        },
+        {
+          "name": "TouchMem-Bench 记忆评测（8 任务，Avg. SR）",
+          "metric": "成功率",
+          "value": "77.5%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.01109",
+      "github": "https://github.com/FVL-Repo/TouchMem",
+      "hf": [],
+      "site": "https://flyingc2004.github.io/TouchMem/"
+    },
+    "summary": "给具身编码智能体加触觉记忆，复用验证过的接触技能",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "a unified CaP-X [ 7 ] multi-turn Python sandbox powered by GPT-6-Astra"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Within the CaP-X closed loop, a frozen VLM synthesizes tactile-guided control programs"
+      },
+      {
+        "field": "architecture",
+        "quote": "Memory compression remembers interaction histories under a limited context budget as concise contact records and reusable skills"
+      },
+      {
+        "field": "trainingData",
+        "quote": "contains 30 foundational skills constructed offline from 50 expert trajectories"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "TouchMem reaches 86.3% and 77.5% average success in representation and memory evaluations on TouchMem-Bench"
+      },
+      {
+        "field": "hzNote",
+        "quote": "a 1 kHz Franka Emika Panda arm"
+      },
+      {
+        "field": "code",
+        "quote": "A robotic manipulation framework that enables VLM-based coding agents to acquire, remember, and reuse tactile manipulation skill（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/FVL-Repo/TouchMem（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "unmake",
+    "name": "UNMAKE",
+    "family": "EmbodiedAgent",
+    "org": "Heriot-Watt University",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "GPT-5.1，装在 LangGraph 里跑 ReAct 语言智能体",
+      "actionHead": "从 3 个预编程技能 Unscrew / Pick-and-Extract / Flip 中选技能 + 目标 id，参数化后交双臂执行层生成轨迹；低层仍是常规编程控制",
+      "architecture": "结构化世界状态 S_t=(O,F,E,W) 只由感知与验证模型写；ReAct 两阶段提示（推理 + 格式化）+ 技能接口校验；每次技能调用后先验证结果再决策，失败可原地重试或换技能",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "三个感知网络各自训练：场景级 800 张原图、局部紧固件 800 张、状态验证 175 张（Roboflow 标注，70/20/10 划分）；语言智能体本身不训练",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "无闭环控制频率；正文给的是单次 trial 平均 cycle time 315.3 s（含 planner 推理），固定序列基线 258.0 s",
+      "benchmarks": [
+        {
+          "name": "HDD / mini PC / laptop 三机平均自主目标步骤完成率（45 试次，含扰动初始条件）",
+          "metric": "成功率",
+          "value": "89.7%"
+        },
+        {
+          "name": "未知品牌 HDD[U]（未进训练，10 试次）",
+          "metric": "成功率",
+          "value": "90.9%"
+        },
+        {
+          "name": "Pick-and-Extract 首次调用成功率（HDD / mini PC / laptop）",
+          "metric": "成功率",
+          "value": "87.2% / 86.2% / 76.7%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.41012",
+      "github": null,
+      "hf": [],
+      "site": "https://arm-2-lab.github.io/language_agent_disassembly_project/"
+    },
+    "summary": "语言智能体读结构化世界状态，在线选技能拆电子设备",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "The policy pi is implemented as a language agent in LangGraph [ 39 ] with GPT-5.1 [ 40 ]"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The corresponding planner-facing skill signatures are Unscrew(id) , Pick-and-Extract(id) , and Flip(id) ."
+      },
+      {
+        "field": "architecture",
+        "quote": "The structured world state is the sole dynamic interface between perception and planning."
+      },
+      {
+        "field": "trainingData",
+        "quote": "The scene-level and local fastener datasets each contain 800 raw images, and the state-verification dataset contains 175 raw images"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "increased device-averaged autonomous target-step completion from 58.1% for a scripted fixed-sequence baseline to 89.7%"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "UNMAKE achieves 90.9% autonomous completion"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Pick-and-Extract achieves initial-invocation success rates of 87.2% on the HDD, 86.2% on the mini PC, 76.7% on the laptop"
+      },
+      {
+        "field": "hzNote",
+        "quote": "These gains come at a 22.2% increase in device-averaged cycle time, from 258.0 s to 315.3 s, which includes planner inference"
+      },
+      {
+        "field": "org",
+        "quote": "Heriot-Watt University, Edinburgh, UK"
+      }
+    ]
+  },
+  {
+    "id": "ra-rt",
+    "name": "RA-RT",
+    "family": "EmbodiedAgent",
+    "org": "Peking University（北京大学，第一单位）；BeingBeyond、Zhejiang University",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "本地部署 Qwen3.5-9B 规划器；教师为 DeepSeek-V4.1-Flash，经时间对齐 DAgger 蒸馏",
+      "actionHead": "调用 RPent 技能库：每次技能调用立刻返回 pending receipt，用 run_if 预承诺后继技能，读写分离 dispatch + 执行护栏",
+      "architecture": "异步技能调度（规划与执行重叠、可对中途报告提前反应、需新观测时才等待）+ 三阶段训练（视觉冻结 SFT → 离钟时间对齐 DAgger → 多技能精简与权重合并）+ 投机 MTP 解码加速",
+      "params": "9B（Qwen3.5-9B 学生规划器）"
+    },
+    "training": {
+      "data": "2,593 条轨迹蒸馏出 55,412 个决策样本构成 D_SFT，另加时间对齐 DAgger 数据与成功 rollout 精炼数据",
+      "compute": "未公开（只说明本地推理单卡 RTX PRO 5000）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "仿真按 20 Hz 实时时钟运行；真机单轮 TTFT 395 ms（9B 本地）/ 938 ms（DeepSeek API），非固定闭环控制频率",
+      "benchmarks": [
+        {
+          "name": "LIBERO（40 任务，800 s 预算）",
+          "metric": "成功率",
+          "value": "97.5%"
+        },
+        {
+          "name": "LIBERO-Pro（80 任务，800 s 预算）",
+          "metric": "成功率",
+          "value": "72.5%"
+        },
+        {
+          "name": "LIBERO-Plus（28 任务，800 s 预算）",
+          "metric": "成功率",
+          "value": "96.4%"
+        },
+        {
+          "name": "三基准平均（800 s 预算 / 1800 s 预算）",
+          "metric": "成功率",
+          "value": "88.8% / 92.1%"
+        },
+        {
+          "name": "真机四平台九任务零样本（Franka / RealMan / ReBot / 双臂 RealMan）",
+          "metric": "成功率",
+          "value": "61.7%（37/60）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.40946",
+      "github": null,
+      "hf": [],
+      "site": "https://research.beingbeyond.com/ra-rt"
+    },
+    "summary": "异步技能调度加 9B 规划器，边执行边规划压掉等待",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We fine-tune Qwen3.5-9B under DeepSeek-V4.1-Flash supervision"
+      },
+      {
+        "field": "actionHead",
+        "quote": "each skill invocation immediately returns a pending receipt indicating that execution is ongoing"
+      },
+      {
+        "field": "architecture",
+        "quote": "Through run_if , the planner can schedule follow-up skills that execute automatically once their predecessors satisfy specified conditions"
+      },
+      {
+        "field": "params",
+        "quote": "Our locally deployed 9B planner achieves higher completion rates in less time than prior baselines."
+      },
+      {
+        "field": "trainingData",
+        "quote": "The surviving 2,593 trajectories yield mathcalD_SFT with 55,412 decision samples"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "RA-RT (Qwen3.5-9B) 90.0 92.5 97.5 48.8 57.5 72.5 82.1 89.3 96.4 73.6 79.8 88.8"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "RA-RT (Qwen3.5-9B, Async) 395 7/10 4/5 5/10 5/5 7/10 5/5 1/5 3/5 0/5 37/60 (61.7%)"
+      },
+      {
+        "field": "hzNote",
+        "quote": "at sub- 0.4 s TTFT on one RTX PRO 5000"
+      }
+    ]
+  },
+  {
+    "id": "demo2skill",
+    "name": "Demo2Skill",
+    "family": "EmbodiedAgent",
+    "org": "Shanghai Jiao Tong University（上海交通大学，第一单位）；Meituan、NUS、Tsinghua",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "Qwen 27B 作调用技能的 robo-use agent；负责 real-to-sim 重建与轨迹合成的 coding agent 具体模型正文未点名",
+      "actionHead": "把验证过的控制程序蒸馏成可调用技能（参数化手腕位姿与指关节目标），由 agent 调用；也可直接执行轨迹或用作 VLA 微调数据",
+      "architecture": "三模块：agentic code-based real-to-sim（VGGT/MoGe3/SAM3D grounding → Blender 细化 → MuJoCo 验证，保留物理建模技能库）+ agent 驱动灵巧轨迹合成（视频编排、手部轨迹迁移、接触感知精修）+ 灵巧技能获取",
+      "params": "27B（Qwen 27B agent）"
+    },
+    "training": {
+      "data": "每数据集 25 段第一视角视频（DexYCB、HOI4D、OakInk2）；EgoDex 任务；参数化随机场景下的成功 rollout 作为 VLA 微调数据",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "未报控制频率；只给生成机器人动作的耗时 18.6 min（Do as I Do 21.1 min），以及真机试次统计",
+      "benchmarks": [
+        {
+          "name": "EgoDex 仿真任务执行成功率（对比 Do as I Do / CHORD）",
+          "metric": "成功率",
+          "value": "83.3%"
+        },
+        {
+          "name": "真机薄边碗完整任务（Qwen 27B + 生成技能）",
+          "metric": "成功率",
+          "value": "72.7%（8/11）"
+        },
+        {
+          "name": "真机薄边碗抓取（通用技能 → 专用技能）",
+          "metric": "成功率",
+          "value": "81.8%（9/11）"
+        },
+        {
+          "name": "跨手型 EgoDex（Wuji / Shadow / Sharpa Wave）",
+          "metric": "成功率",
+          "value": "83.3%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.39453",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "从一段第一视角视频造仿真场景，炼成可调用的灵巧技能",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We deploy Qwen 27B in a general pick-and-place framework with a generic five-finger pinch-grasping skill."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The agent also distills successful interactions into reusable skills, which a vision-language agent can invoke for new objects and tasks."
+      },
+      {
+        "field": "architecture",
+        "quote": "Demo2Skill comprises three connected modules: agentic code-based real-to-sim, agent-driven dexterous trajectory synthesis, and dexterous skill acquisition."
+      },
+      {
+        "field": "trainingData",
+        "quote": "using 25 videos from each dataset"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Demo2Skill achieves an 83.3% success rate, compared with 50.0% for Do as I Do and 41.6% for CHORD."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Full-task success rises from 9.1% (1/11) to 72.7% (8/11)."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Grasp success rises from 27.3% (3/11) with the generic skill to 81.8% (9/11) with the specialized skill."
+      },
+      {
+        "field": "org",
+        "quote": "1]Shanghai Jiao Tong University"
+      }
+    ]
+  },
+  {
+    "id": "string",
+    "name": "STRING",
+    "family": "EmbodiedAgent",
+    "org": "未公开",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "Codex thread 跑论文自建 harness；对照基线是 GPT-6 Astra（max effort）、Claude Opus 5.5 与 Fable 5.1（high effort）",
+      "actionHead": "physical schema 谓词 + subgoal 序列驱动真机：实时 3D 重建定位 subgoal 目标，套用手部测量位姿并执行参考轨迹；不用策略网络、不用遥操作数据",
+      "architecture": "watch once → 在自建多物理引擎 STRING World 里 rehearsal → 抽象 physical schema（角色/关系/阶段/力区间都是 observables 上的谓词）→ 拆 subgoal → 真机复现；schema 与 subgoal 跨任务迁移，不用累积技能",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "每个任务仅 1 段人类演示（三机标定录制），无遥操作数据；STRING World 为自建多物理求解器（固体/薄壳/断裂/颗粒/液体/绳与声/空气）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "无闭环控制频率；正文报 STRING World 单步耗时（MPM 1.3–7.6 ms、隐式求解 38.5–355 ms），且无场景能实时，真机单任务平均执行 7.5 min",
+      "benchmarks": [
+        {
+          "name": "双臂灵巧机器人十任务平均成功率（一段演示，每任务 20 试次）",
+          "metric": "成功率",
+          "value": "50.0%"
+        },
+        {
+          "name": "四个最难任务成功率（对比按任务微调的 FACT / T-Rex / π0.5 最好 27.5%）",
+          "metric": "成功率",
+          "value": "43.8%"
+        },
+        {
+          "name": "同演示同引擎的通用 agent 基线平均（GPT-6 Astra / Opus 5.5 / Fable 5.1）",
+          "metric": "成功率",
+          "value": "2.5% / 2.0% / 1.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.39251",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "把技能换成物理 schema，一段演示就迁移到真机十任务",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "The agent is a Codex thread running the harness of Sec. 3.5 ."
+      },
+      {
+        "field": "actionHead",
+        "quote": "the robot reproduces the task from a real-time 3D reconstruction of the scene, with no teleoperation data or policy network"
+      },
+      {
+        "field": "architecture",
+        "quote": "The schemas and their subgoals carry from simulation to reality"
+      },
+      {
+        "field": "trainingData",
+        "quote": "Each of ten tasks ( Tab. 3 ) is demonstrated once by a person and recorded by three calibrated cameras"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "STRING reaches 50.0% average success over ten tasks"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "On the four hardest tasks it reaches 43.8%, against 27.5% for the best fine-tuned policy."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "for 2.5%, 2.0% and 1.0% on average"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Explicit MPM is the cheapest, 1.3 to 7.6 ms for 0.16 to 0.9 million particles"
+      }
+    ]
+  },
+  {
+    "id": "atlas",
+    "name": "ATLAS",
+    "family": "EmbodiedAgent",
+    "org": "UC Berkeley（加州大学伯克利分校，第一单位）；NVIDIA、The University of Hong Kong、Stanford University",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "Claude Opus 5.5 作 harness 内的 pretrained agent（消融另跑 Haiku 5.5 / Sonnet 5.5 / GPT-6.2 Astra / Qwen3-VL-32B）",
+      "actionHead": "把人类动作参考按物体 affordance 与感知几何编辑后交给冻结的 whole-body tracker 跟踪；快系统用在线 model-based RL 学机器人响应并实时纠正",
+      "architecture": "双系统异步 harness：快系统（在线 model-based RL 纠偏）+ 慢系统（agent review 从机器人观测改进 grounding）+ 成功检查触发原地重试并产出新数据；导航与交互阶段由 agent 按 prompt 切分",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "每任务 1 段人类视频 + 1 条 prompt，无任务专属机器人演示；对照 VLA/WAM/模仿策略用每任务 100 条机器人演示微调",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "50",
+      "hzNote": "冻结的 whole-body tracker 以 50 Hz 同时跟随行走与交互参考（不切换策略）；Claude Opus 5.5 agent 不在控制环内，其决策频率未报",
+      "benchmarks": [
+        {
+          "name": "SIMPLE 基准三任务全身抓取（一段人类视频共用，30 试次）",
+          "metric": "成功率",
+          "value": "29/30、28/30、30/30"
+        },
+        {
+          "name": "真机地面抓取三物体（在线纠偏前 → 后）",
+          "metric": "成功率",
+          "value": "63%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.39194",
+      "github": null,
+      "hf": [],
+      "site": "https://atlas-humanoid.github.io"
+    },
+    "summary": "一个 agent 改人类动作参考，人形靠在线 RL 补执行偏差",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We use Claude Opus 5.5 as the agent."
+      },
+      {
+        "field": "actionHead",
+        "quote": "a frozen whole-body tracker then follows the edited reference"
+      },
+      {
+        "field": "architecture",
+        "quote": "online model-based RL mitigates the tracking gap between the edited reference and the robot’s motion, while a slow system lets the agent refine the harness’s grounding"
+      },
+      {
+        "field": "controlHz",
+        "quote": "follows both the walking and the interaction references at 50 Hz without switching policies"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "ATLAS succeeds in 29, 28 and 30 of 30 episodes with onboard sensing"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "On real-robot floor picks of three objects, online correction raises success from 25% to 63%."
+      },
+      {
+        "field": "trainingData",
+        "quote": "from one human video demonstration and one prompt"
+      },
+      {
+        "field": "org",
+        "quote": "1 UC Berkeley 2 Autonomous System & Physical AI Research Group, NVIDIA 3 The University of Hong Kong 4 Stanford University"
+      }
+    ]
+  },
+  {
+    "id": "onque",
+    "name": "OnQue",
+    "family": "EmbodiedAgent",
+    "org": "Chung-Ang University, Seoul, Korea（韩国中央大学）",
+    "released": "2026-12",
+    "framework": {
+      "backbone": "GPT-6 Luna（OpenAI，reasoning effort 设为 low）驱动 Node / Edge / Review 三个 agent；消融另比 Qwen3.5-27B 与 Qwen3-VL-8B-Instruct",
+      "actionHead": "不直接出机器人动作：三个 agent 在临时 Q-Graph 上输出被查询物体/部件对应的 Gaussian 区域作为 grounding 结果，随后 Q-Release 释放该图",
+      "architecture": "持久空间记忆（Gaussian 图 + 相机位姿 + 图像级 CLIP 特征，不留原始 RGB）与临时语义结构分离；每个 query 先按 CLIP 检索相关视角并渲染，再建 Query-adaptive Agentic Graph——Node Agent 关联候选物体/部件，Edge Agent 用视觉与几何证据判空间关系，Review Agent 对照原 query 复核并定向修正",
+      "params": "未公开（GPT-6 Luna 为闭源 API，正文未报参数量）"
+    },
+    "training": {
+      "data": "免训练：直接用预训练感知与推理模型，无任务特定训练、无场景特定语义优化；评测用 ScanRefer val（9,508 query / 141 场景）、Multi3DRefer（2,757 query / 133 场景）、ScanNet++、SURPRISE3D",
+      "compute": "未公开（只报峰值显存占用，未报卡型与训练算力）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "无闭环控制频率；正文用 VLM Time（s/query）与每轮处理时间衡量开销，ScanRefer 一轮 3 min、峰值显存 8.70 GB，未报固定控制频率",
+      "benchmarks": [
+        {
+          "name": "ScanRefer val（3D 开放词表 grounding）",
+          "metric": "Acc@10",
+          "value": "62.17%（3D mIoU 29.41）"
+        },
+        {
+          "name": "Multi3DRefer val（多目标 grounding）",
+          "metric": "Acc@10",
+          "value": "56.67%（3D mIoU 16.86）"
+        },
+        {
+          "name": "ScanNet++（grounding）",
+          "metric": "Acc@10",
+          "value": "78.75%（3D mIoU 44.75）"
+        },
+        {
+          "name": "SURPRISE3D（组合式 query）",
+          "metric": "Acc@10",
+          "value": "40.80%（3D mIoU 19.23）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.01380",
+      "github": null,
+      "hf": [],
+      "site": "https://cau-vilab.github.io/OnQue/"
+    },
+    "summary": "3DGS 场景记忆拆成持久图与临时查询图，按需渲染再定位",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "By default, the Node Agent, Edge Agent, and Review Agent use GPT-6 Luna through separate calls with role-specific instructions"
+      },
+      {
+        "field": "actionHead",
+        "quote": "OnQue returns the target Gaussian regions, Q-Release discards Q-Graph and retains the PSM for subsequent queries."
+      },
+      {
+        "field": "architecture",
+        "quote": "OnQue separates Persistent Spatial Memory (PSM) from Transient Semantic Structure (TSS), preserving scene geometry and appearance in an incrementally updated Gaussian map."
+      },
+      {
+        "field": "trainingData",
+        "quote": "OnQue uses pretrained perception and reasoning models without task-specific training or scene-specific optimization of semantic representations."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "OnQue (Ours) 3.84 8.70 3 29.41 63.45 62.17 16.86 59.97 56.67"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "OnQue (Ours) 1.87 6.82 1 44.75 78.75 78.75 19.23 42.07 40.80"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Larger limits increase VLM time per query while yielding lower accuracy than the one-attempt setting"
+      },
+      {
+        "field": "org",
+        "quote": "Chung-Ang University, Seoul, Korea"
+      }
+    ]
+  }
+]

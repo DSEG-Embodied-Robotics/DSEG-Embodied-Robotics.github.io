@@ -1,0 +1,738 @@
+[
+  {
+    "id": "motubrain",
+    "name": "Motubrain",
+    "family": "WAM",
+    "org": "未公开",
+    "released": "2026-04",
+    "framework": {
+      "backbone": "构建在 Vidu 视频生成基础模型之上（Vidu VAE 编码观测），再扩展为统一视频-动作骨干",
+      "actionHead": "动作流与视频流同为 flow matching 速度场预测；统一相对 EEF 动作块，每帧 10 维（位置 3 + 6D 旋转 + 夹爪）",
+      "architecture": "三流 Mixture-of-Transformers（text / video / action）；只在中间 50% 层做 V-A 联合注意力（H-bridge）；非自回归与自回归 chunk 两种后训练",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "四级数据金字塔（互联网视频 → 自我中心视频 → 异构双臂本体 → 目标本体）；RoboTwin 2.0 用 2,500 条 clean + 25,000 条 randomized 示教；真机每任务 100 条轨迹",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "11",
+      "hzNote": "云端 GPU 远程推理，经噪声采样/编译/DiT cache/FP8/仅动作后缀等优化后达 11 Hz 实时推理频率；训练时视频下采样到 5 Hz、动作 10 Hz",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0（50 任务平均，clean 场景）",
+          "metric": "成功率",
+          "value": "95.8%"
+        },
+        {
+          "name": "RoboTwin 2.0（50 任务平均，randomized 场景）",
+          "metric": "成功率",
+          "value": "96.1%"
+        },
+        {
+          "name": "真机双臂 Making Oden / Mixing Cocktails（归一化逐步得分）",
+          "metric": "归一化任务得分",
+          "value": "98.54 / 97.34"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2604.27792",
+      "github": "https://github.com/shengshu-ai/Motubrain",
+      "hf": [],
+      "site": "https://www.genspi.com/en/motubrain"
+    },
+    "summary": "三流 MoT 统一视频-动作世界模型，RoboTwin 双设置均超 95%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Starting from the pretrained Vidu weights [ 3 ] , we perform two-stage pre-training corresponding to the second and third levels of the data pyramid."
+      },
+      {
+        "field": "architecture",
+        "quote": "Motubrain introduces a three-stream Mixture-of-Transformers (MoT) architecture with a text stream, a video stream, and an action stream."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The video and action streams are both trained with flow matching, predicting the velocity fields of video latents and action tokens, respectively.\n The inputs consist of text"
+      },
+      {
+        "field": "data",
+        "quote": "all models are trained with 2,500 demonstrations collected from clean scenes (50 per task) together with 25,000 demonstrations from heavily randomized scenes (500 per task)."
+      },
+      {
+        "field": "controlHz",
+        "quote": "and the optimized system reaches a real-time inference frequency of 11 Hz. Crucially, we verify on the RoboTwin2.0 and real-world tasks that this speedup is essentially lossless:"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "On RoboTwin 2.0, Motubrain achieves average success rates of 95.8% and 96.1% under the clean and randomized settings, respectively, with the randomized score exceeding 95% ."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "achieving an overall score of 98.54, with only a single atomic action failure observed.\n Table 6 : Per-step performance evaluation of the bimanual Making Oden task."
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2604.27792v5 [cs.RO] 15 Jul 2026\n Motubrain: An Advanced World Action Model\n for Robot Control\n Motubrain Team \n Project Page: https://www.genspi.com/en/motubrain \n GitHub:"
+      },
+      {
+        "field": "code",
+        "quote": "GitHub: https://github.com/shengshu-ai/Motubrain \n 1 Introduction\n Recent progress in embodied foundation models has been driven by Vision-Language-Action (VLA) policies [ 20 , 6"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license\narXiv:2604.27792v5 [cs.RO] 15 Jul 2026\n Motubrain: An Advanced World Action Model\n for Robot Control\n Motubrain Team \n Project"
+      }
+    ]
+  },
+  {
+    "id": "ironmind",
+    "name": "IronMind",
+    "family": "VLA",
+    "org": "XPENG Robotics",
+    "released": "2026-09",
+    "framework": {
+      "backbone": "理解专家由预训练 VLM 初始化（论文未点名具体型号）+ 独立参数的流匹配动作专家，共享注意力组成双专家 MoT",
+      "actionHead": "流匹配（flow-matching）动作专家，在相机空间（camera-space）动作表示上解码动作块",
+      "architecture": "双专家 Mixture-of-Transformers：理解流保留原生因果/交叉注意力语言头，动作流经投影矩阵选择性读取视觉-语言特征；可选世界先验监督（DINOv3 语义特征、空间几何特征、冻结视频生成模型的未来帧）",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "预训练语料 >10,000 小时（自我中心人类视频 + 异构机器人数据），不含 IRON-R01 示教；后训练约 40,000 条 IRON-R01 遥操 episode",
+      "compute": "未公开（只报全局 batch size 1024、AdamW、cosine 学习率衰减到峰值 10%）"
+    },
+    "perf": {
+      "controlHz": "10",
+      "hzNote": "策略在 IRON-R01 人形上以 10 Hz 闭环运行，含接触动力学与传感器反馈",
+      "benchmarks": [
+        {
+          "name": "IRON-R01 真机 6 个 OOD 任务（未见物体/可供性/推理提示）",
+          "metric": "成功率",
+          "value": "55.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2609.39403",
+      "github": null,
+      "hf": [],
+      "site": "https://xpeng-robotics.github.io/ironmind/"
+    },
+    "summary": "用自我中心人类视频预训练的人形灵巧操作 VLA，10 Hz 闭环",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "org",
+        "quote": "World Model Team\n XPENG Robotics\n Affiliation: \n Project: https://xpeng-robotics.github.io/ironmind/"
+      },
+      {
+        "field": "backbone",
+        "quote": "Initialized from a pretrained vision-language backbone, the understanding expert processes the head-camera RGB image and the natural-language instruction."
+      },
+      {
+        "field": "architecture",
+        "quote": "We introduce a dual-expert Mixture-of-Transformers backbone with flow-matching action decoding and explore optional world-prior supervision through future-frame prediction using a"
+      },
+      {
+        "field": "actionHead",
+        "quote": "flow-matching action decoding and explore optional world-prior supervision through future-frame prediction using a video generation model alongside semantic [ Siméoni et al., 2025"
+      },
+      {
+        "field": "data",
+        "quote": "we curate a pretraining corpus totaling more than 10,000 hours of egocentric human video and heterogeneous robot data using rule-based filtering, atomic task re-annotation, and"
+      },
+      {
+        "field": "controlHz",
+        "quote": "with the policy running in closed loop at 10  Hz under contact dynamics and sensor feedback.\n 4.3 Pretraining Experience Scaling\n Figure 7: Pretraining data scaling."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "After post-training, the 10,000-hour model achieves 55.0% success across six out-of-distribution tasks and outperforms the torso-frame baseline ( 55.0% vs. 26.7% )."
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2609.39403v1 [cs.RO] 30 Sep 2026\n IronMind: Scaling Humanoid Dexterous Manipulation \n via Camera-Space Ego-Centric Pretraining\n World Model Team\n XPENG Robotics"
+      },
+      {
+        "field": "site",
+        "quote": "Project: https://xpeng-robotics.github.io/ironmind/ \n Abstract\n Egocentric human video offers a scalable data source for dexterous manipulation, yet using it to train humanoid"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license\narXiv:2609.39403v1 [cs.RO] 30 Sep 2026\n IronMind: Scaling Humanoid Dexterous Manipulation \n via Camera-Space Ego-Centric"
+      }
+    ]
+  },
+  {
+    "id": "pointworld",
+    "name": "PointWorld",
+    "family": "WorldModel",
+    "org": "Stanford University",
+    "released": "2026-01",
+    "framework": {
+      "backbone": "冻结 DINOv3 场景特征 + PointTransformerV3 点云骨干（PTv3-50M/132M/411M/1B 规模化对比）",
+      "actionHead": "无动作头：以 3D 点流（per-pixel 位移）为统一状态-动作表示，输出未来点流供 MPC 采样优化",
+      "architecture": "单目/少目 RGB-D + 低层动作指令 → 点云统一表示 → 预测全场景 3D 点流；配合 MPPI 采样规划器在真机零样本执行",
+      "params": "1B（PointWorld-1B；另有 411M 小模型）"
+    },
+    "training": {
+      "data": "自建 3D 交互数据集：约 2M 轨迹 / 500 小时，覆盖单臂 Franka、双臂人形、全身/移动操作，真实（DROID）与仿真（BEHAVIOR-1K）混合",
+      "compute": "PointWorld-1B：128 张 NVIDIA H100，训练 20 天（411M 版：8 张 H100，7 天）"
+    },
+    "perf": {
+      "controlHz": "20",
+      "hzNote": "20 Hz 位置控制：每次预测 6-DoF EEF 位姿后按 5 mm/1° 线性插值 + PyBullet IK + Deoxys 关节阻抗跟踪；模型单次前向 0.1 s，MPPI 20 次迭代、一次规划数秒且不做重规划",
+      "benchmarks": [
+        {
+          "name": "真机 Franka 八项任务（刚体推 / 变形物 / 铰接物 / 工具使用，Figure 8）",
+          "metric": "成功率",
+          "value": "未公开（仅图内标注，正文无数值）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "partial",
+      "data": "partial",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2601.03782",
+      "hf": [],
+      "site": "https://point-world.github.io"
+    },
+    "summary": "以 3D 点流统一状态与动作的预训练世界模型，0.1 s 前向接 MPC",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "org",
+        "quote": "Wenlong Huang\n Affiliation: Stanford University"
+      },
+      {
+        "field": "backbone",
+        "quote": "Scene points are featurized with a frozen DINOv3 encoder, robot points with temporal embeddings, and a point cloud backbone predicts full-scene 3D point flows."
+      },
+      {
+        "field": "architecture",
+        "quote": "PointWorld forecasts per-pixel displacements in 3D that respond to the given actions.\nBy representing actions as 3D point flows instead of embodiment-specific action spaces (e.g.,"
+      },
+      {
+        "field": "params",
+        "quote": "We train the 1B-parameter version of PointWorld on both BEHAVIOR-1K and DROID, with configuration and PointTransformerV3 (PTv3) design summarized in Table 8 and Table 8 ,"
+      },
+      {
+        "field": "data",
+        "quote": "totaling about 2M trajectories and 500 hours across a single-arm Franka and a bimanual humanoid.\nThrough rigorous, large-scale empirical studies of backbones, action"
+      },
+      {
+        "field": "compute",
+        "quote": "128 NVIDIA H100 GPUs \n Training time \n 20 days \n Table 5: Training Configuration for PointWorld -1B. \n Component \n Values \n Grid size \n 1.5 cm \n Encoder depth \n (4, 4, 8, 8, 12,"
+      },
+      {
+        "field": "controlHz",
+        "quote": "we run position control at 20  Hz: each predicted target pose is clipped to a predefined workspace, then linearly interpolated from the current pose with steps of 5  mm in"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Tasks and success rates are shown in Figure 8 ,\nindicating the pre-trained PointWorld captures transferable interaction dynamics,\nincluding contact reasoning under partial"
+      },
+      {
+        "field": "openness",
+        "quote": "Code, dataset, and pre-trained checkpoints will be open-sourced.\n point-world.github.io \n Figure 1 : PointWorld is a large pre-trained 3D world model that predicts full-scene 3D"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2601.03782v1 [cs.RO] 07 Jan 2026\n PointWorld: Scaling 3D World Models for In-The-Wild Robotic Manipulation\n Wenlong Huang\n Affiliation: Stanford University\n Yu-Wei Chao"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license\narXiv:2601.03782v1 [cs.RO] 07 Jan 2026\n PointWorld: Scaling 3D World Models for In-The-Wild Robotic Manipulation\n Wenlong Huang"
+      }
+    ]
+  },
+  {
+    "id": "stemvla",
+    "name": "StemVLA",
+    "family": "VLA",
+    "org": "未公开",
+    "released": "2026-02",
+    "framework": {
+      "backbone": "预训练 video-geometry transformer 主干处理历史帧，提取隐式 3D 世界表征（摘要口径）",
+      "actionHead": "未公开",
+      "architecture": "同时建模 2D 观测 + 预测的未来 3D 空间几何 + VideoFormer 聚合的 4D 历史时空表征，再预测动作（摘要口径）",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "未公开",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "arXiv 无 HTML 全文（html 与 html/…v2 均 404），仅能读摘要页：没有控制频率、延迟或参数量信息",
+      "benchmarks": [
+        {
+          "name": "LIBERO（各 suite 平均）",
+          "metric": "成功率",
+          "value": "92.0%"
+        },
+        {
+          "name": "LIBERO-Long（长程子集）",
+          "metric": "成功率",
+          "value": "86.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2602.23721",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "引入未来 3D 几何与 4D 历史表征的开源 VLA，LIBERO 92%",
+    "confidence": "unverified",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "we feed historical image frames into a pretrained video-geometry transformer backbone to extract implicit 3D world representations, and further aggregate them across time using a"
+      },
+      {
+        "field": "architecture",
+        "quote": "StemVLA forecasts structured 3D future spatial-geometric world knowledge, enabling the model to anticipate upcoming scene geometry and object configurations."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Stem-VLA achieves an average accuracy of 92.0% across the LIBERO subsets, and 86.0% on the long-horizon LIBERO-Long subset."
+      },
+      {
+        "field": "openness",
+        "quote": "StemVLA:An Open-Source Vision-Language-Action Model with Future 3D Spatial Geometry Knowledge and 4D Historical Representation \n Skip to main content \n Search \n Submit \n Donate"
+      },
+      {
+        "field": "released",
+        "quote": "Submitted on 27 Feb 2026 ( v1 ), last revised 30 Jun 2026 (this version, v2)]\n Title: StemVLA:An Open-Source Vision-Language-Action Model with Future 3D Spatial Geometry Knowledge"
+      }
+    ]
+  },
+  {
+    "id": "turbovla",
+    "name": "TurboVLA",
+    "family": "VLA",
+    "org": "Huazhong University of Science and Technology",
+    "released": "2026-07",
+    "framework": {
+      "backbone": "视觉：DINOv3 ViT-B（LIBERO，0.2B）/ ViT-L（RoboTwin 2.0，0.4B）；语言：BERT 指令编码器；不用 LLM 主干",
+      "actionHead": "ACT 风格动作块解码器，输出连续动作块（chunk）",
+      "architecture": "直接 V+L→A：视觉与语言独立编码，经 N=6 层双向交叉注意力交互（由 Grounding DINO 权重初始化），再由紧凑解码器出动作块",
+      "params": "0.2B（DINOv3 ViT-B 版）/ 0.4B（ViT-L 版）"
+    },
+    "training": {
+      "data": "LIBERO：OpenVLA 的 no_noops RLDS 数据，ViT-B 混训，40k 步 / batch 128；RoboTwin 2.0：2,500 clean + 25,000 randomized 示教，ViT-L，150k 步 / batch 512；真机：4×65 条遥操示教微调 12.5k 步",
+      "compute": "LIBERO 4×NVIDIA RTX 4090（40,000 步）；RoboTwin 2.0 8×NVIDIA H100（150,000 步）"
+    },
+    "perf": {
+      "controlHz": "32",
+      "hzNote": "标题口径 32 Hz（= 单动作块前向 31.2 ms，RTX 4090、0.9 GiB 显存）；CUDA Graph 版降到 11.3 ms，配优化后 7.42 ms；RoboTwin 0.4B 版延迟 43.4 ms",
+      "benchmarks": [
+        {
+          "name": "LIBERO（四 suite 平均，0.2B）",
+          "metric": "成功率",
+          "value": "97.6%"
+        },
+        {
+          "name": "RoboTwin 2.0（0.4B）",
+          "metric": "成功率",
+          "value": "88.06%"
+        },
+        {
+          "name": "真机 AgileX Piper 四任务平均（抓滚筒 / 移卡片 / 按订书机 / 叠三碗，每任务 40 试次）",
+          "metric": "成功率",
+          "value": "87.5%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2607.27205",
+      "github": "https://github.com/H-EmbodVis/TurboVLA",
+      "hf": [
+        "H-EmbodVis/TurboVLA"
+      ],
+      "site": "https://H-EmbodVis.github.io/TurboVLA"
+    },
+    "summary": "去掉 LLM 主干的小型实时 VLA，4090 上 32 Hz",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "org",
+        "quote": "Huazhong University of Science and Technology\n {hengyi_xie, yaochenfei, dkliang, xbai}@hust.edu.cn \n https://github.com/H-EmbodVis/TurboVLA \n https://H-EmbodVis.github.io/TurboVLA"
+      },
+      {
+        "field": "backbone",
+        "quote": "we jointly train TurboVLA with a DINOv3 ViT-L backbone on 2,500 clean and 25,000 randomized demonstrations. Training lasts 150k steps with a batch size of 512."
+      },
+      {
+        "field": "actionHead",
+        "quote": "We use an ACT-style decoder ( Zhao et al., 2023 ) to predict continuous action chunks from the resulting representations."
+      },
+      {
+        "field": "params",
+        "quote": "TurboVLA achieves 97.6% average success with 0.2B parameters, 31.2 ms inference latency, and 0.9 GiB inference VRAM on LIBERO ( Liu et al., 2023 ) ."
+      },
+      {
+        "field": "data",
+        "quote": "We use the modified no_noops RLDS datasets released with OpenVLA ( Kim et al., 2024 ) and jointly train one mixed-suite model with a DINOv3 ViT-B backbone."
+      },
+      {
+        "field": "compute",
+        "quote": "150,000 steps with an effective batch size of 512 on 8 NVIDIA H100 GPUs for RoboTwin 2.0. Both benchmarks use linear learning-rate warm-up followed by a constant learning rate."
+      },
+      {
+        "field": "controlHz",
+        "quote": "TurboVLA: Real-Time Vision-Language-Action Model at 32 Hz on an RTX 4090 with <1 GB VRAM \n Skip to main content \n Report GitHub Issue\n × \n Title: \n Content selection saved."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "On LIBERO, TurboVLA achieves 97.6% average success with only 0.2B parameters, 31.2 ms inference latency, and 0.9 GiB inference VRAM on a consumer-grade RTX 4090."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "Notably, a 0.4 B TurboVLA achieves 88.06% success on RoboTwin 2.0"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "TurboVLA achieves 87.5% average success across four manipulation tasks, performing comparably to pi_0.5 , as shown in Fig. 4 ."
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2607.27205v3 [cs.CV] 27 Sep 2026\n TurboVLA: Real-Time Vision-Language-Action Model at 32 Hz on an RTX 4090 with <1 GB VRAM\n Hengyi Xie , Chenfei Yao * , Xianjin Wu,"
+      },
+      {
+        "field": "code",
+        "quote": "https://github.com/H-EmbodVis/TurboVLA \n https://H-EmbodVis.github.io/TurboVLA \n † † thanks: Equal contribution, listed alphabetically by surname.˜ ˜ $†$ Project Lead."
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license\narXiv:2607.27205v3 [cs.CV] 27 Sep 2026\n TurboVLA: Real-Time Vision-Language-Action Model at 32 Hz on an RTX 4090 with <1 GB"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "2026.09.27：TurboVLA achieves an 88.06% average success rate on RoboTwin 2.0. The paper, code, and checkpoints have been updated. （来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "gigaworld-policy-0-6",
+    "name": "GigaWorld-Policy-0.6",
+    "family": "WAM",
+    "org": "GigaAI",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "Wan2.2-TI2V-5B 扩散 Transformer 作视频-动作主干（30 层、24 头，动作专家隐维 1024）",
+      "actionHead": "独立动作专家，适配 94 维统一动作空间，与视频共享联合 flow-matching 目标；动作块 H=32",
+      "architecture": "动作中心的世界-动作模型（action-centered WAM）：视觉动力学分支与动作分支同训；输入 3 路 RGB（头 + 双腕，320×384）+ 4096 维 T5 语言嵌入；部署走 action-only 推理（不生成未来帧），并支持速度条件化以加速执行",
+      "params": "5B（Wan2.2-TI2V-5B 主干 + 动作专家，总参数未单列）"
+    },
+    "training": {
+      "data": "预训练三源：Lightwheel EgoSuite 244,741 条 / 7,830.80 小时自我中心人类数据（带手部与 EEF 动作）+ 7 组真机数据集（AgiBot World、ActionNet、DECO-50、G1 BrainPickApple/Dex3、GR00T Teleop G1、T-Rex）+ 仿真（RoboTwin2.0 27,500 条 / 56.25 h、RoboDojo 3,500 条 / 20.66 h）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "30",
+      "hzNote": "按 30 Hz 控制步执行（每查询生成若干 30 Hz 控制步，HandsOn 用 16 步/查询），动作块 H=32；部署只走动作分支推理，不解码未来视频帧",
+      "benchmarks": [
+        {
+          "name": "Bench2Dex（26 个任务-本体设置 × 4 评估通道，5,200 episodes）",
+          "metric": "成功率",
+          "value": "51.37%（SR 均值）"
+        },
+        {
+          "name": "HandsOn（灵巧操作仿真基准，50 任务）",
+          "metric": "成功率",
+          "value": "30.6%"
+        },
+        {
+          "name": "真机四项灵巧操作任务（每任务 20 试次）",
+          "metric": "成功率",
+          "value": "65.0%（PS 87.5%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.40739",
+      "github": null,
+      "hf": [],
+      "site": "https://open-gigaai.github.io/giga-world-policy/"
+    },
+    "summary": "以人类视频监督的灵巧操作 WAM，Bench2Dex SR 51.37%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "org",
+        "quote": "GigaAI \n Tsinghua University"
+      },
+      {
+        "field": "backbone",
+        "quote": "GigaWorld-Policy-0.6 is built on the Wan2.2-TI2V-5B diffusion Transformer and uses an action expert adapted to 94-dimensional unified action space.\nThe model contains 30"
+      },
+      {
+        "field": "actionHead",
+        "quote": "uses an action expert adapted to 94-dimensional unified action space.\nThe model contains 30 Transformer layers with 24 attention heads and an action-expert hidden\ndimension of"
+      },
+      {
+        "field": "architecture",
+        "quote": "The model contains 30 Transformer layers with 24 attention heads and an action-expert hidden\ndimension of 1,024.\nIt receives three RGB views, consisting of one head-camera view"
+      },
+      {
+        "field": "params",
+        "quote": "GigaWorld-Policy-0.6 is built on the Wan2.2-TI2V-5B diffusion Transformer and uses an action expert adapted to 94-dimensional unified action space.\nThe model contains 30"
+      },
+      {
+        "field": "data",
+        "quote": "The portion used in our pretraining comprises 244,741 episodes and 7,830.80 hours of manipulation. In addition to RGB observations, these trajectories provide arm end-effector"
+      },
+      {
+        "field": "controlHz",
+        "quote": "Steps/plan is the number\nof 30-Hz control steps generated per policy query."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "As shown in Table 2 , GigaWorld-Policy-0.6 achieves\nthe strongest aggregate performance, with an SR of 51.37%"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "As shown in Table 3 , GigaWorld-Policy-0.6 achieves\nthe highest overall success rate (30.6%)"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "with an average PS of 87.5% and an average SR\nof 65.0%."
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2611.40739v1 [cs.RO] 30 Nov 2026\n GigaWorld-Policy-0.6: Learning Dexterous Manipulation from Human Videos\n GigaAI \n Tsinghua University \n Project Page:"
+      },
+      {
+        "field": "site",
+        "quote": "Project Page: https://open-gigaai.github.io/giga-world-policy/ \n GigaWorld Team (alphabetical order) :\nAngyuan Ma \n Boyuan Wang\n Bingyao Yu\n Chaojun Ni\n Fengnian Zhang\n Guan"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0\narXiv:2611.40739v1 [cs.RO] 30 Nov 2026\n GigaWorld-Policy-0.6: Learning Dexterous Manipulation from Human Videos\n GigaAI \n Tsinghua University \n Project Page:"
+      }
+    ]
+  },
+  {
+    "id": "awam-0",
+    "name": "AWAM-0",
+    "family": "WAM",
+    "org": "未公开",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "推理脑：Qwen3.5-27B（AWAM-Pro 换 DeepSeek-V4.1-Flash），两者都冻结；世界-动作脑：视频 DiT / 文本编码器 / VAE 由 Wan2.2-5B 初始化",
+      "actionHead": "在世界潜变量上做扩散策略（diffusion policy），配物理证据引导的动作推理与 30 层、隐维 1024 的动作 Transformer",
+      "architecture": "双脑闭环：Agentic Reasoning Brain 产出结构化意图 + 经验记忆检索，World–Action Brain 联合预测未来世界状态与动作，把世界证据回喂推理脑；训练时用仿真 rollout 评估多个候选意图，推理时单意图执行并按需重新审议",
+      "params": "27B（推理骨干 Qwen3.5-27B，冻结）+ Wan2.2-5B 世界-动作骨干"
+    },
+    "training": {
+      "data": "自建 Task–Skill–Primitive 数据管线：把机器人示教转成层级任务知识、primitive 条件动作监督与物理标签，供经验记忆与监督式世界-动作学习；评测 RoboDojo、BiCoord 与真机",
+      "compute": "未公开（只报部署侧：单卡 RTX 4090 峰值显存 23.5 GB，云端托管 LLM 规划）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文无 Hz、无单次推理延迟；只给部署侧 23.5 GB 峰值显存（单卡 RTX 4090）与「云托管推理脑 + 本地世界-动作脑」的执行方式",
+      "benchmarks": [
+        {
+          "name": "RoboDojo（五维平均，Score/SR）",
+          "metric": "成功率",
+          "value": "14.26%（Score 20.08）"
+        },
+        {
+          "name": "BiCoord 双臂长程任务（如 Balance Roller）",
+          "metric": "成功率",
+          "value": "78.0%（SSR 89.0%）"
+        },
+        {
+          "name": "真机五项桌面任务平均（Piper X，每任务 30 随机布局）",
+          "metric": "成功率",
+          "value": "81.3%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.39553",
+      "github": null,
+      "hf": [],
+      "site": "https://ruiqi-song.github.io/AWAM/"
+    },
+    "summary": "双脑 agentic 世界动作模型：推理脑加世界-动作脑闭环",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "The Agentic Reasoning Brain uses Qwen3.5-27B in AWAM and\nDeepSeek-V4.1-Flash in AWAM-Pro."
+      },
+      {
+        "field": "backbone",
+        "quote": "Wan2.2-5B ( Team Wan et al., 2025 ) . Given a primitive\nintent, the world model predicts a future representation."
+      },
+      {
+        "field": "actionHead",
+        "quote": "A 30-layer\naction Transformer with a hidden dimension of 1024 uses the resulting\nfuture context and the current robot state to generate a 32-step action\nchunk."
+      },
+      {
+        "field": "benchmarks",
+        "quote": "AWAM (Ours) \n Agent+WAM \n 18.13/ 11.53 \n 14.21/ 6.31 \n 40.74/ 29.92 \n 25.22/ 21.69 \n 2.13/ 1.85 \n 20.08/ 14.26"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "AWAM (Ours) \n (25/30) 83.3 \n (23/30) 76.7 \n (26/30) 86.7 \n (25/30) 83.3 \n (23/30) 76.7 \n 81.3"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2611.39553v1 [cs.RO] 29 Nov 2026\n AWAM-0: Agentic World Action Model for\n Embodied Intelligence\n Ruiqi Song*\n Baiyong Ding*\n Shimin Shu\n Chenming Zhang\n Ruilin Wang\n Dujun"
+      },
+      {
+        "field": "site",
+        "quote": "https://ruiqi-song.github.io/AWAM/ \n Figure 1: Comparison of VLA, WAM, and AWAM architectures. AWAM couples agentic reasoning with world action brain via a dual-brain closed loop."
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0\narXiv:2611.39553v1 [cs.RO] 29 Nov 2026\n AWAM-0: Agentic World Action Model for\n Embodied Intelligence\n Ruiqi Song*\n Baiyong Ding*\n Shimin Shu\n Chenming Zhang"
+      }
+    ]
+  },
+  {
+    "id": "uniwalm",
+    "name": "UniWALM",
+    "family": "WAM",
+    "org": "Amazon",
+    "released": "2026-10",
+    "framework": {
+      "backbone": "Wan2.2 视频主干（与 FastWAM 同主干、同动作专家规模）",
+      "actionHead": "动作 DiT 头，与语言 DiT 头、视频头在同一去噪过程里同步 co-denoise；配 Flow Matching with Correction（FMC）目标",
+      "architecture": "单一视频主干扩展成三模态 Mixture-of-Transformers：视频 / 动作 / 语言各自的扩散头同步去噪，语言头一次前向出 64 个 token 的「子任务 + 文本记忆」，下一步回灌当作 prompt，形成 language-as-memory 闭环，无外部 planner 或记忆库",
+      "params": "0.5B（仅新增语言专家；主干与动作专家总参数未公开）"
+    },
+    "training": {
+      "data": "MolmoSpaces 221K 轨迹混合（15k 步）+ RMBench 官方示教（100k 步 / batch 448）+ 真机三任务示教（每任务 50 demos / 100 rollout episodes）",
+      "compute": "12 台 8 卡 H200 节点训练 44 小时（8-bit AdamW）；RMBench 另训约 36 小时 / 10 台 H100 节点"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文既无 Hz 也无延迟数字；只给动作块 N=32、视频 horizon H=5、推理 20 步去噪、每次前向生成 64 个语言 token",
+      "benchmarks": [
+        {
+          "name": "MolmoB0t v2（Pick / Pick&Place / Pick&Place-NextTo，每任务 1000 episodes）",
+          "metric": "成功率",
+          "value": "49.2% / 68.0% / 38.8%"
+        },
+        {
+          "name": "RMBench（记忆依赖 M(n) 子集）",
+          "metric": "成功率",
+          "value": "34.5%"
+        },
+        {
+          "name": "真机双臂三任务平均（Cube Pick&Place / Empty Container / Find the Item）",
+          "metric": "成功率",
+          "value": "68.7%（95.0 / 50.0 / 61.1）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-ND 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.28626",
+      "github": null,
+      "hf": [],
+      "site": "https://rahulsajnani.github.io/projects/uniwalm/"
+    },
+    "summary": "单一视频主干内同扩散语言/视频/动作，语言当工作记忆",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "org",
+        "quote": "Rahul Sajnani\n Affiliation: Brown University\n Affiliation: Amazon"
+      },
+      {
+        "field": "backbone",
+        "quote": "UniWALM and FastWAM [ 52 ] share the same Wan2.2 video backbone and action-expert size; UniWALM adds language generation, FMC, LoRA finetuning, and (only for RMBench) the anchor"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The language and action DiT are initialized from scratch.\nWe turn off video generation during inference, similar to FastWAM, and the language DiT runs synchronously with the"
+      },
+      {
+        "field": "params",
+        "quote": "These gains come from merely adding a 0.5B-parameter language expert.\nThe language decoding paradigm (AR vs."
+      },
+      {
+        "field": "data",
+        "quote": "15k steps on the 221K-trajectory MolmoSpaces mixture (the ablation in Tab. 4 uses a 38K Pick&Place subset).\nOur model generates 64 language tokens for each diffusion forward"
+      },
+      {
+        "field": "compute",
+        "quote": "on 12 H200 nodes with 8 gpus each for 44 hours.\nWe use an image resolution of 224 x 448 for simulator (two views) and 224 x 672 (three views) for real world experiments.\nThe"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "UniWALM (Ours) \n Video \n 49.2 +- 3.10 \n 51.0 +- 3.10 \n 68.0 +- 2.89 \n 70.8 +- 2.81 \n 38.8 +- 3.02"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "UniWALM reaches 34.5% without pretrained language or reasoning model, improving over same-backbone FastWAM (13.3%) by +21.2 points and above Mem-0’s keyframe-equipped setup"
+      },
+      {
+        "field": "benchmarks",
+        "quote": "UniWALM (Ours) \n 95.0 [85, 100] \n 50.0 [30, 70] \n 61.1 [39.6, 82.6] \n 68.7 [56.8, 80.6]"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2610.28626v1 [cs.RO] 20 Oct 2026\n UniWALM: Unified World Action Language Model for Embodied Robot Control\n Rahul Sajnani\n Affiliation: Brown University\n Affiliation: Amazon"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY-NC-ND 4.0\narXiv:2610.28626v1 [cs.RO] 20 Oct 2026\n UniWALM: Unified World Action Language Model for Embodied Robot Control\n Rahul Sajnani\n Affiliation: Brown"
+      }
+    ]
+  }
+]

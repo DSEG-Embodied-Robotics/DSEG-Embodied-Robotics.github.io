@@ -1,0 +1,149 @@
+# VLA / WAM 雷达（静态站）
+
+一个纯静态网页，把视觉-语言-动作模型（VLA）与动作世界模型（WAM）放在一张表里对比：框架、参数规模、控制频率、benchmark 成绩、开源情况、热度。每个数字都能点回论文正文原句。
+
+**不依赖任何后端、不依赖 DSH**：只要一个静态文件服务器。
+
+## 本地 / 局域网查看
+
+```bash
+./tools/serve.sh          # 默认 8000 端口
+./tools/serve.sh 8080     # 换端口
+```
+
+脚本会打印两个地址：
+
+- `LAN:   http://<本机 IP>:8000/` ← 发给同一局域网的人
+- `local: http://127.0.0.1:8000/`
+
+也可以直接双击 `dist/vla-wam-radar.html`（单文件版，数据已内嵌，离线可用，适合发微信/邮件）。
+
+## 部署到任何静态托管
+
+整个目录除 `tools/`、`src/`、`data/cache/` 外都可以直接上传：
+
+- GitHub Pages / Vercel / Netlify：把 `index.html` 和 `data/radar.json` 放进去即可
+- 内网 nginx：`root` 指到本目录，`index.html` 就是入口
+- 对象存储（OSS/S3）：开静态网站托管，上传 `index.html` + `data/`
+
+页面会 `fetch('data/radar.json')` 拿最新数据；拿不到就用内嵌的兜底快照，所以 `file://` 打开也不会白屏。
+
+## 数据怎么更新
+
+```bash
+node tools/refresh.mjs   # 1. 抓热度（GitHub Stars / HF 下载 / OpenAlex 引用），确定性、零幻觉
+node tools/report.mjs    # 2. 重新生成 docs/DATA-SOURCES.md 核对记录
+node tools/build.mjs     # 3. 重新注入快照，生成 index.html 与 dist/ 单文件版
+```
+
+或者一次跑完：`./tools/update.sh`
+
+### 发现新模型（需要人工/AI 参与）
+
+```bash
+node tools/discover.mjs --since 2026-09-01 --out data/candidates.json
+```
+
+它会用 arXiv API（关键词 + 提交日期）和 GitHub 搜索 API 拉候选，输出 `data/candidates.json`。
+**这一步只做收集，不做判断**——哪些候选是真的模型发布，需要人或 AI 读标题/摘要/正文判断，因为
+关键词命中的大量是数据集、综述、benchmark 和个人复现。
+
+判断完成后的录入流程：
+
+1. `node tools/extract.mjs <arxivId>` 把论文正文里的关键数字连上下文打印出来
+2. 按 `tools/merge-verified.mjs` 的输入格式写 JSON（每个数字配一条原文引用）
+3. `node tools/merge-verified.mjs --in data/verified.json`
+4. 跑一遍 `refresh` + `report` + `build`
+
+## 目录
+
+```
+index.html              构建产物（serve 用它）
+src/template.html       页面源文件（改样式/交互改这个）
+data/radar.json         数据（唯一每天变化的东西）
+data/candidates.json    发现阶段的候选池
+data/cache/<id>.txt     论文全文的本地缓存（可删，会自动重抓）
+docs/DATA-SOURCES.md    逐条核对记录（每条数据的正文出处）
+dist/vla-wam-radar.html 单文件离线版
+tools/                  发现 / 抽取 / 合并 / 热度 / 报告 / 构建 / 服务
+```
+
+## 数据口径
+
+- **成功率**：只记绝对值并注明 benchmark（LIBERO / CALVIN / RoboCasa / 真机任务集…），不做跨榜排名。
+- **控制频率**：附硬件与精度口径；口径不明的留空。
+- **开源**：权重 / 代码 / 数据三项分开判断，不写笼统"开源"。
+- **热度分**：GitHub Stars 45% + HF 下载 30% + 点赞 10% + 论文引用 15%，对数归一化，缺失项按可用权重重新归一。
+- **未公开就是未公开**：正文里没有的数字不填、不估算。
+
+## 已知限制
+
+- 收录窗口按 `--since` 决定，默认近三个月；更早的经典工作需要单独补。
+- 发现靠 arXiv / GitHub 的公开检索，闭源模型（只在博客或 X 上发布的）会漏。
+- 论文里的训练算力普遍不公开，该字段大量为"未公开"。
+
+## 每日自动更新
+
+```bash
+./tools/daily.sh                        # 确定性部分：发现候选 → 记录日志 → 采热度 → 重建页面
+RADAR_AGENT_CMD='…' ./tools/daily.sh    # 额外：把候选交给一个 LLM 命令做逐条核对并入库
+```
+
+`daily.sh` 的行为是"**默认不猜测**"：
+
+- 每天的候选池写到 `runs/candidates-<日期>.json`，日志写到 `runs/<日期>.log`
+- **只有**设置了 `RADAR_AGENT_CMD` 才会调用 LLM 去核对，且它必须把结果写到 `data/verified-daily.json` 才会被合并
+- 没有 agent 时，脚本只更新热度、日期和页面——不会凭空多出任何一条数据
+
+macOS 定时（每天 08:00）：
+
+```bash
+cp tools/com.radar.daily.plist ~/Library/LaunchAgents/
+# 把 plist 里两处 /Users/USERNAME 改成实际路径
+launchctl load ~/Library/LaunchAgents/com.radar.daily.plist
+launchctl start com.radar.daily     # 立刻试跑一次
+```
+
+Linux 用 crontab：
+
+```
+0 8 * * * cd /path/to/vla-wam-site && ./tools/daily.sh
+```
+
+**建议配一个 GitHub token**：`export GITHUB_TOKEN=ghp_…`（或写进 plist 的 EnvironmentVariables）。
+不配的话 GitHub API 限额是 60 次/小时，20 条模型的热度采样会撞限额，部分条目当天的分数会被跳过（旧值保留）。
+
+## 链接审计
+
+```bash
+node tools/audit-links.mjs
+```
+
+检查三件事：论文里写的 GitHub / HF / 项目页链接是否真能在正文或 arXiv HTML 页面里找到；
+标了 `weights=open` / `code=open` 的是否真有链接；链接是否可达（404 会报出来，但不会自动删除——
+论文声称开源而仓库暂不可访问，标 `partial` 更诚实）。
+
+## 固定访问地址（8899）
+
+端口不是写死的，`tools/serve.sh` 的默认值现在是 **8899**（`./tools/serve.sh 9000` 可以临时换）。
+
+现在这台机器上的访问地址：
+
+| 用途 | 地址 | 稳定性 |
+| --- | --- | --- |
+| 局域网（当前） | `http://192.168.1.4:8899/` | IP 是 DHCP 分配的，换网络/续租变化后会失效 |
+| 局域网（推荐） | `http://luoshuideMac-Mini.local:8899/` | 走 Bonjour mDNS，IP 变化不影响 |
+| 本机 | `http://127.0.0.1:8899/` | 固定 |
+
+### 让它开机自启（可选）
+
+`tools/com.radar.serve.plist` 是现成的 LaunchAgent，装了就常驻、崩了自动重启：
+
+```bash
+cp tools/com.radar.serve.plist ~/Library/LaunchAgents/
+launchctl load -w ~/Library/LaunchAgents/com.radar.serve.plist
+# 查看：launchctl list | grep radar   /  tail -f /tmp/radar-serve.log
+# 卸载：launchctl unload -w ~/Library/LaunchAgents/com.radar.serve.plist
+```
+
+注意：装之前先停掉手工起的进程（`lsof -nP -iTCP:8899 -sTCP:LISTEN` 查 PID），否则端口冲突。

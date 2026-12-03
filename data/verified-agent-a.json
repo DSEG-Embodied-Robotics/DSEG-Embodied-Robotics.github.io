@@ -1,0 +1,736 @@
+[
+  {
+    "id": "saycan",
+    "name": "SayCan（PaLM-SayCan）",
+    "family": "EmbodiedAgent",
+    "org": "Robotics at Google",
+    "released": "2022-04",
+    "framework": {
+      "backbone": "PaLM 540B（540B 参数 LLM）作打分式规划内核；另有 8B/62B/540B 与 137B FLAN 的规模消融",
+      "actionHead": "不做动作生成：LLM 给「技能文本描述 × 指令」打分，乘上价值函数（affordance）概率后从 551 个预训练技能中选一个，由 RL/BC 策略执行",
+      "architecture": "单层闭环：选技能 → 执行 → 把该技能追加进 prompt 再问一次（逐步重规划）；无记忆、无技能库抽象、无反思模块，价值函数是唯一的物理 grounding",
+      "params": "540B（PaLM）；消融 8B/62B/540B 与 137B FLAN"
+    },
+    "training": {
+      "data": "LLM 冻结、零样本提示不训练；551 个技能（7 个技能族、17 类物体）在 Everyday Robots 仿真中用 MT-Opt + RetinaGAN sim-to-real 训练，真机为 7-DoF 臂 + 两指夹爪的移动操作臂",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未给闭环控制频率；每个技能执行完再查询一次 LLM 重新打分选下一步（逐步重规划），单步延迟未报",
+      "benchmarks": [
+        {
+          "name": "真机厨房 101 条指令（7 个指令族，PaLM-SayCan）",
+          "metric": "成功率",
+          "value": "规划成功率 84%、执行成功率 74%（训练厨房）；真实厨房 81% / 60%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2204.01691",
+      "github": null,
+      "hf": [],
+      "site": "https://say-can.github.io"
+    },
+    "summary": "用价值函数给 LLM 的技能打分做 grounding，开启 LLM 规划范式",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "The LLM used herein was PaLM [ 9 ] , a 540B parameter model."
+      },
+      {
+        "field": "actionHead",
+        "quote": "we can use it to score the likelihood that an individual skill makes progress towards completing the high-level instruction"
+      },
+      {
+        "field": "architecture",
+        "quote": "Once selected, the process proceeds by iteratively selecting a skill and appending it to the instruction."
+      },
+      {
+        "field": "benchmark",
+        "quote": "PaLM-SayCan achieves a planning success rate of 84% and execution success rate of 74% in the training environment and 81% planning and 60% execution in a real kitchen"
+      },
+      {
+        "field": "trainingData",
+        "quote": "we propose 551 skills that span seven skill families and 17 objects"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We have open-sourced an implementation of SayCan in a Google Colab notebook at say-can.github.io/#open-source"
+      }
+    ]
+  },
+  {
+    "id": "inner-monologue",
+    "name": "Inner Monologue",
+    "family": "EmbodiedAgent",
+    "org": "Robotics at Google",
+    "released": "2022-07",
+    "framework": {
+      "backbone": "InstructGPT 1.3B（仿真桌面与真机桌面两域）；厨房移动操作改用 PaLM 540B",
+      "actionHead": "LLM 输出技能名序列，交给预训练低层策略执行（CLIPort / MDETR + 启发式 / 学习到的策略）；不生成连续动作",
+      "architecture": "闭环、有「内心独白」：把成功检测、物体识别、场景描述等结果写成自然语言反馈回灌 prompt，让 LLM 重试或重规划；三域共用同一套语言反馈框架",
+      "params": "1.3B（InstructGPT）；厨房实验用 540B（PaLM）"
+    },
+    "training": {
+      "data": "LLM 不微调、纯提示；成功检测器用遥操作演示 + 自主 rollout 的离线数据训练；物体识别用现成 MDETR/ViLD，无需域内微调",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "无闭环控制频率；以「每个技能一步」的节奏把反馈喂回 LLM 重新规划，单步延迟未报",
+      "benchmarks": [
+        {
+          "name": "Ravens 仿真桌面重排（每任务 50 episodes，测试时扰动）",
+          "metric": "成功率",
+          "value": "“Pick and place”任务 Object + Success 变体 90.0%（CLIPort 基线 24.0%）"
+        },
+        {
+          "name": "真机桌面 pick-and-place（每任务 10 runs）",
+          "metric": "成功率",
+          "value": "总计 90%（无反馈基线 20%）"
+        },
+        {
+          "name": "真机厨房移动操作（120 次评测，含人为扰动）",
+          "metric": "成功率",
+          "value": "总计 60.4%（SayCan 30.8%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2207.05608",
+      "github": null,
+      "hf": [],
+      "site": "https://innermonologue.github.io"
+    },
+    "summary": "把执行反馈变成语言「内心独白」，让 LLM 规划第一次真正闭环",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We use InstructGPT [ 91 ] , a 1.3B parameter language model fine-tuned from GPT-3 [ 9 ] with human feedback, accessed through OpenAI API"
+      },
+      {
+        "field": "params",
+        "quote": "Kitchen Mobile Manipulation (Real) \n LLM \n InstructGPT-1.3B \n InstructGPT-1.3B \n PALM-540B"
+      },
+      {
+        "field": "architecture",
+        "quote": "We propose that by leveraging environment feedback, LLMs are able to form an inner monologue that allows them to more richly process and plan in robotic control scenarios."
+      },
+      {
+        "field": "actionHead",
+        "quote": "We use a CLIP-based [ 65 ] Transporter Net [ 75 ] (inspired by CLIPort [ 76 ]"
+      },
+      {
+        "field": "benchmark",
+        "quote": "“Pick and place” \n 24.0% \n 74.0% \n 80.0% \n 90.0%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Total \n 20% \n 45% \n 40% \n 90%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Total \n 30.8% \n 48.7% \n 60.4%"
+      },
+      {
+        "field": "trainingData",
+        "quote": "learned success detectors can be trained on real examples of successes and failures in the real world"
+      }
+    ]
+  },
+  {
+    "id": "code-as-policies",
+    "name": "Code as Policies（CaP）",
+    "family": "EmbodiedAgent",
+    "org": "Robotics at Google",
+    "released": "2022-09",
+    "framework": {
+      "backbone": "OpenAI Codex code-davinci-002（对照 GPT-3 6.7B、InstructGPT 175B、Codex cushman/davinci）",
+      "actionHead": "生成 Python 策略代码（LMP），调用感知 API 取坐标/分割/包围盒，输出 waypoint 或阻抗控制参数；代码可递归定义未定义函数（分层代码生成）",
+      "architecture": "分层代码生成（hierarchical code-gen），无记忆、无技能库、无反思；但策略代码内部可循环调用感知，形成反应式闭环",
+      "params": "未公开（Codex 规模未公开；对照的 GPT-3 6.7B、InstructGPT 175B 有报）"
+    },
+    "training": {
+      "data": "不训练，few-shot 提示（每任务约 1 条示例 rollout）；仿真沿用 [16,18] 的桌面环境（UR5e + 10 块 10 碗），CLIPort 基线用 30k 演示训练；感知用 MDETR 等 VLM",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "无闭环控制频率；一次指令生成一段策略代码，代码内部可循环调用感知做反应式控制，单步延迟未报",
+      "benchmarks": [
+        {
+          "name": "仿真桌面操作（14 任务 × 50 trials）",
+          "metric": "成功率",
+          "value": "未见指令 + 未见属性（UA UI）：Long-Horizon 80.00%、Spatial-Geometric 62.00%（NL 规划器同设置 64.00% / N/A）"
+        },
+        {
+          "name": "HumanEval（分层代码生成）",
+          "metric": "pass@1",
+          "value": "39.8%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2209.07753",
+      "github": "https://github.com/google-research/google-research/tree/master/code_as_policies",
+      "hf": [],
+      "site": "https://code-as-policies.github.io"
+    },
+    "summary": "让 LLM 直接写机器人策略代码，把动作变成可执行程序",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "All examples and experiments in this paper, unless otherwise stated, use OpenAI Codex code-davinci-002 with temperature 0"
+      },
+      {
+        "field": "params",
+        "quote": "Two Codex models [ 1 ] : cushman and davinci , trained to generate code. davinci is larger and better. Sizes of Codex models are not public"
+      },
+      {
+        "field": "architecture",
+        "quote": "Central to our approach is prompting hierarchical code-gen (recursively defining undefined functions)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "UA UI \n Long-Horizon \n 0.00 \n 64.00 \n 80.00"
+      },
+      {
+        "field": "benchmark",
+        "quote": "UA UI \n Spatial-Geometric \n 0.01 \n N/A \n 62.00"
+      },
+      {
+        "field": "benchmark",
+        "quote": "improves state-of-the-art to solve 39.8% of problems on the HumanEval [ 1 ] benchmark"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code and videos are available at https://code-as-policies.github.io"
+      },
+      {
+        "field": "links.github",
+        "quote": "google-research/google-research/tree/master/code_as_policies（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/google-research/google-research/tree/master/code_as_policies（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "palm-e",
+    "name": "PaLM-E",
+    "family": "EmbodiedAgent",
+    "org": "Robotics at Google",
+    "released": "2023-03",
+    "framework": {
+      "backbone": "PaLM-E：540B PaLM 解码器 + 22B ViT，图像/状态经编码器与投影器注入 LLM 词空间，端到端多模态具身 LLM",
+      "actionHead": "自回归输出文本子目标（语言 subgoal），交给低层策略（Language-Table 策略 / RT-1）执行；模型本身不直接出动作",
+      "architecture": "单体多模态 LLM 作高层规划器，闭环：1 Hz 出子目标、低层策略 5 Hz 执行、观测回灌后继续；无独立技能库/记忆/反思模块，具身能力来自联合训练",
+      "params": "562B（540B PaLM + 22B ViT）；另有 12B（8B LLM + 4B ViT）、84B（62B LLM + 22B ViT）变体"
+    },
+    "training": {
+      "data": "混合训练：TAMP 96,000 场景、Language-Table 演示（few-shot 每任务 10 demos）、移动操作数据，另混互联网 VQA/语言数据（TAMP 仅占 1%，320 样本/任务）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "1",
+      "hzNote": "PaLM-E 以 1 Hz 输出语言子目标，低层策略以 5 Hz 输出动作；TAMP 环境中每个子目标执行 4 秒后再出新指令",
+      "benchmarks": [
+        {
+          "name": "TAMP 仿真规划（3-5 物体，state 输入，LLM 未预训练）",
+          "metric": "规划成功率",
+          "value": "p1 97.2%、p2 95.5%（SayCan + oracle affordance 仅 38.7% / 33.3%）"
+        },
+        {
+          "name": "Language-Table 仿真长程规划（Task 1，40 个演示）",
+          "metric": "成功率",
+          "value": "PaLM-E-12B 全混合 80.0%、84B 全混合 90.0%（12B 单机器人微调 50.0%）"
+        },
+        {
+          "name": "真机移动操作 affordance 预测 / 失败检测",
+          "metric": "F1",
+          "value": "affordance 0.87（QT-OPT 0.63）、失败检测 0.91"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2303.03378",
+      "github": null,
+      "hf": [],
+      "site": "https://palm-e.github.io"
+    },
+    "summary": "把视觉与机器人状态喂进 562B LLM，具身规划从提示工程走向联合训练",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We scale PaLM-E up to 562B parameters, integrating the 540B PaLM Chowdhery et al. (2022) LLM and the 22B Vision Transformer (ViT)"
+      },
+      {
+        "field": "backbone",
+        "quote": "a decoder-only LLM that generates textual completions autoregressively given a prefix or prompt"
+      },
+      {
+        "field": "controlHz",
+        "quote": "PaLM-E outputs language subgoals at 1 Hz to the policies from Lynch et al. (2022) , that output low-level robot actions at 5 Hz"
+      },
+      {
+        "field": "benchmark",
+        "quote": "SayCan (w/ oracle affordances) \n ✓ \n - \n - \n - \n - \n 38.7 \n 33.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "state \n ✗ \n 100.0 \n 99.3 \n 98.5 \n 99.8 \n 97.2 \n 95.5"
+      },
+      {
+        "field": "benchmark",
+        "quote": "12B \n Single robot \n ✓ \n ✗ \n n/a \n ✓ \n 20.0 \n 30.0 \n 50.0 \n 2.5 \n 6.3 \n 2.5 \n 11.3 \n 16.9 \n 28.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "84B \n Full mixture \n ✗ \n ✓ \n ✗ \n ✗ \n - \n - \n 90.0 \n - \n - \n 53.8 \n - \n - \n 64.4"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Table 4: Mobile manipulation environment: failure detection and affordance prediction (F1 score"
+      },
+      {
+        "field": "trainingData",
+        "quote": "the input representations are trained on a dataset containing 96,000 training scenes of solely the TAMP environment"
+      }
+    ]
+  },
+  {
+    "id": "voxposer",
+    "name": "VoxPoser",
+    "family": "EmbodiedAgent",
+    "org": "Stanford University",
+    "released": "2023-07",
+    "framework": {
+      "backbone": "GPT-4（OpenAI API）生成 LMP 代码 + 视觉模型组合：OWL-ViT 检测、SAM 分割、XMEM 跟踪",
+      "actionHead": "LLM 写的 Python 代码在 100×100×100 体素空间合成 affordance/avoidance/rotation/velocity 值图，再由运动规划器（贪心搜索）解出 6-DoF 轨迹并执行首个 waypoint",
+      "architecture": "分层：LLM 组合值图 → 运动规划；闭环以 5 Hz 重规划（每步只执行首个 waypoint 后重算）；动力学模型可选、可用在线经验学习",
+      "params": "未公开（GPT-4 与 OWL-ViT/SAM 规模正文未报；只报值图分辨率 100×100×100）"
+    },
+    "training": {
+      "data": "零样本：无需任务级训练数据、也无需为 LLM 追加训练；每个 LMP 提示 5-20 个示例；仅动力学模型（可选）用在线经验训练",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "5",
+      "hzNote": "执行首个 waypoint 后以 5 Hz 重新规划轨迹；真机 RGB-D 观测 20 Hz",
+      "benchmarks": [
+        {
+          "name": "真机日常操作 5 任务（每任务 10 trials，静态 / 扰动两设置）",
+          "metric": "成功率",
+          "value": "88.0%（静态）、70.0%（扰动）；动作原语基线 24.0% / 0.0%"
+        },
+        {
+          "name": "仿真 13 任务（RLBench 系，未见指令 + 未见属性）",
+          "metric": "成功率",
+          "value": "组合类 76.7%、物体交互 65.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "MIT（GitHub 仓库，非论文正文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2307.05973",
+      "github": "https://github.com/huangwl18/VoxPoser",
+      "hf": [],
+      "site": null
+    },
+    "summary": "把 LLM 的代码生成落到 3D 值图，零样本合成操作轨迹",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We use GPT-4 [ 2 ] from OpenAI API"
+      },
+      {
+        "field": "actionHead",
+        "quote": "they can interact with a vision-language model (VLM) to compose 3D value maps"
+      },
+      {
+        "field": "architecture",
+        "quote": "After a 6-DoF trajectory is synthesized, the first waypoint is executed, and then a new trajectory is re-planned at 5 Hz"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Total \n 24.0% \n 0.0% \n 88.0% \n 70.0%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "UI UA \n Object Int. \n 0.0% \n 17.5% \n 65.0%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "UI UA \n Composition \n 0.0% \n 25.0% \n 76.7%"
+      },
+      {
+        "field": "trainingData",
+        "quote": "without requiring additional training data for each task"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We provide an open-sourced implementation of VoxPoser at github.com/huangwl18/VoxPoser based on RLBench [ 134 ]"
+      }
+    ]
+  },
+  {
+    "id": "voyager",
+    "name": "Voyager",
+    "family": "EmbodiedAgent",
+    "org": "UT Austin",
+    "released": "2023-05",
+    "framework": {
+      "backbone": "GPT-4（黑盒 API 调用，不微调模型参数）",
+      "actionHead": "生成可执行 JavaScript 代码，通过 Mineflayer API 直接控制游戏内动作",
+      "architecture": "三件套终身学习：自动课程（探索驱动）+ 不断增长的技能库（可执行代码 + 检索）+ 迭代提示（环境反馈、执行错误、自验证 critic）；无梯度更新，能力靠技能库累积",
+      "params": "未公开（GPT-4 黑盒，正文未报参数）"
+    },
+    "training": {
+      "data": "无训练：全部 in-context 提示；环境为 MineDojo/Mineflayer 的 Minecraft；技能库由自身执行轨迹与自验证结果累积",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "无闭环控制频率；一个 prompting iteration 生成/修正一段代码，迭代次数即决策步（技术树解锁平均 6-102 次迭代）",
+      "benchmarks": [
+        {
+          "name": "Minecraft 技术树（每关 3 次试验，上限 160 次提示迭代）",
+          "metric": "成功率",
+          "value": "木/石/铁 3/3，钻石 1/3（唯一解锁钻石的方法；基线 0/3）"
+        },
+        {
+          "name": "Minecraft 零样本新任务（4 任务 × 3 次，上限 50 次迭代）",
+          "metric": "成功率",
+          "value": "Voyager 全解（3/3），基线全部 0/3"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "MIT（GitHub 仓库，非论文正文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2305.16291",
+      "github": "https://github.com/MineDojo/Voyager",
+      "hf": [],
+      "site": "https://voyager.minedojo.org"
+    },
+    "summary": "技能库 + 自动课程 + 自验证，开启 LLM 终身学习式具身智能体",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Voyager interacts with GPT-4 via blackbox queries, which bypasses the need for model parameter fine-tuning"
+      },
+      {
+        "field": "architecture",
+        "quote": "1) an automatic curriculum that maximizes exploration, 2) an ever-growing skill library of executable code for storing and retrieving complex behaviors"
+      },
+      {
+        "field": "actionHead",
+        "quote": "leverages Mineflayer [ 52 ] JavaScript APIs for motor controls"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Voyager is the only one to unlock the diamond level of the tech tree"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Fractions indicate the number of successful trials out of three total runs."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Voyager can consistently solve all the tasks, while baselines cannot solve any task within 50 prompting iterations"
+      },
+      {
+        "field": "links.github",
+        "quote": "An Open-Ended Embodied Agent with Large Language Models（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/MineDojo/Voyager（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "ok-robot",
+    "name": "OK-Robot",
+    "family": "EmbodiedAgent",
+    "org": "New York University",
+    "released": "2024-01",
+    "framework": {
+      "backbone": "没有 LLM 规划器：CLIP 语义记忆 + OWL-ViT/Lang-SAM 检测分割 + AnyGrasp 抓取 + VoxelMap/A* 导航，全部是公开数据训练的开放知识模型",
+      "actionHead": "原语序列：语义导航到物体 → 抓取 → 按启发式放置；无学习到的策略、无训练、无代码生成",
+      "architecture": "分层组合式系统（感知-导航-抓取-放置），弱闭环：导航或抓取失败就换下一个物体；无记忆抽象、无反思/自验证",
+      "params": "未公开（各开放知识模块参数量正文未报）"
+    },
+    "training": {
+      "data": "零训练：直接用公开数据预训练的开放知识模型（CLIP、Lang-SAM、AnyGrasp、OWL-ViT）；在 10 个未见真实家庭环境评测",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未给控制频率；以「每物体一次 pick-and-drop」为决策单位，单步耗时未报",
+      "benchmarks": [
+        {
+          "name": "10 个未见真实家庭（杂乱）",
+          "metric": "成功率",
+          "value": "58.5%（约为此前工作的 1.8 倍）"
+        },
+        {
+          "name": "同上，清理/去歧义后的环境",
+          "metric": "成功率",
+          "value": "82.4%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "MIT（GitHub 仓库，非论文正文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2401.12202",
+      "github": "https://github.com/ok-robot/ok-robot",
+      "hf": [],
+      "site": "https://ok-robot.github.io"
+    },
+    "summary": "证明拼装开放知识模型就能做家庭移动操作，落地靠工程细节",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Using Open Knowledge models such as CLIP, Lang-SAM, AnyGrasp, and OWL-ViT, OK-Robot achieves a 58.5% success rate across 10 unseen, cluttered home environments"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Over the 10 home environment, OK-Robot achieved a 58.5% success rates in completing full pick-and-drops"
+      },
+      {
+        "field": "benchmark",
+        "quote": "this success rate reaches 82.4%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "nearly 1.8x the performance of prior work"
+      },
+      {
+        "field": "trainingData",
+        "quote": "without requiring any training"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We published our code and robot videos on https://ok-robot.github.io"
+      },
+      {
+        "field": "links.github",
+        "quote": "An open, modular framework for zero-shot, language conditioned pick-and-drop tasks in arbitrary homes（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/ok-robot/ok-robot（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "navid",
+    "name": "NaVid",
+    "family": "EmbodiedAgent",
+    "org": "Peking University",
+    "released": "2024-02",
+    "framework": {
+      "backbone": "视频 VLM：EVA-CLIP 视觉编码 + Q-Former 查询生成器 + Vicuna-7B，共 7B",
+      "actionHead": "以自然语言形式输出下一步动作：动作类型（FORWARD / TURN-LEFT / TURN-RIGHT / STOP）+ 定量参数（前进距离、转角），用正则解析后交给机器人执行",
+      "architecture": "端到端单模型、无地图/里程计/深度；历史帧与当前帧 token 拼进 LLM，逐 step 闭环决策（每步重新看视频）",
+      "params": "7B（Vicuna-7B + EVA-CLIP）"
+    },
+    "training": {
+      "data": "510k 连续环境导航样本（含非 oracle 轨迹与指令推理等辅助任务）+ 763k 大规模网络视频数据",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文只给单步延迟：文本式历史表示平均约 2.7 s/步，正文称该耗时约为视频式表示的两倍（未直接给视频式数值）",
+      "benchmarks": [
+        {
+          "name": "VLN-CE R2R Val-Unseen（仅 RGB）",
+          "metric": "成功率 SR",
+          "value": "37.4%（SPL 35.9%）"
+        },
+        {
+          "name": "真机 4 个室内场景、200 条指令",
+          "metric": "成功率",
+          "value": "约 66%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "MIT（GitHub 仓库，非论文正文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2402.15852",
+      "github": "https://github.com/jzhzhang/NaVid-VLN-CE",
+      "hf": [],
+      "site": "https://pku-epic.github.io/NaVid/"
+    },
+    "summary": "用视频 VLM 直接出航点级动作，VLN 首次做到无地图里程计",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "send the tokens to the Vicuna-7B then obtain the next-step action"
+      },
+      {
+        "field": "actionHead",
+        "quote": "One of them is the action type, chosen from a discrete set textttFORWARD,textttTURN-LEFT,textttTURN-RIGHT,textttSTOP"
+      },
+      {
+        "field": "backbone",
+        "quote": "we encode this video to a sequence of tokens via the vision encoder (EVA-CLIP [ 92 ]"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours \n ✓ \n 7.63 \n 5.47 \n 49.1 \n 37.4 \n 35.9"
+      },
+      {
+        "field": "benchmark",
+        "quote": "achieving about 66% success rate on 200 instructions across four diverse indoor scenes"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We train NaVid with 510k navigation samples collected from continuous environments, including action-planning and instruction-reasoning samples"
+      },
+      {
+        "field": "hzNote",
+        "quote": "the inference time for textual history representation averages approximately 2.7 seconds per action step prediction"
+      },
+      {
+        "field": "links.github",
+        "quote": "VLN-CE evaluation code of NaVid and Uni-NaVid（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/jzhzhang/NaVid-VLN-CE（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "embodied-agent-interface",
+    "name": "Embodied Agent Interface（EAI）",
+    "family": "EmbodiedAgent",
+    "org": "Stanford University",
+    "released": "2024-10",
+    "framework": {
+      "backbone": "模型无关的评测基准：横评 18 个 LLM（GPT-4o、o1-preview、Claude-3.5 Sonnet、Gemini 1.5 Pro、Llama-3 70B 等）",
+      "actionHead": "LLM 输出结构化形式：目标 → LTL/PDDL 逻辑式、子目标轨迹、动作序列、迁移模型；由 VirtualHome / BEHAVIOR 模拟器与 PDDL 规划器执行",
+      "architecture": "四模块解耦（目标解释、子目标分解、动作排序、迁移建模）+ 细粒度错误分类评测；本身不是可部署智能体，而是统一接口与度量",
+      "params": "未公开（不自带模型，横评 18 个外部 LLM）"
+    },
+    "training": {
+      "data": "无训练：VirtualHome 26 个任务 / 338 条指令 / 2960 步，BEHAVIOR 100 个任务 / 100 条指令 / 1460 步；另新标注迁移模型 33 / 30 个",
+      "compute": "未公开（正文只报评测 API 用量：约 1.923 亿 tokens、84,960 次查询、$1540.70）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "基准评测无实时控制；一次规划后离线在模拟器/PDDL 规划器中执行，不涉及控制频率",
+      "benchmarks": [
+        {
+          "name": "BEHAVIOR（100 任务）四模块平均",
+          "metric": "模块成功率",
+          "value": "74.9%（o1-preview，最佳；次优 64.2%）"
+        },
+        {
+          "name": "VirtualHome（26 任务 / 338 指令）四模块平均",
+          "metric": "模块成功率",
+          "value": "64.4%（o1-preview）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "open",
+      "license": "arXiv.org perpetual non-exclusive license（论文）；数据 CC-BY-4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2410.07166",
+      "github": "https://github.com/embodied-agent-interface/embodied-agent-interface",
+      "hf": [],
+      "site": "https://embodied-agent-interface.github.io"
+    },
+    "summary": "把具身决策拆成四个能力模块统一评测，标志该方向进入基准化",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "o1-preview significantly outperforms others, especially on the BEHAVIOR simulator (74.9% vs. 64.2%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "o1-preview \n 42.7 \n 81.6 \n 65.2 \n 81.0 \n 72.5 \n 91.0 \n 89.4 \n 60.0 \n 93.2 \n 62.0 \n 48.0 \n 69.5 \n 72.4 \n 89.0 \n 64.4 \n 74.9"
+      },
+      {
+        "field": "architecture",
+        "quote": "It focuses on 1) standardizing goal specifications using LTL formulas, 2) unifying decision-making tasks through a standard interface and four fundamental ability modules"
+      },
+      {
+        "field": "trainingData",
+        "quote": "#task name \n 26 \n 100 \n #task instruction \n 338 \n 100 \n #goal \n 801 \n 673"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We have made the codebase publicly available on GitHub ( https://github.com/embodied-agent-interface/embodied-agent-interface/ )"
+      },
+      {
+        "field": "openness.data",
+        "quote": "we are releasing the dataset under CC-BY-4.0"
+      },
+      {
+        "field": "compute",
+        "quote": "approximately 192,280,000 tokens and 84,960 queries across all models, which results in an API cost of $1540.70"
+      }
+    ]
+  }
+]
