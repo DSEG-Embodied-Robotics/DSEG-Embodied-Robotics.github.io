@@ -1,0 +1,1165 @@
+[
+  {
+    "id": "fast-humanoid-wbc",
+    "name": "FAST",
+    "aliases": [
+      "FAST-WBC"
+    ],
+    "family": "VLA",
+    "org": "BeingBeyond / 北京大学 / 武汉大学",
+    "released": "2026-02",
+    "venue": "arXiv 2602.11929",
+    "framework": {
+      "backbone": "无 VLM；MoE 策略：多个三层 MLP 专家网络 + 门控网络按状态加权求和（RL/PPO 训练）",
+      "actionHead": "直接输出全身目标关节位置，交给关节级 PD 控制器执行",
+      "architecture": "两段式：先用 AMASS/OMOMO 等动作数据预训练通用全身控制器（MoE + CoM-Aware Control），再用 Parseval 正则 + KL 约束的残差策略（三层 MLP）做快速适配",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "AMASS、OMOMO 公开动捕数据 + 自采 MoCap；适配阶段用 LaFan1 与 MotionX 子集",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "高层策略推理 50 Hz，底层控制接口 500 Hz；双向动作流传输亦为 50 Hz",
+      "benchmarks": [
+        {
+          "name": "AMASS（训练集动作跟踪）",
+          "metric": "成功率 Succ（%）",
+          "value": "87.14（GMT 77.55 / TWIST2 72.61）",
+          "note": "IsaacLab/MuJoCo 仿真"
+        },
+        {
+          "name": "MotionX 腿主导子集（OOD 动作跟踪）",
+          "metric": "成功率 Succ（%）",
+          "value": "51.46（GMT 38.91 / TWIST2 31.82）",
+          "note": "分布外数据集"
+        },
+        {
+          "name": "高动态动作 CoM 消融（分布内 / 分布外）",
+          "metric": "成功率 Succ（%）",
+          "value": "97.56 / 86.63（w.o. CoM 84.15 / 79.07）",
+          "note": "Table 2"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开（论文页为 arXiv perpetual non-exclusive license；官方仓库 beingbeyond/FAST 无 LICENSE）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2602.11929",
+      "github": "https://github.com/beingbeyond/FAST",
+      "hf": [],
+      "site": "https://research.beingbeyond.com/fast"
+    },
+    "summary": "人形全身控制 MoE 策略，残差快速适配",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "we adopt a mixture-of-experts (MoE) policy architecture to handle diverse motion dynamics. The policy consists of multiple expert networks, each implemented as a three-layer M"
+      },
+      {
+        "field": "actionHead",
+        "quote": "outputs actions as whole-body target joint positions for joint-level proportional-derivative (PD) controllers. More details about the observation design of our framework"
+      },
+      {
+        "field": "controlHz",
+        "quote": "The control policy is executed at an inference frequency of 50 Hz, while the low-level control interface operates at 500 Hz to ensure smooth and responsive actu"
+      },
+      {
+        "field": "benchmark",
+        "quote": "FAST (ours) 87.14 0.132 +- 0.040 0.123 +- 0.079 0.206 +- 0.157 51.46 0.143 +- 0.035 0.212 +- 0.136 0.359 +- 0.198 Across both datasets, FAST"
+      },
+      {
+        "field": "benchmark",
+        "quote": "FAST (Ours) 0.156 +- 0.079 0.909 +- 0.483 97.56 0.110 +- 0.040 0.995 +- 0.787 86.63 As shown in Table 2 , incorporating explicit CoM awarene"
+      },
+      {
+        "field": "trainingData",
+        "quote": "including AMASS [ 7 ] and OMOMO [ 8 ] , represented in the SMPL format. Additionally, we also collect a small in-house dataset using our own MoCap system."
+      },
+      {
+        "field": "weights",
+        "quote": "官方仓库 beingbeyond/FAST 的 README 仅贴论文摘要，无代码、checkpoint 或 HF 链接，故权重与代码均判 unknown（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/beingbeyond/FAST（可访问；不在论文正文中，论文只给项目页 research.beingbeyond.com/fast；来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/beingbeyond/FAST（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "rlpf",
+    "name": "RLPF",
+    "aliases": [
+      "RL from Physical Feedback"
+    ],
+    "family": "VLA",
+    "org": "北京大学 / BeingBeyond",
+    "released": "2025-06",
+    "venue": "arXiv 2506.12769",
+    "framework": {
+      "backbone": "LLaMA2-7B（扩展词表，加入动作码本 token）+ motion tokenizer（VQ-VAE 编解码）",
+      "actionHead": "LLM 自回归生成 motion token，经 tokenizer 解码为关节轨迹，再由 RL 训练的动作跟踪策略在仿真/真机执行",
+      "architecture": "文本→动作生成器 + 物理反馈闭环：跟踪策略在物理仿真里评估可行性并回传奖励，微调生成器；另设动作对齐校验模块保住语义",
+      "params": "7B（LLaMA2-7B 主干）"
+    },
+    "training": {
+      "data": "CMU MoCap 与 AMASS 数据集（含测试集划分）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "控制策略推理频率 50 Hz，底层接口 200 Hz",
+      "benchmarks": [
+        {
+          "name": "CMU 测试集动作跟踪（IsaacGym / MuJoCo）",
+          "metric": "成功率 Succ",
+          "value": "0.95 / 0.75（Base Model 0.43 / 0.43）",
+          "note": "Table 2"
+        },
+        {
+          "name": "AMASS 测试集动作跟踪（IsaacGym / MuJoCo）",
+          "metric": "成功率 Succ",
+          "value": "0.92 / 0.63（Base Model 0.48 / 0.45）",
+          "note": "Table 3"
+        },
+        {
+          "name": "CMU 文本-动作生成",
+          "metric": "FID ↓ / R@1 / MMDist ↓",
+          "value": "FID 3.61、R@1 0.26、MMDist 3.63",
+          "note": "Table 1"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开（论文页为 arXiv perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2506.12769",
+      "github": "https://github.com/beingbeyond/RLPF",
+      "hf": [],
+      "site": "https://beingbeyond.github.io/RLPF/"
+    },
+    "summary": "用物理反馈奖励对齐文本动作生成与人形控制",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "We use LLaMA2-7B ( Touvron et al., 2023b ) as our base large language model. Evaluation Metrics. We consider b"
+      },
+      {
+        "field": "backbone",
+        "quote": "In this work, our model extends the LLM’s vocabulary with K discrete codes from a motion codebook. Our LLM backbone Theta , implemented as a"
+      },
+      {
+        "field": "actionHead",
+        "quote": "RLPF employs a motion tracking policy to assess feasibility in a physics simulator, generating rewards for fine-tuning the motion generator. Furthermore, RLPF i"
+      },
+      {
+        "field": "controlHz",
+        "quote": "The control policy runs at an inference frequency of 50 Hz. The low-level interface operates at 200 Hz, ensuring smooth"
+      },
+      {
+        "field": "benchmark",
+        "quote": "RLPF-MA 0.95 0.18 0.13 0.75 0.28 0.23 RLPF-TA 0.97 0.20 0.14"
+      },
+      {
+        "field": "benchmark",
+        "quote": "RLPF-MA 0.92 0.18 0.13 0.63 0.28 0.46 RLPF-TA 0.90 0.19 0.15"
+      },
+      {
+        "field": "benchmark",
+        "quote": "RLPF-MA 3.61 0.26 0.42 0.56 3.63 3.34 0.28 0.46 0.58 3.75 RLPF-TA 8.23 0.21 0.38 0.54 3.65 4.47 0.26 0.41 0.52 3.70 4.2 High-level"
+      },
+      {
+        "field": "trainingData",
+        "quote": "we conduct experiments on datasets including CMU ( Carnegie Mellon University, 2007 ) and AMASS ( Mahmood et al., 2019 ) ."
+      },
+      {
+        "field": "code",
+        "quote": "官方仓库 beingbeyond/RLPF 的 README 只写 “We will release our code soon.”，截至核对日未见代码与权重（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/beingbeyond/RLPF（可访问；论文正文只给项目页 beingbeyond.github.io/RLPF；来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/beingbeyond/RLPF（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "egohumanoid",
+    "name": "EgoHumanoid",
+    "aliases": [],
+    "family": "VLA",
+    "org": "香港大学 / 上海创智学院 / 北京航空航天大学（OpenDriveLab）",
+    "released": "2026-02",
+    "venue": "arXiv 2602.10106",
+    "framework": {
+      "backbone": "π0.5 VLA（微调）",
+      "actionHead": "输出 18 维动作：12 维双臂 delta 末端位姿 + 3 维离散移动指令 + 2 维夹爪 + 1 维身高增量；动作 chunk 50 步",
+      "architecture": "人类第一视角数据与机器人遥操作数据协同训练：视角对齐（相机高度/透视）+ 动作对齐（映射到统一可执行动作空间）+ 全身控制器把高层指令转成关节目标",
+      "params": "未公开（沿用 π0.5，论文未给参数量）"
+    },
+    "training": {
+      "data": "每任务 100 条机器人遥操作 + 追加 300 条人类第一视角演示（Unitree G1，四项室内外 loco-manipulation 任务）",
+      "compute": "8×NVIDIA A100，单卡 batch 32，等效 batch 256"
+    },
+    "perf": {
+      "controlHz": 20,
+      "latencyMs": 130,
+      "hzNote": "动作/机器人控制 20 Hz（人体数据由 100 Hz 降采样对齐机器人控制）；单次前向约 130 ms（RTX 4090），50 步 chunk + 线性平滑补偿延迟",
+      "benchmarks": [
+        {
+          "name": "真实世界域内（实验室，4 任务 × 20 trials）",
+          "metric": "归一化得分（%）",
+          "value": "78（robot-only 59）",
+          "note": "非成功率，按子步骤评分"
+        },
+        {
+          "name": "真实世界泛化场景（仅人类数据覆盖）",
+          "metric": "归一化得分（%）",
+          "value": "82（robot-only 31）",
+          "note": "提升 51% 的来源"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "partial",
+      "license": "Apache-2.0（代码）；样例数据在 HF（OpenDriveLab/EgoHumanoid dataset）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2602.10106",
+      "github": "https://github.com/OpenDriveLab/EgoHumanoid",
+      "hf": [
+        "datasets/OpenDriveLab/EgoHumanoid"
+      ],
+      "site": "https://opendrivelab.com/EgoHumanoid"
+    },
+    "summary": "人形用人类第一视角演示与机器人数据协同训练",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "we adapt pi_0.5 [ 26 ] , a state-of-the-art VLA model, for humanoid loco-manipulation via finetuning. The policy receives egocentric RGB observations"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The output action space is 18-dimensional, consisting of 12-DoF delta end-effector pose (6-DoF x 2 arms), 3-dimensional discrete locomotion commands (navigation in x, y, and yaw),"
+      },
+      {
+        "field": "controlHz",
+        "quote": "the transformed data is downsampled from 100 Hz to 20 Hz to match robot control and output the delta pose between consecutive frames as the action. Lower body. To collect"
+      },
+      {
+        "field": "hzNote",
+        "quote": "with each forward pass taking approximately 130 ms. We employ a temporal smoothing mechanism based on linear blending of action chunks. When a new chu"
+      },
+      {
+        "field": "benchmark",
+        "quote": "co-training achieves 78% average score versus 59% for robot-only. The gap widens remarkably in generalization settings: co-trainin"
+      },
+      {
+        "field": "benchmark",
+        "quote": "co-training reaches 82% compared to 31% for robot-only. Notably, generalization performance exceeds in-domain results, indicating"
+      },
+      {
+        "field": "trainingData",
+        "quote": "robot-only models use 100 episodes per task, while co-training absorbs 300 episodes of human demonstrations additionally. As shown in Fig. 5 , co-training consistently im"
+      },
+      {
+        "field": "compute",
+        "quote": "Training is conducted on 8 x NVIDIA A100 GPUs with a per-GPU batch size of 32, yielding an effective batch size of 256. We use the AdamW optimizer wit"
+      },
+      {
+        "field": "code",
+        "quote": "官方仓库 OpenDriveLab/EgoHumanoid 以 Apache-2.0 放出数据采集/训练/部署代码，并在 HF 数据集 OpenDriveLab/EgoHumanoid 给出 example/robot 与 example/human 样例数据（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenDriveLab/EgoHumanoid（可访问；论文正文只给项目页 opendrivelab.com/EgoHumanoid；来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenDriveLab/EgoHumanoid（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "nativemem",
+    "name": "NativeMEM",
+    "aliases": [
+      "Native Memory Compression"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "香港大学 / Horizon Robotics（OpenDriveLab）",
+    "released": "2026-07",
+    "venue": "arXiv 2607.06678",
+    "framework": {
+      "backbone": "π0.5 VLA（冻结后再解冻微调），复用其视觉编码器压缩历史帧",
+      "actionHead": "沿用 π0.5 的 action head 输出动作；记忆 token 追加到原输入序列后由策略注意力读取",
+      "architecture": "两阶段：①冻结 VLA，仅训记忆分支，把每路相机每帧压成 1 个 native memory token（50k 步）；②用缓存记忆 token 微调策略（20k 步）；推理时每 10 个控制步更新一次记忆",
+      "params": "未公开（沿用 π0.5 主干）"
+    },
+    "training": {
+      "data": "仿真与真机演示混合训练记忆 tokenizer（含 RMBench 记忆型任务），下游任务用目标任务演示",
+      "compute": "Stage 1：50k 步、batch 16、lr 5e-5，约 16 小时 / 4×NVIDIA H100"
+    },
+    "perf": {
+      "controlHz": 30,
+      "latencyMs": null,
+      "hzNote": "机器人 30 Hz 运行、50 步动作视界；记忆每 10 个控制步更新；支持 32 GB 显存内最长 5000 帧历史",
+      "benchmarks": [
+        {
+          "name": "仿真记忆型任务（3 个 RMBench 任务 + 2 个按键任务，各 100 trials）",
+          "metric": "成功率（%）",
+          "value": "平均 84.0（π0.5 8.8 / Mem-0 32.4）",
+          "note": "Table 1"
+        },
+        {
+          "name": "真机长程任务（3 任务，各 50 trials）",
+          "metric": "成功率（%）",
+          "value": "平均 98.7（π0.5 14.7）",
+          "note": "Table 2"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "Apache-2.0（代码）；checkpoint 在 HF Ziyeeee/NativeMEM"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2607.06678",
+      "github": "https://github.com/OpenDriveLab/NativeMEM",
+      "hf": [
+        "Ziyeeee/NativeMEM"
+      ],
+      "site": "https://opendrivelab.com/NativeMEM"
+    },
+    "summary": "把历史帧压成原生记忆 token 的长程 VLA",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "NativeMEM uses the pi_0.5 backbone. In Stage 1, we freeze the pretrained VLA backbone and action head and train the memo"
+      },
+      {
+        "field": "actionHead",
+        "quote": "In Stage 1, we freeze the pretrained VLA backbone and action head and train the memory branch for 50k steps with the native action prediction objective. Each sample includes the fi"
+      },
+      {
+        "field": "controlHz",
+        "quote": "the robot operates at 30 Hz with a 50-step action horizon. Each simulation and real-world task is evaluated over 100 and 50 trials"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours 94 88 94 100 44 84.0 Table 1: Task success rates ( % ) in simulation evaluation. The benchmark includes t"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours 100 98 96 100 100 100 100 100 98.7 Table 2: Real-world cumulative task success rates (%). S1-S3 denote cu"
+      },
+      {
+        "field": "compute",
+        "quote": "this stage is trained for 50,000 steps with a batch size of 16 and a learning rate of 5x 10^-5 , taking approximately 16 hours on 4 NVIDIA H100 GPUs. Stage 2: Finetuning the VLA wi"
+      },
+      {
+        "field": "weights",
+        "quote": "官方仓库 OpenDriveLab/NativeMEM（Apache-2.0）README 列出 Released checkpoints：Stage 1 记忆 tokenizer 与 Stage 2 各任务策略托管在 HF Ziyeeee/NativeMEM（来源：官方仓库/模型卡，非论文正文）"
+      },
+      {
+        "field": "links.hf",
+        "quote": "Ziyeeee/NativeMEM 收录 checkpoints/mem_tokenizer_pretrain 与 checkpoints/nativemem_pi05/<task>/19999（来源：官方仓库/模型卡，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenDriveLab/NativeMEM（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "robo-naldo",
+    "name": "RoboNaldo",
+    "aliases": [],
+    "family": "VLA",
+    "org": "香港大学 / 上海创智学院 / 小米汽车（OpenDriveLab）",
+    "released": "2026-06",
+    "venue": "arXiv 2606.11092",
+    "framework": {
+      "backbone": "无 VLM；PPO（RSL-RL）训练的低层全身控制策略，actor/critic 为三层 MLP（512-256-128，ELU）",
+      "actionHead": "低层策略输出关节目标，经 DDS 下发；ONNX 策略机载运行，高层用启发式/可替换控制器给「移动指令 + 踢球触发」接口",
+      "architecture": "三阶段动作引导课程 RL：先学稳定踢球先验，再适配随机位置任意球，最后扩到移动球射门；奖励覆盖接近—撞击—出球全接触生命周期",
+      "params": "未公开（论文只给网络结构 3 层 MLP 512→256→128）"
+    },
+    "training": {
+      "data": "单条人类踢球参考动作 + 仿真课程（Isaac Lab），随机球位/时机；球半径 0.115 m、质量约 0.41 kg",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "机载 ONNX 策略 50 Hz（DDS），物理步长 5 ms（200 Hz）4× 抽稀；每 ~10 Hz 点云感知，无动捕/外部状态估计",
+      "benchmarks": [
+        {
+          "name": "仿真自由球射门（16,384 held-out episodes）",
+          "metric": "射门误差相对降幅 / 出球速度倍数",
+          "value": "误差降低 48.6%，出球速度 2.96×",
+          "note": "相对增益，非成功率；仿真 16,384 held-out episodes"
+        },
+        {
+          "name": "真机 Unitree G1（3 m 外）",
+          "metric": "平均目标射门误差",
+          "value": "自由球 0.73 m；移动球 0.86 m",
+          "note": "机载感知"
+        },
+        {
+          "name": "真机出球速度",
+          "metric": "接触后球速",
+          "value": "13.10 m/s（职业比赛射门速度的 59–71%）",
+          "note": ""
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（代码，来源：官方仓库）；论文页为 CC BY-NC"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2606.11092",
+      "github": "https://github.com/OpenDriveLab/RoboNaldo",
+      "hf": [],
+      "site": "https://opendrivelab.com/RoboNaldo"
+    },
+    "summary": "课程强化学习的人形足球射门全身控制",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Actor and critic are 3 -layer MLPs ( 512to256to128 , ELU) with empirical observation normalization; initial action noise std 1.0 ."
+      },
+      {
+        "field": "controlHz",
+        "quote": "The ONNX policy runs onboard at 50 Hz over DDS, with no motion-capture or offboard state estimation. A head-mounted Livox MID-360 and chest-mounted RealSense D435 localiz"
+      },
+      {
+        "field": "benchmark",
+        "quote": "RoboNaldo demonstrates free-kick shot error 48.6% lower and shoot velocity 2.96x than prior work baselines. In real world on a Unitree G1 with onboard perception, RoboNal"
+      },
+      {
+        "field": "benchmark",
+        "quote": "RoboNaldo attains 0.73 m and 0.86 m average target shooting error from 3 m away in free-kick and moving-ball cases, accordingly. And the post-contact ball velocity reaches 13."
+      },
+      {
+        "field": "benchmark",
+        "quote": "the post-contact ball velocity reaches 13.10 m/s, which is 59–71% of reported professional open-play shot speed. Project page: https://opendrivelab.com/RoboNaldo . Figure"
+      },
+      {
+        "field": "trainingData",
+        "quote": "The ball is a rigid sphere (radius 0.115 m, mass ~ 0.41 kg, restitution 0.95 )"
+      },
+      {
+        "field": "code",
+        "quote": "官方仓库 OpenDriveLab/RoboNaldo（MIT）README 记录 “2026-06 Training and deployment code release”，但 checkpoint 需自行按课程逐阶段训练，未放预训练权重（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenDriveLab/RoboNaldo（可访问；论文正文只给项目页 opendrivelab.com/RoboNaldo；来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenDriveLab/RoboNaldo（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "p2p-t",
+    "name": "P2P-T",
+    "aliases": [
+      "Pixel to Poses for Tool Manipulation"
+    ],
+    "family": "VLA",
+    "org": "香港大学 / 上海创智学院 / 小米汽车（OpenDriveLab）",
+    "released": "2026-09",
+    "venue": "arXiv 2609.35375",
+    "framework": {
+      "backbone": "Stage 1 世界模型：SigLIP + 冻结 DINOv2 + T5 指令编码的自回归 transformer，在 6D 工具位姿潜空间上预测未来；Stage 2 姿态感知扩散策略",
+      "actionHead": "两阶段：先预测未来工具 6D 位姿潜变量，再由扩散策略在 receding-horizon 下解码机器人动作",
+      "architecture": "物体中心世界模型预训练（人类演示，Grounded-SAM/SAM3D/FoundationPose 自动管线）→ 位姿先验注入低层执行策略；无需人-机配对数据",
+      "params": "1.19B / 1.92B / 2.83B 三档（Small/Base/Large），主结果用 Base 1.92B"
+    },
+    "training": {
+      "data": "TACO 轨迹与人类演示（自动解析 6D 工具位姿）；真机每任务 100 条演示",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 30,
+      "latencyMs": null,
+      "hzNote": "执行频率 30 Hz（对比 FastWAM 10 Hz、Lingbot-VA 8 Hz）",
+      "benchmarks": [
+        {
+          "name": "真机 6 项工具操作（UR10e + Robotiq 2F-140，每任务 50 trials）",
+          "metric": "平均成功率",
+          "value": "0.57（π0.5 0.33 / DP2-DINOv2 0.07）",
+          "note": "Table 1"
+        },
+        {
+          "name": "模型规模消融（6 任务平均成功率）",
+          "metric": "平均成功率",
+          "value": "Small 0.41 / Base 0.60 / Large 0.66",
+          "note": "Table III 规模消融设定，与 Table 1 主表 0.57 略有差异"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（代码，来源：官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2609.35375",
+      "github": "https://github.com/OpenDriveLab/P2P-T",
+      "hf": [],
+      "site": "https://opendrivelab.com/P2P-T"
+    },
+    "summary": "从人类演示学物体中心位姿先验的工具操作",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Stage 1: An autoregressive transformer learns an object-centric world model from human demonstrations by fusing observations encoded with SigLIP [ 20 ] and DINOv2 [ 21 ] , instruct"
+      },
+      {
+        "field": "actionHead",
+        "quote": "integrating these priors into an efficient, pose-aware low-level policy. By utilizing a robust automated data processing pipeline powered by modern fo"
+      },
+      {
+        "field": "params",
+        "quote": "we compare three variants of our framework: P2P-T-Small (1.19B parameters), P2P-T-Base (1.92B parameters), and P2P-T-Large (2.83B parameters). As shown in Table III , performance i"
+      },
+      {
+        "field": "controlHz",
+        "quote": "compared with 30 Hz for P2P-T . Conversely, while P2P-T occasionally shows minor grasping instability due to its smaller pretraining scale,"
+      },
+      {
+        "field": "benchmark",
+        "quote": "P2P-T (Ours) 0.59 0.60 0.55 0.54 0.57 0.58 0.57 30 IV Experiments The primary goal of our evaluation is to assess whethe"
+      },
+      {
+        "field": "benchmark",
+        "quote": "P2P-T-Base reaches 0.60, and P2P-T-Large reaches 0.66. Scaling allows the architecture to absorb more complex spatial distributions. Qualitatively, th"
+      },
+      {
+        "field": "trainingData",
+        "quote": "Each model is fine-tuned with 100 demonstrations and evaluated over 50 trials per task."
+      },
+      {
+        "field": "weights",
+        "quote": "官方仓库 OpenDriveLab/P2P-T（MIT）说明大型数据集、基础模型权重与训练好的 checkpoint 作为 external artifacts 记录在 release_manifest.yaml，仓库本身只放代码与 UR10e 数据流程（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenDriveLab/P2P-T（论文正文摘要页亦印出该地址）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://opendrivelab.com/P2P-T（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "graspgen",
+    "name": "GraspGen",
+    "aliases": [],
+    "family": "Perception",
+    "org": "NVIDIA",
+    "released": "2025-07",
+    "venue": "arXiv 2507.13097",
+    "framework": {
+      "backbone": "Diffusion-Transformer（点云编码器 + 扩散生成器）+ 判别器；无 VLM",
+      "actionHead": "不输出机器人动作：以迭代扩散去噪生成 6-DOF 抓取位姿，判别器打分过滤采样结果",
+      "architecture": "生成器-判别器框架，判别器用 on-generator 训练配方（在生成样本上训练）；支持 Franka、Robotiq-2F-140、吸盘三种末端",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "新发布仿真数据集：超过 5300 万个抓取",
+      "compute": "数据生成 + 训练约 3K GPU 小时（NVIDIA V100 8 卡节点）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "非闭环策略，无控制频率；论文只给推理速度/显存对比，未给具体 Hz",
+      "benchmarks": [
+        {
+          "name": "真机抓取（隔离物体 / 桌面杂乱 / 篮内 / 货架）",
+          "metric": "抓取成功率",
+          "value": "总体 81.3%（M2T2 52.6% / AnyGrasp 63.7%）",
+          "note": "Table 1"
+        },
+        {
+          "name": "仿真物体中心评测",
+          "metric": "Precision-Coverage 曲线 AUC",
+          "value": "相对基线提升 48% 以上",
+          "note": "相对增益，非绝对成功率"
+        },
+        {
+          "name": "FetchBench 杂乱场景（100 场景 / 6k 次抓取）",
+          "metric": "任务级抓取成功率",
+          "value": "SOTA（数值见 Fig. 4，正文未印数字）",
+          "note": ""
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "数据集 CC BY 4.0（HF nvidia/PhysicalAI-Robotics-GraspGen）；代码仓库无标准 SPDX"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2507.13097",
+      "github": "https://github.com/NVlabs/GraspGen",
+      "hf": [
+        "adithyamurali/GraspGenModels",
+        "datasets/nvidia/PhysicalAI-Robotics-GraspGen"
+      ],
+      "site": "https://graspgen.github.io"
+    },
+    "summary": "扩散 Transformer 的 6-DOF 抓取生成框架",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "consists of a Diffusion-Transformer architecture that enhances grasp generation, paired with an efficient discriminator to score and filter sampled grasps. We introduce a nove"
+      },
+      {
+        "field": "actionHead",
+        "quote": "We build upon the recent success on modeling the object-centric grasp generation process as an iterative diffusion process. Our proposed framework, GraspGen , consists of a Di"
+      },
+      {
+        "field": "benchmark",
+        "quote": "GraspGen 90.5% 83.3% 80.0% 71.4% 81.3% M2T2 ( Yuan et al., 2023 ) 81.0% 75.0% 40.0% 14.3% 52.6% AnyGrasp ( Fang et al.,"
+      },
+      {
+        "field": "benchmark",
+        "quote": "GraspGen achieved an overall success rate of 81.3 % , outperforming M2T2 and AnyGrasp by 28 % and 17.6 % respectively. GraspGen performed well across different environmen"
+      },
+      {
+        "field": "benchmark",
+        "quote": "GraspGen outperforms baselines by over 48 % in terms of Area Under Curve (AUC). All methods with discriminative reasoning (GraspGen, DexDiffuser, M2T2) outperformed SE3-D"
+      },
+      {
+        "field": "trainingData",
+        "quote": "we release a new simulated dataset consisting of over 53 million grasps. We demonstrate that GraspGen outperforms prior methods in simulations with singulated o"
+      },
+      {
+        "field": "compute",
+        "quote": "requiring approximately 3K GPU hours on NVIDIA V100 8-GPU nodes for data generation and training. References (1) Creative commons by. URL https://creativecommon"
+      },
+      {
+        "field": "weights",
+        "quote": "官方仓库 NVlabs/GraspGen 提供 HF checkpoint adithyamurali/GraspGenModels，数据集在 HF nvidia/PhysicalAI-Robotics-GraspGen（CC BY 4.0）（来源：官方仓库/模型卡，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/NVlabs/GraspGen（可访问；论文正文只给项目页 graspgen.github.io；来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/NVlabs/GraspGen（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "graspgen-x",
+    "name": "GraspGen-X",
+    "aliases": [],
+    "family": "Perception",
+    "org": "NVIDIA / 普林斯顿大学",
+    "released": "2026-06",
+    "venue": "arXiv 2606.00998",
+    "framework": {
+      "backbone": "Diffusion-Transformer（在 GraspGen 上扩展，生成器与判别器都条件于夹爪表示）；无 VLM",
+      "actionHead": "不输出机器人动作：扩散生成 6-DOF 抓取位姿；夹爪用 12 维 swept-volume 向量表示",
+      "architecture": "跨本体抓取生成：把夹爪的扫掠体积编码成条件向量，用程序化生成夹爪（25 种）训练单一模型，零样本泛化到未见夹爪",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "程序化生成的 25 种夹爪（10 平行、10 旋转 2 指、5 高自由度 3 指）+ 20 亿次仿真抓取",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "非闭环策略，无控制频率",
+      "benchmarks": [
+        {
+          "name": "零样本新夹爪/新物体（10 种测试夹爪）",
+          "metric": "PR 曲线 AUC",
+          "value": "全部 0.506（GraspGen-RTG 0.398 / GraspGen-DTR 0.126）",
+          "note": "Table 1"
+        },
+        {
+          "name": "真机工业机械臂 + Robotiq-2F140",
+          "metric": "抓取成功率",
+          "value": "总体 79.0%（GraspGen-RTG 65.2% / AnyGrasp 61.4%）",
+          "note": "Table 3"
+        },
+        {
+          "name": "夹爪编码方式对比（453 物体 × 10 夹爪）",
+          "metric": "mAUC",
+          "value": "0.528（AdaGrasp 0.432）",
+          "note": "Table 2"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0（代码，来源：官方仓库）；checkpoint 在 HF adithyamurali/GraspGenXModel"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2606.00998",
+      "github": "https://github.com/NVlabs/GraspGenX",
+      "hf": [
+        "adithyamurali/GraspGenXModel"
+      ],
+      "site": "https://graspgenx.github.io"
+    },
+    "summary": "按夹爪扫掠体积条件的跨本体抓取生成",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We extend its design by conditioning both the generator and the discriminator on the gripper’s representation. Here, we propose to parameterize the gripper by its Swept Volume"
+      },
+      {
+        "field": "actionHead",
+        "quote": "We propose a swept-volume heuristic for encoding the gripper. We train our cross-embodiment model with procedural grippers and a large-scale dataset of 2 Billion grasps."
+      },
+      {
+        "field": "benchmark",
+        "quote": "GraspGen-X ( Ours ) 0.502 0.413 0.699 0.506 Table 1 shows the zero-shot performance of 10 test grippers by category. GraspGen-DTR"
+      },
+      {
+        "field": "benchmark",
+        "quote": "GraspGen-X(Ours) 85.7% 71.4% 79.0% GraspGen-RTG Murali et al. (2025) 73.3% 57.1% 65.2% AnyGrasp ( Fang et al., 2023 ) 80.0% 42.9%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "GraspGen-X achieved an overall success rate of 79.0 % , outperforming both GraspGen and AnyGrasp. GraspGen-X performed well across both environments, though it struggled"
+      },
+      {
+        "field": "trainingData",
+        "quote": "trained with a large scale dataset of procedural grippers and 2 Billion simulated grasps. We achieve zero-shot generalization to both unknown objects as well as grippers in th"
+      },
+      {
+        "field": "weights",
+        "quote": "官方仓库 NVlabs/GraspGenX（Apache-2.0）提供 HF checkpoint adithyamurali/GraspGenXModel（来源：官方仓库/模型卡，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/NVlabs/GraspGenX（论文摘要页印出该地址）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://graspgenx.github.io（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "ams",
+    "name": "AMS",
+    "aliases": [
+      "Agility Meets Stability"
+    ],
+    "family": "VLA",
+    "org": "香港大学 / 上海创智学院（OpenDriveLab）",
+    "released": "2025-11",
+    "venue": "arXiv 2511.17373",
+    "framework": {
+      "backbone": "无 VLM；teacher-student 强化学习（PPO + 特权信息教师，蒸馏出仅用可部署观测的学生策略）",
+      "actionHead": "输出 23 维目标关节位置，经 PD 控制器执行（Unitree G1，23 DoF）",
+      "architecture": "异构数据统一训练：人类动捕（AMASS+LAFAN1）提供敏捷动作 + 合成的物理约束平衡动作；混合奖励（通用跟踪 + 仅对合成动作注入平衡先验）+ 性能驱动采样",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "AMASS + LAFAN1 过滤子集（8000+ 条动作）+ 10000 条合成平衡动作；IsaacGym 训练",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "论文只提「实时遥操作」，未给闭环控制频率（注：不做数字推断）",
+      "benchmarks": [
+        {
+          "name": "仿真：动捕数据 / 合成平衡数据 / 全部（IsaacGym）",
+          "metric": "成功率 Succ",
+          "value": "99.69% / 99.95% / 99.78%（OmniH2O 98.49% / 99.76% / 98.93%；HuB 67.03% / 99.82% / 77.23%）",
+          "note": "Table I"
+        },
+        {
+          "name": "分布外（OOD）动作",
+          "metric": "成功率 Succ",
+          "value": "99.7%（OmniH2O w/ All Data 99.1）",
+          "note": "Table II"
+        },
+        {
+          "name": "消融：去掉合成平衡数据",
+          "metric": "成功率 Succ（全部数据）",
+          "value": "98.09%（完整模型 99.78%）",
+          "note": "Table I(b)"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "open",
+      "license": "Apache-2.0（仓库）；合成平衡动作数据集在 HF ruoyiqiao/AMS"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2511.17373",
+      "github": "https://github.com/OpenDriveLab/AMS",
+      "hf": [
+        "datasets/ruoyiqiao/AMS"
+      ],
+      "site": "https://opendrivelab.com/AMS/"
+    },
+    "summary": "异构数据单一策略兼顾敏捷动作与极限平衡",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "We train a teacher policy with privileged information i_t using Proximal Policy Optimization (PPO) [ 40 ] , and distill it into a student policy that depends only on deployabl"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The action a_tinmathbbR^23 specifies desired joint positions, applied through a PD controller. We train a teacher policy with privileged inf"
+      },
+      {
+        "field": "benchmark",
+        "quote": "AMS (Ours) 48.60 24.48 99.69% 0.12 0.030 64.03 37.30 99.95% 54.06 29.02 99.78% (b) Ablation on Synthetic Balance Data AMS w/o Synthetic Bala"
+      },
+      {
+        "field": "benchmark",
+        "quote": "AMS (Ours) 63.48 32.06 99.7 IV Experiment Our experiments aim to answer the following questions: • Q1: How well does AMS perform o"
+      },
+      {
+        "field": "trainingData",
+        "quote": "containing over 8,000 motion sequences and 10,000 synthetic balance motion sequences generated by our methods. For real-world experiments, we deploy our policy on Unitree G1 ["
+      },
+      {
+        "field": "code",
+        "quote": "官方仓库 OpenDriveLab/AMS 已放出 MotionGen 合成平衡动作管线与 HF 数据集 ruoyiqiao/AMS，但 “Release training and evaluation code” 仍未勾选，故代码判 partial（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenDriveLab/AMS（可访问；论文正文只给项目页 opendrivelab.com/AMS；来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenDriveLab/AMS（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "mpi",
+    "name": "MPI",
+    "aliases": [
+      "Manipulation by Predicting Interaction"
+    ],
+    "family": "VLA",
+    "org": "上海 AI Lab（OpenDriveLab）",
+    "released": "2024-06",
+    "venue": "arXiv 2406.00439 / RSS 2024",
+    "framework": {
+      "backbone": "ViT（Small 22M / Base 86M）视觉编码器，预训练时配 token aggregator 与预测头",
+      "actionHead": "不直接出动作：预训练表征供下游行为克隆策略使用，策略以 action chunking 预测连续 delta 末端位姿",
+      "architecture": "交互导向自监督预训练：给定首末关键帧与语言指令，分别预测过渡帧（how-to-interact）与检测被操作物体（where-to-interact）",
+      "params": "22M（ViT-Small）/ 86M（ViT-Base）"
+    },
+    "training": {
+      "data": "Ego4D 第一视角人类视频（预训练）；下游用 Franka Kitchen、Meta-World 与真机 Franka 演示",
+      "compute": "8×NVIDIA A100；ViT-Small 200 epochs 约 15 小时，ViT-Base 400 epochs"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "论文只给真机底层 Operational Space Controller 以 20 Hz 运行（底层控制器频率，非策略闭环频率），策略侧用 action chunking，未给推理频率",
+      "benchmarks": [
+        {
+          "name": "Franka Kitchen 单任务控制（50 条轨迹/任务）",
+          "metric": "平均成功率",
+          "value": "ViT-Small 76.5% / ViT-Base 78.9%（R3M 69.5% / Voltron 70.5%）",
+          "note": "Table III"
+        },
+        {
+          "name": "Meta-World 单任务控制",
+          "metric": "平均成功率",
+          "value": "ViT-Small 85.7%（R3M 82.9% / MVP 84.6%）",
+          "note": "Table V"
+        },
+        {
+          "name": "真机 Franka（背景干扰 / 物体变化）",
+          "metric": "成功率（%）",
+          "value": "放香蕉入抽屉 60→55；掀锅盖 80→50",
+          "note": "Table I"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "MIT（代码，来源：官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2406.00439",
+      "github": "https://github.com/OpenDriveLab/MPI",
+      "hf": [],
+      "site": "https://opendrivelab.com/MPI/"
+    },
+    "summary": "预测交互的机器人操作表征预训练",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "we adhere to the established Vision Transformer (ViT) framework [ 15 ] . The input frame F_i is divided into non-overlapping patches with a window size s , and then trans"
+      },
+      {
+        "field": "params",
+        "quote": "MPI (Ours) ViT-Small 22M 83.3 50.3 89.0 59.7 100.0 76.5 MVP [ 47 ] ViT-Base 86M 79.0 48.0 90.7 41.0 100.0 71.7 Voltron ["
+      },
+      {
+        "field": "params",
+        "quote": "MPI (Ours) ViT-Base 86M 89.0 57.7 93.7 54.0 100.0 78.9 TABLE IV: Robustness evaluation under Franka Kitchen environment"
+      },
+      {
+        "field": "actionHead",
+        "quote": "predict continuous delta end-effector poses through action chunking [ 64 ] . To ensure fair comparisons with prior works [ 43 , 47 ] , we solely employ the aggregated visual e"
+      },
+      {
+        "field": "benchmark",
+        "quote": "MPI (Ours) ViT-Small 22M 83.3 50.3 89.0 59.7 100.0 76.5 MVP [ 47 ] ViT-Base 86M 79.0 48.0 90.7 41.0 100.0 71.7 Voltron [ 31 ] ViT-Base 86M 76.0 45.3 91.0 41.0 9"
+      },
+      {
+        "field": "benchmark",
+        "quote": "MPI (Ours) ViT-Base 86M 89.0 57.7 93.7 54.0 100.0 78.9 TABLE IV: Robustness evaluation under Franka Kitchen environment , with varying background distraction an"
+      },
+      {
+        "field": "benchmark",
+        "quote": "MPI (Ours) ViT-Small 22M 69.0 64.0 98.7 100 96.0 85.7 3) Meta-World Motivation. While the scene comprises only a singular object, Meta-World [ 62 ] introduces r"
+      },
+      {
+        "field": "hzNote",
+        "quote": "An Operational Space Controller operating at 20Hz, as detailed in Deoxys [ 66 ] , is utilized. In the evaluation phase, we use the frozen visual encoder to extr"
+      },
+      {
+        "field": "trainingData",
+        "quote": "All models are pre-trained on 8 NVIDIA A100 GPUs. The ViT-Small version is trained for 200 epochs, using an initial learning rate of 1e-4 and a batch size of 64"
+      },
+      {
+        "field": "trainingData",
+        "quote": "Ego4D [ 24 ] , Something-Something V2 [ 23 ] , and Epic Kitchens [ 10 ] , to bootstrap representation learning for robot manipulation."
+      },
+      {
+        "field": "weights",
+        "quote": "官方仓库 OpenDriveLab/MPI（MIT）README 记录 “We released the model weights”，MPI-Small 22M 与 MPI-Base 86M 的 checkpoint 放在 GoogleDrive（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenDriveLab/MPI（论文正文摘要页印出该地址）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://opendrivelab.com/MPI/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "instruct2act",
+    "name": "Instruct2Act",
+    "aliases": [],
+    "family": "EmbodiedAgent",
+    "org": "上海 AI Lab（OpenGVLab）",
+    "released": "2023-05",
+    "venue": "arXiv 2305.11176",
+    "framework": {
+      "backbone": "LLM 代码生成：text-davinci-003（OpenAI API）/ LLaMA-Adapter；感知侧 SAM 定位 + CLIP 分类",
+      "actionHead": "LLM 生成 Python 程序，调用预定义 API 组成感知-规划-动作循环，输出中间层动作原语（抓取/放置/移动）",
+      "architecture": "神经符号式智能体：多模态指令 → 代码程序 → 基础模型 API 组合执行；含图像预处理与掩码后处理",
+      "params": "未公开（模块化系统；Table 3 只给 SAM 主干参数量 149.6M / 427.6M / 986.1M）"
+    },
+    "training": {
+      "data": "无需训练；在 VIMABench 六个元任务上零样本评测",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "Agent 类无闭环控制频率；论文未给单步决策延迟",
+      "benchmarks": [
+        {
+          "name": "VIMABench 六个元任务（零样本）",
+          "metric": "平均成功率 SR（%）",
+          "value": "84.1（仅掩码后处理 83.0；无处理 51.0）",
+          "note": "Table 2"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开（仓库未附 LICENSE；依赖 SAM/OpenCLIP 自带许可）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2305.11176",
+      "github": "https://github.com/OpenGVLab/Instruct2Act",
+      "hf": [],
+      "site": null
+    },
+    "summary": "LLM 生成代码调用基础模型完成机械臂操作",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "we used two language models: (i) the text-davinci-003 language model via the OpenAI API, which is a fine-tuned variant of the InstructGPT [ 26 ] language model optimized by us"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Instruct2Act employs the LLM model to generate Python programs that constitute a comprehensive perception, planning, and action loop for robotic tasks. In the perception secti"
+      },
+      {
+        "field": "benchmark",
+        "quote": "further incorporation of image pre-processing achieves the peak success rate of 84.1% . It is worth noting that using only image pre-processing leads to no improvement in performan"
+      },
+      {
+        "field": "params",
+        "quote": "Parameters(M) 149.6 427.6 986.1 Table 4: Results with different CLIP backbones."
+      },
+      {
+        "field": "weights",
+        "quote": "系统本身不训练权重：官方仓库 OpenGVLab/Instruct2Act 要求用户自备 SAM 与 OpenCLIP 的 checkpoint，并通过 OpenAI API 调用 LLM，故无自有权重可发布（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenGVLab/Instruct2Act（论文摘要页印出该地址）"
+      }
+    ]
+  },
+  {
+    "id": "embodiedgpt",
+    "name": "EmbodiedGPT",
+    "aliases": [],
+    "family": "EmbodiedAgent",
+    "org": "香港大学 / 上海 AI Lab",
+    "released": "2023-05",
+    "venue": "arXiv 2305.15021",
+    "framework": {
+      "backbone": "冻结 ViT 视觉编码器 + embodied-former（Q-Former 式桥接）+ 冻结 LLaMA 7B（prefix tuning）",
+      "actionHead": "不直接出低层动作：生成子目标规划并抽出任务相关特征，供下游行为克隆策略闭环执行",
+      "architecture": "端到端多模态基座：视觉-语言预训练（EgoCOT 思维链规划）+ 从规划查询里提取实例级特征，闭环接到低层控制",
+      "params": "7B（LLaMA 语言主干）"
+    },
+    "training": {
+      "data": "EgoCOT：从 Ego4D 挑选第一视角视频，机器生成再人工筛的子目标规划指令；另建 EgoVQA",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "Agent 类无闭环控制频率；低层策略为少样本行为克隆，论文未给推理频率",
+      "benchmarks": [
+        {
+          "name": "Franka Kitchen（10 / 25 demos）",
+          "metric": "平均成功率",
+          "value": "50.8% / 58.5%（BLIP-2 基线相对提升 1.6×）",
+          "note": "Table 2"
+        },
+        {
+          "name": "Meta-World（10 / 25 demos）",
+          "metric": "平均成功率",
+          "value": "76.4% / 81.2%（相对提升 1.3×）",
+          "note": "Table 2"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0（代码，来源：官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2305.15021",
+      "github": "https://github.com/OpenGVLab/EmbodiedGPT",
+      "hf": [],
+      "site": null
+    },
+    "summary": "具身思维链预训练的多模态规划基座",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "pre-trained vision transformer as the visual encoder and a pre-trained LLaMA [ 43 ] model as the language model. As shown in Figure 2 , the embodied-former acts as a bridge be"
+      },
+      {
+        "field": "params",
+        "quote": "by adapting a 7B large language model (LLM) to the EgoCOT dataset via prefix tuning. (iii) We introduce a paradigm for extracting task-related features from LLM"
+      },
+      {
+        "field": "actionHead",
+        "quote": "extracting task-related features from LLM-generated planning queries to form a closed loop between high-level planning and low-level control. Extensive experiments show the ef"
+      },
+      {
+        "field": "benchmark",
+        "quote": "EmbodiedGPT 50.8 % +- 2.8 58.5 % +- 2.7 76.4 % +- 2.2 81.2 % +- 2.0 - Close-loop 38.6% +- 2.9 47.3% +- 2.5 62.7% +- 2.2 64.9% +- 2.0 - COT 26.2% +- 3.2 36.4% +-"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Model Franka(10 demos) Franka(25 demos) Meta-World(10 demos) Meta-World(25 demos) EmbodiedGPT 50.8 % +- 2.8 58.5 % +- 2.7 76.4 % +- 2.2 81.2 % +- 2.0 - Close-loop 38.6% +"
+      },
+      {
+        "field": "trainingData",
+        "quote": "It contains carefully selected egocentric videos from the Ego4D dataset [ 16 ] and corresponding high-quality step-by-step language instructions"
+      },
+      {
+        "field": "weights",
+        "quote": "官方仓库 OpenGVLab/EmbodiedGPT（Apache-2.0）以代码为主，README 里 “Release code and models” 一项仍未勾选，未提供 7B 权重（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenGVLab/EmbodiedGPT（可访问；论文正文未印仓库地址；来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenGVLab/EmbodiedGPT（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  }
+]

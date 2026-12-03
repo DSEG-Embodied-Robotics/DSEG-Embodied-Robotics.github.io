@@ -1,0 +1,711 @@
+[
+  {
+    "id": "aspire",
+    "name": "ASPIRE",
+    "aliases": [
+      "ASPIRE-v1.0"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "NVIDIA (NVlabs)",
+    "released": "2026-07",
+    "venue": "arXiv 2607.00272",
+    "framework": {
+      "backbone": "编码智能体为规划内核：Claude Opus 5.5 / GPT-6.1 Sol / Kimi K3 / Qwen 3.8 Max，分别跑在 Claude Code 与 Codex CLI 里，1M token 上下文",
+      "actionHead": "代码即策略（code-as-policy）：生成调用感知/几何/运动规划 API 的 Python 机器人程序，由执行引擎闭环跑；没有学习型动作头",
+      "architecture": "持续学习闭环三件套：(1) 执行引擎暴露多模态轨迹（感知叠加、抓取候选、运动轨迹、碰撞反馈）让智能体自诊断并合成修复；(2) 技能库把验证过的修复蒸馏成可复用技能；(3) 进化搜索生成多样程序、系统化调试。LIBERO-Pro / Robosuite / BEHAVIOR-1K 共用同一套机器人编程 API",
+      "params": "未公开（LLM 编码智能体，无固定参数量；“训练”是技能精炼而非梯度下降）"
+    },
+    "training": {
+      "data": "仿真基准 LIBERO-Pro（80 任务）、Robosuite（含双手交接）、BEHAVIOR-1K（长程移动操作）；技能库快照由 LIBERO-90 的 N∈{0,25,50,90} 源任务构建",
+      "compute": "未公开（按 API token 计费；真机单任务调试从 16 min 58 s 降到 7 min 48 s 与 3 min 05 s，每轮 token 从 11.27M 降到 2.01M）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "无闭环控制频率：智能体在代码层规划，底层由机器人执行引擎与运动规划器控制。真机单任务从 16 min 58 s 降到 3 min 05 s；单轮 token 从 11.27M 降到 2.01M",
+      "benchmarks": [
+        {
+          "name": "LIBERO-Pro（80 任务平均成功率，Claude Opus 5.5）",
+          "metric": "成功率",
+          "value": "99%"
+        },
+        {
+          "name": "Robosuite 代表性任务（含双手交接）",
+          "metric": "成功率",
+          "value": "100%"
+        },
+        {
+          "name": "BEHAVIOR-1K 代表性长程家务任务",
+          "metric": "成功率",
+          "value": "100%"
+        },
+        {
+          "name": "扰动下的操作任务（相对提升）",
+          "metric": "相对增益",
+          "value": "up to 77%"
+        },
+        {
+          "name": "Robosuite 双手交接（相对提升）",
+          "metric": "相对增益",
+          "value": "72%"
+        },
+        {
+          "name": "长程家务任务（相对提升）",
+          "metric": "相对增益",
+          "value": "up to 32%"
+        },
+        {
+          "name": "真机跨本体技能迁移（soda-can lifting）",
+          "metric": "成功率",
+          "value": "65% → 95%（token 用量降近一个数量级）"
+        },
+        {
+          "name": "真机跨本体技能迁移（抽屉操作）",
+          "metric": "成功率",
+          "value": "55%（无技能基线耗尽更大 token 预算仍未产出可用程序）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0（代码，来源：官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2607.00272",
+      "github": "https://github.com/NVlabs/ASPIRE",
+      "hf": [],
+      "site": "https://research.nvidia.com/labs/gear/aspire/"
+    },
+    "summary": "写代码+进化搜索自我改进的机器人技能发现智能体",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "we use Claude Code ( Anthropic, 2025 ) with Claude Opus 4.6 ( Anthropic, 2026c ) and a 1M-token context window as the coding agent on all simulation benchmarks"
+      },
+      {
+        "field": "benchmark",
+        "quote": "with Claude Opus 5.5, it reaches 99% average success across all 80 LIBERO-Pro"
+      },
+      {
+        "field": "benchmark",
+        "quote": "ASPIRE surpasses prior methods by up to 77% on manipulation tasks under perturbation, 72% on Robosuite"
+      },
+      {
+        "field": "benchmark",
+        "quote": "soda-can lifting improves from 65% to 95% while reducing total tokens by nearly an order of magnitude"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We evaluate whether repair skills accumulated on LIBERO-90 transfer zero-shot to held-out LIBERO-Pro Long tasks"
+      },
+      {
+        "field": "weights",
+        "quote": "仓库 Apache-2.0；README 明确「Trained model is a repo of sensorimotor skills instead of floating weights」，即不发布浮点权重、技能库即模型（来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "compass",
+    "name": "COMPASS",
+    "aliases": [
+      "COMPASS Mobility"
+    ],
+    "family": "VLA",
+    "org": "NVIDIA",
+    "released": "2025-02",
+    "venue": "arXiv 2502.16372",
+    "framework": {
+      "backbone": "以 X-Mobility 为底座：自回归世界模型 + 速度预测策略模型构成潜状态表征；单本体模仿学习预训练 → 残差 RL 适配各本体 specialist → 策略蒸馏成带本体嵌入的通用策略",
+      "actionHead": "潜空间策略头 + 残差 RL 残差策略；输出移动速度/航点指令，Isaac Lab 训练、NVIDIA Jetson Orin 板载 TensorRT 部署",
+      "architecture": "三步：单本体 IL 建移动先验 → 每本体残差 RL 精调（课程、critic 状态、环境组合）→ 采集 specialist 数据蒸馏出跨本体通用策略；另演示开放词表物体导航与 VLA 微调合成数据",
+      "params": "未公开（正文未给网络参数量）"
+    },
+    "training": {
+      "data": "仅单一本体的专家示范做 IL 预训练；各本体 specialist 在 Isaac Lab 训练 1000 episodes × 64 并行环境（Carter 仅 300 episodes）",
+      "compute": "2×NVIDIA L40 训练 specialist；部署在 Jetson Orin（Carter、Unitree G1）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "板载 TensorRT 推理 P50 29.34 ms/step（≈34 Hz），P95 29.37 ms（Table 2）；正文口径为每步延迟，未直接给控制频率",
+      "benchmarks": [
+        {
+          "name": "跨本体泛化（未见本体上的成功率 vs IL 基线）",
+          "metric": "相对倍数",
+          "value": "约 5×"
+        },
+        {
+          "name": "Isaac Lab Combined 场景成功率（通用策略 / X-Mobility 基线）",
+          "metric": "成功率 SR",
+          "value": "Carter 85.3% / 50.3%；G1 90.6% / 10.0%"
+        },
+        {
+          "name": "真机零样本部署（随机障碍，20 次试验）",
+          "metric": "成功率",
+          "value": "约 80%"
+        },
+        {
+          "name": "旅行效率",
+          "metric": "相对提升",
+          "value": "3×（对比 IL-only 策略）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开（论文为 arXiv perpetual license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2502.16372",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "跨本体移动策略：单本体 IL + 残差 RL + 蒸馏",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Following the X-Mobility approach [ 6 ] , this pre-trained model is decomposed into two components: (i) a world model that encodes environmental dynamics"
+      },
+      {
+        "field": "benchmark",
+        "quote": "achieving a generalist policy with a success rate approximately 5X higher than the pre-trained IL policy on unseen embodiments"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Generalist 90.6 2241 91.9 2361 73.4 2504 85.3 2527"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Generalist 95.7 4717 94.5 5360 76.7 4031 90.6 3991"
+      },
+      {
+        "field": "hzNote",
+        "quote": "onboard inference with TensorRT requires only ~ 30 ms per step"
+      },
+      {
+        "field": "benchmark",
+        "quote": "the policy attained a success rate of approximately 80% across 20 trials with randomly placed obstacles"
+      },
+      {
+        "field": "compute",
+        "quote": "We train each embodiment specialist for 1,000 episodes with 64 environments in parallel using 2 Nvidia L40 GPUs"
+      }
+    ]
+  },
+  {
+    "id": "sparsevideonav",
+    "name": "SparseVideoNav",
+    "aliases": [
+      "Sparse Video Generation Nav"
+    ],
+    "family": "VLN",
+    "org": "The University of Hong Kong (OpenDriveLab)",
+    "released": "2026-02",
+    "venue": "arXiv 2602.05827",
+    "framework": {
+      "backbone": "Wan 系列视频生成模型（I2V）+ Q-Former / Video-Former 压缩历史 + DiT 动作头；四阶段训练：I2V 预训练 → 注入历史 → 蒸馏到 4 步 → 学动作",
+      "actionHead": "DiT 动作头：以生成的稀疏未来 latent 与语言指令为条件，预测连续动作（航点）",
+      "architecture": "用视频生成做导航：先生成 20 秒稀疏未来视频作为前瞻，再由动作头解出轨迹；稀疏化 + 蒸馏把轨迹推理压到亚秒级，支持零样本真实世界部署",
+      "params": "四阶段可训练参数分别 1.3B / 1.8B / 1.7B / 23.4M（Table A-I）"
+    },
+    "training": {
+      "data": "140 小时真实世界导航视频 → 约 13,000 条轨迹；评测为 6 个未见真实场景、每模型 240 trials",
+      "compute": "32×NVIDIA H200，四阶段全流程约 64 小时"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "单次轨迹推理亚秒级（生成 20 秒稀疏未来），比未优化版快 27×；无闭环控制频率数字",
+      "benchmarks": [
+        {
+          "name": "真实世界零样本 IFN（6 场景平均成功率）",
+          "metric": "成功率 SR",
+          "value": "50.0%（StreamVLN 35.0 / InternVLA-N1 17.5 / Uni-NaVid 10.0）"
+        },
+        {
+          "name": "真实世界零样本 BVN 超视距导航（平均成功率）",
+          "metric": "成功率 SR",
+          "value": "25.0%（StreamVLN 10.0 / InternVLA-N1 8.3 / Uni-NaVid 2.5），为 SOTA LLM 基线 2.5×"
+        },
+        {
+          "name": "轨迹推理加速",
+          "metric": "相对加速",
+          "value": "27×（对比未优化版本）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "CC BY-NC-SA 4.0（代码与数据，来源：官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2602.05827",
+      "github": "https://github.com/OpenDriveLab/SparseVideoNav",
+      "hf": [
+        "OpenDriveLab/SparseVideoNav"
+      ],
+      "site": null
+    },
+    "summary": "稀疏视频生成做超视距导航，亚秒级轨迹推理",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "benchmark",
+        "quote": "SparseVideoNav 55 25 55 30 50 20 65 40 50 20 25 15 50.0 25.0"
+      },
+      {
+        "field": "hzNote",
+        "quote": "achieving sub-second trajectory inference guided by a generated sparse future spanning a 20-second horizon"
+      },
+      {
+        "field": "hzNote",
+        "quote": "This yields a remarkable 27 x speed-up compared to the unoptimized counterpart"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We collect 140 hours of real-world navigation videos"
+      },
+      {
+        "field": "params",
+        "quote": "Stage 1 32 1x 10^-5 Constant 1.3B FM (Uniform) 1000"
+      },
+      {
+        "field": "actionHead",
+        "quote": "DiT-based action head then predicts continuous actions conditioned on generated sparse future and the language instruction"
+      },
+      {
+        "field": "weights",
+        "quote": "README 记录 2026-03-31 发布推理代码与模型 checkpoint、2026-07-10 发布数据集；HF 数据集 OpenDriveLab/SparseVideoNav，仓库 CC BY-NC-SA 4.0（来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "compass-1",
+    "name": "Compass 1",
+    "aliases": [
+      "Compass-VLN",
+      "Compass 1 Navigation"
+    ],
+    "family": "VLN",
+    "org": "The University of Hong Kong (OpenDriveLab)",
+    "released": "2026-11",
+    "venue": "arXiv 2611.12087",
+    "framework": {
+      "backbone": "首个把语言理解与视频生成统一的具身导航基础模型；不改底层架构，另加 History Representation（稀疏视觉关键帧 + 显式 History Representation Map）",
+      "actionHead": "未公开（arXiv 无 HTML 全文，仅摘要页可核对，未见动作头细节）",
+      "architecture": "History Representation 保长期时空上下文 + History Utilization（任务阶段定位、探索一致性、时空目标检索三类 VQA 监督）让地图可推理；配单目 RGB 全流程标注管线与大规模数据集",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "500+ 小时真实世界交互 + 2000+ 小时标注网络视频（单目 RGB）；主要在 1m 相机高度分布上训练",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未公开（仅有摘要页，无全文）",
+      "benchmarks": [
+        {
+          "name": "开放世界导航总体成功率（vs 最强基线）",
+          "metric": "成功率 SR",
+          "value": "79.4%（最强基线 17.8%）"
+        },
+        {
+          "name": "基础任务零样本执行",
+          "metric": "成功率",
+          "value": ">90%"
+        },
+        {
+          "name": "探索能力提升",
+          "metric": "相对提升",
+          "value": "+250%"
+        },
+        {
+          "name": "持久历史回溯（难点子任务）",
+          "metric": "成功率",
+          "value": "0% → 58%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "partial",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.12087",
+      "github": null,
+      "hf": [],
+      "site": "https://www.archon.tech/research/compass1"
+    },
+    "summary": "单目 RGB 开放世界持久导航基础模型，79.4% 成功率",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "the first embodied navigation foundation model to unify language understanding and video generation"
+      },
+      {
+        "field": "benchmark",
+        "quote": "achieves a dominant overall success rate of 79.4% across open-world evaluations, compared to 17.8% for the strongest baseline"
+      },
+      {
+        "field": "benchmark",
+        "quote": "It demonstrates exceptional zero-shot execution exceeding 90% on foundational tasks, a 250% boost in exploration, and an unparalleled leap from 0% to 58% in challenging persistent history backtracking"
+      },
+      {
+        "field": "trainingData",
+        "quote": "we establish a complete annotation pipeline for monocular RGB videos and open-source a massive dataset featuring over 500 hours of high-quality real-world interactions and over 2,000 hours of annotated web videos"
+      },
+      {
+        "field": "data",
+        "quote": "摘要声称开源数据集，但 arXiv 无 HTML 全文、也未给出仓库/模型卡入口，故数据记 partial、代码与权重记未见公开（来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://www.archon.tech/research/compass1（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "ptr",
+    "name": "PTR",
+    "aliases": [
+      "Posterior-Transition Reweighting"
+    ],
+    "family": "VLA",
+    "org": "Peking University / Tsinghua University / BeingBeyond",
+    "released": "2026-03",
+    "venue": "arXiv 2603.16542",
+    "framework": {
+      "backbone": "建立在 Being-H0.5 VLA 之上（200 维统一动作空间，跨本体映射到共享语义槽）；PTR 只改后训练阶段的样本权重，不动骨干与动作头",
+      "actionHead": "沿用 Being-H0.5 的 flow-matching / diffusion 动作头；PTR 用自归一化加权回归替换均匀监督",
+      "architecture": "BeliefTokenizer 把历史压成 belief proxy token；用后动作结果构造识别后验（匹配未来 vs 不匹配池）→ posterior-to-uniform 比值 = PTR 分数 → 截断混合权重 → 加权回归；无奖励、保守、带理论保证",
+      "params": "未公开（主干 Being-H0.5 参数量正文未给）"
+    },
+    "training": {
+      "data": "LIBERO 四套件（2000 episodes）+ RoboCasa 24 任务（1200 trials）+ 三台真机 12 任务（240 trials）；后训练 60k steps、batch 128",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "正文无策略推理频率；真机相机口径为 20 Hz（G1、Adam-U）与 50 Hz（FR3），统一动作空间 200 维",
+      "benchmarks": [
+        {
+          "name": "LIBERO 平均成功率（PTR vs SFT）",
+          "metric": "成功率",
+          "value": "97.8% vs 98.3%（干净数据下接近天花板）"
+        },
+        {
+          "name": "RoboCasa 平均成功率（PTR vs SFT）",
+          "metric": "成功率",
+          "value": "55.6% vs 54.2%（+1.4pp）"
+        },
+        {
+          "name": "真机 12 任务平均成功率（PTR vs SFT，specialist）",
+          "metric": "成功率",
+          "value": "67.1% vs 60.8%（+6.3pp）"
+        },
+        {
+          "name": "真机 Bimanual 套件",
+          "metric": "成功率",
+          "value": "66.7% vs 55.0%（+11.7pp）"
+        },
+        {
+          "name": "训练数据损坏鲁棒性（LIBERO 动作噪声）",
+          "metric": "成功率下降幅度",
+          "value": "SFT 掉 5.1pp，PTR 只掉 2.4pp"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2603.16542",
+      "github": "https://github.com/BeingBeyond/PTR",
+      "hf": [],
+      "site": "https://research.beingbeyond.com/ptr"
+    },
+    "summary": "用后动作结果重加权样本的离线策略后训练方法",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "All methods build on Being-H0.5"
+      },
+      {
+        "field": "benchmark",
+        "quote": "PTR 98.0 99.2 97.6 97.0 97.8 38.3 73.0 55.5 55.6"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across all 12 tasks, PTR averages 67.1 % versus 60.8 % for SFT ( +6.3 pp )"
+      },
+      {
+        "field": "benchmark",
+        "quote": "PTR-Specialist 97.8 55.6 66.7 61.7 78.3 61.7 73.5"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Under Action Noise Injection, SFT drops by 5.1 pp on LIBERO while PTR drops by only 2.4 pp"
+      },
+      {
+        "field": "architecture",
+        "quote": "PTR encodes the observed post-action consequence as a latent target"
+      },
+      {
+        "field": "code",
+        "quote": "仓库 BeingBeyond/PTR 目前只有框架图与引用、无训练/推理代码与 checkpoint 下载（来源：官方仓库/模型卡，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/BeingBeyond/PTR（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "haco",
+    "name": "HACo",
+    "aliases": [
+      "Haptic Active Compliance"
+    ],
+    "family": "VLA",
+    "org": "The University of Hong Kong / BAAI / Johns Hopkins University",
+    "released": "2026-09",
+    "venue": "arXiv 2609.36596",
+    "framework": {
+      "backbone": "从 GR00T N1.7 初始化（部署脚本另下载 Cosmos-Reason2-2B 做视觉语言侧）；动作专家用 conditional flow matching 训练",
+      "actionHead": "flow-matching 动作专家输出柔顺关节动作；指尖触觉形变/力信号 + 关节力矩经门控 cross-attention（CGM）注入动作生成",
+      "architecture": "力调节遥操作采集示范 → 同时学 compliant action 与 compliant-intent supervision（指令关节位与观测关节位的差作为接触意图监督）→ 视觉-触觉-力矩融合的主动柔顺策略；CGM 门控 + action-suffix 融合设计经消融验证",
+      "params": "主干 GR00T-N1.7-3B（3B 级）；HACo 自身增量参数量未公开"
+    },
+    "training": {
+      "data": "五个真机力敏感灵巧任务（插卡、翻书、气球作画、拧瓶盖、挤牙膏），每任务 20 次物理 rollout；数据为 LeRobot v2 格式、30 Hz",
+      "compute": "未公开（正文只给 AdamW、lr 2e-5、weight decay 1e-5、seed 42）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "正文未给策略推理频率；部署脚本以 haco checkpoint 路径启动，数据格式与采集频率见官方仓库（非论文正文）",
+      "benchmarks": [
+        {
+          "name": "真机五任务平均成功率（20 次/任务）",
+          "metric": "成功率",
+          "value": "83%（最强基线 T-Rex 35%、GR00T+Tactile 22%、GR00T 15%、ViTacFormer 4%）"
+        },
+        {
+          "name": "去掉触觉/力矩反馈的消融",
+          "metric": "平均成功率下降",
+          "value": "无触觉反馈 -38%、无力矩反馈 -15%、无耦合编码 -13%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "open",
+      "data": "partial",
+      "license": "Apache-2.0（代码，来源：官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2609.36596",
+      "github": "https://github.com/OpenDriveLab/HACo",
+      "hf": [],
+      "site": "https://opendrivelab.github.io/Haco-Page/"
+    },
+    "summary": "触觉+力矩主动柔顺的灵巧操作 VLA，真机 83%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "HACo, GR00T, and GR00T + Tactile are initialized from GR00T N1.7 and optimized with AdamW using a learning rate of 2 x 10^-5"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Trained with conditional flow matching, the action expert learns compliant actions from force-regulated demonstrations"
+      },
+      {
+        "field": "benchmark",
+        "quote": "HACo 18/20 17/20 14/20 19/20 15/20 83%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "T-Rex [ 8 ] 4/20 6/20 2/20 12/20 11/20 35%"
+      },
+      {
+        "field": "weights",
+        "quote": "仓库 Apache-2.0，提供 GR00T-N1.7-3B 与 Cosmos-Reason2-2B 基座下载与部署脚本，但未见 HACo 自身训练后 checkpoint 的公开下载入口（来源：官方仓库/模型卡，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/OpenDriveLab/HACo（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
+      }
+    ]
+  },
+  {
+    "id": "clover",
+    "name": "CLOVER",
+    "aliases": [
+      "Closed-Loop Visuomotor Control"
+    ],
+    "family": "VLA",
+    "org": "The University of Hong Kong (OpenDriveLab) / Shanghai AI Laboratory",
+    "released": "2024-09",
+    "venue": "arXiv 2409.09016 (NeurIPS 2024)",
+    "framework": {
+      "backbone": "文本条件视频扩散模型做视觉规划器（源自 Imagen 类图像扩散 + 交叉注意力语言条件）+ RGB/深度双 ViT 编码器 + RAFT 光流正则",
+      "actionHead": "反馈驱动策略：在可度量嵌入空间量化当前观测与视觉计划的差距，再由策略网络出动作",
+      "architecture": "闭环视动控制：视频扩散生成视觉计划作参考 → 度量嵌入估计误差 → 反馈驱动策略执行；支持自适应子目标切换与重规划",
+      "params": "未公开（正文只提到 22M 的 ViT-Small 对照实验）"
+    },
+    "training": {
+      "data": "CALVIN ABC→D 长程语言条件任务；真机 50 条示范微调 5 万步（真机未采深度）",
+      "compute": "8×A100、batch 32、30 万迭代、lr 1e-4、AdamW"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未公开（正文无控制频率数字）",
+      "benchmarks": [
+        {
+          "name": "CALVIN ABC→D 连续 1/2/3/4/5 任务完成率",
+          "metric": "任务完成率 / 平均长度",
+          "value": "96.0 / 83.5 / 70.8 / 57.5 / 45.4%，Avg Len 3.53（SOTA，比前作高 8%）"
+        },
+        {
+          "name": "真机长程任务成功率（vs RT-1）",
+          "metric": "成功率",
+          "value": "93.3% vs 66.7%"
+        },
+        {
+          "name": "真机单任务（倒虾仁 / 叠碗）",
+          "metric": "成功率",
+          "value": "80.0% / 86.7%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0（代码，来源：官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2409.09016",
+      "github": "https://github.com/OpenDriveLab/CLOVER",
+      "hf": [
+        "qwbu/CLOVER"
+      ],
+      "site": null
+    },
+    "summary": "生成视觉计划+度量反馈的闭环视动控制，CALVIN SOTA",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "architecture",
+        "quote": "CLOVER consists of a text-conditioned video diffusion model for generating visual plans as reference inputs, a measurable embedding space for accurate error quantification"
+      },
+      {
+        "field": "benchmark",
+        "quote": "CLOVER (Ours) Lang 96.0 83.5 70.8 57.5 45.4 3.53"
+      },
+      {
+        "field": "benchmark",
+        "quote": "CLOVER (Ours) 93.3 86.7 26.7 2.1 80.0 86.7"
+      },
+      {
+        "field": "compute",
+        "quote": "Models are trained on a system equipped with 8 A100 GPUs with the batch size set as 32"
+      },
+      {
+        "field": "weights",
+        "quote": "README 记录 Visual Planner 与 Feedback-driven Policy 权重发布在 HF qwbu/CLOVER，仓库 Apache-2.0（来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "ppgeo",
+    "name": "PPGeo",
+    "aliases": [
+      "Policy Pre-training via Geometric Modeling"
+    ],
+    "family": "Perception",
+    "org": "Shanghai Jiao Tong University / Shanghai AI Laboratory",
+    "released": "2023-01",
+    "venue": "arXiv 2301.01006 (ICLR 2023)",
+    "framework": {
+      "backbone": "ResNet-34 视觉编码器 + DepthNet + PoseNet，两阶段自监督几何预训练",
+      "actionHead": "无动作输出。预训练好的视觉编码器交给下游模仿学习/强化学习驾驶策略（CILRS、TCP）",
+      "architecture": "纯视觉自监督：先用无标注驾驶视频学深度与位姿几何（stage 1），再以此做 policy pre-training（stage 2），让编码器带上驾驶策略先验",
+      "params": "未公开（主干为 ResNet-34，正文未给参数量）"
+    },
+    "training": {
+      "data": "80 万帧、1 Hz 采样的无标注驾驶视频；下游 CARLA 4K–40K 标注样本",
+      "compute": "stage 1 训练 30 epochs（Adam）；其余未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "非策略模型；训练数据按 1 Hz 采样。下游闭环评测口径为成功率（50 条预定义路线无碰撞完成比例）",
+      "benchmarks": [
+        {
+          "name": "CARLA Navigation 闭环成功率（仅 10% 标注数据，4K）",
+          "metric": "成功率 SR",
+          "value": "42.0%（ImageNet 预训练 24.7%）"
+        },
+        {
+          "name": "CARLA Navigation 闭环成功率（100% 数据，40K）",
+          "metric": "成功率 SR",
+          "value": "96.7%（ImageNet 87.3%）"
+        },
+        {
+          "name": "Leaderboard Town05-long",
+          "metric": "Driving Score / Infraction Score",
+          "value": "未公开具体数值（正文只述“最高 driving score 与 infraction score”，表格数字未在抽取文本中落出）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0（代码，来源：官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2301.01006",
+      "github": "https://github.com/OpenDriveLab/PPGeo",
+      "hf": [],
+      "site": null
+    },
+    "summary": "纯视觉自监督几何预训练，少样本驾驶成功率大增",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "benchmark",
+        "quote": "PPGeo (ours) 42.0 +- 2.0 73.3 +- 6.1 91.3 +- 1.2 96.7 +- 1.2"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We sample 0.8 million frames in total at 1 Hz for training"
+      },
+      {
+        "field": "backbone",
+        "quote": "the backbone of visual encoder phi(x) has gained knowledge about the driving policy from the diverse driving vi"
+      },
+      {
+        "field": "compute",
+        "quote": "we train the model for 30 epochs by Adam"
+      },
+      {
+        "field": "weights",
+        "quote": "README 提供 Visual Encoder (ResNet-34)、DepthNet、PoseNet 三个预训练 checkpoint 的 Google Drive/Baidu 下载，代码 Apache-2.0（来源：官方仓库/模型卡，非论文正文）"
+      }
+    ]
+  }
+]
