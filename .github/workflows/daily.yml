@@ -36,10 +36,12 @@ jobs:
           git add -A
           if git diff --cached --quiet; then
             echo "没有变化，跳过提交"
-          else
-            git commit -m "chore(data): 每日自动更新 $(date -u +%F)"
-            git push
+            exit 0
           fi
+          git commit -m "chore(data): 每日自动更新 $(date -u +%F)"
+          # 本地 agent 可能也在往同一分支提交，先 rebase 再推，避免互相顶掉
+          git pull --rebase --autostash origin main || true
+          git push
 
       - name: 保留候选清单（供人工/agent 核对）
         if: always()

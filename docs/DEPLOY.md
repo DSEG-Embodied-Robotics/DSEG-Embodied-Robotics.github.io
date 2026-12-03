@@ -13,7 +13,15 @@
 
 仓库体积约 4MB。`data/verified-*.json` 建议保留：它是逐条核对的原始记录，公开出去等于把台账一起给人看。
 
-## 二、第一次部署（5 步）
+## 线上地址
+
+**https://DSEG-Embodied-Robotics.github.io/**
+
+仓库：`DSEG-Embodied-Robotics/DSEG-Embodied-Robotics.github.io`（仓库名就是 `<组织名>.github.io`，所以站点发布在根路径，没有子目录后缀）。
+
+Pages 的 Source 已设为 **GitHub Actions**，`pages.yml` 每次 push 到 `main` 都会自动重新部署。
+
+## 二、第一次部署（5 步，已完成，留作参考）
 
 ```bash
 cd "vla-wam-site"
