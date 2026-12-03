@@ -125,6 +125,23 @@ setTimeout(() => {
   click({ 'data-close': '1' })
   check('对比弹层可关闭', !view().includes('class="cmp"'))
 
+  // 抽屉内部点击（正文、summary）不能关闭；只有点遮罩本身才关闭
+  click({ 'data-open': firstId })
+  const overlayEl = {
+    hasAttribute: (n) => n === 'data-close',
+    getAttribute: () => '1',
+    classList: { contains: (c) => c === 'overlay' },
+  }
+  overlayEl.closest = () => overlayEl   // 点遮罩本身时 closest 返回自己
+  // 抽屉内部：closest 一路找到遮罩，但 ev.target 是里面的元素
+  const insideTarget = { closest: () => overlayEl }
+  for (const fn of handlers.click || []) fn({ target: insideTarget, stopPropagation() {} })
+  check('点抽屉内部不会关闭抽屉', drawerOpen())
+  // 点遮罩本身：closest 返回的就是 ev.target
+  for (const fn of handlers.click || []) fn({ target: overlayEl, stopPropagation() {} })
+  check('点遮罩本身才关闭', !drawerOpen())
+  click({ 'data-open': firstId })
+
   if (view().includes('data-evlink')) {
     click({ 'data-evlink': 'perf.controlHz' })
     check('§ 能跳到引文分组', scrolls.length > 0)

@@ -1186,6 +1186,9 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest('[data-tab],[data-sort],[data-open],[data-family],[data-openonly],[data-classic],[data-check],[data-compare],[data-clear],[data-reset],[data-close],[data-csv],[data-evlink]');
     if (!t) return;
+    // 遮罩（.overlay）带 data-close，closest 会把抽屉内部的点击也算成"点遮罩"，
+    // 导致点正文/展开引文都会把抽屉关掉。只有点在遮罩本身时才算关闭。
+    if (t.hasAttribute('data-close') && t.classList && t.classList.contains('overlay') && ev.target !== t) return;
     if (t.hasAttribute('data-tab')) { S.tab = t.getAttribute('data-tab'); render(); return; }
     if (t.hasAttribute('data-sort')) {
       var k = t.getAttribute('data-sort');
