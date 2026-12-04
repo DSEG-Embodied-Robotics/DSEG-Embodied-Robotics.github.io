@@ -36,8 +36,21 @@ jobs:
           rm -rf _site/data/cache
           cp CONTRIBUTING.md _site/ 2>/dev/null || true
           cp -r docs _site/docs 2>/dev/null || true
-          cp CONTRIBUTING.md _site/ 2>/dev/null || true
           touch _site/.nojekyll
+
+      # 产物缺文件时宁可让 job 失败，也不要部署一个 404 的站点
+      - name: 检查产物完整性
+        run: |
+          set -e
+          for f in index.html data/radar.json .nojekyll; do
+            if [ ! -s "_site/$f" ]; then
+              echo "::error::_site/$f 缺失或为空 —— 部署会变成 404"
+              exit 1
+            fi
+          done
+          test -s _site/index.html || { echo "::error::_site/index.html 为空"; exit 1; }
+          grep -q "具身雷达" _site/index.html || { echo "::error::_site/index.html 内容不对"; exit 1; }
+          echo "产物完整：$(du -sh _site | cut -f1) · index.html $(wc -c < _site/index.html) 字节"
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

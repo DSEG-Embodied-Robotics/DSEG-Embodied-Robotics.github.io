@@ -146,3 +146,4 @@ node tools/build.mjs && node tools/smoke.mjs
 | 热度大面积“未采集” | GitHub API 限流。Actions 自带的 `GITHUB_TOKEN` 限额较高；本地跑请设 `GITHUB_TOKEN` |
 | 定时不准 | GitHub cron 在整点高峰期会延迟，`08:10` 是故意错开整点的 |
 | 想回滚某天的数据 | `git revert <commit>` 后 push，Pages 会重新部署 |
+| **站点整站 404，但 `/CONTRIBUTING.md` 能打开** | Pages 的 Source 被切成了「Deploy from a branch」。那种模式发布的是仓库根目录，而 `index.html` 与 `data/radar.json` 是 gitignore 的产物，所以 404。改回 **Settings → Pages → Source = GitHub Actions** 即可。判据：`/tools/db.mjs`、`/radar.sql` 这类只存在于仓库、从不进 `_site` 的文件能访问，就一定是分支模式。 |
