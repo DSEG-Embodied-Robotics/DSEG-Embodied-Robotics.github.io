@@ -341,7 +341,8 @@
     "perf": {
       "controlHz": "未公开",
       "hzNote": "非控制频率：生成的可交互世界以 24 fps、720p 实时运行，连续交互仅数分钟、视觉记忆可回溯约 1 分钟；页面未给模型规模、训练数据与算力",
-      "benchmarks": []
+      "benchmarks": [],
+      "noBenchmarkNote": "闭源模型，官方只发布演示视频与博客，没有公开的量化 benchmark"
     },
     "openness": {
       "weights": "closed",

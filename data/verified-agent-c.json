@@ -18,7 +18,8 @@
     "perf": {
       "controlHz": "未公开",
       "hzNote": "全文 0 次出现 Hz，也未报决策频率或单次延迟；只定性描述「不同抽象与时间尺度上分层决策」",
-      "benchmarks": []
+      "benchmarks": [],
+      "noBenchmarkNote": "论文只有定性描述（分层决策），全文没有给出任何量化成功率或 benchmark 数字"
     },
     "openness": {
       "weights": "unknown",

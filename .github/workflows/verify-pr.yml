@@ -1,0 +1,31 @@
+name: verify-pr
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 数据结构校验
+        run: node tools/validate.mjs
+
+      - name: 构建页面
+        run: node tools/build.mjs
+
+      - name: 页面冒烟测试
+        run: node tools/smoke.mjs
+
+      - name: 提示
+        if: always()
+        run: |
+          echo "::notice::引文逐字校验需要论文全文缓存（data/cache 不入库），CI 里跑不了；请确认本地 merge-verified.mjs 的引文闸门已通过，并把输出贴进 PR。"

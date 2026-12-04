@@ -1,0 +1,52 @@
+name: 新增模型
+description: 提一个雷达里还没有的具身模型
+title: "[模型] "
+labels: ["new-model"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        填四样就能入库。**关键数字请直接抄论文里的英文原句**——改写过的句子过不了引文校验。
+  - type: input
+    id: name
+    attributes:
+      label: 模型名
+      placeholder: GR00T N1.7
+    validations:
+      required: true
+  - type: input
+    id: paper
+    attributes:
+      label: arXiv 链接或官方仓库
+      placeholder: https://arxiv.org/abs/2609.18108
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: 关键数字（附论文原句）
+      description: 参数量、控制频率、主要 benchmark 成功率，各附一句逐字原文
+      placeholder: |
+        LIBERO-Spatial 97.65%
+        原文：...
+    validations:
+      required: true
+  - type: dropdown
+    id: family
+    attributes:
+      label: 你建议的类别
+      options:
+        - VLA（端到端动作策略）
+        - WAM（输出动作的世界模型）
+        - World Model（只预测未来）
+        - Agent（规划/记忆/工具调用）
+        - VLN（视觉语言导航）
+        - 感知（深度/重建/表征）
+        - 不确定
+    validations:
+      required: true
+  - type: input
+    id: links
+    attributes:
+      label: 官方仓库 / HF 权重（可选）
+      placeholder: https://github.com/NVIDIA/Isaac-GR00T
