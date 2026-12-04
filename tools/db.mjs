@@ -27,6 +27,10 @@ const sqlLit = (v) => {
   return "'" + esc.replace(/\n/g, "'||char(10)||'") + "'"
 }
 
+/** dump/verify 时跳过的列：benchmarks/evidence 的代理主键在每次 import 后都会重新分配，
+ *  写进 dump 会让「每天全量 diff」变成假噪音。回灌时自动重新生成，不影响正确性。 */
+const SKIP_COLS = { benchmarks: ['id'], evidence: ['id'] }
+
 const [cmd, ...rest] = process.argv.slice(2)
 const flag = (n) => rest.includes(`--${n}`)
 const opt = (n, d) => { const i = rest.indexOf(`--${n}`); return i >= 0 && rest[i + 1] ? rest[i + 1] : d }
@@ -236,9 +240,10 @@ if (cmd === 'dump') {
   let rows = 0
   for (const t of tables) {
     const cols = db.prepare(`SELECT name FROM pragma_table_info('${t}')`).all().map((r) => r.name)
+      .filter((c) => !(SKIP_COLS[t] ?? []).includes(c))
     const pk = db.prepare(`SELECT name FROM pragma_table_info('${t}') WHERE pk > 0 ORDER BY pk`).all().map((r) => r.name)
     const order = pk.length ? ` ORDER BY ${pk.join(',')}` : ''
-    const data = db.prepare(`SELECT * FROM ${t}${order}`).all()
+    const data = db.prepare(`SELECT ${cols.join(',')} FROM ${t}${order}`).all()
     out.push(`-- ${t}: ${data.length} 行`)
     for (const r of data) {
       out.push(`INSERT INTO ${t}(${cols.join(',')}) VALUES(${cols.map((c) => sqlLit(r[c])).join(',')});`)
@@ -285,9 +290,10 @@ if (cmd === 'verify') {
   const lines = []
   for (const t of tables) {
     const cols = db.prepare(`SELECT name FROM pragma_table_info('${t}')`).all().map((r) => r.name)
+      .filter((c) => !(SKIP_COLS[t] ?? []).includes(c))
     const pk = db.prepare(`SELECT name FROM pragma_table_info('${t}') WHERE pk > 0 ORDER BY pk`).all().map((r) => r.name)
     const order = pk.length ? ` ORDER BY ${pk.join(',')}` : ''
-    for (const r of db.prepare(`SELECT * FROM ${t}${order}`).all()) {
+    for (const r of db.prepare(`SELECT ${cols.join(',')} FROM ${t}${order}`).all()) {
       lines.push(`INSERT INTO ${t}(${cols.join(',')}) VALUES(${cols.map((c) => sqlLit(r[c])).join(',')});`)
     }
   }
@@ -320,8 +326,8 @@ if (cmd === 'pr-diff') {
   }
   const keyOf = (r) => {
     if (r.table === 'entries') return /'([^']*)'/.exec(r.raw)?.[1]
-    if (r.table === 'evidence') return /VALUES\((\d+),'([^']*)',(\d+),/.exec(r.raw)?.slice(1).join('|')
-    if (r.table === 'benchmarks') return /VALUES\((\d+),'([^']*)',(\d+),/.exec(r.raw)?.slice(1).join('|')
+    if (r.table === 'evidence') return /VALUES\('([^']*)',(\d+),/.exec(r.raw)?.slice(1).join('|')
+    if (r.table === 'benchmarks') return /VALUES\('([^']*)',(\d+),/.exec(r.raw)?.slice(1).join('|')
     return r.raw.slice(0, 60)
   }
   const A = new Map(read(rest[0]).map((l) => { const r = parse(l); return [r ? `${r.table}:${keyOf(r)}` : l, l] }))

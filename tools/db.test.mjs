@@ -215,6 +215,36 @@ test('审计触发器记录 openness 变更', () => {
 
 // ---------- dump / verify ----------
 
+test('dump 不含代理主键（import 重跑不应产生假 diff）', () => {
+  const { dir, dbPath, db } = makeDb()
+  const e = baseEntry()
+  insertEntry(db, e)
+  insertEvidence(db, e)
+  db.close()
+  const env = { ...process.env, RADAR_DB: dbPath }
+  execFileSync('node', [dbTool, 'dump'], { cwd: root, env, encoding: 'utf8', stdio: 'pipe' })
+  const sqlPath = path.join(dir, 'radar.sql')
+  const first = fs.readFileSync(sqlPath, 'utf8')
+  // benchmarks / evidence 的 INSERT 不应带自增 id 列
+  for (const line of first.split('\n').filter((l) => l.startsWith('INSERT INTO'))) {
+    if (line.startsWith('INSERT INTO benchmarks') || line.startsWith('INSERT INTO evidence')) {
+      assert.ok(!line.includes('(id,'), `dump 不应含代理主键：${line.slice(0, 60)}`)
+    }
+  }
+  // 删掉整条再重插（模拟 import 的 DELETE+INSERT），自增 id 会变，但 dump 必须不变
+  const db2 = openDb(dbPath)
+  db2.exec("DELETE FROM entries WHERE id='t1'")
+  db2.close()
+  const db3 = openDb(dbPath)
+  const again = baseEntry()
+  insertEntry(db3, again)
+  insertEvidence(db3, again)
+  db3.close()
+  execFileSync('node', [dbTool, 'dump'], { cwd: root, env, encoding: 'utf8', stdio: 'pipe' })
+  assert.equal(fs.readFileSync(sqlPath, 'utf8'), first, '重插后 dump 必须逐字节相同')
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
 test('dump 确定性 + verify 一致（不碰真实产物）', () => {
   const { dir, dbPath, db } = makeDb()
   const e = baseEntry()
