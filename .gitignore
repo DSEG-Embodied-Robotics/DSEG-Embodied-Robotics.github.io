@@ -4,9 +4,11 @@ index.html
 dist/
 data/radar.json
 
-# ---- 论文全文缓存（48MB，可由 tools/extract.mjs 重新抓取）----
-# 注意：引文闸门需要它，但 radar.db 里的 papers 表已存了 gzip 副本（约 6MB），
-# 所以 CI 校验走库内副本，不依赖这个目录。
+# ---- 论文全文缓存 ----
+# *.txt（约 19MB）：论文正文。只用于把正文灌进 radar.db 的 papers 表。
+#   已有条目重导不需要它（papers 表已存 gzip 副本），但**从零重建库时是唯一离线来源**：
+#   空库 + 无缓存 → 引文闸门 fail-closed，全部正文引文被拒。别删。
+# *.html（约 28MB）：只给链接审计用，缺了会自动从 arXiv 重抓。可随时删。
 data/cache/
 
 # ---- 发现阶段的中间产物 ----
