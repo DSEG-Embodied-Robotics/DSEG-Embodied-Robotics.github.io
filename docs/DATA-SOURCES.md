@@ -2,8 +2,8 @@
 
 - 数据版本：**2026-12-04**
 - 收录窗口：2022-01-01 ~ 2026-12-04
-- 条目：**192** 条
-- 带正文引用：**192/192**　高可信度：**106**
+- 条目：**191** 条
+- 带正文引用：**191/191**　高可信度：**106**
 - 有参数量：114　有控制频率：63　有 benchmark 成绩：189
 
 ## 怎么核的
@@ -90,7 +90,6 @@
 [RynnBrain 1.1](https://arxiv.org/abs/2607.17977) | VLA | 2026-07 | DAMO Academy, Alibaba Group | 2B / 9B / 122B-A10B | 30 Hz | 真机长程任务（Table 6，3 任务×20 试次，跨 Astribot/Tianji-Wuji/G1 平均） 86.67% | open / open | 13 | high
 [WorldBagel](https://arxiv.org/abs/2607.03461) | WAM | 2026-07 | Georgia Institute of Technology | 未公开 | 未公开 | LIBERO（四 suite 平均） 98.0% | partial / partial | 5 | medium
 [TurboVLA](https://arxiv.org/abs/2607.27205) | VLA | 2026-07 | Huazhong University of Science and Technology | 0.2B（DINOv3 ViT-B 版）/ 0.4B（ViT-L 版） | 32 Hz | LIBERO（四 suite 平均，0.2B） 97.6% | open / open | 14 | high
-[World Models → WAM (教程)](https://arxiv.org/abs/2607.00836) | WorldModel | 2026-07 | 南方科技大学自动化与智能制造学院（Southern University of Science and Technology） | 未公开 | 未公开 | 未公开 | 未公开 / partial | 5 | medium
 [Xiaomi-Robotics-1](https://arxiv.org/abs/2607.15330) | VLA | 2026-07 | 小米机器人（Xiaomi Robotics） | 三档总参数 2.6B / 5.1B / 10.5B（2B 档 = VLM 2.1B + DiT 470M；10B 档 = VLM 8.8B + DiT 1.5B） | 未公开 | RoboCasa365（50 任务，官方数据集 100 demo/任务） 57.4%（前最好 46.6%） | open / open | 15 | high
 [Xiaomi-Robotics-U0](https://arxiv.org/abs/2607.11643) | WorldModel | 2026-07 | 小米机器人（Xiaomi Robotics） | 38B（正文明确 “38-billion-parameter”） | 未公开 | 真机 OOD 操作任务（U0 作数据引擎增强 pi_0.5 的示范） pi_0.5 从 36.9% 提升到 63.2% | open / open | 12 | high
 [RxBrain-1.0](https://arxiv.org/abs/2607.14187) | VLA | 2026-07 | Tencent Hunyuan | 6.2B 总参（文本分支与视觉理解分支各约 1.5B） | 未公开 | 真实机器人三任务（Set the Table / Fold and Store Glasses / Pick Trash） 平均 87%（97% / 95% / 68%），对比 π0 68%、π0.5 82% | open / open | 11 | high
@@ -1909,22 +1908,6 @@ arXiv:2609.39403v1 [cs.RO] 30 Sep 2026
 arXiv:2607.27205v3 [cs.CV] 27 Sep 2026
  TurboVLA: Real-Time Vision-Language-Action Model at 32 Hz on an RTX 4090 with <1 GB”
 - **openness.weights** — “2026.09.27：TurboVLA achieves an 88.06% average success rate on RoboTwin 2.0. The paper, code, and checkpoints have been updated. （来源：官方仓库/模型卡，非论文正文）”
-
-### World Models → WAM (教程)（`world-models-to-world-action-models-tutorial`）
-
-- 论文：https://arxiv.org/abs/2607.00836
-- 机构 / 发布：南方科技大学自动化与智能制造学院（Southern University of Science and Technology） · 2026-07
-- 框架：无自有模型（综述/教程）：给出 world / task / policy / world model 的统一定义与设计空间 + 未公开
-- 参数量：未公开　速度：未公开　训练数据：未公开
-- 开源：权重 未公开 / 代码 partial / 数据 未公开 / 许可 CC BY 4.0
-- 来源：<https://arxiv.org/abs/2607.00836>
-
-正文核对：
-- **summary** — “Rather than providing an exhaustive survey, this paper presents a concise tutorial on world models and world action models for robotics.”
-- **architecture** — “A one-step world model can be written as y_t+1~ p_theta(cdotmid o_t,a_t)”
-- **code** — “Github page: World (Action) Models .”
-- **org** — “Xiaoxiong Zhang Affiliation: School of Automation and Intelligent Manufacturing, Southern University of Science and Technology, Shenzhen, China”
-- **released** — “License: CC BY 4.0 arXiv:2607.00836v8 [cs.RO] 08 Sep 2026”
 
 ### Xiaomi-Robotics-1（`xiaomi-robotics-1`）
 
