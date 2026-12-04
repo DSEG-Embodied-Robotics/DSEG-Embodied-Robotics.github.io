@@ -30,6 +30,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "ODE decoder 单次前向出 chunk，比 few-step flow decoding 快 4.3×；正文未给 ms 或 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "UniVTAC（单 checkpoint 多任务）",
@@ -161,6 +162,7 @@
         "controlHz": 20.05,
         "latencyMs": null,
         "hzNote": "RTX 4090，4 步 flow matching，峰值显存 1.96 GB",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 2.0（clean-only 训练，0.44B，clean / randomized）",
@@ -282,6 +284,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未报控制频率或单次推理延迟",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（四 suite 平均）",
@@ -399,6 +402,7 @@
         "controlHz": 30,
         "latencyMs": null,
         "hzNote": "DexJoCo 数据/控制 30 Hz；正文未给单次推理延迟",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "DexJoCo（五任务平均，rand-obj，8 seeds × 50 rollouts）",
@@ -529,6 +533,7 @@
         "controlHz": 3,
         "latencyMs": null,
         "hzNote": "视频/动作帧率 15 Hz，真机控制约 3 Hz；单 GPU 两次联合去噪可实时，客户端往返 0.14–0.18 s",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboLab-120（DROID 微调，官方协议，1200 episodes）",
@@ -651,6 +656,7 @@
         "controlHz": 50,
         "latencyMs": 113.7,
         "hzNote": "RTX 4090，四次 Euler；运行时优化后 113.7 ms/chunk（eager 286.2 ms），机器人以 50 Hz 执行 16 步",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "SIMPLE（6 任务 ×3 域随机化，平均）",
@@ -756,6 +762,7 @@
         "controlHz": null,
         "latencyMs": 244,
         "hzNote": "action-chunk 推理 244 ms，比 LingBot-VA 快 2.8×；两者同优化时快 4.0×",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RMBench（9 任务平均）",
@@ -863,6 +870,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未报控制频率或单次推理延迟",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机跨手型操作（Wuji Hand / LinkerHand L6 / O6 汇总）",
@@ -962,6 +970,7 @@
         "controlHz": null,
         "latencyMs": 381,
         "hzNote": "H100，258k visual tokens（约 3.6k 图）381 ms；1M tokens 824 ms；无历史输入 227 ms",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 shell-game + drawer put-away（平均）",
@@ -1057,6 +1066,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文只给仿真时钟（物理 200 Hz、相机 30 Hz），未报智能体决策频率或单次决策延迟；演化出的控制器在仿真/真机上闭环运行",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "BEHAVIOR-1K（14 个报告任务，任务级 Q-score）",
@@ -1202,6 +1212,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "未报智能体决策频率；只提硬件为 1 kHz 的 Franka Emika Panda 臂 + Robotiq 2F 夹爪 + GelSight 触觉，评测按每任务 20 试次",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "TouchMem-Bench 表示评测（8 任务，Avg. SR）",
@@ -1322,6 +1333,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无闭环控制频率；正文用 VLM Time（s/query）与每轮处理时间衡量开销，ScanRefer 一轮 3 min、峰值显存 8.70 GB，未报固定控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "ScanRefer val（3D 开放词表 grounding）",
@@ -1453,6 +1465,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无闭环控制频率；只报生成延迟低于 ReAct / Mem1（Fig.7a），未给毫秒数",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "NaVQA（Qwen3.5-9B，描述准确率 Overall）",
@@ -1586,6 +1599,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无控制频率与延迟数据；按离散导航动作逐步决策",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "多源音视导航测试集（Matterport3D+SoundSpaces，Overall）",
@@ -1711,6 +1725,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无 Hz 与延迟数据；按 step budget / practice episode 计量，另报恢复轮数与 prompt-cache 效率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboDojo（54 任务变体 / 270 episode，GPT-6 Astra 综合分）",
@@ -1836,6 +1851,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "只给数据侧频率（全部重采样到 10 Hz）与推理配置（默认 10 步去噪、单次前向算好非动作 token 的 KV cache），未给控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO",
@@ -1999,6 +2015,7 @@
         "controlHz": 30,
         "latencyMs": null,
         "hzNote": "按 30 Hz 控制步执行（每查询生成若干 30 Hz 控制步，HandsOn 用 16 步/查询），动作块 H=32；部署只走动作分支推理，不解码未来视频帧",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "Bench2Dex（26 个任务-本体设置 × 4 评估通道，5,200 episodes）",
@@ -2150,6 +2167,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文无 Hz、无单次推理延迟；只给部署侧 23.5 GB 峰值显存（单卡 RTX 4090）与「云托管推理脑 + 本地世界-动作脑」的执行方式",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboDojo（五维平均，Score/SR）",
@@ -2283,6 +2301,7 @@
         "controlHz": 128.4,
         "latencyMs": 7.79,
         "hzNote": "C++/CUDA engine + CUDA graphs，单 GPU，chunk=8；PyTorch KV-cache 25.8 Hz，eager 9.3 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（40 任务，3 seeds × 2,000 trials，均值）",
@@ -2425,6 +2444,7 @@
         "controlHz": null,
         "latencyMs": 81.39,
         "hzNote": "RTX 4090 单次前向 81.39 ms/chunk，673.84 GFLOPs，峰值显存 3.54 GB；正文未给控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 2.0（Clean + Randomized 平均，50 任务）",
@@ -2567,6 +2587,7 @@
         "controlHz": null,
         "latencyMs": 524.9,
         "hzNote": "NVIDIA H20 每次策略调用 524.9 ms（10 步去噪）；BFA-WAM-Fast 2 步 194.3 ms；正文未给控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（四 suite 平均，无具身预训练）",
@@ -2690,6 +2711,7 @@
         "controlHz": null,
         "latencyMs": 91.8,
         "hzNote": "RTX 4080 SUPER，batch=1，20 步采样，44 tokens/step；不含冻结视觉/语言编码器",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（四 suite 平均，无具身预训练）",
@@ -2822,6 +2844,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未报控制频率或单次推理延迟",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 2.0（Clean-only 训练，C2C / C2R 平均，50 任务）",
@@ -2963,6 +2986,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文未给 Hz，只报每 chunk 延迟：RoboCasa 216 ms/chunk（4×H200）、实机 384 ms/chunk；LIBERO 16 步 chunk 执行 8 步后重规划，DexJoCo 30 步 chunk 异步替换",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（四 suite 平均）",
@@ -3134,6 +3158,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文未给 Hz，只报延迟：Fast 模式 60 ms/16 步 chunk（单卡 RTX 5090，FP8 部署），BF16 eager 下 156 ms vs IDM 457 ms；靠 real-time chunking 异步执行消掉 chunk 间停顿",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "五个仿真套件平均（LIBERO w.OOD / RoboTwin 2.0 / VLABench / RMBench / RoboDojo）",
@@ -3347,6 +3372,7 @@
         "controlHz": 50,
         "latencyMs": null,
         "hzNote": "50 Hz 动作网格；30 步规划窗口，控制器执行 24 步、保留后 6 步作为下一 chunk 的 committed prefix；部署单卡 RTX 4090（BF16 骨干）单次策略调用 212 ms 均值、221 ms P95，占 6.3 GiB",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "HumanoidArena（7 任务联合，GR00T N1.7 基座）",
@@ -3508,6 +3534,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文未给 Hz；只报 93 ms/action chunk（单卡 RTX 5090，FlashAttention + CUDA graph，10 步 flow），未给 chunk 长度与执行步数",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO",
@@ -3674,6 +3701,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无闭环控制频率；正文给的是单次 trial 平均 cycle time 315.3 s（含 planner 推理），固定序列基线 258.0 s",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "HDD / mini PC / laptop 三机平均自主目标步骤完成率（45 试次，含扰动初始条件）",
@@ -3803,6 +3831,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "仿真按 20 Hz 实时时钟运行；真机单轮 TTFT 395 ms（9B 本地）/ 938 ms（DeepSeek API），非固定闭环控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（40 任务，800 s 预算）",
@@ -3940,6 +3969,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "未报控制频率；只给生成机器人动作的耗时 18.6 min（Do as I Do 21.1 min），以及真机试次统计",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "EgoDex 仿真任务执行成功率（对比 Do as I Do / CHORD）",
@@ -4071,6 +4101,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无闭环控制频率；正文报 STRING World 单步耗时（MPM 1.3–7.6 ms、隐式求解 38.5–355 ms），且无场景能实时，真机单任务平均执行 7.5 min",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "双臂灵巧机器人十任务平均成功率（一段演示，每任务 20 试次）",
@@ -4196,6 +4227,7 @@
         "controlHz": 50,
         "latencyMs": null,
         "hzNote": "冻结的 whole-body tracker 以 50 Hz 同时跟随行走与交互参考（不切换策略）；Claude Opus 5.5 agent 不在控制环内，其决策频率未报",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "SIMPLE 基准三任务全身抓取（一段人类视频共用，30 试次）",
@@ -4315,6 +4347,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文 0 次出现 Hz，也未报决策频率或单次延迟；只定性描述「不同抽象与时间尺度上分层决策」",
+        "noBenchmarkNote": "论文只有定性描述（分层决策），全文没有给出任何量化成功率或 benchmark 数字",
         "benchmarks": []
       },
       "openness": {
@@ -4417,6 +4450,7 @@
         "controlHz": 25,
         "latencyMs": null,
         "hzNote": "本体 IK 跟踪 25 Hz；agent 按轮决策（20 控制步≈0.8 s），单集上限 300 步=12 s；PolaRiS 仿真以 15 Hz 运行",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "TakeOver-520（RoboDojo+RoboCasa+PolaRiS，520 集，恢复成功率）",
@@ -4566,6 +4600,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无控制频率与延迟数据；按 episode 预算 T_max=500 步决策，计算开销仅在附录 IV-E 定性比较",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "HM3Dv2 ObjectNav（零样本）",
@@ -4695,6 +4730,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无控制频率；报生成耗时 151–285 s/任务与 API 成本，属离线设计生成而非闭环控制",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "移动机器人设计基准（50 任务，仿真中完成既定行为的系统比例，Codex gpt-6-astra）",
@@ -4816,6 +4852,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无控制频率；离线装配任务，按轮次与工具调用次数计，不涉及闭环控制",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "ArtiAssembly 测试集（40 物体，Pass Rate，全关节正确的物体比例）",
@@ -4960,6 +4997,7 @@
         "controlHz": 30,
         "latencyMs": null,
         "hzNote": "闭环时一次执行一个 K=10 的动作块（H_exec=10，30 Hz 下 0.33 s）再取新观测；预训练数据统一按 30 Hz 对齐",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（四 suite 平均）",
@@ -5114,6 +5152,7 @@
         "controlHz": 20,
         "latencyMs": null,
         "hzNote": "异步 RoboTwin，延迟按仿真时间计费；0.8B–8B 主干恒为 20 Hz，动作路径固定 50 ms（同步推理仅 9.7→4.1 Hz）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 50 任务（异步延迟计费）",
@@ -5231,6 +5270,7 @@
         "controlHz": 30,
         "latencyMs": null,
         "hzNote": "RTX 5090 边缘卡，FP8 每动作块 135 ms / NVFP4 115 ms，闭环异步执行（Jetson Thor 288 ms）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO-Plus",
@@ -5393,6 +5433,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文未报闭环控制频率；A100 bs=1、JAX 实现每动作块 25.1 ms（论文换算 39.8 queries/s），PyTorch 实现 63.1 ms",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO",
@@ -5520,6 +5561,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文只报单次推理延迟、未报控制频率：LIBERO 每动作块 49.7 ms（torch.compile 版 16.8 ms），RoboTwin 47.1 ms（编译版 21.8 ms）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO",
@@ -5637,6 +5679,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文未报控制频率或单次推理延迟；文中 30/15/10/5 Hz 指训练数据采样帧率，不是控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO",
@@ -5756,6 +5799,7 @@
         "controlHz": 20,
         "latencyMs": null,
         "hzNote": "策略按 20 Hz 执行全身动作块；世界模型视频 10 fps；WBC 内环 50 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真实 Unitree G1 三任务（Bottle 抓放 / 转放 / 双臂搬篮）",
@@ -5875,6 +5919,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文只报策略调用延迟：L 十步 59.72 ms、B 25.16 ms、S 17.78 ms（单卡），未给控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO",
@@ -6007,6 +6052,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "按轮次推理计时：单轮 4.75 s（2×H100，较 PEAR 快 8.9×），未给控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO-Pro",
@@ -6141,6 +6187,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未给控制频率或单步延迟，只说明动作块与 real-time chunking 重规划",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 2.0（15 任务，OOD 全任务成功率）",
@@ -6251,6 +6298,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无闭环控制频率：高层决策走推理模型 API 往返，底层导航由几何执行器（A*）按事件触发；正文未给单步延迟",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "HM3D-OVON val-unseen（1 m 阈值，500 步预算）",
@@ -6406,6 +6454,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "未公开（仅有摘要页，无全文）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "开放世界导航总体成功率（vs 最强基线）",
@@ -6520,6 +6569,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "触觉信号 30 Hz 采样、下游用 16 帧窗口（约 0.53 s）；冻结编码器只做前向，正文未给闭环控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 26 任务（Sharpa Wave 20 + XHand1 6，每任务 20 trials；LingBot-VLA 为底模）",
@@ -6669,6 +6719,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "非控制策略。causal 在线模式实测 27.51 views/s（实时）；重固化模式是对保留关键帧的单次前向，正文未给其单独耗时",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "VBR（长轨迹，在线流式）",
@@ -6843,6 +6894,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无控制频率（输出路线级路点）。TensorRT BF16 单请求总耗时：Jetson Thor（T5000）上物体描述导航 593.08 ms、坐标导航 377.97 ms、参考图导航 629.01 ms；RTX A6000 上物体描述导航 382.71 ms。空间记忆一次性编码 18,846 点 3.002 s（Thor）/ 1.859 s（A6000），峰值显存 18.07 GiB",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "GOAT-Bench Val-Unseen（匹配子集，模拟器几何，目标预测组）",
@@ -6992,6 +7044,7 @@
         "controlHz": 50,
         "latencyMs": null,
         "hzNote": "命令执行间隔 0.02 s（50 Hz），动作 chunk 长 30；动作查询约 0.6 s / ~1.67 Hz，先验预测帧率 5 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "SIMPLE（仿真 6 任务 ×3 难度，180 试）",
@@ -7113,6 +7166,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "未给控制频率；推理 10 步去噪（CFG 1.0）、动作块 32 步、数据按 30 Hz 采样，几何目标为动作块末帧（约 1.067 s 后）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 2.0（Clean，C2R 协议）",
@@ -7266,6 +7320,7 @@
         "controlHz": 28.3,
         "latencyMs": null,
         "hzNote": "蒸馏后单步 student 在单张 RTX 4090 上 35.4 ms → 28.3 Hz（未蒸馏策略 435.9 ms → 2.3 Hz，12.32× 加速）；真机 Green 人形上 teacher 与学生同 replanning 节奏",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 2.0（leaderboard 协议）",
@@ -7447,6 +7502,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文既无 Hz 也无延迟数字；只给动作块 N=32、视频 horizon H=5、推理 20 步去噪、每次前向生成 64 个语言 token",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "MolmoB0t v2（Pick / Pick&Place / Pick&Place-NextTo，每任务 1000 episodes）",
@@ -7590,6 +7646,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未给控制频率数值；只说规划、动作选择与执行监控按不同频率异步进行",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 50 任务",
@@ -7732,6 +7789,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文未给 Hz，也没有延迟数字；只说激活参数与推理效率与 dense SmolVLA 相同（500M 激活、top-1 单专家、10 步 flow-matching）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（四 suite 平均）",
@@ -7900,6 +7958,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文明确说推理速度不作为评测项，未给策略控制频率；只有采集端数字：动捕重定向 100–120 Hz、机械臂指令下发 200 Hz、观测按 2 fps 采样",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO",
@@ -8072,6 +8131,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未给控制频率：方法是在 π0.5 上做权重压缩/合并与技能生成，评测只报成功率（MetaWorld/ManiSkill 用 success_once，CALVIN 用 success_at_end，3 个种子平均）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "MetaWorld（success_once）",
@@ -8234,6 +8294,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文只给数据侧帧率：手套/手部/腕部相机 60 Hz 同步；策略侧只说 H=50 动作块，未给控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "SparkArena-Sim（7 个视觉-only 灵巧任务）",
@@ -8388,6 +8449,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未给控制频率：三阶段完整推理约 0.12 s（单卡 RTX 5090），动作 horizon H=100，每次推理后先执行前 40 步再重规划",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真实人形六任务主要基准（Tian Gong 3.0/2.0，归一化任务分平均，10 次 rollout）",
@@ -8529,6 +8591,7 @@
         "controlHz": 50,
         "latencyMs": null,
         "hzNote": "全身跟踪控制器 50 Hz（目标轨迹 50 Hz 采样）；生成器按 30 帧 chunk、执行 20 帧/重叠 10 帧重规划",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "Movens-Intent 文本条件",
@@ -8672,6 +8735,7 @@
         "controlHz": null,
         "latencyMs": 220,
         "hzNote": "正文只给时延：单步视频 0.12 s + 动作专家 5 步去噪 0.1 s ≈ 0.22 s/action chunk（bfloat16 + torch.compile）；chunk 步数与闭环控制频率未给，故 controlHz 留空",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO-ID（四套件平均，仅用标准 LIBERO 训练）",
@@ -8836,6 +8900,7 @@
         "controlHz": 18,
         "latencyMs": null,
         "hzNote": "真机评测按 18 Hz 执行（任务时域 1080 步 = 60 s @18 Hz）；论文明确预测时域与控制频率是可配置的训练配方属性而非架构常量，数据采集多为 30/50 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（适配后 Rho-base，四 suite 平均）",
@@ -8988,6 +9053,7 @@
         "controlHz": 10,
         "latencyMs": null,
         "hzNote": "策略在 IRON-R01 人形上以 10 Hz 闭环运行，含接触动力学与传感器反馈",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "IRON-R01 真机 6 个 OOD 任务（未见物体/可供性/推理提示）",
@@ -9117,6 +9183,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "未公开策略闭环控制频率；正文的 50 Hz 是人体动捕/手部姿态与图像配对的同步采样率，不是控制器频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 Close Laptop（零样本，200 条人类演示）",
@@ -9261,6 +9328,7 @@
         "controlHz": 30,
         "latencyMs": null,
         "hzNote": "执行频率 30 Hz（对比 FastWAM 10 Hz、Lingbot-VA 8 Hz）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 6 项工具操作（UR10e + Robotiq 2F-140，每任务 50 trials）",
@@ -9379,6 +9447,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未给策略推理频率；部署脚本以 haco checkpoint 路径启动，数据格式与采集频率见官方仓库（非论文正文）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机五任务平均成功率（20 次/任务）",
@@ -9479,6 +9548,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文 0 次提到 Hz，也未报延迟；单流自回归逐 token 出推理+动作，高频控制开销在正文里只做定性讨论",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO",
@@ -9636,6 +9706,7 @@
         "controlHz": 30,
         "latencyMs": null,
         "hzNote": "动作率 30 Hz：每个 chunk 切成 8 个 6 动作子块，每块 0.2 s；触觉力信号按 90 Hz 采样，Sharpa Wave 每窗口另给 6 帧形变",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机灵巧操作（5 任务×20 rollouts，Motus2 Midtrain-SFT 平均）",
@@ -9765,6 +9836,7 @@
         "controlHz": 30,
         "latencyMs": null,
         "hzNote": "模型推理侧低频环 30 Hz（负责推理节奏/UI/动作源切换），另设 200 Hz 高频环把 action chunk 插值到目标控制频率下发；真机推理在单张 RTX 4090 上本地执行",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机长程任务（Table 6，3 任务×20 试次，跨 Astribot/Tianji-Wuji/G1 平均）",
@@ -9913,6 +9985,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文通篇没有推理/控制频率或延迟数字，只有训练超参与世界模型指标（FVD/PSNR/SSIM/LPIPS）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（四 suite 平均）",
@@ -10020,6 +10093,7 @@
         "controlHz": 32,
         "latencyMs": null,
         "hzNote": "标题口径 32 Hz（= 单动作块前向 31.2 ms，RTX 4090、0.9 GiB 显存）；CUDA Graph 版降到 11.3 ms，配优化后 7.42 ms；RoboTwin 0.4B 版延迟 43.4 ms",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（四 suite 平均，0.2B）",
@@ -10181,6 +10255,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文没有给闭环控制频率，也没有给单次推理延迟；只给了 5 步 Euler 积分和 action chunk 设定，未换算成 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboCasa365（50 任务，官方数据集 100 demo/任务）",
@@ -10342,6 +10417,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "模型本身不做闭环控制、不出动作，故无控制频率。真机评测里 pi_0.5 策略的闭环是 1 Hz（局域网 WebSocket 传 arm state + 3 路 RGB，返回 action chunk）；单图生成 AR 需 450.77 秒，FlashAR+ 降到 16.56 秒（27.22× 加速），再接 vLLM 更快",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 OOD 操作任务（U0 作数据引擎增强 pi_0.5 的示范）",
@@ -10478,6 +10554,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未给闭环控制频率；只讨论异步服务的观测滞后（未优化的模型单步时延高，异步会引入 jitter），未报具体 Hz 或 ms",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真实机器人三任务（Set the Table / Fold and Store Glasses / Pick Trash）",
@@ -10614,6 +10691,7 @@
         "controlHz": 30,
         "latencyMs": null,
         "hzNote": "机器人 30 Hz 运行、50 步动作视界；记忆每 10 个控制步更新；支持 32 GB 显存内最长 5000 帧历史",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "仿真记忆型任务（3 个 RMBench 任务 + 2 个按键任务，各 100 trials）",
@@ -10730,6 +10808,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无闭环控制频率：智能体在代码层规划，底层由机器人执行引擎与运动规划器控制。真机单任务从 16 min 58 s 降到 3 min 05 s；单轮 token 从 11.27M 降到 2.01M",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO-Pro（80 任务平均成功率，Claude Opus 5.5）",
@@ -10868,6 +10947,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未出现 Hz，也未报推理时延或动作块执行频率，没有闭环控制频率口径",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "GM-100 双臂通用策略（9 任务混合训练，Agilex Cobot Magic）",
@@ -11013,6 +11093,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "世界模型不闭环控制：蒸馏实时版驱动 720p 视频流 60 fps，单次连续生成 >1 小时无可见质量衰减",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "交互式世界模型对比（Table 1，对比 M-G 3.0 / D-W / LingBot-World / HappyOyster / Genie 3）",
@@ -11148,6 +11229,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "非策略模型，无控制频率。正文只给推理时延比：1M token 下 MoE 30B-A3B 相对 Dense 3B / 6B / 14B / 30B 分别为 0.97x / 1.50x / 2.59x / 3.18x；绝对值未报",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RBench（650 条 text-image prompt，平均分）",
@@ -11281,6 +11363,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "非策略模型；正文未报推理 FPS 或单帧延迟，只报下游任务的精度增益",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "NYUv2 单目深度（线性探针，RMSE 越低越好）",
@@ -11416,6 +11499,7 @@
         "controlHz": 15,
         "latencyMs": null,
         "hzNote": "Cosmos3-Nano-Policy-DROID 在 DROID 上后训练，预测 32 步绝对关节位置动作、按 15 Hz 执行；推理用 2×RTX Pro 6000，下游用 Franky 关节位置控制器。15 Hz 是 DROID 策略口径，不是全家族统一频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboLab（120 任务×10 rollouts，specific 指令）",
@@ -11561,6 +11645,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无控制频率（agentic 串行闭环）：单卡 RTX 5090 本地推理平均每次模型调用 0.587 s（GPT-5.4 API 4.168 s），每 episode 模型请求时间 5.64 s、795 tokens",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "自建 agentic 仿真 benchmark（15 任务×30 试次，overall）",
@@ -11699,6 +11784,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未给控制频率；只给了 A800 上的显存/时延对比（Kairos-4B 仅占 23.5 GB）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 2.0",
@@ -11839,6 +11925,7 @@
         "controlHz": 4.9,
         "latencyMs": null,
         "hzNote": "chunk 级频率：单张 A100 上每秒可发出 4.9 个完整动作块；3.4 节标题即 Real-Time Inference Frequency",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 9 项 Unitree G1 全身 loco-manipulation 任务",
@@ -11958,6 +12045,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未给控制频率；只说推理用 10 步 DDIM + CFG 5.0，没有 Hz 数值",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 18 项灵巧操作任务（4 个场景，均为未见过任务，零样本，每任务 20 trials）",
@@ -12086,6 +12174,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "只做视频世界模型，正文没有任何控制频率或每 chunk 延迟的口径",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "WorldArena（多视角世界模型）",
@@ -12214,6 +12303,7 @@
         "controlHz": 50,
         "latencyMs": null,
         "hzNote": "真机部署按 50 Hz 采样动作（action chunk H=50、历史间隔 1 秒，异步执行线程按控制频率取指令）；预训练阶段的动作块标注口径是 10 Hz。论文未给单次推理延迟毫秒数",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 2.0（50 任务，每任务 100 次随机 rollout）",
@@ -12351,6 +12441,7 @@
         "controlHz": 50,
         "latencyMs": null,
         "hzNote": "机载 ONNX 策略 50 Hz（DDS），物理步长 5 ms（200 Hz）4× 抽稀；每 ~10 Hz 点云感知，无动捕/外部状态估计",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "仿真自由球射门（16,384 held-out episodes）",
@@ -12469,6 +12560,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "非闭环策略，无控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "零样本新夹爪/新物体（10 种测试夹爪）",
@@ -12589,6 +12681,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "控制频率按 embodiment 由 prompt 逐条指定（模板里是 {FPS} Hz），正文没给单一推理频率或延迟；数据以 50 Hz 采集",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO",
@@ -12741,6 +12834,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文只讨论推理时延对动作块执行的影响（训练期 RTC 模拟延迟），未给控制频率或每 chunk 延迟数值",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 2.0（50 仿真任务）",
@@ -12885,6 +12979,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文未出现 Hz，也未报延迟；只说明动作头一次预测 T 步动作 chunk，T 与推理时延均未公开",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（四 suite 合计）",
@@ -13014,6 +13109,7 @@
         "controlHz": 20,
         "latencyMs": null,
         "hzNote": "按平台的 Policy Freq.：PND Adam-U 20 Hz、Unitree G1 10 Hz、Franka FR3 20 Hz；未给单次推理延迟",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO",
@@ -13167,6 +13263,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文未给控制频率或推理时延；只在真机 3 个任务上给成功率（每任务 20 次试验）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 Precision Plug-in Packing（20 trials）",
@@ -13323,6 +13420,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文未给控制频率、动作块执行频率或推理时延",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 2.0（Easy）",
@@ -13476,6 +13574,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "不闭环控制：定位为云端标注/推理 VLM；正文只给单样本推理时延（DriveLMM-o1 最终模型 0.46 s/sample）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "Ego3D-Bench",
@@ -13655,6 +13754,7 @@
         "controlHz": 11,
         "latencyMs": null,
         "hzNote": "云端 GPU 远程推理，经噪声采样/编译/DiT cache/FP8/仅动作后缀等优化后达 11 Hz 实时推理频率；训练时视频下采样到 5 Hz、动作 10 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 2.0（50 任务平均，clean 场景）",
@@ -13799,6 +13899,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "非策略模型，无控制频率。正文只报推理吞吐：SP+BF16+FSDP 组合下 4 卡 128 视图 5.60 s、单卡显存 42.71 GB",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "世界展开重建（Table 5，点云）",
@@ -13926,6 +14027,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "非控制策略。流式推理约 20 FPS @ 518x378（H800），RTX 4090 上 12 FPS，序列可超 10,000 帧；FlashInfer 实现 ~20 FPS，同结构 PyTorch 基线 ~10.5 FPS",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "Oxford Spires（稀疏设置 320 帧，位姿精度）",
@@ -14076,6 +14178,7 @@
         "controlHz": 30,
         "latencyMs": null,
         "hzNote": "服务端 Control Loop 30 Hz 负责观测更新与动作下发，底层 RL 控制线程 60 Hz；单次前向约 160 ms，靠 training-time RTC 异步补 chunk",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机人形 Task 7（Hold/Turn/Squat/Put，10 试，Table III）",
@@ -14207,6 +14310,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "离线视频世界模型，不闭环控制，全文未给控制频率或推理帧率；只给了生成配置（480×832、81 帧）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "PBench（PAI-Bench 机器人子集）",
@@ -14355,6 +14459,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未给控制频率；只说推理时用 forward-Euler 积分生成动作块，没有频率或延迟数值",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 5 项工具使用任务（7-DoF Franka + 两类灵巧手，每任务 20 trials）",
@@ -14495,6 +14600,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文无策略推理频率；真机相机口径为 20 Hz（G1、Adam-U）与 50 Hz（FR3），统一动作空间 200 维",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO 平均成功率（PTR vs SFT）",
@@ -14621,6 +14727,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文 0 次提到 Hz 或每 chunk 延迟，只报\"comparable inference latency\"；RynnBrain-VLA 为 flow matching 出 action chunk，chunk 长度与推理时延均未公开",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机多物体抓取（RynnBrain-VLA，Table 8，3 任务×10 试次，Overall SR）",
@@ -14773,6 +14880,7 @@
         "controlHz": 30,
         "latencyMs": null,
         "hzNote": "输入按 30 Hz 统一时间线同步、每 tick 聚合观测；RTX 4090 上单次推理 t_inf=80 ms，靠异步 chunk 执行补延迟",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO",
@@ -14928,6 +15036,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文没有 Hz / 延迟 / 推理耗时数字，只给动作 horizon 50 步与训练超参",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboChallenge Table30（Specialist）",
@@ -15051,6 +15160,7 @@
         "controlHz": 10,
         "latencyMs": null,
         "hzNote": "10Hz 为闭环控制频率；机载端 VLA 推理仅 2Hz（Unitree Go2 + Jetson Orin NX，推理降频只损失 3% 性能），缺的频率由 Neural Controller 补",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "SocNav（闭环点目标导航）",
@@ -15212,6 +15322,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "arXiv 无 HTML 全文（html 与 html/…v2 均 404），仅能读摘要页：没有控制频率、延迟或参数量信息",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（各 suite 平均）",
@@ -15325,6 +15436,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文没有控制频率或单次推理延迟的数值；速度只在 Fig. 7 用柱状图对比（称 RDT2-UltraFast 最快），Stage 3 蒸馏成单步生成器是为了压低延迟",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 Cloth Folding（衣物折叠，成功率）",
@@ -15499,6 +15611,7 @@
         "controlHz": 30,
         "latencyMs": null,
         "hzNote": "正文口径为机器人控制器按 30 Hz 执行关节指令，动作按 chunk 分块下发",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 Dynamic Brick Sorting",
@@ -15624,6 +15737,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "未公开闭环控制频率；仅给出推理 4 步去噪，未折算成 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（双视角）",
@@ -15778,6 +15892,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "非策略模型，无控制频率。蒸馏后 640x480 自回归推理 10.81 FPS（单张 H100 上比教师快近 4x），可连续交互 1 分钟以上",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真实机器人策略评测保真度（fruit packing 闭环，vs 真机成功率）",
@@ -15911,6 +16026,7 @@
         "controlHz": 35.9,
         "latencyMs": null,
         "hzNote": "模型卡 H100 80GB + TensorRT 全流程：E2E 27.9 ms、35.9 Hz（4 步去噪、单相机）；README 称 RTX PRO 6000 Blackwell 约 40 Hz、Jetson AGX Thor 约 28 Hz。实际控制频率还取决于 execution horizon（默认 16 步开环执行，action_horizon 40）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（微调 checkpoint nvidia/GR00T-N1.7-LIBERO）",
@@ -16069,6 +16185,7 @@
         "controlHz": 50,
         "latencyMs": null,
         "hzNote": "高层策略推理 50 Hz，底层控制接口 500 Hz；双向动作流传输亦为 50 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "AMASS（训练集动作跟踪）",
@@ -16187,6 +16304,7 @@
         "controlHz": 20,
         "latencyMs": 130,
         "hzNote": "动作/机器人控制 20 Hz（人体数据由 100 Hz 降采样对齐机器人控制）；单次前向约 130 ms（RTX 4090），50 步 chunk + 线性平滑补偿延迟",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真实世界域内（实验室，4 任务 × 20 trials）",
@@ -16311,6 +16429,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "单次轨迹推理亚秒级（生成 20 秒稀疏未来），比未优化版快 27×；无闭环控制频率数字",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真实世界零样本 IFN（6 场景平均成功率）",
@@ -16425,6 +16544,7 @@
         "controlHz": 7,
         "latencyMs": null,
         "hzNote": "正文：38× 推理加速后以约 7 Hz 生成 action chunk 做实时闭环；朴素实现在单卡上每 chunk 约 5.7 s，4 步去噪时 350 ms/chunk（AgiBot 动作按 30 Hz、chunk H=48 步 = 1.6 s）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "AgiBot G1 已见任务·零样本新环境（平均 task progress）",
@@ -16592,6 +16712,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文只给部署平台的执行频率区间（10 Hz 桌面机械臂到 50 Hz 人形），未给策略自身推理/控制频率，也没有延迟数字",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO",
@@ -16717,6 +16838,7 @@
         "controlHz": 20,
         "latencyMs": null,
         "hzNote": "20 Hz 位置控制：每次预测 6-DoF EEF 位姿后按 5 mm/1° 线性插值 + PyBullet IK + Deoxys 关节阻抗跟踪；模型单次前向 0.1 s，MPPI 20 次迭代、一次规划数秒且不做重规划",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 Franka 八项任务（刚体推 / 变形物 / 铰接物 / 工具使用，Figure 8）",
@@ -16848,6 +16970,7 @@
         "controlHz": 13,
         "latencyMs": null,
         "hzNote": "单张 RTX 4090 开 torch.compile 实测约 13 Hz（2B 与 3B 同速）；数据生成侧 8×RTX 4090 日产 209.7 小时仿真数据",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 10 项静态操作任务（AgiBot Genie-1 / ARX Lift-2 / ARX AC One，每任务 30 rollouts）",
@@ -16995,6 +17118,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文 0 次出现 Hz，也未报每 chunk 延迟；只给训练吞吐 261 samples/s（8 卡），没有闭环控制频率口径",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "GM-100 真机（4 平台 × 100 任务，130 条/任务后训练；w/ depth）",
@@ -17143,6 +17267,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "训练口径：原 50 Hz 视频降采样到 12.5 Hz，动作保持 50 Hz（每个视频帧配 4 个动作）；推理用 KV cache + 异步执行把预测延迟藏在当前 chunk 执行之后，正文未给闭环控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboTwin 2.0（50 任务，Easy 固定初始位姿）",
@@ -17288,6 +17413,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "不是策略、不闭环控制：实时版 LingBot-World-Fast 在单 GPU 节点上 480p 生成 16 fps，端到端延迟 <1 s",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "VBench（100 段 >30 s 生成视频，对比 Yume-1.5 / HY-World 1.5）",
@@ -17419,6 +17545,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "非控制策略；正文未报 FPS 或单帧延迟，只做逐帧推理，并称在不做时序建模的情况下改善了视频深度的时空一致性",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "iBims 深度补全（Protocol 1 块状掩码，极端档）",
@@ -17558,6 +17685,7 @@
         "controlHz": 10,
         "latencyMs": null,
         "hzNote": "VLA 主干以 ~10 Hz 做感知与推理、输出 latent action token，底层 LMO RL 策略以 50 Hz 执行",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "AgiBot X2 真机三套任务（Bag Packing / Box Loading / Cart Pushing，每任务两个子目标，每子目标 25 次）",
@@ -17681,6 +17809,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "未公开闭环控制频率与单步延迟",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（双视角，4 个 suite 各 500 trials）",
@@ -17837,6 +17966,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "未公开闭环控制频率；正文的 40 Hz 是触觉/轨迹数据采集帧率，不是策略控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 SoftHardPickPlace（零样本，20 次试验）",
@@ -17973,6 +18103,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "非策略模型，无控制频率。8×H800 上 720p 流式生成 24 FPS；学生模型 4 步去噪",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "长程几何一致性（Table 2，long-term ≥250 帧）",
@@ -18100,6 +18231,7 @@
         "controlHz": 50,
         "latencyMs": null,
         "hzNote": "策略推理 50 Hz（与训练仿真步长一致）；命令流 500 Hz、操作输入 100 Hz、运动学规划 10 Hz。策略前向 1–2 ms（CUDA Graph），运动生成约 12 ms",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "PHUMA 运动跟踪（外部基准）",
@@ -18240,6 +18372,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "感知模型，无控制频率。A100、504x336、32 视图场景下 DA3-Giant 平均每图 37.6 FPS，最多可吃 900–1000 视图",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "位姿估计（Table 2，Auc3 / Auc30）",
@@ -18367,6 +18500,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文只提「实时遥操作」，未给闭环控制频率（注：不做数字推断）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "仿真：动捕数据 / 合成平衡数据 / 全部（IsaacGym）",
@@ -18483,6 +18617,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文没有 VLA 控制频率或每次 chunk 延迟；唯一的 Hz 出现在附录，指用回放帧以 5 Hz 跑模型并模拟推理延迟来算成功判定精度（针对 ER 1.5，不是 VLA 控制频率）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "长程 agent 评测（ALOHA / 双臂 Franka，GR 1.5 Agent 进度分）",
@@ -18620,6 +18755,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文只把各数据集采集帧率（15/30Hz）写进 soft-prompt 模板，未报推理频率或每 chunk 延迟",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（仅调 9M 参数适配后）",
@@ -18769,6 +18905,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文没有给闭环控制频率或延迟；只给了 flow matching 10 步推理、执行时动作 chunk 取 2（另有 delta^-1=10 积分步的效率设定），无法换算成 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "SimplerEnv WidowX（BridgeData V2，4 任务）",
@@ -18897,6 +19034,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文无推理频率或延迟数字，只笼统称 flow matching 适合\"高频连续控制\"，未给 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "Block-spell（自建真机任务，指令跟随准确率）",
@@ -19044,6 +19182,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "导航策略在仿真里离散步进，正文未报控制频率或推理时延",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "SOON val-unseen",
@@ -19170,6 +19309,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文未给控制频率；A100 上生成 25 帧 256×256 视频约 9 秒（30 步去噪、CFG 2.0），默认预测 32 步动作块",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboCasa 验证集（多任务平均）",
@@ -19317,6 +19457,7 @@
         "controlHz": 30,
         "latencyMs": null,
         "hzNote": "动作模型 30 Hz、视频 DiT 5 Hz（1:6 频率错配）；54 步整段前向在机载 RTX 4090 上 200 ms",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "AgiBot G1 红柱抓取入纸杯（305 条示教，40k 步，含通用视频预训练）",
@@ -19444,6 +19585,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "非控制频率：生成的可交互世界以 24 fps、720p 实时运行，连续交互仅数分钟、视觉记忆可回溯约 1 分钟；页面未给模型规模、训练数据与算力",
+        "noBenchmarkNote": "闭源模型，官方只发布演示视频与博客，没有公开的量化 benchmark",
         "benchmarks": []
       },
       "openness": {
@@ -19572,6 +19714,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文 0 次提到 Hz 或每 chunk 延迟，只描述 ByteMini 22-DoF 平台与 action chunk，未给控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "长程桌面清理（table bussing，IF 设定）",
@@ -19707,6 +19850,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文无推理频率或延迟；仅说明手部姿态按 15 FPS 采样后离散成 token",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 Pour-Cup（20 试次）",
@@ -19852,6 +19996,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "非闭环策略，无控制频率；论文只给推理速度/显存对比，未给具体 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机抓取（隔离物体 / 桌面杂乱 / 篮内 / 货架）",
@@ -19977,6 +20122,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文没有 Hz 或单次 chunk 延迟的数值；只说明异步推理栈把动作执行与感知/预测解耦以提高控制率，chunk 长 50、真实评测用同步推理",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（四类任务平均）",
@@ -20137,6 +20283,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文无 Hz 或每 chunk 延迟，只报成功率与 FVD（视频生成质量）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（四套件平均，512×512）",
@@ -20269,6 +20416,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文未给控制频率；MPC 规划下每个动作约 16 秒（Cosmos 基线每个动作约 4 分钟）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "Franka 真机零样本 抓取（Table 2 平均）",
@@ -20412,6 +20560,7 @@
         "controlHz": 10,
         "latencyMs": null,
         "hzNote": "神经网络策略在 4070 笔记本上以 10 Hz 运行，底层 PD 控制器在机器人本机 1000 Hz，通过 ROS 通信",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RLBench-18（Table 2）",
@@ -20550,6 +20699,7 @@
         "controlHz": 50,
         "latencyMs": null,
         "hzNote": "策略推理 50 Hz，底层接口 200 Hz；策略与底层之间用非阻塞通信",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "MuJoCo（过滤后 AMASS，更接近真机）",
@@ -20666,6 +20816,7 @@
         "controlHz": 50,
         "latencyMs": null,
         "hzNote": "控制策略推理频率 50 Hz，底层接口 200 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "CMU 测试集动作跟踪（IsaacGym / MuJoCo）",
@@ -20792,6 +20943,7 @@
         "controlHz": 10,
         "latencyMs": null,
         "hzNote": "单张 NVIDIA RTX 4090 上实时闭环 10 Hz；靠紧凑潜动作空间 + action chunk 规划做到",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（四套件平均，全量数据预训练）",
@@ -20946,6 +21098,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文未报控制频率；伪动作按 IDM 滑窗预测 H 步动作块、LAPA 以当前帧与 1 秒后帧为条件标注",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboCasa 24 任务平均（300 条真机轨迹 + 神经轨迹）",
@@ -21105,6 +21258,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "新闻稿、HF 模型卡、GEAR 项目页三处都未给控制频率或推理时延，只说动作头 model a chunk of actions——chunk 长度与执行频率均未公开，故留未公开",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "Sim 语言条件基准 Language Table（从零训练，GR00T N1.5）",
@@ -21364,6 +21518,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "未公开闭环控制频率：MLLM 部署在云端 Tesla A100，推理频率 0.5 Hz；点跟踪模型跑在 Jetson Orin，15 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "四足机器人（Unitree Go2）7 任务",
@@ -21514,6 +21669,7 @@
         "controlHz": 50,
         "latencyMs": null,
         "hzNote": "手臂/夹爪/升降与底座速度目标以 50 Hz 下发，并配合 action chunking；由 PD 控制器跟踪。",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机家庭评测（3 个厨房 + 3 个卧室，均为训练未见场景）多阶段清洁/整理任务",
@@ -21642,6 +21798,7 @@
         "controlHz": 10,
         "latencyMs": null,
         "hzNote": "真机 Franka（DROID 平台）控制频率 10 Hz，动作用 delta 末端位姿",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO-10 五个任务（OOD 初始化，3 seeds×50 init）",
@@ -21781,6 +21938,7 @@
         "controlHz": 120,
         "latencyMs": null,
         "hzNote": "System 1 以 120 Hz 生成闭环动作；System 2 VLM 在 L40 上跑 10 Hz；采样一个 16 动作 chunk 需 63.9 ms（L40，bf16）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RoboCasa（每任务 100 条演示）",
@@ -21969,6 +22127,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "智能体本身没有闭环控制频率：Connector VLM 在机载设备上单次推理约 1 秒；底层移动 RL 技能 50 Hz、遥操作/操作技能 10 Hz（不要拿底层频率冒充）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机长程任务完成率（全尺寸人形，Table 1）",
@@ -22111,6 +22270,7 @@
         "controlHz": 25,
         "latencyMs": null,
         "hzNote": "ALOHA 真机以 25 Hz 控制（从原始 50 Hz 降频以便更快训练）。A100 上动作生成吞吐 77.9 Hz、延迟 0.321 s（Table III，chunk K=25）。",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO 四个任务套件（平均，Table II）",
@@ -22262,6 +22422,7 @@
         "controlHz": 60,
         "latencyMs": null,
         "hzNote": "自报在单张 A6000 上 60 Hz 运行；未给 chunk 长度与每 chunk 执行步数",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（Spatial / Object / Goal 平均）",
@@ -22408,6 +22569,7 @@
         "controlHz": 200,
         "latencyMs": null,
         "hzNote": "S1 以 200 Hz 输出上半身连续动作（35-DoF），S2 异步运行在 7-9 Hz；部署时两块低功耗嵌入式 GPU 分别跑 S2 / S1",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "零样本拾取家用小物件（官方系统性测试）",
@@ -22569,6 +22731,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "板载 TensorRT 推理 P50 29.34 ms/step（≈34 Hz），P95 29.37 ms（Table 2）；正文口径为每步延迟，未直接给控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "跨本体泛化（未见本体上的成功率 vs IL 基线）",
@@ -22684,6 +22847,7 @@
         "controlHz": 50,
         "latencyMs": null,
         "hzNote": "真机任务按各自频率：T-Shirt Folding 50 Hz、Table Bussing 20 Hz、DROID 15 Hz；正文未给统一控制频率，按最高任务频率记 50。",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机评测（T-Shirt Folding 50 Hz / Table Bussing 20 Hz / DROID 15 Hz，每策略 44 trials，按任务进度 rubric 打分）",
@@ -22820,6 +22984,7 @@
         "controlHz": 20,
         "latencyMs": null,
         "hzNote": "单张 RTX 4090 上约 20 Hz（正文另一处写 21 Hz），显存占用 8.5GB；比 diffusion 解码慢，因为要逐 token 解出动作",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "LIBERO（四套件平均）",
@@ -22963,6 +23128,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "非机器人控制频率；320×512 低分辨率适配后自回归 WFM 可在 8×H100 上以 10 FPS 生成视频",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RealEstate10K（相机控制后训练，位姿重估成功率）",
@@ -23114,6 +23280,7 @@
         "controlHz": 10,
         "latencyMs": null,
         "hzNote": "正文口径为 7-10 Hz：单次观测过 TVP 只做一次前向、耗时 <160 ms，再配 10 步 action chunk，跑在单张 RTX 4090 上；按区间上限记 10",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "CALVIN ABC→D 零样本长程（5 连任务）",
@@ -23278,6 +23445,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "全文没有推理频率或延迟；只说明真机数据录制帧率 30 Hz（Realman）/ 5–6 Hz（Franka），训练时 Realman 数据下采样到 5 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "SIMPLER Google Robot（Visual Matching 四任务平均）",
@@ -23449,6 +23617,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "基准评测无实时控制；一次规划后离线在模拟器/PDDL 规划器中执行，不涉及控制频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "BEHAVIOR（100 任务）四模块平均",
@@ -23565,6 +23734,7 @@
         "controlHz": 50,
         "latencyMs": null,
         "hzNote": "正文称最高 50 Hz（高频率动作 chunk，用于叠衣服等灵巧任务）；bussing 任务 20 Hz。按上限记 50。",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "预训练后 5 项灵巧任务（shirt folding / bussing easy / bussing hard / grocery bagging / toast out of toaster，每任务 10 trials 平均分）",
@@ -23697,6 +23867,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文只给 chunk 推理 6 Hz、平均动作推理 381 actions/s，未给实机控制环频率（原值 381 是动作推理速率，不是控制频率，已按统一口径改为未公开）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 Wash Cup（unseen cup 2，总成功率）",
@@ -23861,6 +24032,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文未给策略推理频率；WBC 把笛卡尔轨迹转成低层关节动作后以 200 Hz 在真机执行",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机 105 任务多任务学习（Simple 设置）",
@@ -24015,6 +24187,7 @@
         "controlHz": 15,
         "latencyMs": null,
         "hzNote": "真机部署闭环控制频率 15 Hz（NVIDIA A5000 Ada）；正文对比基线 OpenVLA 在同一系统中仅 3.9 Hz，原 20 Hz 非阻塞控制器为系统上限",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "CALVIN ABC→D（5 连任务）",
@@ -24164,6 +24337,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "未给控制频率；TABLE IV 报单次动作预测延迟 TinyVLA-1B 14 ms、OpenVLA-1B 140 ms、OpenVLA-7B 292 ms（同一块 A6000）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "Meta-World 50 任务（平均）",
@@ -24322,6 +24496,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "未公开（正文无控制频率数字）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "CALVIN ABC→D 连续 1/2/3/4/5 任务完成率",
@@ -24426,6 +24601,7 @@
         "controlHz": 6,
         "latencyMs": null,
         "hzNote": "单张 RTX 4090、bfloat16、无编译/投机解码等加速下约 6 Hz；量化后可降低显存。",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "BridgeData V2 WidowX 17 任务全套（170 rollouts，Table 4）",
@@ -24565,6 +24741,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "论文只给真机底层 Operational Space Controller 以 20 Hz 运行（底层控制器频率，非策略闭环频率），策略侧用 action chunking，未给推理频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "Franka Kitchen 单任务控制（50 条轨迹/任务）",
@@ -24699,6 +24876,7 @@
         "controlHz": 15,
         "latencyMs": null,
         "hzNote": "Berkeley Pick-Up 真机上动作按 15 Hz 预测（R2D2 Franka 控制器）；WidowX 用 10 Hz 的 Polymetis 控制器。正文未给模型级统一频率，取 15。",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "6 个真机域微调平均（Table I，每域约 100 条演示）",
@@ -24856,6 +25034,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文只给单步延迟：文本式历史表示平均约 2.7 s/步，正文称该耗时约为视频式表示的两倍（未直接给视频式数值）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "VLN-CE R2R Val-Unseen（仅 RGB）",
@@ -24984,6 +25163,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未给控制频率；以「每物体一次 pick-and-drop」为决策单位，单步耗时未报",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "10 个未见真实家庭（杂乱）",
@@ -25104,6 +25284,7 @@
         "controlHz": 10,
         "latencyMs": null,
         "hzNote": "正文只给推理口径：按机器人所需速率运行（3-10 Hz），RT-1 本地跑、RT-2 走云服务。按上限记 10。",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "Bridge@IRIS（WidowX）RT-2-X（Table I）",
@@ -25247,6 +25428,7 @@
         "controlHz": 5,
         "latencyMs": null,
         "hzNote": "执行首个 waypoint 后以 5 Hz 重新规划轨迹；真机 RGB-D 观测 20 Hz",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机日常操作 5 任务（每任务 10 trials，静态 / 扰动两设置）",
@@ -25367,6 +25549,7 @@
         "controlHz": 3,
         "latencyMs": null,
         "hzNote": "55B 版经云端多 TPU 服务查询，控制频率 1-3 Hz；5B 版约 5 Hz。按上限记 3。",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "RT-1 机器人评测：seen tasks（Table 6，RT-2-PaLI-X-55B）",
@@ -25506,6 +25689,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无闭环控制频率；一个 prompting iteration 生成/修正一段代码，迭代次数即决策步（技术树解锁平均 6-102 次迭代）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "Minecraft 技术树（每关 3 次试验，上限 160 次提示迭代）",
@@ -25626,6 +25810,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "Agent 类无闭环控制频率；论文未给单步决策延迟",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "VIMABench 六个元任务（零样本）",
@@ -25720,6 +25905,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "Agent 类无闭环控制频率；低层策略为少样本行为克隆，论文未给推理频率",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "Franka Kitchen（10 / 25 demos）",
@@ -25832,6 +26018,7 @@
         "controlHz": 1,
         "latencyMs": null,
         "hzNote": "PaLM-E 以 1 Hz 输出语言子目标，低层策略以 5 Hz 输出动作；TAMP 环境中每个子目标执行 4 秒后再出新指令",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "TAMP 仿真规划（3-5 物体，state 输入，LLM 未预训练）",
@@ -25963,6 +26150,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "非策略模型；训练数据按 1 Hz 采样。下游闭环评测口径为成功率（50 条预定义路线无碰撞完成比例）",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "CARLA Navigation 闭环成功率（仅 10% 标注数据，4K）",
@@ -26065,6 +26253,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无闭环控制频率；一次指令生成一段策略代码，代码内部可循环调用感知做反应式控制，单步延迟未报",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "仿真桌面操作（14 任务 × 50 trials）",
@@ -26189,6 +26378,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "无闭环控制频率；以「每个技能一步」的节奏把反馈喂回 LLM 重新规划，单步延迟未报",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "Ravens 仿真桌面重排（每任务 50 episodes，测试时扰动）",
@@ -26314,6 +26504,7 @@
         "controlHz": null,
         "latencyMs": null,
         "hzNote": "正文未给闭环控制频率；每个技能执行完再查询一次 LLM 重新打分选下一步（逐步重规划），单步延迟未报",
+        "noBenchmarkNote": null,
         "benchmarks": [
           {
             "name": "真机厨房 101 条指令（7 个指令族，PaLM-SayCan）",

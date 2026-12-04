@@ -147,6 +147,8 @@ const entries = incoming.map((e) => {
       controlHz: num(e.perf?.controlHz),
       latencyMs: num(e.perf?.latencyMs),
       hzNote: str(e.perf?.hzNote, null),
+      // 之前漏了这个字段：批次里有、合并后丢，导致「为何没有 benchmark」的说明被静默抹掉
+      noBenchmarkNote: str(e.perf?.noBenchmarkNote, null),
       benchmarks: Array.isArray(e.perf?.benchmarks)
         ? e.perf.benchmarks
           .filter((b) => b && typeof b.name === 'string')
