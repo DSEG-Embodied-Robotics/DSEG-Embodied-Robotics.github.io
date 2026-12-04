@@ -24,7 +24,11 @@ const dataPath = path.resolve(argOf('data', 'data/radar.json'))
 const onlyIds = (argOf('ids', '') || '').split(',').map((s) => s.trim()).filter(Boolean)
 
 const WEIGHTS = { stars: 0.45, downloads: 0.30, likes: 0.10, citations: 0.15 }
-const CAPS = { stars: 30000, downloads: 2000000, likes: 5000, citations: 1500 }
+// 上限按当前实际最大值反推（最大值 → 0.95），避免某个维度提前饱和、
+// 另一个维度永远到不了顶。之前 citations 上限 1500 而实际最高 5488，
+// 导致 9 条并列 100.0，「热度前三」失去区分度；stars 上限 30000 而最高 12526，
+// 从未被触及。改维度权重或数据规模变化后应重新校准。
+const CAPS = { stars: 20583, downloads: 308460, likes: 511, citations: 8635 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const today = () => new Date().toLocaleDateString('en-CA')

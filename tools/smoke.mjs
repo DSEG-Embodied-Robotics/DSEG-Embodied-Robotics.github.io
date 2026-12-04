@@ -59,7 +59,13 @@ global.document = {
 }
 global.window = global
 global.location = { hash: '', pathname: '/', search: '' }
-global.history = { replaceState() {} }
+// 路由需要 pushState（切标签/开详情）与 window.addEventListener（hashchange）
+const pushed = []
+global.history = {
+  replaceState(_s, _t, url) { global.location.hash = (url || '').split('#')[1] ? '#' + (url || '').split('#')[1] : '' },
+  pushState(_s, _t, url) { pushed.push(url); global.location.hash = (url || '').split('#')[1] ? '#' + (url || '').split('#')[1] : '' },
+}
+global.addEventListener = (type, fn) => { (handlers[type] = handlers[type] || []).push(fn) }
 global.fetch = () => Promise.reject(new Error('offline (smoke test)'))
 let clock = 0
 global.requestAnimationFrame = (f) => { clock += 400; f(clock) }
@@ -106,10 +112,14 @@ setTimeout(() => {
   click({ 'data-close': '1' })
   check('坏 id 也能关掉', !drawerOpen())
 
-  for (const tab of ['overview', 'timeline', 'changelog', 'sources', 'table']) {
+  // 注意：tab key 是 coverage，不是 sources（早期版本遗留的错名，断言太弱没抓到）
+  for (const tab of ['overview', 'timeline', 'changelog', 'coverage', 'table']) {
     click({ 'data-tab': tab })
     check('切到 ' + tab + ' 有内容', view().length > 300)
   }
+  click({ 'data-tab': 'coverage' })
+  check('coverage 渲染出六类说明', view().includes('六类模型分开看'))
+  click({ 'data-tab': 'table' })
 
   click({ 'data-family': 'WAM' })
   check('家族筛选生效', (view().match(/<tr/g) || []).length < 60)
@@ -140,6 +150,30 @@ setTimeout(() => {
   // 点遮罩本身：closest 返回的就是 ev.target
   for (const fn of handlers.click || []) fn({ target: overlayEl, stopPropagation() {} })
   check('点遮罩本身才关闭', !drawerOpen())
+  click({ 'data-open': firstId })
+
+  // 总览表格切换：两张同构的表合成一张
+  click({ 'data-tab': 'overview' })
+  click({ 'data-ovview': 'hot' })
+  check('切到热度前 10', view().includes('热度前 10') && view().includes('data-ovview="hot"'))
+  click({ 'data-ovview': 'recent' })
+  check('切回最近发布', view().includes('最近发布'))
+  check('总览只剩一张表', (view().match(/<table/g) || []).length === 1)
+
+  // 标签页与详情可寻址：切标签 pushState，详情 hash 带标签页
+  click({ 'data-tab': 'table' })
+  check('切标签写入 #/table', global.location.hash === '#/table')
+  click({ 'data-open': firstId })
+  check('详情 hash 保留当前标签页', global.location.hash === '#/table/model/' + encodeURIComponent(firstId))
+  const hashHandlers = handlers.hashchange || []
+  global.location.hash = '#/coverage'
+  for (const fn of hashHandlers) fn({})
+  check('hashchange 切到 coverage', view().includes('六类模型分开看'))
+  global.location.hash = '#/model/' + encodeURIComponent(firstId)
+  for (const fn of hashHandlers) fn({})
+  check('旧链接 #/model/<id> 仍可用', drawerOpen())
+  global.location.hash = '#/'
+  for (const fn of hashHandlers) fn({})
   click({ 'data-open': firstId })
 
   if (view().includes('data-evlink')) {
