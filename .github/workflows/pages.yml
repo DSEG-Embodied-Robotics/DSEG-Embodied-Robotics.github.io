@@ -42,13 +42,12 @@ jobs:
       - name: 检查产物完整性
         run: |
           set -e
-          for f in index.html data/radar.json .nojekyll; do
-            if [ ! -s "_site/$f" ]; then
-              echo "::error::_site/$f 缺失或为空 —— 部署会变成 404"
-              exit 1
-            fi
+          # 内容文件要求非空
+          for f in index.html data/radar.json; do
+            [ -s "_site/$f" ] || { echo "::error::_site/$f 缺失或为空 —— 部署会变成 404"; exit 1; }
           done
-          test -s _site/index.html || { echo "::error::_site/index.html 为空"; exit 1; }
+          # .nojekyll 是 touch 出来的空文件，只检查存在（用 -s 会误判为空即失败）
+          [ -e _site/.nojekyll ] || { echo "::error::_site/.nojekyll 缺失（GitHub Pages 会跑 Jekyll，下划线目录会丢）"; exit 1; }
           grep -q "具身雷达" _site/index.html || { echo "::error::_site/index.html 内容不对"; exit 1; }
           echo "产物完整：$(du -sh _site | cut -f1) · index.html $(wc -c < _site/index.html) 字节"
 
