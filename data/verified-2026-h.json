@@ -1,0 +1,403 @@
+{
+  "verified": [
+    {
+      "id": "praxis-1",
+      "name": "Praxis-1",
+      "aliases": ["From Video Pretraining to Robot Control"],
+      "family": "WAM",
+      "org": "Runway",
+      "released": "2026-12",
+      "venue": "arXiv 2612.04352",
+      "framework": {
+        "backbone": "27B MoE 视频基础模型（每 token 激活 2.8B），改造成 chunk-causal 世界模型；动作专家通过 taps 读视频骨干",
+        "actionHead": "小动作专家与视频骨干联合去噪下一段视频与动作，DDT 编码器上再挂一个解码器",
+        "architecture": "世界动作模型：动作条件于模型想象出的未来；DROID / YAM 检查点两次联合去噪即可单卡实时",
+        "params": "27B 总参数（2.8B 激活/token）"
+      },
+      "training": {
+        "data": "互联网视频预训练 + 具身中训（DROID、YAM 等）+ 目标机器人短微调；单臂 Franka、双臂 YAM、移动 manipulator",
+        "compute": "未公开（正文未报训练 GPU 型号与卡时；推理单卡）"
+      },
+      "perf": {
+        "controlHz": 3,
+        "latencyMs": null,
+        "hzNote": "视频/动作帧率 15 Hz，真机控制约 3 Hz；单 GPU 两次联合去噪可实时，客户端往返 0.14–0.18 s",
+        "benchmarks": [
+          {
+            "name": "RoboLab-120（DROID 微调，官方协议，1200 episodes）",
+            "metric": "成功 episodes",
+            "value": "555/1200（46.25%）"
+          },
+          {
+            "name": "真机 Franka（vs FLUX 3 Action）",
+            "metric": "成功 episodes",
+            "value": "88/100（FLUX 3 Action 80/100）"
+          },
+          {
+            "name": "SimplerEnv（RT-1 数据微调，Google robot）",
+            "metric": "成功率",
+            "value": "80.0%（FLUX 3 Action 39.7%）"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "unknown",
+        "license": "Apache-2.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.04352",
+        "github": "https://github.com/runwayml/praxis-1-oss",
+        "hf": ["https://huggingface.co/runwayml/praxis-1-base"],
+        "site": null
+      },
+      "summary": "Runway 27B MoE 视频世界模型，RoboLab-120 555/1200，真机 88/100，权重+代码已开",
+      "confidence": "high",
+      "evidence": [
+        {
+          "field": "params",
+          "quote": "It builds on a 27B-parameter mixture-of-experts video foundation model with 2.8B parameters active per token"
+        },
+        {
+          "field": "backbone",
+          "quote": "Praxis-1 is a visuomotor policy built on a 27B-parameter mixture-of-experts video foundation model."
+        },
+        {
+          "field": "actionHead",
+          "quote": "A small action expert reads the video backbone while both denoise the next chunk of video and actions"
+        },
+        {
+          "field": "benchmark",
+          "quote": "top open-source robot foundation model on NVIDIA’s RoboLab-120 leaderboard [ 75 ] at the time we published the weights (555 of 1,200 episodes under the official protocol)"
+        },
+        {
+          "field": "benchmark",
+          "quote": "On a real Franka arm it achieves a competitive success rate against FLUX 3 Action [ 9 ] ... with 88 of 100 episodes against 80 on that model’s published tasks"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Fine-tuned on RT-1’s data [ 10 ] , it reaches 80.0% on SimplerEnv, against 39.7% for FLUX 3 Action fine-tuned on the same data"
+        },
+        {
+          "field": "hz",
+          "quote": "The robot runs at about 3 Hz. Each recorded step becomes one model frame, so a 24-row chunk is 24 robot steps."
+        },
+        {
+          "field": "weights",
+          "quote": "We release four checkpoints and the code to run, serve, simulate and fine-tune them"
+        },
+        {
+          "field": "license",
+          "quote": "license: apache-2.0（来源：官方 Hugging Face 模型卡，非论文正文）"
+        }
+      ]
+    },
+    {
+      "id": "soma-wam",
+      "name": "SomaWAM",
+      "aliases": ["Learning How the Body Meets the World"],
+      "family": "WAM",
+      "org": "北京大学（Peking University）",
+      "released": "2026-12",
+      "venue": "arXiv 2612.04358",
+      "framework": {
+        "backbone": "Wan2.2-TI2V-5B 视频骨干；联合预测 RGB 与多视角 2D 骨架图（骨骼颜色编码关节力矩），再由 coding expert 抽 relation code",
+        "actionHead": "action expert 通过 cross-expert attention 读 world / code 两个专家，结合机器人状态去噪 16 步 action chunk",
+        "architecture": "身体接地的人形 WAM：把自身驱动与接触显式编码进未来预测，再据此生成全身动作",
+        "params": "未公开（world expert 基于 Wan2.2-TI2V-5B，另有 action / code 专家）"
+      },
+      "training": {
+        "data": "公开人形演示预训练 + 目标任务微调（每任务 40 epochs）；SIMPLE 仿真 6 任务 ×3 域随机化，Unitree G1 真机 6 任务",
+        "compute": "未公开（正文未报训练 GPU 型号与卡时）"
+      },
+      "perf": {
+        "controlHz": 50,
+        "latencyMs": 113.7,
+        "hzNote": "RTX 4090，四次 Euler；运行时优化后 113.7 ms/chunk（eager 286.2 ms），机器人以 50 Hz 执行 16 步",
+        "benchmarks": [
+          {
+            "name": "SIMPLE（6 任务 ×3 域随机化，平均）",
+            "metric": "成功率",
+            "value": "96.7%"
+          },
+          {
+            "name": "真机 Unitree G1 六任务（stage-based progress score 平均）",
+            "metric": "任务进度分",
+            "value": "76.3%（Fast-WAM 55.0%）"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv 永久非独占许可"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.04358",
+        "github": null,
+        "hf": [],
+        "site": "https://wang-yinxi.github.io/SomaWAM/"
+      },
+      "summary": "北大身体接地人形 WAM，SIMPLE 96.7%、G1 真机进度分 76.3%，优化后 113.7 ms/chunk",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "field": "backbone",
+          "quote": "The world expert jointly models future scene dynamics and the robot’s whole-body kinematics and joint-torque magnitudes, using Wan2.2-TI2V-5B [ 46 ] as its backbone."
+        },
+        {
+          "field": "actionHead",
+          "quote": "Through the attention mechanism, the action expert uses information from both experts to generate whole-body actions for control."
+        },
+        {
+          "field": "benchmark",
+          "quote": "SomaWAM achieves a 96.7% average success rate on SIMPLE benchmark, surpassing the strongest learned baseline and GPT-6 Astra with access to demonstrations by 21.5 and 12.1 percentage points"
+        },
+        {
+          "field": "benchmark",
+          "quote": "SomaWAM achieves the highest progress score on all six tasks, averaging 76.3%, compared with 55.0% for the strongest baseline, Fast-WAM"
+        },
+        {
+          "field": "hz",
+          "quote": "The policy predicts chunks of 16 actions, which the robot executes at 50 Hz."
+        },
+        {
+          "field": "latency",
+          "quote": "Removing redundant work, caching reusable results, fusing kernels, and parallelizing independent computation reduce this to 113.7 ms with identical outputs"
+        },
+        {
+          "field": "trainingData",
+          "quote": "We first pretrain on public humanoid demonstrations and then fine-tune on demonstrations of the target tasks"
+        }
+      ]
+    },
+    {
+      "id": "meme-wam",
+      "name": "MemE-WAM",
+      "aliases": ["Memory-Efficient World Action Model"],
+      "family": "WAM",
+      "org": "清华大学 / Spirit AI",
+      "released": "2026-12",
+      "venue": "arXiv 2612.03426",
+      "framework": {
+        "backbone": "Mixture-of-Transformers：Wan2.2-TI2V-5B 视频专家 + 两个独立 1B DiT（动作专家、训练专用 latent-action 专家）；多尺度历史（当前 / 中期 / 长期）",
+        "actionHead": "动作专家 flow matching 出 action chunk；latent-action 专家只在训练时预测过去/未来 transition，推理不增加计算",
+        "architecture": "记忆高效 WAM：近端保留高分辨率、远端渐进压缩，并用 latent transition 监督压缩后的历史表示",
+        "params": "未公开（Wan2.2-TI2V-5B 视频专家 + 2×1B DiT）"
+      },
+      "training": {
+        "data": "RMBench 9 个双臂任务（每任务 50 条演示、100 rollouts）；RoboMME 16 任务（每任务 100 条演示）",
+        "compute": "未公开（正文未报训练 GPU 型号与卡时）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": 244,
+        "hzNote": "action-chunk 推理 244 ms，比 LingBot-VA 快 2.8×；两者同优化时快 4.0×",
+        "benchmarks": [
+          {
+            "name": "RMBench（9 任务平均）",
+            "metric": "成功率",
+            "value": "87.0%"
+          },
+          {
+            "name": "RoboMME（16 任务平均）",
+            "metric": "成功率",
+            "value": "69.5%"
+          },
+          {
+            "name": "真机三任务平均",
+            "metric": "成功率",
+            "value": "76.7%"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv 永久非独占许可"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.03426",
+        "github": null,
+        "hf": [],
+        "site": "https://thu-wangmx.github.io/MemE-WAM/"
+      },
+      "summary": "清华 + Spirit AI 记忆高效 WAM，RMBench 87.0%、RoboMME 69.5%，推理 244 ms",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "field": "backbone",
+          "quote": "The video expert is initialized from Wan2.2-TI2V-5B [ 43 ], while the action and latent-action experts are two independently parameterized 1B DiTs initialized from Wan2.2-derived weights."
+        },
+        {
+          "field": "actionHead",
+          "quote": "we employ a training-only latent-action expert to predict past and future transitions, shaping compressed historical representations to retain task-relevant spatiotemporal information"
+        },
+        {
+          "field": "benchmark",
+          "quote": "MemE-WAM achieves state-of-the-art performance among WAMs, with average success rates of 87.0% on RMBench [ 5 ] and 69.5% on RoboMME [ 6 ]"
+        },
+        {
+          "field": "benchmark",
+          "quote": "It further achieves an average success rate of 76.7% across three real-world manipulation tasks"
+        },
+        {
+          "field": "latency",
+          "quote": "MemE-WAM also delivers 2.8 x faster action-chunk inference than LingBot-VA, with a latency of 244 ms."
+        },
+        {
+          "field": "trainingData",
+          "quote": "we use 50 expert demonstrations per task and evaluate 100 rollouts per task"
+        }
+      ]
+    },
+    {
+      "id": "ua-wam",
+      "name": "UA-WAM",
+      "aliases": ["Unified Action Representation For World Action Model"],
+      "family": "WAM",
+      "org": "复旦大学",
+      "released": "2026-12",
+      "venue": "arXiv 2612.03374",
+      "framework": {
+        "backbone": "OpenWAM-α 预训练视频生成骨干 + UniDexTok 统一手状态 tokenizer（把异构手状态编码成离散 code）",
+        "actionHead": "沿用 OpenWAM-α 的 flow-matching 动作专家；统一动作表示让不同手型共享同一动作空间",
+        "architecture": "显式统一动作表示的跨本体 WAM，可混入人手数据训练并泛化到未见手型/物体/背景",
+        "params": "未公开（基于 OpenWAM-α 骨干 + 动作专家）"
+      },
+      "training": {
+        "data": "UniDexTok 在 DexYCB / OakInk-v2 / EgoDex 人手数据、LET / Dexora / LinkerHand 真机数据与自采真机上预训练；下游三款灵巧手真机任务",
+        "compute": "未公开（正文未报训练 GPU 型号与卡时）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "正文未报控制频率或单次推理延迟",
+        "benchmarks": [
+          {
+            "name": "真机跨手型操作（Wuji Hand / LinkerHand L6 / O6 汇总）",
+            "metric": "成功率",
+            "value": "61.25%（OpenWAM-α 53.33%）"
+          },
+          {
+            "name": "手状态重建（MPJAE，自有数据）",
+            "metric": "平均每关节角度误差",
+            "value": "0.16°（UniHM 15.63°）"
+          },
+          {
+            "name": "手状态重建（MPJPE，自有数据）",
+            "metric": "平均每关节位置误差",
+            "value": "0.18 mm（UniHM 18.51 mm）"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "CC BY 4.0（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.03374",
+        "github": null,
+        "hf": [],
+        "site": null
+      },
+      "summary": "复旦统一手动作表示 WAM，真机 61.25%，手状态重建误差 0.16°/0.18 mm",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "field": "backbone",
+          "quote": "UA-WAM is built upon OpenWAM- alpha , retaining its pretrained video-generation backbone and flow-matching action expert."
+        },
+        {
+          "field": "actionHead",
+          "quote": "Canonicalized hand states are encoded by the pretrained UniDexTok into a compact sequence of discrete codes."
+        },
+        {
+          "field": "benchmark",
+          "quote": "UA-WAM achieves an overall success rate of 61.25% , compared with 53.33% for OpenWAM- alpha"
+        },
+        {
+          "field": "benchmark",
+          "quote": "UniDexTok reduces the average MPJAE from 15.63 degrees to 0.16 degrees and reduces the average MPJPE from 18.51 mm to 0.18 mm."
+        }
+      ]
+    },
+    {
+      "id": "longcontextvla",
+      "name": "LongContextVLA",
+      "aliases": ["Scaling Robot Memory to Hundreds of Images via Reasoning"],
+      "family": "VLA",
+      "org": "Stanford University",
+      "released": "2026-12",
+      "venue": "arXiv 2612.03534",
+      "framework": {
+        "backbone": "Qwen3.5-4B VLM，原生 262K token 上下文（可扩到 1M）；复用缓存视觉特征与模型状态",
+        "actionHead": "并行解码 reasoning、分组预测 action token，保持实时推理",
+        "architecture": "长上下文 VLA：先对过去数百张图做显式 reasoning，再出动作；训练时用 reasoning 监督",
+        "params": "Qwen3.5-4B 骨干（总参数未单列）"
+      },
+      "training": {
+        "data": "RoboMME 仿真任务 + 真机 shell-game 与 drawer put-away；训练含 reasoning / subtask 监督",
+        "compute": "推理单张 H100（训练算力未公开）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": 381,
+        "hzNote": "H100，258k visual tokens（约 3.6k 图）381 ms；1M tokens 824 ms；无历史输入 227 ms",
+        "benchmarks": [
+          {
+            "name": "真机 shell-game + drawer put-away（平均）",
+            "metric": "成功率",
+            "value": "74.4%（最强基线 44.4%）"
+          },
+          {
+            "name": "消融（vs 仅 subtask 监督）",
+            "metric": "成功率增益",
+            "value": "+23.3 pp"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "CC BY-NC-ND 4.0（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.03534",
+        "github": null,
+        "hf": [],
+        "site": "https://jwbkim.github.io/longcontextvla/"
+      },
+      "summary": "斯坦福 Qwen3.5-4B 长上下文 VLA，真机 74.4%，258k token 决策 381 ms",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "field": "params",
+          "quote": "Built on Qwen3.5-4B, LongContextVLA combines dense visual history with reasoning supervision"
+        },
+        {
+          "field": "backbone",
+          "quote": "Our model is based on Qwen3.5 ( Qwen Team, 2026 ) , a vision-language model (VLM) that natively supports context lengths of 262K tokens (extendable up to 1M tokens)"
+        },
+        {
+          "field": "benchmark",
+          "quote": "achieving an average success rate of 74.4%, compared with 44.4% for the strongest competing baseline"
+        },
+        {
+          "field": "latency",
+          "quote": "a decision takes 381 ms. It reaches 538 ms at 516k tokens and 824 ms at 1M tokens"
+        },
+        {
+          "field": "compute",
+          "quote": "inference times of 381 ms at 258k visual tokens (3.6k images) and 824 ms at one million tokens (13.9k images) on a single H100"
+        }
+      ]
+    }
+  ]
+}

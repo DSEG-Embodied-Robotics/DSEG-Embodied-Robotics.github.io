@@ -2,9 +2,9 @@
 
 - 数据版本：**2026-12-04**
 - 收录窗口：2022-01-01 ~ 2026-12-04
-- 条目：**187** 条
-- 带正文引用：**187/187**　高可信度：**105**
-- 有参数量：112　有控制频率：61　有 benchmark 成绩：184
+- 条目：**192** 条
+- 带正文引用：**192/192**　高可信度：**106**
+- 有参数量：114　有控制频率：63　有 benchmark 成绩：189
 
 ## 怎么核的
 
@@ -20,6 +20,11 @@
 [BiWAM](https://arxiv.org/abs/2612.01138) | WAM | 2026-12 | 上海交通大学（School of AI）/ Quicrobot / 浙江大学 | 0.44B 激活（BiWAM-L 0.84B） | 20.05 Hz | RoboTwin 2.0（clean-only 训练，0.44B，clean / randomized） 71.18% / 49.30% | 未公开 / 未公开 | 8 | high
 [GSWAM](https://arxiv.org/abs/2612.01342) | WAM | 2026-12 | 哈尔滨工业大学（深圳） | 未公开 | 未公开 | LIBERO（四 suite 平均） 85.4% | 未公开 / 未公开 | 7 | medium
 [DexLaWAM](https://arxiv.org/abs/2612.00916) | WAM | 2026-12 | 上海交通大学 | 未公开 | 30 Hz | DexJoCo（五任务平均，rand-obj，8 seeds × 50 rollouts） 42.7%（LaWAM 34.4% / pi_0.5 31.9% / GR00T-N1.5 21.1%） | open / open | 10 | medium
+[Praxis-1](https://arxiv.org/abs/2612.04352) | WAM | 2026-12 | Runway | 27B 总参数（2.8B 激活/token） | 3 Hz | RoboLab-120（DROID 微调，官方协议，1200 episodes） 555/1200（46.25%） | open / open | 9 | high
+[SomaWAM](https://arxiv.org/abs/2612.04358) | WAM | 2026-12 | 北京大学（Peking University） | 未公开 | 50 Hz | SIMPLE（6 任务 ×3 域随机化，平均） 96.7% | 未公开 / 未公开 | 7 | medium
+[MemE-WAM](https://arxiv.org/abs/2612.03426) | WAM | 2026-12 | 清华大学 / Spirit AI | 未公开 | 未公开 | RMBench（9 任务平均） 87.0% | 未公开 / 未公开 | 6 | medium
+[UA-WAM](https://arxiv.org/abs/2612.03374) | WAM | 2026-12 | 复旦大学 | 未公开 | 未公开 | 真机跨手型操作（Wuji Hand / LinkerHand L6 / O6 汇总） 61.25%（OpenWAM-α 53.33%） | 未公开 / 未公开 | 4 | medium
+[LongContextVLA](https://arxiv.org/abs/2612.03534) | VLA | 2026-12 | Stanford University | Qwen3.5-4B 骨干（总参数未单列） | 未公开 | 真机 shell-game + drawer put-away（平均） 74.4%（最强基线 44.4%） | 未公开 / 未公开 | 5 | medium
 [GigaEvo-Robotics](https://arxiv.org/abs/2612.02290) | EmbodiedAgent | 2026-12 | Cognitive AI Systems Lab（MIRAI / NUST MISIS） | 未公开 | 未公开 | BEHAVIOR-1K（14 个报告任务，任务级 Q-score） 0.689 | 未公开 / 未公开 | 10 | high
 [TouchMem](https://arxiv.org/abs/2612.01109) | EmbodiedAgent | 2026-12 | 复旦大学 Institute of Trustworthy Embodied AI（上海市多模态具身智能重点实验室 / NeoteAI） | 未公开 | 未公开 | TouchMem-Bench 表示评测（8 任务，Avg. SR） 86.3% | 未公开 / open | 8 | high
 [OnQue](https://arxiv.org/abs/2612.01380) | EmbodiedAgent | 2026-12 | Chung-Ang University, Seoul, Korea（韩国中央大学） | 未公开 | 未公开 | ScanRefer val（3D 开放词表 grounding） 62.17%（3D mIoU 29.41） | 未公开 / 未公开 | 8 | high
@@ -283,6 +288,92 @@
 - **compute** — “The training is run on 4 NVIDIA A800 40GB GPUs with a global batch size of 32.”
 - **code** — “「注」https://github.com/jiduster/DexLaWAM（来源：官方仓库，非论文正文）”
 - **weights** — “「注」ModelScope model weights → https://www.modelscope.cn/models/YuhengZhao/DexLaWAM（来源：官方仓库 README，非论文正文）”
+
+### Praxis-1（`praxis-1`）
+
+- 论文：https://arxiv.org/abs/2612.04352
+- 机构 / 发布：Runway · 2026-12
+- 框架：27B MoE 视频基础模型（每 token 激活 2.8B），改造成 chunk-causal 世界模型；动作专家通过 taps 读视频骨干 + 小动作专家与视频骨干联合去噪下一段视频与动作，DDT 编码器上再挂一个解码器
+- 参数量：27B 总参数（2.8B 激活/token）　速度：3 Hz　训练数据：互联网视频预训练 + 具身中训（DROID、YAM 等）+ 目标机器人短微调；单臂 Franka、双臂 YAM、移动 manipulator
+- 开源：权重 open / 代码 open / 数据 未公开 / 许可 Apache-2.0
+- 来源：<https://arxiv.org/abs/2612.04352> · <https://github.com/runwayml/praxis-1-oss>
+
+正文核对：
+- **params** — “It builds on a 27B-parameter mixture-of-experts video foundation model with 2.8B parameters active per token”
+- **backbone** — “Praxis-1 is a visuomotor policy built on a 27B-parameter mixture-of-experts video foundation model.”
+- **actionHead** — “A small action expert reads the video backbone while both denoise the next chunk of video and actions”
+- **benchmark** — “top open-source robot foundation model on NVIDIA’s RoboLab-120 leaderboard [ 75 ] at the time we published the weights (555 of 1,200 episodes under the official protocol)”
+- **benchmark** — “On a real Franka arm it achieves a competitive success rate against FLUX 3 Action [ 9 ] ... with 88 of 100 episodes against 80 on that model’s published tasks”
+- **benchmark** — “Fine-tuned on RT-1’s data [ 10 ] , it reaches 80.0% on SimplerEnv, against 39.7% for FLUX 3 Action fine-tuned on the same data”
+- **hz** — “The robot runs at about 3 Hz. Each recorded step becomes one model frame, so a 24-row chunk is 24 robot steps.”
+- **weights** — “We release four checkpoints and the code to run, serve, simulate and fine-tune them”
+- **license** — “license: apache-2.0（来源：官方 Hugging Face 模型卡，非论文正文）”
+
+### SomaWAM（`soma-wam`）
+
+- 论文：https://arxiv.org/abs/2612.04358
+- 机构 / 发布：北京大学（Peking University） · 2026-12
+- 框架：Wan2.2-TI2V-5B 视频骨干；联合预测 RGB 与多视角 2D 骨架图（骨骼颜色编码关节力矩），再由 coding expert 抽 relation code + action expert 通过 cross-expert attention 读 world / code 两个专家，结合机器人状态去噪 16 步 action chunk
+- 参数量：未公开　速度：50 Hz　训练数据：公开人形演示预训练 + 目标任务微调（每任务 40 epochs）；SIMPLE 仿真 6 任务 ×3 域随机化，Unitree G1 真机 6 任务
+- 开源：权重 未公开 / 代码 未公开 / 数据 未公开 / 许可 arXiv 永久非独占许可
+- 来源：<https://arxiv.org/abs/2612.04358>
+
+正文核对：
+- **backbone** — “The world expert jointly models future scene dynamics and the robot’s whole-body kinematics and joint-torque magnitudes, using Wan2.2-TI2V-5B [ 46 ] as its backbone.”
+- **actionHead** — “Through the attention mechanism, the action expert uses information from both experts to generate whole-body actions for control.”
+- **benchmark** — “SomaWAM achieves a 96.7% average success rate on SIMPLE benchmark, surpassing the strongest learned baseline and GPT-6 Astra with access to demonstrations by 21.5 and 12.1 percentage points”
+- **benchmark** — “SomaWAM achieves the highest progress score on all six tasks, averaging 76.3%, compared with 55.0% for the strongest baseline, Fast-WAM”
+- **hz** — “The policy predicts chunks of 16 actions, which the robot executes at 50 Hz.”
+- **latency** — “Removing redundant work, caching reusable results, fusing kernels, and parallelizing independent computation reduce this to 113.7 ms with identical outputs”
+- **trainingData** — “We first pretrain on public humanoid demonstrations and then fine-tune on demonstrations of the target tasks”
+
+### MemE-WAM（`meme-wam`）
+
+- 论文：https://arxiv.org/abs/2612.03426
+- 机构 / 发布：清华大学 / Spirit AI · 2026-12
+- 框架：Mixture-of-Transformers：Wan2.2-TI2V-5B 视频专家 + 两个独立 1B DiT（动作专家、训练专用 latent-action 专家）；多尺度历史（当前 / 中期 / 长期） + 动作专家 flow matching 出 action chunk；latent-action 专家只在训练时预测过去/未来 transition，推理不增加计算
+- 参数量：未公开　速度：未公开　训练数据：RMBench 9 个双臂任务（每任务 50 条演示、100 rollouts）；RoboMME 16 任务（每任务 100 条演示）
+- 开源：权重 未公开 / 代码 未公开 / 数据 未公开 / 许可 arXiv 永久非独占许可
+- 来源：<https://arxiv.org/abs/2612.03426>
+
+正文核对：
+- **backbone** — “The video expert is initialized from Wan2.2-TI2V-5B [ 43 ], while the action and latent-action experts are two independently parameterized 1B DiTs initialized from Wan2.2-derived weights.”
+- **actionHead** — “we employ a training-only latent-action expert to predict past and future transitions, shaping compressed historical representations to retain task-relevant spatiotemporal information”
+- **benchmark** — “MemE-WAM achieves state-of-the-art performance among WAMs, with average success rates of 87.0% on RMBench [ 5 ] and 69.5% on RoboMME [ 6 ]”
+- **benchmark** — “It further achieves an average success rate of 76.7% across three real-world manipulation tasks”
+- **latency** — “MemE-WAM also delivers 2.8 x faster action-chunk inference than LingBot-VA, with a latency of 244 ms.”
+- **trainingData** — “we use 50 expert demonstrations per task and evaluate 100 rollouts per task”
+
+### UA-WAM（`ua-wam`）
+
+- 论文：https://arxiv.org/abs/2612.03374
+- 机构 / 发布：复旦大学 · 2026-12
+- 框架：OpenWAM-α 预训练视频生成骨干 + UniDexTok 统一手状态 tokenizer（把异构手状态编码成离散 code） + 沿用 OpenWAM-α 的 flow-matching 动作专家；统一动作表示让不同手型共享同一动作空间
+- 参数量：未公开　速度：未公开　训练数据：UniDexTok 在 DexYCB / OakInk-v2 / EgoDex 人手数据、LET / Dexora / LinkerHand 真机数据与自采真机上预训练；下游三款灵巧手真机任务
+- 开源：权重 未公开 / 代码 未公开 / 数据 未公开 / 许可 CC BY 4.0（论文）
+- 来源：<https://arxiv.org/abs/2612.03374>
+
+正文核对：
+- **backbone** — “UA-WAM is built upon OpenWAM- alpha , retaining its pretrained video-generation backbone and flow-matching action expert.”
+- **actionHead** — “Canonicalized hand states are encoded by the pretrained UniDexTok into a compact sequence of discrete codes.”
+- **benchmark** — “UA-WAM achieves an overall success rate of 61.25% , compared with 53.33% for OpenWAM- alpha”
+- **benchmark** — “UniDexTok reduces the average MPJAE from 15.63 degrees to 0.16 degrees and reduces the average MPJPE from 18.51 mm to 0.18 mm.”
+
+### LongContextVLA（`longcontextvla`）
+
+- 论文：https://arxiv.org/abs/2612.03534
+- 机构 / 发布：Stanford University · 2026-12
+- 框架：Qwen3.5-4B VLM，原生 262K token 上下文（可扩到 1M）；复用缓存视觉特征与模型状态 + 并行解码 reasoning、分组预测 action token，保持实时推理
+- 参数量：Qwen3.5-4B 骨干（总参数未单列）　速度：未公开　训练数据：RoboMME 仿真任务 + 真机 shell-game 与 drawer put-away；训练含 reasoning / subtask 监督
+- 开源：权重 未公开 / 代码 未公开 / 数据 未公开 / 许可 CC BY-NC-ND 4.0（论文）
+- 来源：<https://arxiv.org/abs/2612.03534>
+
+正文核对：
+- **params** — “Built on Qwen3.5-4B, LongContextVLA combines dense visual history with reasoning supervision”
+- **backbone** — “Our model is based on Qwen3.5 ( Qwen Team, 2026 ) , a vision-language model (VLM) that natively supports context lengths of 262K tokens (extendable up to 1M tokens)”
+- **benchmark** — “achieving an average success rate of 74.4%, compared with 44.4% for the strongest competing baseline”
+- **latency** — “a decision takes 381 ms. It reaches 538 ms at 516k tokens and 824 ms at 1M tokens”
+- **compute** — “inference times of 381 ms at 258k visual tokens (3.6k images) and 824 ms at one million tokens (13.9k images) on a single H100”
 
 ### GigaEvo-Robotics（`gigaevo-robotics`）
 
