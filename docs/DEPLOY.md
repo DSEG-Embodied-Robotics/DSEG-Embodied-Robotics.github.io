@@ -95,7 +95,7 @@ node tools/build.mjs && node tools/smoke.mjs
 ./tools/publish.sh "data: 新增 N 条（已核对）"
 ```
 
-`import` 一次可以传多个批次（逗号分隔）。**不要只导自己的批次**：`import` 按 `id` upsert，不会像旧的 `merge-verified.mjs --in` 那样用传入批次重建整个 entries 数组，所以只导一个批次不会删掉库里其他条目；但 `node tools/db.mjs init` 建的是**空库**，重建之后只导一个批次会把库缩成只剩这一批，`dump` 出来的 `radar.sql` 在 diff 里会显示成大规模删除。
+`import` 一次可以传多个批次（逗号分隔）。**不要只导自己的批次**：`import` 按 `id` upsert，不会像旧的合并脚本 `--in` 那样用传入批次重建整个 entries 数组，所以只导一个批次不会删掉库里其他条目；但 `node tools/db.mjs init` 建的是**空库**，重建之后只导一个批次会把库缩成只剩这一批，`dump` 出来的 `radar.sql` 在 diff 里会显示成大规模删除。
 
 > import 前确认 `data/cache/` 里有对应论文的正文：正文是 import 时从缓存读进 `papers` 表的，`papers` 里没有正文时闸门不判定（`quote_in_paper()` 返回 NULL），引文会**原样入库**——等于没校验。
 
@@ -116,13 +116,16 @@ node tools/build.mjs && node tools/smoke.mjs
 
 如果两个都想留，注意冲突：本地任务和 Actions 都可能改 `radar.db` / `radar.sql`。最省事的做法是**只让本地任务 push 数据**，把 `daily.yml` 里的「提交变更」步骤注释掉，Actions 只负责部署与体检。真要手动跑 `daily.yml`：`tools/ci-daily.mjs` 不重新 `dump` / `manifest`，而 `refresh` 会改 `popularity` 表，提交前要补 `node tools/db.mjs dump && node tools/db.mjs manifest && node tools/db.mjs verify`，否则下一次 PR 的 `verify` 会红。
 
-## 六、引文闸门（2026-12 新增）
+## 六、引文闸门（2026-12 新增，现由数据库触发器强制）
 
-`tools/merge-verified.mjs` 现在会**逐条校验引文**：每条 `evidence.quote` 必须能在 `data/cache/<id>.full.txt` 里逐字找到，否则**拒绝合并**并列出失败项。
+闸门现在是 `radar.db` 里的触发器 `evidence_quote_gate`（定义在 `tools/schema.sql`）：每条 `evidence.quote` 必须能在 `papers` 表里那篇论文的正文中**逐字**命中，否则 `INSERT` 直接 ABORT——不靠脚本自觉，绕过脚本也绕不过触发器。
 
 - 论文外来源（官方仓库、模型卡、项目页）要在 quote 里注明「（来源：官方仓库，非论文正文）」；
 - 判定备注（降级说明、404 实测、口径判断）用 **「注」开头**，不参与逐字校验；
-- 确实要强行合并：`--allow-unverified`（不建议，那批引文不能作为核对依据）。
+- `released` 字段豁免（来自 arXiv 摘要页元数据，不在正文里）；
+- **没有绕过开关**：旧的 `--allow-unverified` 已随合并脚本一起删掉，真要放宽只能改 schema——别改；
+- 闸门依赖按连接注册的自定义函数 `quote_in_paper()`（`tools/lib/db.mjs` 的 `openDb()`）：不经过 `openDb()` 的客户端写入会报 `no such function`，失败即拒绝，不会静默放过假引文；
+- **正文缺失时不判定**：`papers` 里没有该论文正文时函数返回 NULL，触发器条件不成立，引文会原样入库——所以 import 前先确认 `data/cache/` 里有正文。
 
 这条闸门是在一次外部批次把 3 条引文「改写」进库后加的——它抓到过真实问题，别绕过。
 

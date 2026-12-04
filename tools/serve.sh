@@ -4,7 +4,12 @@
 set -e
 cd "$(dirname "$0")/.."
 PORT="${1:-8899}"
-# index.html 不入库（构建产物）。缺失或比数据旧就重建，避免看到过期页面。
+# data/radar.json 与 index.html 都不入库（生成产物）。
+# 全新 clone 上两者都缺：先从 radar.db 导出，再构建页面。
+if [ ! -f data/radar.json ] || [ radar.db -nt data/radar.json ]; then
+  echo "exporting data/radar.json from radar.db …"
+  node tools/db.mjs export
+fi
 if [ ! -f index.html ] || [ data/radar.json -nt index.html ] || [ src/template.html -nt index.html ]; then
   echo "building index.html …"
   node tools/build.mjs

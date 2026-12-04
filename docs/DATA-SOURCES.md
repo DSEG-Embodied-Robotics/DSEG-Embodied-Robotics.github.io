@@ -1723,7 +1723,7 @@ S”
 - **benchmark** — “| **Average** | **56.6%** | **62.3%** |（来源：官方仓库，非论文正文）”
 - **benchmark** — “| **Average** | **52.0%** | **72.5%** |（来源：官方仓库，非论文正文）”
 - **license** — “- **Code:** Apache 2.0 — see [LICENSE](LICENSE) / - **Model weights:** [NVIDIA Open Model License]（来源：官方仓库，非论文正文）”
-- **released** — “0”
+- **released** — “「注」HF 模型页 nvidia/GR00T-N1.7-3B 创建于 2026-02-25，README 标注 GR00T N1.7 General Availability（来源：官方仓库/模型卡，非论文正文）”
 - **weights** — “README 的 Checkpoint 表列出 nvidia/GR00T-N1.7-3B（Base，3B params）及 LIBERO / DROID / SimplerEnv-Bridge / SimplerEnv-Fractal 四个微调 checkpoint（来源：官方仓库，非论文正文）”
 - **backbone** — “Pretrain tags 覆盖 DROID、XDOF、REAL_G1（Unitree G1）、REAL_R1_PRO_SHARPA 等本体，posttrain 另有 LIBERO_PANDA、SIMPLER_ENV_GOOGLE/WIDOWX、UNITREE_G1_SONIC（来源：官方仓库，非论文正文）”
 - **links.github** — “https://github.com/NVIDIA/Isaac-GR00T（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）”

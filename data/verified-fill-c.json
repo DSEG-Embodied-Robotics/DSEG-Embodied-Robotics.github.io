@@ -939,7 +939,7 @@
       },
       {
         "field": "released",
-        "quote": "HF 模型页 nvidia/GR00T-N1.7-3B 创建于 2026-02-25，README 标注 GR00T N1.7 General Availability（来源：官方仓库/模型卡，非论文正文）"
+        "quote": "「注」HF 模型页 nvidia/GR00T-N1.7-3B 创建于 2026-02-25，README 标注 GR00T N1.7 General Availability（来源：官方仓库/模型卡，非论文正文）"
       },
       {
         "field": "weights",

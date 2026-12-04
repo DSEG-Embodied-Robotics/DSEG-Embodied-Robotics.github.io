@@ -50,6 +50,12 @@ for (const e of entries) {
     if (!v.field) E(`${w}: evidence 缺 field`)
   }
 
+  // 声明了 arXiv 却没有正文 → 闸门会 fail-closed 拒绝写入，但已入库的旧引文需要人工复核
+  if (e.paper) {
+    const has = db.prepare('SELECT 1 FROM papers WHERE arxiv_id=?').get(e.paper)
+    if (!has) E(`${w}: links.paper 是 arXiv ${e.paper}，但 papers 表里没有正文（跑 node tools/extract.mjs ${e.paper} 后重新 import）`)
+  }
+
   // 关键规则：没有 arXiv 正文的条目，其引文无法被闸门校验，
   // 因此必须全部标成「注」或论文外来源，否则页面上会显示成经过校验的论文引文。
   if (!e.paper) {

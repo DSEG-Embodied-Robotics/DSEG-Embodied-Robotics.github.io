@@ -151,12 +151,14 @@ if (cmd === 'import') {
   }
   db.close()
 
-  console.log(`导入 ${ok}/${incoming.length} 条 · benchmarks ${nBench} · evidence ${nEv} · papers ${nPaper}`)
   if (blocked.length) {
-    console.log(`\n被约束拦下 ${blocked.length} 条：`)
-    for (const b of blocked.slice(0, 25)) console.log('  ✗ ' + b)
+    console.error(`\n✗ ${blocked.length} 条被约束拦下，整批已回滚（库内没有任何改动）：`)
+    for (const b of blocked.slice(0, 25)) console.error('  ✗ ' + b)
+    if (blocked.length > 25) console.error(`  … 另有 ${blocked.length - 25} 条`)
+    console.error('\n修好这些条目后重新 import。')
     process.exit(1)
   }
+  console.log(`导入 ${ok}/${incoming.length} 条 · benchmarks ${nBench} · evidence ${nEv} · papers ${nPaper}`)
   console.log('引文闸门：全部通过（由数据库触发器强制，不靠脚本自觉）')
 }
 

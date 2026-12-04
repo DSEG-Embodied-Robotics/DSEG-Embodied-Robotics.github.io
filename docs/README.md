@@ -20,13 +20,13 @@
 
 ## 部署到任何静态托管
 
-整个目录除 `tools/`、`src/`、`data/cache/` 外都可以直接上传：
+整个目录除 `tools/`、`src/`、`data/cache/`、`radar.db`、`radar.sql` 外都可以直接上传（后两个是数据源与 dump，页面用不到）：
 
 - GitHub Pages / Vercel / Netlify：把 `index.html` 和 `data/radar.json` 放进去即可
 - 内网 nginx：`root` 指到本目录，`index.html` 就是入口
 - 对象存储（OSS/S3）：开静态网站托管，上传 `index.html` + `data/`
 
-页面会 `fetch('data/radar.json')` 拿最新数据；拿不到就用内嵌的兜底快照，所以 `file://` 打开也不会白屏。
+页面会 `fetch('data/radar.json')` 拿最新数据；拿不到就用内嵌的兜底快照，所以 `file://` 打开也不会白屏。`data/radar.json` 由 `node tools/db.mjs export` 从 `radar.db` 生成，部署前要跑一次。
 
 ## 数据怎么更新
 

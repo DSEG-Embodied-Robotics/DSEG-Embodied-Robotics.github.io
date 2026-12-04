@@ -141,15 +141,24 @@ END;
 
 -- 4) 引文闸门：正文引文必须能在论文正文里逐字命中
 -- 依赖自定义函数 quote_in_paper(arxiv_id, quote)，由 tools/lib/db.mjs 的 openDb() 注册。
--- 未注册该函数的客户端写入会报 `no such function` —— 失败即拒绝（fail-closed），不会静默放过假引文。
--- 豁免三类：①「注」开头的判定说明 ② 论文外来源（is_external） ③ released 字段（来自 arXiv 摘要页元数据）
+-- 未注册该函数的客户端写入会报 `no such function` —— 失败即拒绝（fail-closed）。
+--
+-- fail-closed 语义：条目声明了 arXiv 却没有 papers 正文时，quote_in_paper 返回 NULL，
+-- 这里用 COALESCE(..., 0) 把它当「未命中」处理 —— 必须先抓正文才能写正文引文。
+-- （早期版本写成 `= 0`，正文缺失时条件不成立，伪造引文能直接入库。）
+--
+-- 豁免三类：①「注」开头的判定说明 ② 论文外来源（is_external） ③ released 字段（arXiv 摘要页元数据）
+-- 没有 arXiv 的条目（paper IS NULL）不在此列：它们的引文必须全部标成「注」或论文外来源，
+-- 由 tools/validate.mjs 检查。
 CREATE TRIGGER evidence_quote_gate
 BEFORE INSERT ON evidence
 WHEN NEW.is_note = 0 AND NEW.is_external = 0
  AND NEW.field <> 'released'
- AND quote_in_paper((SELECT paper FROM entries WHERE id = NEW.entry_id), NEW.quote) = 0
+ AND (SELECT paper FROM entries WHERE id = NEW.entry_id) IS NOT NULL
+ AND COALESCE(quote_in_paper((SELECT paper FROM entries WHERE id = NEW.entry_id), NEW.quote), 0) = 0
 BEGIN
-  SELECT RAISE(ABORT, '引文闸门：quote 在论文正文里找不到原句（' || NEW.entry_id || ' · ' || NEW.field || '）');
+  SELECT RAISE(ABORT, '引文闸门：quote 在论文正文里找不到原句，或该论文正文尚未入库（'
+    || NEW.entry_id || ' · ' || NEW.field || '）。先跑 node tools/extract.mjs <arxiv-id>');
 END;
 
 CREATE INDEX idx_entries_family ON entries(family);

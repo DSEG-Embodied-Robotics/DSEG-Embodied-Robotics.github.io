@@ -74,111 +74,111 @@
       },
       {
         "field": "name",
-        "quote": "NVIDIA today announced NVIDIA Isaac GR00T N1.5"
+        "quote": "NVIDIA today announced NVIDIA Isaac GR00T N1.5（来源：官方新闻稿，非论文正文）"
       },
       {
         "field": "framework.params",
-        "quote": "Isaac GR00T N1.5-3B is the medium-sized version of our model built using pre-trained vision and language encoders"
+        "quote": "Isaac GR00T N1.5-3B is the medium-sized version of our model built using pre-trained vision and language encoders（来源：官方模型卡，非论文正文）"
       },
       {
         "field": "framework.params",
-        "quote": "3B params"
+        "quote": "3B params（来源：官方模型卡，非论文正文）"
       },
       {
         "field": "framework.params(VLM)",
-        "quote": "GR00T N1.5 VLM 2.1B 40.4 89.6"
+        "quote": "GR00T N1.5 VLM 2.1B 40.4 89.6（来源：官方项目页，非论文正文）"
       },
       {
         "field": "framework.backbone",
-        "quote": "As with N1, GR00T N1.5 uses an NVIDIA Eagle VLM to encode text and visual observations."
+        "quote": "As with N1, GR00T N1.5 uses an NVIDIA Eagle VLM to encode text and visual observations.（来源：官方项目页，非论文正文）"
       },
       {
         "field": "framework.backbone",
-        "quote": "We have updated the VLM of GR00T N1.5, starting from Eagle 2.5 and tuned for better grounding capabilities and physical understanding."
+        "quote": "We have updated the VLM of GR00T N1.5, starting from Eagle 2.5 and tuned for better grounding capabilities and physical understanding.（来源：官方项目页，非论文正文）"
       },
       {
         "field": "framework.backbone",
-        "quote": "The VLM model is frozen during both pretraining and finetuning."
+        "quote": "The VLM model is frozen during both pretraining and finetuning.（来源：官方项目页，非论文正文）"
       },
       {
         "field": "framework.backbone",
-        "quote": "Red, Green, Blue (RGB) camera frames are processed through a pre-trained vision transformer (SigLip2)."
+        "quote": "Red, Green, Blue (RGB) camera frames are processed through a pre-trained vision transformer (SigLip2).（来源：官方模型卡，非论文正文）"
       },
       {
         "field": "framework.actionHead",
-        "quote": "uses a flow matching action transformer to model a chunk of actions conditioned on vision, language and proprioception"
+        "quote": "uses a flow matching action transformer to model a chunk of actions conditioned on vision, language and proprioception（来源：官方模型卡，非论文正文）"
       },
       {
         "field": "framework.actionHead",
-        "quote": "The flow matching transformer is implemented as a diffusion transformer (DiT), in which the diffusion step conditioning is implemented using adaptive layernorm (AdaLN)."
+        "quote": "The flow matching transformer is implemented as a diffusion transformer (DiT), in which the diffusion step conditioning is implemented using adaptive layernorm (AdaLN).（来源：官方模型卡，非论文正文）"
       },
       {
         "field": "framework.architecture",
-        "quote": "In GR00T-N1.5, the MLP connector between the vision-language features and the diffusion-transformer (DiT) has been modified for improved performance on our sim benchmarks."
+        "quote": "In GR00T-N1.5, the MLP connector between the vision-language features and the diffusion-transformer (DiT) has been modified for improved performance on our sim benchmarks.（来源：官方模型卡，非论文正文）"
       },
       {
         "field": "framework.architecture",
-        "quote": "In addition to the flow matching loss used by N1, for N1.5 we add Future LAtent Representation Alignment (see FLARE project)."
+        "quote": "In addition to the flow matching loss used by N1, for N1.5 we add Future LAtent Representation Alignment (see FLARE project).（来源：官方项目页，非论文正文）"
       },
       {
         "field": "training.compute",
-        "quote": "We trained GR00T N1.5 for 250K steps on 1K H100 GPUs with global batch size 16384."
+        "quote": "We trained GR00T N1.5 for 250K steps on 1K H100 GPUs with global batch size 16384.（来源：官方项目页，非论文正文）"
       },
       {
         "field": "training.data",
-        "quote": "Our pretraining mixture included internal GR-1 data, OpenXE, simulated GR-1 (a.k.a. DexMG), neural trajectories from DreamGen , and AgiBot-Beta"
+        "quote": "Our pretraining mixture included internal GR-1 data, OpenXE, simulated GR-1 (a.k.a. DexMG), neural trajectories from DreamGen , and AgiBot-Beta（来源：官方项目页，非论文正文）"
       },
       {
         "field": "training.data",
-        "quote": "which now includes 24,000 high-quality humanoid robot motion trajectories used to develop GR00T N models"
+        "quote": "which now includes 24,000 high-quality humanoid robot motion trajectories used to develop GR00T N models（来源：官方新闻稿，非论文正文）"
       },
       {
         "field": "training.compute",
-        "quote": "in just 36 hours, compared with what would have taken nearly three months of manual human data collection"
+        "quote": "in just 36 hours, compared with what would have taken nearly three months of manual human data collection（来源：官方新闻稿，非论文正文）"
       },
       {
         "field": "perf.controlHz",
-        "quote": "to model a chunk of actions conditioned on vision, language and proprioception"
+        "quote": "to model a chunk of actions conditioned on vision, language and proprioception（来源：官方模型卡，非论文正文）"
       },
       {
         "field": "perf.benchmarks.LanguageTable",
-        "quote": "Language table 52.8% 93.2%"
+        "quote": "Language table 52.8% 93.2%（来源：官方项目页，非论文正文）"
       },
       {
         "field": "perf.benchmarks.SimGR1Language",
-        "quote": "Sim GR-1 Language 36.4% 54.4%"
+        "quote": "Sim GR-1 Language 36.4% 54.4%（来源：官方项目页，非论文正文）"
       },
       {
         "field": "perf.benchmarks.realGR1",
-        "quote": "Overall success rate 43.3% 83.0%"
+        "quote": "Overall success rate 43.3% 83.0%（来源：官方项目页，非论文正文）"
       },
       {
         "field": "perf.benchmarks.unitreeG1",
-        "quote": "Success rate 44.0% 98.8% 84.2%"
+        "quote": "Success rate 44.0% 98.8% 84.2%（来源：官方项目页，非论文正文）"
       },
       {
         "field": "perf.benchmarks.robocasa",
-        "quote": "RoboCasa, 30 Demos per Task 17.4 47.5"
+        "quote": "RoboCasa, 30 Demos per Task 17.4 47.5（来源：官方项目页，非论文正文）"
       },
       {
         "field": "perf.benchmarks.dreamGenVerbs",
-        "quote": "We find that GR00T N1.5 achieved a 38.3% success rate across 12 DreamGen tasks, versus 13.1% for GR00T N1."
+        "quote": "We find that GR00T N1.5 achieved a 38.3% success rate across 12 DreamGen tasks, versus 13.1% for GR00T N1.（来源：官方项目页，非论文正文）"
       },
       {
         "field": "openness.weights",
-        "quote": "NVIDIA Isaac GR00T N1.5 is an open foundation model for generalized humanoid robot reasoning and skills."
+        "quote": "NVIDIA Isaac GR00T N1.5 is an open foundation model for generalized humanoid robot reasoning and skills.（来源：官方模型卡，非论文正文）"
       },
       {
         "field": "openness.code",
-        "quote": "GitHub • Model Card"
+        "quote": "GitHub • Model Card（来源：官方项目页，非论文正文）"
       },
       {
         "field": "openness.data",
-        "quote": "Our pretraining mixture included internal GR-1 data"
+        "quote": "Our pretraining mixture included internal GR-1 data（来源：官方项目页，非论文正文）"
       },
       {
         "field": "openness.license",
-        "quote": "This model is ready for non-commercial use."
+        "quote": "This model is ready for non-commercial use.（来源：官方模型卡，非论文正文）"
       },
       {
         "field": "links.github",
@@ -204,7 +204,8 @@
         "field": "links.site",
         "quote": "「注」https://research.nvidia.com/labs/gear/gr00t-n1_5/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
       }
-    ]
+    ],
+    "venue": "NVIDIA 官方新闻稿 + HF 模型卡 + GEAR 项目页（无 arXiv 论文）"
   },
   {
     "id": "figure-helix",
@@ -254,59 +255,59 @@
       },
       {
         "field": "org",
-        "quote": "We find that Figure robots equipped with Helix can pick up virtually any small household object"
+        "quote": "We find that Figure robots equipped with Helix can pick up virtually any small household object（来源：官方博客，非论文正文）"
       },
       {
         "field": "framework.backbone",
-        "quote": "S2 is built on a 7B-parameter open-source, open-weight VLM pretrained on internet-scale data."
+        "quote": "S2 is built on a 7B-parameter open-source, open-weight VLM pretrained on internet-scale data.（来源：官方博客，非论文正文）"
       },
       {
         "field": "framework.backbone",
-        "quote": "S1, an 80M parameter cross-attention encoder-decoder transformer, handles low-level control."
+        "quote": "S1, an 80M parameter cross-attention encoder-decoder transformer, handles low-level control.（来源：官方博客，非论文正文）"
       },
       {
         "field": "framework.params",
-        "quote": "Using just one set of neural network weights (7B for System 2, 80M for System 1)"
+        "quote": "Using just one set of neural network weights (7B for System 2, 80M for System 1)（来源：官方博客，非论文正文）"
       },
       {
         "field": "framework.architecture",
-        "quote": "Helix uses a single set of neural network weights to learn all behaviors"
+        "quote": "Helix uses a single set of neural network weights to learn all behaviors（来源：官方博客，非论文正文）"
       },
       {
         "field": "framework.architecture",
-        "quote": "System 2 (S2): An onboard internet-pretrained VLM operating at 7-9 Hz for scene understanding and language comprehension"
+        "quote": "System 2 (S2): An onboard internet-pretrained VLM operating at 7-9 Hz for scene understanding and language comprehension（来源：官方博客，非论文正文）"
       },
       {
         "field": "framework.actionHead",
-        "quote": "S1 outputs full upper body humanoid control at 200hz, including desired wrist poses, finger flexion and abduction control, and torso and head orientation targets."
+        "quote": "S1 outputs full upper body humanoid control at 200hz, including desired wrist poses, finger flexion and abduction control, and torso and head orientation targets.（来源：官方博客，非论文正文）"
       },
       {
         "field": "framework.actionHead",
-        "quote": "Helix coordinates a 35-DoF action space at 200Hz"
+        "quote": "Helix coordinates a 35-DoF action space at 200Hz（来源：官方博客，非论文正文）"
       },
       {
         "field": "perf.controlHz",
-        "quote": "System 1 (S1): A fast reactive visuomotor policy that translates the latent semantic representations produced by S2 into precise continuous robot actions at 200 Hz."
+        "quote": "System 1 (S1): A fast reactive visuomotor policy that translates the latent semantic representations produced by S2 into precise continuous robot actions at 200 Hz.（来源：官方博客，非论文正文）"
       },
       {
         "field": "perf.controlHz",
-        "quote": "S1 executes as a separate real-time process, maintaining the critical 200Hz control loop required for smooth whole upper body action."
+        "quote": "S1 executes as a separate real-time process, maintaining the critical 200Hz control loop required for smooth whole upper body action.（来源：官方博客，非论文正文）"
       },
       {
         "field": "perf.hzNote",
-        "quote": "each equipped with dual low-power-consumption embedded GPUs"
+        "quote": "each equipped with dual low-power-consumption embedded GPUs（来源：官方博客，非论文正文）"
       },
       {
         "field": "training.data",
-        "quote": "We collect a high quality, multi-robot, multi-operator dataset of diverse teleoperated behaviors, ~500 hours in total."
+        "quote": "We collect a high quality, multi-robot, multi-operator dataset of diverse teleoperated behaviors, ~500 hours in total.（来源：官方博客，非论文正文）"
       },
       {
         "field": "training.data",
-        "quote": "We train Helix with ~500 hours of high quality supervised data in total, a small fraction of the size of previously collected VLA datasets (<5%)"
+        "quote": "We train Helix with ~500 hours of high quality supervised data in total, a small fraction of the size of previously collected VLA datasets (<5%)（来源：官方博客，非论文正文）"
       },
       {
         "field": "perf.benchmarks",
-        "quote": "In systematic testing, the robots successfully handled thousands of novel items in clutter"
+        "quote": "In systematic testing, the robots successfully handled thousands of novel items in clutter（来源：官方博客，非论文正文）"
       },
       {
         "field": "links.site",
@@ -320,7 +321,8 @@
         "field": "links.site",
         "quote": "「注」https://www.figure.ai/news/helix（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
       }
-    ]
+    ],
+    "venue": "Figure 官方博客（无 arXiv 论文）"
   },
   {
     "id": "genie-3",
@@ -365,35 +367,35 @@
       },
       {
         "field": "family",
-        "quote": "a general purpose world model that can generate an unprecedented diversity of interactive environments"
+        "quote": "a general purpose world model that can generate an unprecedented diversity of interactive environments（来源：官方博客，非论文正文）"
       },
       {
         "field": "perf.hzNote",
-        "quote": "Genie 3 can generate dynamic worlds that you can navigate in real time at 24 frames per second, retaining consistency for a few minutes at a resolution of 720p."
+        "quote": "Genie 3 can generate dynamic worlds that you can navigate in real time at 24 frames per second, retaining consistency for a few minutes at a resolution of 720p.（来源：官方博客，非论文正文）"
       },
       {
         "field": "perf.hzNote",
-        "quote": "with visual memory extending as far back as one minute ago"
+        "quote": "with visual memory extending as far back as one minute ago（来源：官方博客，非论文正文）"
       },
       {
         "field": "perf.hzNote",
-        "quote": "The model can currently support a few minutes of continuous interaction, rather than extended hours."
+        "quote": "The model can currently support a few minutes of continuous interaction, rather than extended hours.（来源：官方博客，非论文正文）"
       },
       {
         "field": "framework.architecture",
-        "quote": "During the auto-regressive generation of each frame, the model has to take into account the previously generated trajectory that grows with time."
+        "quote": "During the auto-regressive generation of each frame, the model has to take into account the previously generated trajectory that grows with time.（来源：官方博客，非论文正文）"
       },
       {
         "field": "framework.architecture",
-        "quote": "which we refer to as promptable world events"
+        "quote": "which we refer to as promptable world events（来源：官方博客，非论文正文）"
       },
       {
         "field": "framework.architecture",
-        "quote": "Other methods such as NeRFs and Gaussian Splatting also allow consistent navigable 3D environments, but depend on the provision of an explicit 3D representation."
+        "quote": "Other methods such as NeRFs and Gaussian Splatting also allow consistent navigable 3D environments, but depend on the provision of an explicit 3D representation.（来源：官方博客，非论文正文）"
       },
       {
         "field": "openness.weights",
-        "quote": "we are announcing Genie 3 as a limited research preview, providing early access to a small cohort of academics and creators"
+        "quote": "we are announcing Genie 3 as a limited research preview, providing early access to a small cohort of academics and creators（来源：官方博客，非论文正文）"
       },
       {
         "field": "links.site",
@@ -407,6 +409,7 @@
         "field": "links.site",
         "quote": "「注」https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
       }
-    ]
+    ],
+    "venue": "DeepMind 官方博客（无 arXiv 论文）"
   }
 ]
