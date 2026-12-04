@@ -30,16 +30,24 @@
 
 ## 数据怎么更新
 
+数据源是 `radar.db`；`data/radar.json` 是导出产物（gitignore），`refresh` / `report` / `build` 读的都是它。
+
 ```bash
-node tools/refresh.mjs   # 1. 抓热度（GitHub Stars / HF 下载 / OpenAlex 引用），确定性、零幻觉
-node tools/report.mjs    # 2. 重新生成 docs/DATA-SOURCES.md 核对记录
-node tools/build.mjs     # 3. 重新注入快照，生成 index.html 与 dist/ 单文件版
+node tools/db.mjs export                                # 0. 库 → data/radar.json（clone 之后没有它，先导一份）
+node tools/refresh.mjs                                  # 1. 抓热度（GitHub Stars / HF 下载 / OpenAlex 引用），确定性、零幻觉；写回 radar.db 的 popularity 表，结束时会自动重新 export
+node tools/report.mjs                                   # 2. 重新生成 docs/DATA-SOURCES.md 核对记录
+node tools/db.mjs dump && node tools/db.mjs manifest    # 3. 库改过之后重新生成 review 产物
+node tools/build.mjs                                    # 4. 重新注入快照，生成 index.html 与 dist/ 单文件版
 ```
 
-或者一次跑完：`./tools/publish.sh`（含冒烟测试与推送）。
+或者一次跑完：`./tools/publish.sh`（校验 → dump/manifest/export → 台账 → 构建 → 冒烟 → verify → 提交推送）。
 
-> `index.html` 与 `dist/` 是构建产物，**不入库**（见 `.gitignore`）——
-> CI 部署前会自动重建，本地 `serve.sh` 发现产物缺失或过期也会重建。
+> **改过库就要重新 `dump` + `manifest`**：`refresh` 只写 `popularity` 表，不碰 `radar.sql`；
+> 提交一份过期的 `radar.sql` 会让 `node tools/db.mjs verify`（以及 PR 上的 CI）失败。
+
+> `data/radar.json`、`index.html` 与 `dist/` 是导出/构建产物，**不入库**（见 `.gitignore`）——
+> CI 部署前会自动 `db.mjs export` + `build.mjs` 重建；本地 `serve.sh` 发现产物缺失或过期也会重建，
+> 但它不会替你 export，clone 之后先跑一次 `node tools/db.mjs export`。
 
 ### 发现新模型（需要人工/AI 参与）
 
@@ -53,22 +61,27 @@ node tools/discover.mjs --since 2026-09-01 --out runs/candidates.json
 
 判断完成后的录入流程：
 
-1. `node tools/extract.mjs <arxivId>` 把论文正文里的关键数字连上下文打印出来
-2. 按 `tools/merge-verified.mjs` 的输入格式写 JSON（每个数字配一条原文引用）
-3. `node tools/merge-verified.mjs --in data/verified.json`
-4. 跑一遍 `refresh` + `report` + `build`
+1. `node tools/extract.mjs <arxivId>` 把论文正文里的关键数字连上下文打印出来（正文缓存到 `data/cache/`，import 会读它）
+2. 按批次格式写 `data/verified-<批次>.json`（每个数字配一条原文引用；字段与库列的对应见 `tools/db.mjs` 的 export 段）
+3. `node tools/db.mjs import data/verified-<批次>.json`（引文闸门由数据库触发器强制，不通过写不进库）
+4. `node tools/validate.mjs`，再 `dump` + `manifest` + `export`，然后 `refresh` + `report` + `build`
 
 ## 目录
 
 ```
 index.html              构建产物（serve 用它）
 src/template.html       页面源文件（改样式/交互改这个）
-data/radar.json         数据（唯一每天变化的东西）
+radar.db                数据源（SQLite，唯一每天变化的东西）
+radar.sql               库的 dump（可 review 的文本，随 radar.db 一起提交）
+radar.manifest.json     逐条 sha256（看某一条到底改没改）
+data/radar.json         导出产物（页面 fetch 它，不入库）
+data/families.json      家族定义（build / db.mjs init / validate 都读它）
+data/verified-*.json    逐条核对的原始批次（import 的输入）
 data/candidates.json    发现阶段的候选池
-data/cache/<id>.txt     论文全文的本地缓存（可删，会自动重抓）
+data/cache/<id>.txt     论文全文的本地缓存（可删，会自动重抓；import 读它把正文存进 papers 表）
 docs/DATA-SOURCES.md    逐条核对记录（每条数据的正文出处）
 dist/embodied-radar.html 单文件离线版
-tools/                  发现 / 抽取 / 合并 / 热度 / 报告 / 构建 / 服务
+tools/                  发现 / 抽取 / 入库 / 热度 / 报告 / 构建 / 服务
 ```
 
 ## 数据口径
@@ -92,7 +105,7 @@ tools/                  发现 / 抽取 / 合并 / 热度 / 报告 / 构建 / �
 | 时间 | 谁 | 做什么 |
 | --- | --- | --- |
 | 08:00 | DSH 定时任务 | 开论文正文核对数字，写 `data/verified-daily-<日期>.json` |
-| 09:00 | launchd `com.radar.daily` → `tools/local-daily.sh` | 抓候选 → 采热度 → 链接审计 → 开源复核 → 重建 → 冒烟 → 推送 |
+| 09:00 | launchd `com.radar.daily` → `tools/local-daily.sh` | import 批次 → 抓候选 → 采热度 → 链接审计 → 开源复核 → `publish.sh`（校验 → dump/manifest/export → 构建 → 冒烟 → verify → 推送） |
 
 ```bash
 ./tools/local-daily.sh          # 等同 09:00 那次，可手动跑
@@ -100,7 +113,11 @@ tail -f runs/local-daily-$(date +%F).log
 ```
 
 **新模型只来自 agent 核对**（08:00 那段）。`local-daily.sh` 本身不会凭空多出任何一条数据——
-它只刷热度、重建页面、推送到线上。
+它只把 08:00 写好的批次 import 进库、刷热度、重建页面、推送到线上。
+
+> import 失败**不会**中止每日任务（脚本只打 `[warn]` 继续跑）。所以每天看一眼日志里有没有
+> 「引文闸门：全部通过」；被拦下的条目会列在日志里，不会静默进库——但同批已处理的条目会随事务回滚，
+> 库可能比预期少几条，这时要修好引文重跑 import 再发布。
 
 macOS 定时（每天 08:00）：
 

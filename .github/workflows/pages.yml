@@ -23,8 +23,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: 从 data/radar.json 重新构建页面
-        run: node tools/build.mjs
+      - name: 从 radar.db 导出页面数据并构建
+        run: |
+          node tools/db.mjs export
+          node tools/build.mjs
 
       - name: 组装发布目录（只放站点需要的东西）
         run: |
@@ -32,6 +34,7 @@ jobs:
           cp index.html _site/
           cp -r data _site/data
           rm -rf _site/data/cache
+          cp CONTRIBUTING.md _site/ 2>/dev/null || true
           cp -r docs _site/docs 2>/dev/null || true
           cp CONTRIBUTING.md _site/ 2>/dev/null || true
           touch _site/.nojekyll

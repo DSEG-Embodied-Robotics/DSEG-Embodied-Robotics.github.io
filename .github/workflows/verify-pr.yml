@@ -3,6 +3,7 @@ name: verify-pr
 on:
   pull_request:
     branches: [main]
+  workflow_dispatch: {}
 
 permissions:
   contents: read
@@ -16,22 +17,24 @@ jobs:
         with:
           node-version: '22'
 
-      - name: 数据结构校验
+      - name: 确认产物与导出没有入库
+        run: |
+          for f in index.html dist/embodied-radar.html data/radar.json; do
+            if git ls-files --error-unmatch "$f" >/dev/null 2>&1; then
+              echo "::error::$f 是生成产物，不应入库（见 .gitignore）"
+              exit 1
+            fi
+          done
+          echo "产物未入库 ✓"
+
+      - name: 确认 radar.sql 与库一致
+        run: node tools/db.mjs verify
+
+      - name: 校验数据库口径
         run: node tools/validate.mjs
 
-      - name: 合并脚本回归测试
-        run: node --test tools/merge-verified.test.mjs
-
-      - name: 批次索引（重复 id 会失败）
-        run: node tools/index-batches.mjs
-
-      - name: 确认产物没有入库
-        run: |
-          if git ls-files --error-unmatch index.html dist/embodied-radar.html 2>/dev/null; then
-            echo "::error::index.html / dist 是构建产物，不应入库（见 .gitignore）"
-            exit 1
-          fi
-          echo "产物未入库 ✓"
+      - name: 导出页面数据
+        run: node tools/db.mjs export
 
       - name: 构建页面
         run: node tools/build.mjs
@@ -39,7 +42,12 @@ jobs:
       - name: 页面冒烟测试
         run: node tools/smoke.mjs
 
-      - name: 提示
+      - name: 合并脚本回归测试
+        run: node --test tools/db.test.mjs
+
+      - name: 生成 PR 评论用的数据变更摘要
         if: always()
         run: |
-          echo "::notice::引文逐字校验需要论文全文缓存（data/cache 不入库），CI 里跑不了；请确认本地 merge-verified.mjs 的引文闸门已通过，并把输出贴进 PR。"
+          git show origin/main:radar.sql > /tmp/base.sql 2>/dev/null || cp radar.sql /tmp/base.sql
+          node tools/db.mjs pr-diff /tmp/base.sql radar.sql >> "$GITHUB_STEP_SUMMARY" || true
+          echo "::notice::引文逐字校验由数据库触发器强制（papers 表存了 gzip 正文），CI 现在能跑了。"

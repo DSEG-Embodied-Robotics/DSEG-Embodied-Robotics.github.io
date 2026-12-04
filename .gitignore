@@ -1,9 +1,12 @@
-# ---- 构建产物（CI 与 tools/build.mjs 都会重算，不入库）----
-# 好处：两人同时改数据时不会抢 index.html；每次更新少存 ~1.5MB。
+# ---- 导出与构建产物（由 tools/db.mjs export / tools/build.mjs 生成，不入库）----
+# 数据源是 radar.db。data/radar.json 只是页面用的导出，CI 部署前会重新生成。
 index.html
 dist/
+data/radar.json
 
 # ---- 论文全文缓存（48MB，可由 tools/extract.mjs 重新抓取）----
+# 注意：引文闸门需要它，但 radar.db 里的 papers 表已存了 gzip 副本（约 6MB），
+# 所以 CI 校验走库内副本，不依赖这个目录。
 data/cache/
 
 # ---- 发现阶段的中间产物 ----
@@ -18,3 +21,7 @@ node_modules/
 .DS_Store
 *.log
 *.bak
+
+# SQLite 运行时文件
+radar.db-wal
+radar.db-shm
