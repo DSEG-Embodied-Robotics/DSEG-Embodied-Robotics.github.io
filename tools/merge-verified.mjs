@@ -40,7 +40,8 @@ const incoming = []
 for (const inPath of inPaths) {
   if (!fs.existsSync(inPath)) continue
   const raw = JSON.parse(fs.readFileSync(inPath, 'utf8'))
-  const list = Array.isArray(raw) ? raw : (raw.verified ?? [])
+  // 接受三种形态：数组 / { verified: [...] } / 单个条目对象（一条记录一个文件时用）
+  const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.verified) ? raw.verified : [raw])
   incoming.push(...list)
 }
 if (incoming.length === 0) {
