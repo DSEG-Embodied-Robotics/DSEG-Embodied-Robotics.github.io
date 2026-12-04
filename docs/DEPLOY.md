@@ -6,12 +6,12 @@
 
 | 进仓库 | 不进仓库（`.gitignore`） |
 | --- | --- |
-| `index.html`、`src/template.html` | `data/cache/`（22MB 论文全文，随时可用 `tools/extract.mjs` 重抓） |
-| `data/radar.json`、`data/verified-*.json` | `data/candidates*.json`、`shortlist*.json`、`scored.json`（发现阶段的中间产物） |
-| `tools/`、`docs/`、`dist/` | `runs/`（每日运行日志） |
-| `.github/workflows/` | |
+| `radar.db`、`radar.sql`、`radar.manifest.json`（数据源 + 可 review 的 dump + 逐条 sha256） | `data/radar.json`（`db.mjs export` 的导出产物，部署前重新生成） |
+| `data/verified-*.json`、`data/families.json` | `data/cache/`（48MB 论文全文，随时可用 `tools/extract.mjs` 重抓；库内 `papers` 表另有 gzip 副本） |
+| `tools/`、`docs/`、`src/template.html`、`.github/workflows/` | `data/candidates*.json`、`shortlist*.json`、`scored.json`（发现阶段的中间产物） |
+| | `index.html`、`dist/`（构建产物）、`runs/`（每日运行日志） |
 
-仓库体积约 4MB。`data/verified-*.json` 建议保留：它是逐条核对的原始记录，公开出去等于把台账一起给人看。
+仓库体积约 10MB（`radar.db` 6.4MB + `radar.sql` 0.9MB + 其余约 2.6MB）。`data/verified-*.json` 建议保留：它是逐条核对的原始记录，公开出去等于把台账一起给人看。
 
 ## 线上地址
 
@@ -68,7 +68,7 @@ launchctl kickstart -k "gui/$(id -u)/com.radar.daily"
 tail -f runs/local-daily-$(date +%F).log
 ```
 
-**云端定时已关闭**：`daily.yml` 现在只剩 `workflow_dispatch`（手动触发），避免两边同时改 `data/radar.json`。
+**云端定时已关闭**：`daily.yml` 现在只剩 `workflow_dispatch`（手动触发），避免两边同时改 `radar.db` / `radar.sql`。
 
 ### 网络不稳时的行为
 
@@ -82,19 +82,22 @@ tail -f runs/local-daily-$(date +%F).log
 
 ## 四、新模型怎么进库
 
-**新模型只来自 agent 核对。** 流程是：agent 读论文正文 → 写 `data/verified-<批次>.json` → 合并 → 推送。
+**新模型只来自 agent 核对。** 流程是：agent 读论文正文 → 写 `data/verified-<批次>.json` → `import` 进库（触发器强制引文闸门）→ 重新 dump → 推送。
 
 ```bash
 cd vla-wam-site
-# 1. agent 核对完，写好 data/verified-<批次>.json 之后：
-node tools/validate.mjs
-node tools/merge-verified.mjs --all --window-since 2022-01-01   # 引文闸门必须全绿
-node tools/index-batches.mjs                                    # 刷新批次索引
+# 1. agent 核对完，写好 data/verified-<批次>.json、正文已在 data/cache/ 之后：
+node tools/db.mjs import data/verified-<批次>.json    # 引文闸门由数据库触发器强制，被拦下会列出条目并以 1 退出
+node tools/validate.mjs                               # 库的口径（--strict 让警告也算失败）
+node tools/db.mjs dump && node tools/db.mjs manifest  # radar.sql / radar.manifest.json 必须跟着库走
+node tools/db.mjs verify                              # 确认 radar.sql 与库一致
 node tools/build.mjs && node tools/smoke.mjs
 ./tools/publish.sh "data: 新增 N 条（已核对）"
 ```
 
-`--all` 会自动收集 `data/verified-*.json`。**不要用 `--in` 只传自己的批次**——合并脚本用传入的批次重建整个 entries 数组，只传部分会删掉其余条目（脚本有防缩保护，会拒绝并列出将删除的 id）。
+`import` 一次可以传多个批次（逗号分隔）。**不要只导自己的批次**：`import` 按 `id` upsert，不会像旧的 `merge-verified.mjs --in` 那样用传入批次重建整个 entries 数组，所以只导一个批次不会删掉库里其他条目；但 `node tools/db.mjs init` 建的是**空库**，重建之后只导一个批次会把库缩成只剩这一批，`dump` 出来的 `radar.sql` 在 diff 里会显示成大规模删除。
+
+> import 前确认 `data/cache/` 里有对应论文的正文：正文是 import 时从缓存读进 `papers` 表的，`papers` 里没有正文时闸门不判定（`quote_in_paper()` 返回 NULL），引文会**原样入库**——等于没校验。
 
 **为什么不在 Actions 里做核对**：那一步要读论文全文、判断哪些字段真的没公开，需要 LLM 参与；Actions 里没有 agent 运行器，硬塞 API key 等于让模型在无人监督下往库里写数字——这正是这个站最不能出的错。详见 `CONTRIBUTING.md`。
 
@@ -105,10 +108,13 @@ node tools/build.mjs && node tools/smoke.mjs
 | 环节 | 谁来做 | 说明 |
 | --- | --- | --- |
 | 开论文正文核对数字 | **本地 DSH 任务** | 需要 LLM 读全文，Actions 里做不了 |
-| 采样热度 / 重建页面 / 体检 | **GitHub Actions** | 每天 08:10，机器关机也能跑 |
+| import 批次 / 采样热度 / 重建页面 / 体检 | **本机 `local-daily.sh`** | 每天 09:00；云端 `daily.yml` 只剩手动触发 |
+| PR 校验 | **GitHub Actions** `verify-pr.yml` | 每次 PR 自动：产物未入库检查 → `db.mjs verify` → `validate.mjs` → `export` + `build` + `smoke` → `node --test tools/db.test.mjs` → `db.mjs pr-diff` 摘要 |
 | 提交与部署 | 谁改了谁 push，Actions 自动部署 | 建议本地任务跑完先 `git pull --rebase` 再 push |
 
-如果两个都想留，注意冲突：本地任务和 Actions 都可能改 `data/radar.json`。最省事的做法是**只让本地任务 push 数据**，把 `daily.yml` 里的「提交变更」步骤注释掉，Actions 只负责部署与体检。
+**PR 上 CI 现在会跑引文闸门**：论文正文 gzip 存在 `papers` 表里、随 `radar.db` 一起提交，闸门不再依赖 CI 里没有的 `data/cache/`——这是相比旧流程（引文逐字校验只能本地跑、PR 里贴输出）最重要的改进。CI 上 `node --test tools/db.test.mjs` 覆盖触发器的放行/拦截用例；逐字判定的强制点仍在 `import`（写不进库的引文，CI 无从复核），CI 校验的是「`radar.sql` 与库一致 + 口径合规 + 页面能构建」。
+
+如果两个都想留，注意冲突：本地任务和 Actions 都可能改 `radar.db` / `radar.sql`。最省事的做法是**只让本地任务 push 数据**，把 `daily.yml` 里的「提交变更」步骤注释掉，Actions 只负责部署与体检。真要手动跑 `daily.yml`：`tools/ci-daily.mjs` 不重新 `dump` / `manifest`，而 `refresh` 会改 `popularity` 表，提交前要补 `node tools/db.mjs dump && node tools/db.mjs manifest && node tools/db.mjs verify`，否则下一次 PR 的 `verify` 会红。
 
 ## 六、引文闸门（2026-12 新增）
 
