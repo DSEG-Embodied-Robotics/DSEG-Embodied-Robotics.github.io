@@ -95,21 +95,30 @@ node tools/extract.mjs 2609.18108 --chars 170 --max 2
 ### 3. 本地自检
 
 ```bash
-node tools/validate.mjs        # 结构、字段、family 白名单、id 重复
-node tools/merge-verified.mjs --in data/verified-*.json --window-since 2022-01-01
-                               # 引文闸门：逐字校验，不通过会拒绝合并
-node tools/smoke.mjs           # 页面状态机 23 项
-node tools/build.mjs
+node tools/validate.mjs                    # 结构、字段、family 白名单、id 重复
+node tools/merge-verified.mjs --all --window-since 2022-01-01
+                                           # 引文闸门：逐字校验，不通过会拒绝合并
+node tools/build.mjs                       # 生成 index.html（产物不入库）
+node tools/smoke.mjs                       # 页面状态机 23 项
+node --test tools/merge-verified.test.mjs  # 合并脚本回归测试
 ```
+
+> **`--all` 不要换成 `--in <你的文件>`**：合并脚本用传入的批次**重建**整个 entries 数组，
+> 只传自己的文件会删掉其余全部条目。脚本有防缩保护（缩超过 5% 会拒绝并列出将删除的 id），
+> 但别去触发它。`--all` 会自动收集 `data/verified-*.json`。
 
 ### 4. 提 PR
 
 ```bash
+node tools/index-batches.mjs               # 刷新 data/VERIFIED-INDEX.md
 git checkout -b add-my-model
-git add data/verified-*.json data/radar.json docs/DATA-SOURCES.md index.html
+git add data/ docs/DATA-SOURCES.md
 git commit -m "data: 新增 XXX（已核对）"
 git push origin add-my-model
 ```
+
+**不要提交 `index.html` / `dist/`** —— 它们是构建产物，已在 `.gitignore` 里，
+CI 会在部署前自动 `node tools/build.mjs` 重建。
 
 PR 会自动跑校验（见 `.github/workflows/verify-pr.yml`）。**引文闸门需要论文全文缓存，CI 里没有**，所以引文逐字校验仍以本地为准——PR 里请贴一下你本地 `merge-verified.mjs` 的输出。
 
@@ -122,8 +131,11 @@ PR 会自动跑校验（见 `.github/workflows/verify-pr.yml`）。**引文闸�
 ```bash
 node tools/build.mjs     # 生成 index.html + dist/embodied-radar.html
 node tools/smoke.mjs     # 必须全绿
-./tools/serve.sh         # 本地 8899 预览
+./tools/serve.sh         # 本地 8899 预览（产物缺失或过期会自动重建）
 ```
+
+想加一个新家族：只改 `data/families.json` 一处。CSS 变量、徽章样式、JS 映射表
+都由 `build.mjs` 从它生成；`merge-verified` 与 `validate` 的白名单也从它读。
 
 设计规范在 `docs/DESIGN.md`（暗黑 Bento、唯一强调色 `#c8f14e`、动效必须是增强）。截图复核要带 `?static=1` 关掉入场动画。
 
@@ -133,7 +145,7 @@ node tools/smoke.mjs     # 必须全绿
 
 | 字段 | 规则 |
 | --- | --- |
-| `family` | `VLA` 端到端动作策略 / `WAM` 出动作的世界模型 / `WorldModel` 只预测未来 / `EmbodiedAgent` 规划·记忆·工具调用 / `VLN` 视觉语言导航 / `Perception` 深度·重建·表征（**不出动作**） |
+| `family` | `VLA` 端到端动作策略 / `WAM` 出动作的世界模型 / `WorldModel` 只预测未来 / `EmbodiedAgent` 规划·记忆·工具调用 / `VLN` 视觉语言导航 / `Perception` 深度·重建·表征（**不出动作**）。白名单的唯一数据源是 `data/families.json` |
 | `openness` | 必须查官方仓库或 HF 模型卡，**论文没写不等于没开源**（π0 家族就是反例）；`unknown` 表示两边都没找到 |
 | `perf.controlHz` | 只填**闭环控制频率**。数据采集帧率、底层控制器频率、云端推理频率都不算，写进 `hzNote` |
 | `perf.benchmarks` | 绝对值 + benchmark 名；**禁止**把「+16.5%」这类相对增益当成功率 |
@@ -145,9 +157,11 @@ node tools/smoke.mjs     # 必须全绿
 ## 维护者操作
 
 ```bash
-./tools/local-daily.sh                       # 每日：抓候选→采热度→构建→推送
+./tools/local-daily.sh                       # 每日：抓候选→采热度→审计→构建→推送
 ./tools/publish.sh "data: 新增 3 条"          # 手动发布
 node tools/sweep-orgs.mjs --embodied         # 按官方 GitHub 组织扫缺口
+node tools/index-batches.mjs                 # 刷新批次索引（重复 id 会报错）
+node --test tools/merge-verified.test.mjs    # 合并脚本回归测试
 ```
 
 每日自动任务在 `tools/com.radar.daily.plist`（launchd，每天 09:00）。

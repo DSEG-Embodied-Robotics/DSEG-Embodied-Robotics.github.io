@@ -1,11 +1,20 @@
-# 论文全文缓存（22MB，可由 tools/extract.mjs 重新抓取）
+# ---- 构建产物（CI 与 tools/build.mjs 都会重算，不入库）----
+# 好处：两人同时改数据时不会抢 index.html；每次更新少存 ~1.5MB。
+index.html
+dist/
+
+# ---- 论文全文缓存（48MB，可由 tools/extract.mjs 重新抓取）----
 data/cache/
-# 中间产物
+
+# ---- 发现阶段的中间产物 ----
 data/candidates*.json
 data/shortlist*.json
 data/scored.json
 data/picked*.json
+candidates.json
 runs/
+
 node_modules/
 .DS_Store
 *.log
+*.bak

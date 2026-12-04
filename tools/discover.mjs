@@ -7,7 +7,7 @@
  * candidates are real model releases is a later, LLM step — this script only
  * collects and dedupes.
  *
- * Usage: node tools/discover.mjs --since 2026-09-01 [--out candidates.json]
+ * Usage: node tools/discover.mjs --since 2026-09-01 [--out runs/candidates.json]
  */
 
 import fs from 'node:fs'
@@ -21,7 +21,7 @@ const argOf = (name, fallback) => {
 
 const profile = argOf('profile', 'vla')
 const since = argOf('since', '2026-09-01')
-const outPath = path.resolve(argOf('out', 'candidates.json'))
+const outPath = path.resolve(argOf('out', 'runs/candidates.json'))
 const stamp = since.replaceAll('-', '') + '0000'
 const now = new Date()
 const until = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}2359`

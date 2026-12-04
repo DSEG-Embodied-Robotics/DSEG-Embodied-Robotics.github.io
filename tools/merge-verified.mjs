@@ -6,11 +6,16 @@
  * or a bare array of entry objects. Every entry must already carry `evidence`
  * quotes taken from the paper body.
  *
- * Usage: node tools/merge-verified.mjs --in data/verified.json [--window-since 2026-09-01]
+ * Usage: node tools/merge-verified.mjs --all [--window-since 2022-01-01]
+ *        node tools/merge-verified.mjs --in data/verified-a.json,data/verified-b.json
+ *
+ * 注意：本脚本用 --in 的文件**重建**整个 entries 数组。只传部分批次会删掉其余条目，
+ * 因此内置防缩保护（缩超过 5% 需显式 --allow-shrink）。日常请用 --all。
  */
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { FAMILY_KEYS, quoteNorm } from './lib/schema.mjs'
 
 const args = process.argv.slice(2)
 const argOf = (name, fallback) => {
@@ -18,7 +23,13 @@ const argOf = (name, fallback) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback
 }
 
-const inPaths = argOf('in', 'data/verified.json').split(',').map((x) => path.resolve(x.trim())).filter(Boolean)
+// --all：自动收集 data/verified-*.json（跳过 .bak / _build），省掉易写错的 shell 管道
+const allFlag = args.includes('--all')
+const inPaths = allFlag
+  ? fs.readdirSync(path.resolve('data'))
+      .filter((f) => /^verified-.*\.json$/.test(f) && !f.endsWith('.bak'))
+      .map((f) => path.resolve('data', f))
+  : argOf('in', 'data/verified.json').split(',').map((x) => path.resolve(x.trim())).filter(Boolean)
 const candidatesPath = argOf('candidates', 'data/candidates.json')
 const dataPath = path.resolve(argOf('data', 'data/radar.json'))
 const since = argOf('window-since', '2026-09-01')
@@ -41,11 +52,6 @@ if (incoming.length === 0) {
 // 允许的例外：显式标注「（来源：官方仓库/模型卡，非论文正文）」的条目。
 const allowUnverified = args.includes('--allow-unverified')
 const cacheDir = path.resolve('data/cache')
-const quoteNorm = (s2) => String(s2)
-  .replace(/[\u2009\u00a0\u2002\u2003]/g, ' ')
-  .replace(/\s+/g, ' ')
-  .replace(/\s*([\[\]()])\s*/g, '$1')   // 去掉括号内外的空格差异
-  .trim()
 // 「注」开头 = 判定备注（降级说明、仓库实测、口径判断），不是论文原句，不参与逐字校验
 const externalOk = (q) => /^「注」/.test(q) || /^https?:\/\/\S+$/.test(q.trim()) || /来源：官方(仓库|模型卡|页面)|非论文正文|不在论文正文中|来自项目页/.test(q)
 let quoteChecked = 0
@@ -122,7 +128,7 @@ const entries = incoming.map((e) => {
     id: str(e.id, 'unknown'),
     name: str(e.name, '未命名'),
     aliases: Array.isArray(e.aliases) ? e.aliases : [],
-    family: norm(e.family, ['VLA', 'WAM', 'WorldModel', 'EmbodiedAgent', 'VLN', 'Perception'], 'VLA'),
+    family: norm(e.family, FAMILY_KEYS, 'VLA'),
     org: str(e.org, '未公开'),
     released: str(e.released, '未公开'),
     venue: str(e.venue, `arXiv ${e.arxivId ?? ''}`.trim()),
@@ -213,6 +219,21 @@ const out = {
     ],
     limits: `收录窗口 ${since} ~ ${until}。发现只覆盖 arXiv 与 GitHub 的公开检索，只在博客或 X 上发布的闭源模型会漏；关键词命中的候选里混有数据集、综述、benchmark 与个人复现，由人或 AI 判断后才会入库。论文普遍不公开训练算力，该字段大量为“未公开”。`,
   },
+}
+
+// ---- 防缩保护 ----
+// 本脚本用 --in 的文件「重建」整个 entries。只传自己的批次会把其余条目全删掉，
+// 且退出码为 0 —— 提交上去线上就只剩几条。缩超过 5% 必须显式确认。
+const allowShrink = args.includes('--allow-shrink')
+const prevCount = (previous?.entries ?? []).length
+if (prevCount && dedup.length < prevCount * 0.95 && !allowShrink) {
+  console.error(`\n拒绝合并：条目数将从 ${prevCount} 降到 ${dedup.length}（减少 ${prevCount - dedup.length} 条）。`)
+  console.error('本脚本用 --in 的文件重建整个 entries 数组，只传部分批次会删掉其余条目。')
+  console.error('请把所有批次一起传入：')
+  console.error('  node tools/merge-verified.mjs --in $(ls data/verified-*.json | grep -v "\\.bak" | tr "\\n" "," | sed "s/,$//") --window-since 2022-01-01')
+  console.error('确实要删除这些条目，加 --allow-shrink。')
+  console.error(`\n将被删除的 ${removed.length} 条：${removed.slice(0, 20).join(', ')}${removed.length > 20 ? ' …' : ''}`)
+  process.exit(1)
 }
 
 fs.writeFileSync(dataPath, `${JSON.stringify(out, null, 2)}\n`, 'utf8')

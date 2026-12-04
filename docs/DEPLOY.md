@@ -80,27 +80,23 @@ tail -f runs/local-daily-$(date +%F).log
 
 所以哪怕连着几天推不上去，数据也不会丢，网络恢复后自动补。
 
-## 四、新模型怎么进库（两条路）
+## 四、新模型怎么进库
 
-**A. 本地跑一次 agent 核对，然后 push（推荐）**
+**新模型只来自 agent 核对。** 流程是：agent 读论文正文 → 写 `data/verified-<批次>.json` → 合并 → 推送。
 
 ```bash
 cd vla-wam-site
-RADAR_AGENT_CMD='<你的 agent 命令>' ./tools/daily.sh
-# 产物落在 data/verified-daily.json，确认无误后：
-git add -A && git commit -m "data: 新增 N 条（已核对）" && git push
+# 1. agent 核对完，写好 data/verified-<批次>.json 之后：
+node tools/validate.mjs
+node tools/merge-verified.mjs --all --window-since 2022-01-01   # 引文闸门必须全绿
+node tools/index-batches.mjs                                    # 刷新批次索引
+node tools/build.mjs && node tools/smoke.mjs
+./tools/publish.sh "data: 新增 N 条（已核对）"
 ```
 
-`RADAR_AGENT_CMD` 收到的第一个参数是候选文件路径，它需要把核对结果写成 `data/verified-daily.json`（结构见 `tools/merge-verified.mjs`）。命令不设置时，`daily.sh` 只更新热度，**一条都不会入库**——这是刻意设计。
+`--all` 会自动收集 `data/verified-*.json`。**不要用 `--in` 只传自己的批次**——合并脚本用传入的批次重建整个 entries 数组，只传部分会删掉其余条目（脚本有防缩保护，会拒绝并列出将删除的 id）。
 
-**B. 完全托管在 Actions（要改造成本）**
-
-需要新写一个 `tools/verify-llm.mjs`：调 OpenAI 兼容接口，把每篇候选的 `data/cache/<id>.full.txt` 切片喂进去，要求返回带 `quote` 的 JSON，再走 `merge-verified.mjs`。可行的前提是：
-- 有稳定的模型额度；
-- 保留 `tools/smoke.mjs` + 引文逐字校验（现在每次合并都会校验 quote 是否真在正文里，不通过就不该合并）；
-- 最好只让它开 PR，人看一眼再合，而不是直接推 main。
-
-这条路我没默认开启，因为一旦模型开始"编造一个看起来合理的数字"，这个站的立身之本就没了。
+**为什么不在 Actions 里做核对**：那一步要读论文全文、判断哪些字段真的没公开，需要 LLM 参与；Actions 里没有 agent 运行器，硬塞 API key 等于让模型在无人监督下往库里写数字——这正是这个站最不能出的错。详见 `CONTRIBUTING.md`。
 
 ## 五、现在这台机器上已经在跑的「每日更新」
 

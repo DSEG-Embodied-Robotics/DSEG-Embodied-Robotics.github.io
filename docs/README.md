@@ -36,12 +36,15 @@ node tools/report.mjs    # 2. 重新生成 docs/DATA-SOURCES.md 核对记录
 node tools/build.mjs     # 3. 重新注入快照，生成 index.html 与 dist/ 单文件版
 ```
 
-或者一次跑完：`./tools/update.sh`
+或者一次跑完：`./tools/publish.sh`（含冒烟测试与推送）。
+
+> `index.html` 与 `dist/` 是构建产物，**不入库**（见 `.gitignore`）——
+> CI 部署前会自动重建，本地 `serve.sh` 发现产物缺失或过期也会重建。
 
 ### 发现新模型（需要人工/AI 参与）
 
 ```bash
-node tools/discover.mjs --since 2026-09-01 --out data/candidates.json
+node tools/discover.mjs --since 2026-09-01 --out runs/candidates.json
 ```
 
 它会用 arXiv API（关键词 + 提交日期）和 GitHub 搜索 API 拉候选，输出 `data/candidates.json`。
@@ -84,16 +87,20 @@ tools/                  发现 / 抽取 / 合并 / 热度 / 报告 / 构建 / �
 
 ## 每日自动更新
 
+分两段，各管一件事：
+
+| 时间 | 谁 | 做什么 |
+| --- | --- | --- |
+| 08:00 | DSH 定时任务 | 开论文正文核对数字，写 `data/verified-daily-<日期>.json` |
+| 09:00 | launchd `com.radar.daily` → `tools/local-daily.sh` | 抓候选 → 采热度 → 链接审计 → 开源复核 → 重建 → 冒烟 → 推送 |
+
 ```bash
-./tools/daily.sh                        # 确定性部分：发现候选 → 记录日志 → 采热度 → 重建页面
-RADAR_AGENT_CMD='…' ./tools/daily.sh    # 额外：把候选交给一个 LLM 命令做逐条核对并入库
+./tools/local-daily.sh          # 等同 09:00 那次，可手动跑
+tail -f runs/local-daily-$(date +%F).log
 ```
 
-`daily.sh` 的行为是"**默认不猜测**"：
-
-- 每天的候选池写到 `runs/candidates-<日期>.json`，日志写到 `runs/<日期>.log`
-- **只有**设置了 `RADAR_AGENT_CMD` 才会调用 LLM 去核对，且它必须把结果写到 `data/verified-daily.json` 才会被合并
-- 没有 agent 时，脚本只更新热度、日期和页面——不会凭空多出任何一条数据
+**新模型只来自 agent 核对**（08:00 那段）。`local-daily.sh` 本身不会凭空多出任何一条数据——
+它只刷热度、重建页面、推送到线上。
 
 macOS 定时（每天 08:00）：
 
@@ -107,7 +114,7 @@ launchctl start com.radar.daily     # 立刻试跑一次
 Linux 用 crontab：
 
 ```
-0 8 * * * cd /path/to/vla-wam-site && ./tools/daily.sh
+0 9 * * * cd /path/to/vla-wam-site && ./tools/local-daily.sh
 ```
 
 **建议配一个 GitHub token**：`export GITHUB_TOKEN=ghp_…`（或写进 plist 的 EnvironmentVariables）。

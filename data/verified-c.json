@@ -126,15 +126,17 @@
       ]
     },
     "openness": {
-      "weights": "unknown",
-      "code": "unknown",
+      "weights": "open",
+      "code": "open",
       "data": "unknown",
       "license": "CC BY-NC-ND 4.0"
     },
     "links": {
       "paper": "https://arxiv.org/abs/2611.28943",
-      "github": null,
-      "hf": [],
+      "github": "https://github.com/NVlabs/Sana/tree/robot",
+      "hf": [
+        "Efficient-Large-Model/SANA-Robot-AR-Pretrain"
+      ],
       "site": null
     },
     "summary": "线性注意力混合记忆统一 WAM，边缘 30 Hz 实时",
@@ -179,6 +181,14 @@
       {
         "field": "compute",
         "quote": "The base model is trained with a global batch size of 4,096 on 64 GB300 GPUs."
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方 SANA 仓库 README 记 [2026/11] SANA-Robot 4.5B World Action Model with Hybrid Memory is released... Finetuning and inference code and checkpoints are available，代码在 NVlabs/Sana 的 robot 分支（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.hf",
+        "quote": "「注」权重发布在 HF collection Efficient-Large-Model/sana-robot（含 SANA-Robot-AR-Pretrain）（来源：官方仓库，非论文正文）"
       }
     ]
   },

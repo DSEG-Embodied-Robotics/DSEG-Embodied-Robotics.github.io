@@ -1,0 +1,44 @@
+{
+  "VLA": {
+    "tag": "VLA",
+    "label": "VLA",
+    "cls": "fam-vla",
+    "color": "#7aa7ff",
+    "full": "VLA 策略"
+  },
+  "WAM": {
+    "tag": "WAM",
+    "label": "WAM",
+    "cls": "fam-wam",
+    "color": "#b795ff",
+    "full": "WAM 动作世界模型"
+  },
+  "WorldModel": {
+    "tag": "WM",
+    "label": "World Model",
+    "cls": "fam-wm",
+    "color": "#5ed3c7",
+    "full": "上游世界模型"
+  },
+  "EmbodiedAgent": {
+    "tag": "AGENT",
+    "label": "Agent",
+    "cls": "fam-agent",
+    "color": "#f7b955",
+    "full": "具身智能体（规划 / 记忆 / 工具调用）"
+  },
+  "VLN": {
+    "tag": "VLN",
+    "label": "VLN",
+    "cls": "fam-vln",
+    "color": "#f472b6",
+    "full": "视觉语言导航（VLN / ObjectNav / 音频导航）"
+  },
+  "Perception": {
+    "tag": "PERC",
+    "label": "感知",
+    "cls": "fam-perc",
+    "color": "#94a3b8",
+    "full": "空间感知（深度 / 重建 / 视觉表征）"
+  }
+}

@@ -11,8 +11,7 @@
     --line:#1a2029; --line-2:#2b3440; --line-3:#3a4553;
     --ink:#f4f7fa; --ink-2:#a8b3c1; --ink-3:#7b8694;
     --acc:#c8f14e; --acc-2:#a6dd2f; --acc-ink:#0a0d04; --acc-soft:rgba(200,241,78,.10); --acc-line:rgba(200,241,78,.42);
-    --fam-vla:#7aa7ff; --fam-wam:#b795ff; --fam-wm:#5ed3c7; --fam-agent:#f7b955;
-    --fam-vln:#f472b6; --fam-perc:#94a3b8;
+    /*__FAMILY_VARS__*/
     --ok:#5fd68d; --warn:#f0c25a; --bad:#ff8b80;
     --r:14px; --r-s:9px;
     --e-enter:cubic-bezier(.22,1,.36,1); --e-ui:cubic-bezier(.2,.8,.2,1);
@@ -195,12 +194,7 @@
   .model{font-weight:500;color:var(--ink)}
   .fam{display:inline-flex;align-items:center;gap:5px;margin-left:7px;padding:1px 7px 1px 6px;border-radius:5px;font-family:var(--mono);font-size:9.5px;line-height:16px;letter-spacing:.06em;vertical-align:1px;border:1px solid transparent}
   .fam i{width:4px;height:4px;border-radius:50%;background:currentColor;display:block}
-  .fam-vla{color:var(--fam-vla);background:rgba(122,167,255,.10);border-color:rgba(122,167,255,.22)}
-  .fam-wam{color:var(--fam-wam);background:rgba(183,149,255,.10);border-color:rgba(183,149,255,.22)}
-  .fam-wm{color:var(--fam-wm);background:rgba(94,211,199,.10);border-color:rgba(94,211,199,.22)}
-  .fam-agent{color:var(--fam-agent);background:rgba(247,185,85,.10);border-color:rgba(247,185,85,.22)}
-  .fam-vln{color:var(--fam-vln);background:rgba(244,114,182,.10);border-color:rgba(244,114,182,.22)}
-  .fam-perc{color:var(--fam-perc);background:rgba(148,163,184,.10);border-color:rgba(148,163,184,.22)}
+  /*__FAMILY_CSS__*/
   .tag-classic{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-family:var(--mono);font-size:9.5px;line-height:15px;letter-spacing:.05em;color:var(--warn);background:rgba(240,194,90,.10);border:1px solid rgba(240,194,90,.25);vertical-align:1px}
   .dim{color:var(--ink-2)}
   .faint{color:var(--ink-3)}
@@ -322,8 +316,7 @@
   .pop-v.na{color:var(--ink-3);font-weight:500}
   .pop-row.missing .pop-bar{background:transparent;border:1px dashed var(--line-2)}
   .pop-bar i.pop-acc{background:var(--acc)}
-  .pop-bar i.pop-vla{background:var(--fam-vla)}
-  .pop-bar i.pop-wam{background:var(--fam-wam)}
+  /*__FAMILY_POP__*/
   .pop-v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
 
   .ev-wrap{border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden;background:var(--panel)}
@@ -458,10 +451,14 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
 (function () {
   var S = { tab: 'overview', query: '', family: 'all', openOnly: false, classicOnly: false, sort: { key: 'released', dir: 'desc' }, selected: [], detail: null, compare: false };
   var MAXC = 4;
-  var FAM = { VLA: 'VLA', WAM: 'WAM', WorldModel: 'WM', EmbodiedAgent: 'AGENT', VLN: 'VLN', Perception: 'PERC' };
-  var FAM_CLS = { VLA: 'fam-vla', WAM: 'fam-wam', WorldModel: 'fam-wm', EmbodiedAgent: 'fam-agent', VLN: 'fam-vln', Perception: 'fam-perc' };
-  var FAM_VAR = { VLA: 'var(--fam-vla)', WAM: 'var(--fam-wam)', WorldModel: 'var(--fam-wm)', EmbodiedAgent: 'var(--fam-agent)', VLN: 'var(--fam-vln)', Perception: 'var(--fam-perc)' };
-  var FAM_LABEL = { VLA: 'VLA', WAM: 'WAM', WorldModel: 'World Model', EmbodiedAgent: 'Agent', VLN: 'VLN', Perception: '感知' };
+  // 家族定义由 build.mjs 从 data/families.json 注入；加类别只改那一个文件
+  var FAMILIES = /*__FAMILIES__*/null;
+  var FAM = {}, FAM_CLS = {}, FAM_VAR = {}, FAM_LABEL = {}, FAMFULL = {};
+  Object.keys(FAMILIES).forEach(function (k) {
+    var f = FAMILIES[k];
+    FAM[k] = f.tag; FAM_CLS[k] = f.cls; FAM_VAR[k] = 'var(--' + f.cls + ')';
+    FAM_LABEL[k] = f.label; FAMFULL[k] = f.full;
+  });
 
   // 迷你折线（真实月度发布数，不做装饰性假数据）
   function monthlySeries(n) {
@@ -636,7 +633,6 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
     x: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
     search: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>'
   };
-  var FAMFULL = { VLA: 'VLA 策略', WAM: 'WAM 动作世界模型', WorldModel: '上游世界模型', EmbodiedAgent: '具身智能体（规划 / 记忆 / 工具调用）', VLN: '视觉语言导航（VLN / ObjectNav / 音频导航）', Perception: '空间感知（深度 / 重建 / 视觉表征）' };
   var OPEN = { open: '开源', partial: '部分', closed: '闭源', unknown: '未见公开' };
   var CONF = { high: '高', medium: '中', unverified: '待核实' };
   var DATA = null;
@@ -681,8 +677,8 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
     return '<span class="badge ' + cls + '">' + esc(OPEN[v] || OPEN.unknown) + '</span>';
   }
   function famTag(f) {
-    var cls = FAM_CLS[f] || 'fam-vla';
-    return '<span class="fam ' + cls + '" title="' + esc(FAMFULL[f] || '') + '"><i></i>' + esc(FAM[f] || 'VLA') + '</span>';
+    var cls = FAM_CLS[f] || '';
+    return '<span class="fam ' + cls + '" title="' + esc(FAMFULL[f] || '') + '"><i></i>' + esc(FAM[f] || f || '—') + '</span>';
   }
   function isClassic(e) { return typeof e.released === 'string' && e.released < '2026'; }
   function classicTag(e) {

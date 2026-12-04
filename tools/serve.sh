@@ -4,7 +4,9 @@
 set -e
 cd "$(dirname "$0")/.."
 PORT="${1:-8899}"
-if [ ! -f index.html ]; then
+# index.html 不入库（构建产物）。缺失或比数据旧就重建，避免看到过期页面。
+if [ ! -f index.html ] || [ data/radar.json -nt index.html ] || [ src/template.html -nt index.html ]; then
+  echo "building index.html …"
   node tools/build.mjs
 fi
 IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}')

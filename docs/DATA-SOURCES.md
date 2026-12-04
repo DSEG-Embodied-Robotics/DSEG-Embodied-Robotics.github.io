@@ -55,7 +55,7 @@
 [AgentAssemble](https://arxiv.org/abs/2611.40798) | EmbodiedAgent | 2026-11 | Alaya Lab（第一单位）、The University of Tokyo | 未公开 | 未公开 | ArtiAssembly 测试集（40 物体，Pass Rate，全关节正确的物体比例） 52.5%（种子 Skill 30.0%） | 未公开 / open | 11 | high
 [Concertina](https://arxiv.org/abs/2611.07513) | VLA | 2026-11 | University of Sydney | 4.46B（动作接口仅 0.21%，无独立动作生成层） | 30 Hz | LIBERO（四 suite 平均） 98.15% | open / open | 11 | high
 [DASH](https://arxiv.org/abs/2611.11854) | VLA | 2026-11 | XPENG Robotics（小鹏机器人） | 0.8B–8B（VLM 主干）；动作头为 12 层 / 1024 宽 DiT | 20 Hz | RoboTwin 50 任务（异步延迟计费） 69.5%（4B 主干） | 未公开 / 未公开 | 6 | high
-[SANA-Robot](https://arxiv.org/abs/2611.28943) | WAM | 2026-11 | NVIDIA | 4.5B（SANA-Robot-AR） | 30 Hz | LIBERO-Plus 94.0% | 未公开 / 未公开 | 10 | high
+[SANA-Robot](https://arxiv.org/abs/2611.28943) | WAM | 2026-11 | NVIDIA | 4.5B（SANA-Robot-AR） | 30 Hz | LIBERO-Plus 94.0% | open / open | 12 | high
 [LeanWAM](https://arxiv.org/abs/2611.31740) | WAM | 2026-11 | University of Michigan | 1.4B（部署策略） | 未公开 | LIBERO 98.4% | 未公开 / 未公开 | 7 | medium
 [TurboWAM](https://arxiv.org/abs/2610.33941) | WAM | 2026-11 | Huawei Noah's Ark Lab | 未公开 | 未公开 | LIBERO 99.0% | 未公开 / 未公开 | 6 | medium
 [DFM-WAM](https://arxiv.org/abs/2611.39651) | WAM | 2026-11 | Shanghai Jiao Tong University | 2.3B（1.7B 视频专家 + 0.6B 动作专家） | 未公开 | LIBERO 95.35%（无具身预训练） | 未公开 / 未公开 | 5 | medium
@@ -1066,8 +1066,8 @@ arXiv:2611.39553v1 [cs.RO] 29 Nov 2026
 - 机构 / 发布：NVIDIA · 2026-11
 - 框架：Sana-Video 2 混合线性扩散 Transformer（8 组 GDN 线性注意力 + softmax 交替） + 同一扩散 Transformer 联合生成未来视频与动作，按动作块自回归写入记忆
 - 参数量：4.5B（SANA-Robot-AR）　速度：30 Hz　训练数据：23.8K 原始小时 → 19.4K 过滤小时、1.33 亿训练 chunk（真机遥操作 + 人类视频 + 仿真）
-- 开源：权重 未公开 / 代码 未公开 / 数据 未公开 / 许可 CC BY-NC-ND 4.0
-- 来源：<https://arxiv.org/abs/2611.28943>
+- 开源：权重 open / 代码 open / 数据 未公开 / 许可 CC BY-NC-ND 4.0
+- 来源：<https://arxiv.org/abs/2611.28943> · <https://github.com/NVlabs/Sana/tree/robot>
 
 正文核对：
 - **params** — “A request runs K denoising steps of the 4.5B-parameter backbone, plus the prefill”
@@ -1083,6 +1083,8 @@ arXiv:2611.39553v1 [cs.RO] 29 Nov 2026
 - **benchmark** — “SANA-Robot-AR achieves the best average among them, 34.31 / 27.09%.”
 - **trainingData** — “From 23.8K raw hours, the pipeline produces 19.4K filtered hours and 133M training chunks”
 - **compute** — “The base model is trained with a global batch size of 4,096 on 64 GB300 GPUs.”
+- **openness.code** — “「注」官方 SANA 仓库 README 记 [2026/11] SANA-Robot 4.5B World Action Model with Hybrid Memory is released... Finetuning and inference code and checkpoints are available，代码在 NVlabs/Sana 的 robot 分支（来源：官方仓库，非论文正文）”
+- **links.hf** — “「注」权重发布在 HF collection Efficient-Large-Model/sana-robot（含 SANA-Robot-AR-Pretrain）（来源：官方仓库，非论文正文）”
 
 ### LeanWAM（`leanwam`）
 

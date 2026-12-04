@@ -25,6 +25,9 @@ node tools/refresh.mjs || echo "[warn] refresh 有源失败，保留旧值"
 # 3. 链接审计（404 只报告）
 node tools/audit-links.mjs || echo "[warn] audit 有告警，继续"
 
+# 3b. 开源状态复核（只报告不改数据：论文没写不等于没开源，需人工确认后写进 verified-*.json）
+node tools/verify-openness.mjs || echo "[warn] verify-openness 有待核查项"
+
 # 4. 构建 → 冒烟 → 提交 → 推送（publish.sh 内部会做，失败即中止）
 ./tools/publish.sh "chore(data): 本机每日更新 ${DAY}"
 

@@ -19,6 +19,20 @@ jobs:
       - name: 数据结构校验
         run: node tools/validate.mjs
 
+      - name: 合并脚本回归测试
+        run: node --test tools/merge-verified.test.mjs
+
+      - name: 批次索引（重复 id 会失败）
+        run: node tools/index-batches.mjs
+
+      - name: 确认产物没有入库
+        run: |
+          if git ls-files --error-unmatch index.html dist/embodied-radar.html 2>/dev/null; then
+            echo "::error::index.html / dist 是构建产物，不应入库（见 .gitignore）"
+            exit 1
+          fi
+          echo "产物未入库 ✓"
+
       - name: 构建页面
         run: node tools/build.mjs
 

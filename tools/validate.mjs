@@ -9,10 +9,9 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { FAMILY_KEYS, OPENNESS, CONFIDENCE } from './lib/schema.mjs'
 
-const FAMILIES = ['VLA', 'WAM', 'WorldModel', 'EmbodiedAgent', 'VLN', 'Perception']
-const OPENNESS = ['open', 'partial', 'closed', 'unknown']
-const CONFIDENCE = ['high', 'medium', 'unverified']
+const FAMILIES = FAMILY_KEYS
 
 const errors = []
 const warnings = []
