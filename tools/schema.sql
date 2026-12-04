@@ -57,7 +57,10 @@ CREATE TABLE entries (
   aliases       TEXT NOT NULL DEFAULT '[]',   -- JSON 数组
   hf            TEXT NOT NULL DEFAULT '[]',   -- JSON 数组
   sources       TEXT NOT NULL DEFAULT '[]',
-  popularity    TEXT                           -- JSON 对象（采样数据，暂留 JSON）
+  popularity    TEXT,                          -- JSON 对象（采样数据，暂留 JSON）
+  -- 官方口径冲突：同一指标在不同官方页面给了不同数字。JSON 数组，元素
+  -- { field, note, values:[{ v, src }] }。罕见字段（目前 1 条），不做成表。
+  conflicts     TEXT NOT NULL DEFAULT '[]'
   -- 「有 benchmark 或写明为何没有」这条规则 SQLite 的 CHECK 不支持子查询，
   -- 改由 entries_require_benchmarks 触发器保证（见文件末尾）
 );

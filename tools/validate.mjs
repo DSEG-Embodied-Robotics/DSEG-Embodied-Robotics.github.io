@@ -43,6 +43,20 @@ for (const e of entries) {
     }
   }
 
+  // 官方口径冲突：结构必须完整，否则页面上会渲染出空块
+  const conflicts = JSON.parse(e.conflicts ?? '[]')
+  for (const c of conflicts) {
+    if (!c.field) E(`${w}: conflicts 缺 field`)
+    if (!Array.isArray(c.values) || c.values.length < 2) {
+      E(`${w}: conflicts(${c.field}) 至少要列两组数值，否则不构成冲突`)
+    } else {
+      for (const v of c.values) {
+        if (!v.v) E(`${w}: conflicts(${c.field}) 有数值缺 v`)
+        if (!v.src) E(`${w}: conflicts(${c.field}) 的「${v.v}」缺来源 src —— 冲突必须指明各自出自哪个官方页面`)
+      }
+    }
+  }
+
   const evs = db.prepare('SELECT * FROM evidence WHERE entry_id=? ORDER BY ord').all(e.id)
   if (!evs.length) E(`${w}: 没有任何 evidence`)
   for (const v of evs) {

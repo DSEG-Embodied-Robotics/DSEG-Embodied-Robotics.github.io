@@ -152,6 +152,17 @@ setTimeout(() => {
   check('点遮罩本身才关闭', !drawerOpen())
   click({ 'data-open': firstId })
 
+  // 官方口径冲突：抽屉里要能看见两套数字
+  const withConflict = (JSON.parse(fallback[1]).entries || []).find((x) => x.conflicts && x.conflicts.length)
+  if (withConflict) {
+    click({ 'data-open': withConflict.id })
+    check('冲突条目显示「官方口径不一致」', view().includes('官方口径不一致'))
+    check('冲突条目列出全部数值', view().includes(withConflict.conflicts[0].values[0].v))
+    click({ 'data-close': '1' })
+  } else {
+    check('冲突条目（当前库内无冲突数据，跳过）', true)
+  }
+
   // 总览表格切换：两张同构的表合成一张
   click({ 'data-tab': 'overview' })
   click({ 'data-ovview': 'hot' })

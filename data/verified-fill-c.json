@@ -957,6 +957,30 @@
         "field": "links.site",
         "quote": "https://developer.nvidia.com/isaac/gr00t（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）"
       }
+    ],
+    "conflicts": [
+      {
+        "field": "controlHz",
+        "note": "NVIDIA 在两个官方页面给了不同频率。页面采用 HF 模型卡的 TensorRT 口径。",
+        "values": [
+          {
+            "v": "35.9 Hz",
+            "src": "HF 模型卡 · TensorRT 全流程，RTX PRO 6000 Blackwell / H100"
+          },
+          {
+            "v": "~40 Hz",
+            "src": "GitHub README · RTX PRO 6000 Blackwell，batch-1 LIBERO"
+          },
+          {
+            "v": "10.7 Hz",
+            "src": "HF 模型卡 · Jetson AGX Thor"
+          },
+          {
+            "v": "~28 Hz",
+            "src": "GitHub README · Jetson AGX Thor，MAXN 模式 + jetson_clocks"
+          }
+        ]
+      }
     ]
   }
 ]

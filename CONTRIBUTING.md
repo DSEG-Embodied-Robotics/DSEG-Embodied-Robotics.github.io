@@ -176,7 +176,27 @@ node tools/smoke.mjs      # 必须全绿
 | `perf.benchmarks` | 绝对值 + benchmark 名；**禁止**把「+16.5%」这类相对增益当成功率 |
 | `released` | `YYYY-MM`，用论文首次提交时间 |
 | `perf.noBenchmarkNote` | 没有 benchmark 时必须写明原因（如「闭源，官方只发演示」），否则入库会被触发器拒绝 |
+| `conflicts` | 同一指标在不同官方页面给了不同数字时用（见下）。每组至少两个数值，每个都要写清出自哪个页面 |
 | 不收的东西 | 综述、教程、纯 benchmark、纯数据/场景生成管线（会让类别统计失真） |
+
+### 官方口径打架怎么办
+
+遇到官方自己给出两套数字（例如 GROOT N1.7 的 README 写 ~40 Hz、模型卡写 35.9 Hz），
+**不要替它选一个然后装作只有一个**。字段取你采用的数值，同时记 `conflicts`：
+
+```json
+"conflicts": [{
+  "field": "controlHz",
+  "note": "NVIDIA 在两个官方页面给了不同频率。页面采用 HF 模型卡的 TensorRT 口径。",
+  "values": [
+    { "v": "35.9 Hz", "src": "HF 模型卡 · TensorRT 全流程，RTX PRO 6000 Blackwell / H100" },
+    { "v": "~40 Hz",  "src": "GitHub README · RTX PRO 6000 Blackwell，batch-1 LIBERO" }
+  ]
+}]
+```
+
+页面上会渲染成一块琥珀色提示，逐条列出数值与出处；表格的速度列也会带一个 `≠` 标记。
+`validate.mjs` 会检查每组至少两个数值、每个数值都有来源。
 
 ---
 

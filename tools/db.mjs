@@ -55,8 +55,8 @@ if (cmd === 'import') {
     id,name,family,org,released,venue,summary,confidence,
     backbone,action_head,architecture,params,training_data,training_compute,
     control_hz,latency_ms,hz_note,no_benchmark_note,
-    weights,code,data_open,license,paper,github,site,aliases,hf,sources
-  ) VALUES(?,?,?,?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?, ?,?,?,?,?,?,?,?,?,?)
+    weights,code,data_open,license,paper,github,site,aliases,hf,sources,conflicts
+  ) VALUES(?,?,?,?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?, ?,?,?,?,?,?,?,?,?,?,?)
   ON CONFLICT(id) DO UPDATE SET
     name=excluded.name, family=excluded.family, org=excluded.org, released=excluded.released,
     venue=excluded.venue, summary=excluded.summary, confidence=excluded.confidence,
@@ -66,7 +66,7 @@ if (cmd === 'import') {
     no_benchmark_note=excluded.no_benchmark_note,
     weights=excluded.weights, code=excluded.code, data_open=excluded.data_open, license=excluded.license,
     paper=excluded.paper, github=excluded.github, site=excluded.site,
-    aliases=excluded.aliases, hf=excluded.hf, sources=excluded.sources`)
+    aliases=excluded.aliases, hf=excluded.hf, sources=excluded.sources, conflicts=excluded.conflicts`)
   const insBench = db.prepare('INSERT INTO benchmarks(entry_id,ord,name,metric,value,note) VALUES(?,?,?,?,?,?)')
   const insEv = db.prepare('INSERT INTO evidence(entry_id,ord,field,quote,is_note,is_external,from_html) VALUES(?,?,?,?,?,?,?)')
   const setNote = db.prepare('UPDATE entries SET no_benchmark_note=? WHERE id=?')
@@ -118,6 +118,7 @@ if (cmd === 'import') {
           e.openness?.weights, e.openness?.code, e.openness?.data, e.openness?.license ?? null,
           arxivId, e.links?.github ?? null, e.links?.site ?? null,
           JSON.stringify(e.aliases ?? []), JSON.stringify(e.links?.hf ?? []), JSON.stringify(e.sources ?? []),
+          JSON.stringify(e.conflicts ?? []),
         )
       } catch (err) {
         blocked.push(`${e.id} :: ${String(err.message).slice(0, 90)}`)
@@ -192,6 +193,7 @@ if (cmd === 'export') {
         sampledAt: pop.sampled_at, history: JSON.parse(pop.history),
       } } : {}),
       summary: e.summary, confidence: e.confidence,
+      ...(JSON.parse(e.conflicts).length ? { conflicts: JSON.parse(e.conflicts) } : {}),
       // sources 是派生字段（旧 merge 也是这么算的）：paper + github
       sources: [e.paper ? `https://arxiv.org/abs/${e.paper}` : (meta.nonArxivPapers?.[e.id] ?? null), e.github].filter(Boolean),
       evidence: evs,

@@ -372,6 +372,17 @@
   .cov-item h3{margin:0 0 6px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
   /* 六类定义：两列紧凑网格，扫得住又不占高 */
   .cov-wide{grid-column:span 2}
+  /* 官方口径冲突 */
+  .cf{margin:10px 0 0;border:1px solid rgba(240,194,90,.32);background:rgba(240,194,90,.06);border-radius:var(--r-s);padding:11px 13px}
+  .cf-h{display:flex;align-items:center;gap:7px;color:var(--warn);font-size:12px;font-weight:600}
+  .cf-h svg{width:13px;height:13px;flex:0 0 auto}
+  .cf-f{margin-left:auto;font-family:var(--mono);font-size:10.5px;font-weight:400;color:var(--ink-3);letter-spacing:.04em}
+  .cf-n{margin:7px 0 0;font-size:12px;color:var(--ink-2);line-height:1.6}
+  .cf-list{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+  .cf-list li{display:flex;gap:10px;align-items:baseline;font-size:12px}
+  .cf-list li b{font-family:var(--mono);color:var(--ink);font-weight:500;flex:0 0 66px;font-variant-numeric:tabular-nums}
+  .cf-list li span{color:var(--ink-3);line-height:1.5}
+  .cf-dot{display:inline-block;margin-left:4px;font-family:var(--mono);font-size:10.5px;color:var(--warn);cursor:help}
   .cov-limits{margin:0;padding-left:18px;display:grid;gap:5px}
   .cov-limits li{color:var(--ink-2);font-size:12.5px;line-height:1.6}
   .cov-limits li::marker{color:var(--ink-3)}
@@ -650,7 +661,8 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
     chevronLeft: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4L6 8l4 4"/></svg>',
     chevronRight: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>',
     x: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
-    search: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>'
+    search: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>',
+    alert: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5L14.5 13.5h-13z"/><path d="M8 6.5v3.2"/><path d="M8 11.8v.2"/></svg>'
   };
   var OPEN = { open: '开源', partial: '部分', closed: '闭源', unknown: '未见公开' };
   var CONF = { high: '高', medium: '中', unverified: '待核实' };
@@ -836,7 +848,8 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
           '<td class="dim" data-label="机构"><span class="trunc" title="' + esc(e.org) + '">' + esc(e.org) + '</span></td>' +
           '<td class="nowrap" data-label="发布">' + esc(e.released) + '</td>' +
           '<td class="num" data-label="参数量"><span class="trunc" title="' + esc((e.framework && e.framework.params) || '') + '">' + esc((e.framework && e.framework.params) || '—') + '</span></td>' +
-          '<td class="nowrap num" data-label="速度">' + fmtHz(hz(e)) + '</td>' +
+          '<td class="nowrap num" data-label="速度">' + fmtHz(hz(e)) +
+            (e.conflicts && e.conflicts.length ? '<span class="cf-dot" title="官方口径不一致，点开看两套数字">≠</span>' : '') + '</td>' +
           '<td data-label="成绩">' + (s ? '<div class="val" title="' + esc(s.value) + '">' + esc(s.value) + '</div><span class="trunc dim" style="font-size:11.5px" title="' + esc(s.name) + '">' + esc(s.name) + '</span>' : '<span class="dim">无公开数据</span>') + '</td>' +
           '<td data-label="热度">' + buzzCell(e) + '</td>' +
           '<td data-label="开源">' + openBadge(e) + '</td></tr>';
@@ -1041,6 +1054,15 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
       '</div>';
 
     var hzNote = (e.perf && e.perf.hzNote) ? '<div class="dnote">' + esc(e.perf.hzNote) + '</div>' : '';
+    // 官方口径冲突：同一指标在不同官方页面给了不同数字，并列出来让读者自己判断
+    var conflictBlock = (e.conflicts && e.conflicts.length) ? e.conflicts.map(function (c) {
+      return '<div class="cf"><div class="cf-h">' + ICON.alert + '<b>官方口径不一致</b>' +
+        '<span class="cf-f">' + esc(c.field) + '</span></div>' +
+        (c.note ? '<p class="cf-n">' + esc(c.note) + '</p>' : '') +
+        '<ul class="cf-list">' + c.values.map(function (v) {
+          return '<li><b>' + esc(v.v) + '</b><span>' + esc(v.src) + '</span></li>';
+        }).join('') + '</ul></div>';
+    }).join('') : '';
 
     var benches = ((e.perf && e.perf.benchmarks) || []);
     var sameMetric = benches.length > 1 && benches.every(function (b) { return (b.metric || '') === (benches[0].metric || ''); });
@@ -1132,7 +1154,7 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
       '</div>' +
       (e.summary ? '<p class="dw-summary">' + esc(e.summary) + '</p>' : '') +
       '<div class="km">' + km + '</div>' +
-      (srcBtn(e, 'framework.params') || srcBtn(e, 'perf.controlHz') || srcBtn(e, 'perf.benchmarks') ? '<div class="km-hint"><b>§</b> = 该数字的论文原文出处，点一下跳到对应引文</div>' : '') + hzNote +
+      (srcBtn(e, 'framework.params') || srcBtn(e, 'perf.controlHz') || srcBtn(e, 'perf.benchmarks') ? '<div class="km-hint"><b>§</b> = 该数字的论文原文出处，点一下跳到对应引文</div>' : '') + hzNote + conflictBlock +
       '<h4 class="dsec">框架</h4>' + fw +
       '<h4 class="dsec">训练</h4>' + tr +
       '<h4 class="dsec">' + benchTitle + '</h4>' + benchHtml +
