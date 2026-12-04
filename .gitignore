@@ -17,6 +17,9 @@ data/picked*.json
 candidates.json
 runs/
 
+# 一次性脚本（历史上有 subagent 把手写的批次生成脚本落在这里）
+data/_build-*.mjs
+
 node_modules/
 .DS_Store
 *.log
