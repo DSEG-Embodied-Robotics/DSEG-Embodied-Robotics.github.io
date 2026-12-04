@@ -1,0 +1,134 @@
+[
+  {
+    "id": "vamos",
+    "name": "VAMOS",
+    "aliases": ["Vamos", "VAMOS VLA"],
+    "family": "VLN",
+    "org": "University of Washington / DEVCOM ARL",
+    "released": "2025-10",
+    "venue": "arXiv 2510.20818",
+    "summary": "分层 VLA：通用 VLM 规划+具身 affordance 重排导航",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "PaliGemma 2 3B（224px，LoRA 监督微调）作高层通用 VLM 规划器；输入单目 RGB + 文本编码目标坐标，输出 2D 像素路径点序列",
+      "actionHead": "无独立动作头：高层给出 2D 候选路径；低层 affordance 函数（MLP，输出 [0,1] 可通行概率）按路径最小累计 affordance 重排/软采样，选出轨迹交给 Spot 内置低层控制器或 Hound 控制器跟踪航点",
+      "architecture": "分层 VLA：高层通用 VLM 规划器 + 每具身轻量 affordance 模型；接口是 2D 像素路径；affordance 在 Isaac Lab 仿真中按低层策略可通行性监督训练，测试时双向调制高层预测",
+      "params": "高层主干 PaliGemma 2 3B + LoRA；低层 affordance MLP 参数量未公开"
+    },
+    "training": {
+      "data": "29.8 小时、4 个导航数据集、3 种机器人形态；10% 数据用 GPT-5-mini 标注增强，并与 COCO-QA / Localized Narratives 共训；affordance 数据在 Isaac Lab 程序化地形采集",
+      "compute": "高层 VLM 8×NVIDIA L40 约 5 小时（1 epoch、per-device batch 8）；LoRA 可用单张 RTX 4090 微调"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "论文未给闭环控制频率；附录 D 写明高层 VLM 推理在笔记本外接电源时 1 Hz、否则约 0.5 Hz，低层 traversability 函数跑在 Jetson Orin AGX——该 1 Hz 是规划频率，不是低层控制频率",
+      "benchmarks": [
+        { "name": "真机室内外导航（Table I 各课程平均）", "metric": "成功率", "value": "90%", "note": "Table I；每个机器人-环境对 5 次试验，Vamos 全部课程平均 90%" },
+        { "name": "跨具身坡道/楼梯导航（Table II，Hound）", "metric": "成功率", "value": "90%（affordance 调制前 60%）", "note": "Table II；10 次试验，Spot 保持满分" }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "CC BY 4.0（论文 arXiv HTML；官方推理仓库未另给 LICENSE）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2510.20818",
+      "github": "https://github.com/vamos-vla/vamos",
+      "hf": ["mateoguaman/vamos", "mateoguaman/vamos_navigation_only"],
+      "site": "https://vamos-vla.github.io/"
+    },
+    "evidence": [
+      { "field": "family", "quote": "To this end, we propose Vamos , a hierarchical vision-language-action (VLA) model." },
+      { "field": "architecture", "quote": "a high-level VLM planner with embodiment-specific, low-level locomotion affordance models, which re-rank the high-level predictions to align with robot capabilities at test time" },
+      { "field": "architecture", "quote": "The interface between these models is a predicted 2D path." },
+      { "field": "backbone", "quote": "We perform supervised finetuning over a pre-trained PaliGemma 2 3B model" },
+      { "field": "actionHead", "quote": "it provides waypoints for the low-level controller to track, while the low-level controller modulates the high-level predictions via its affordance function F_pi ." },
+      { "field": "actionHead", "quote": "we train an affordance function F_pi , represented as an MLP by minimizing a standard binary cross-entropy loss" },
+      { "field": "params", "quote": "We perform supervised finetuning over a pre-trained PaliGemma 2 3B model" },
+      { "field": "params", "quote": "「注」正文只给高层主干 PaliGemma 2 3B + LoRA，低层 affordance MLP 的参数量全文未披露，故记未公开" },
+      { "field": "trainingData", "quote": "a diverse navigation dataset mix that spans 29.8 hours and contains odometry-labeled data from 4 different robotic navigation datasets taken from 3 different embodiments" },
+      { "field": "compute", "quote": "we train our model for 1 epoch using an Nvidia L40 node of 8 GPUs with a per-device batch size of 8 for about 5 hours." },
+      { "field": "hzNote", "quote": "High-level inference runs at 1 Hz when the laptop is connected to external power, and around 0.5 Hz otherwise." },
+      { "field": "controlHz", "quote": "「注」该 1 Hz / 0.5 Hz 是高层 VLM 规划器的推理频率，正文未给低层闭环控制频率，故 controlHz 留 null，频率写入 hzNote" },
+      { "field": "benchmark", "quote": "resulting in a significantly higher overall average success rate (90%) compared to the baselines." },
+      { "field": "benchmark", "quote": "Affordance modulation maintains Spot’s perfect performance and improves Hound’s overall success rate from 60% to 90%, enabling cross-embodied navigation." },
+      { "field": "weights", "quote": "https://huggingface.co/mateoguaman/vamos（来源：官方模型卡，非论文正文）" },
+      { "field": "code", "quote": "This is the inference and deployment repo for VAMOS - https://github.com/vamos-vla/vamos（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "This collection contains VLM planner checkpoints, affordance module checkpoints for Spot and HOUND, training datasets, and a demo（来源：官方仓库，非论文正文）" },
+      { "field": "license", "quote": "License: CC BY 4.0 arXiv:2510.20818v1" },
+      { "field": "links.github", "quote": "https://github.com/vamos-vla/vamos（来源：官方仓库，非论文正文）" },
+      { "field": "links.site", "quote": "Website: https://vamos-vla.github.io/" },
+      { "field": "released", "quote": "「注」arXiv 2510.20818 首次提交于 2025-10，released 取 2025-10" }
+    ]
+  },
+  {
+    "id": "evo-1",
+    "name": "Evo-1",
+    "aliases": [],
+    "family": "VLA",
+    "org": "上海交通大学（School of AI, SJTU）/ EvoMind Tech / IAAR-Shanghai",
+    "released": "2025-11",
+    "venue": "arXiv 2511.04555",
+    "summary": "0.77B 轻量 VLA，InternVL3-1B+扩散动作头，16.4Hz",
+    "confidence": "high",
+    "framework": {
+      "backbone": "InternVL3-1B 原生多模态 VLM；视觉编码器 InternViT-300M（从 InternViT-6B 蒸馏），语言分支 Qwen2.5-0.5B",
+      "actionHead": "条件去噪动作专家（action expert），按 flow matching 学习时间相关向量场，把噪声动作逐步变成目标连续动作；交叉注意力 integration module 把第 14 层融合表征与机器人本体状态对齐",
+      "architecture": "VLM 主干 → integration module → cross-modulated diffusion transformer 输出连续动作；两阶段训练：先冻结 VLM 只训动作专家+integration，再全量微调",
+      "params": "0.77B"
+    },
+    "training": {
+      "data": "Meta-World 每任务 50 条演示；真机四任务每任务 100 条遥操作演示；不使用机器人数据预训练",
+      "compute": "未公开（正文只给 Meta-World 两阶段 10k / 65k 步，未写 GPU 数量与总时长）"
+    },
+    "perf": {
+      "controlHz": 16.4,
+      "hzNote": "16.4 Hz 为论文 Table 2 在 RTX 4090d 上真机任务的平均推理频率（非采集帧率）；正文未单列低层控制器闭环频率",
+      "benchmarks": [
+        { "name": "Meta-World（50 任务）", "metric": "平均成功率", "value": "80.6%", "note": "Table 1；SmolVLA 68.2%、pi_0 47.9%" },
+        { "name": "LIBERO（40 任务）", "metric": "平均成功率", "value": "94.8%", "note": "Table 1；pi_0 94.2%、SmolVLA 88.8%；Long 子集 92.3%" },
+        { "name": "RoboTwin（双臂 4 任务）", "metric": "平均成功率", "value": "37.8%", "note": "Table 1；此前 SOTA pi_0 为 30.9%" },
+        { "name": "真机四任务平均", "metric": "成功率", "value": "78%", "note": "Fig. 4；SmolVLA 50%、OpenVLA-OFT 55%、pi_0 73%" }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（官方仓库 LICENSE，2025-11-29 加入）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2511.04555",
+      "github": "https://github.com/MINT-SJTU/Evo-1",
+      "hf": ["MINT-SJTU/Evo1_MetaWorld", "MINT-SJTU/Evo1_LIBERO", "MINT-SJTU/Evo1_RoboTwin2_clean"]
+    },
+    "evidence": [
+      { "field": "architecture", "quote": "incorporating a novel cross-modulated diffusion transformer along with an optimized integration module, together forming an effective architecture" },
+      { "field": "architecture", "quote": "we design a cross-modulated diffusion transformer that models continuous action trajectories, allowing efficient temporal reasoning for consistent motion generation" },
+      { "field": "backbone", "quote": "Evo-1 employs the InternVL3-1B model [ 33 ] as its vision-language backbone, which was pretrained under a native multimodal paradigm." },
+      { "field": "backbone", "quote": "The visual encoder adopts InternViT-300M [ 10 ] , a lightweight transformer distilled from InternViT-6B through layer-wise negative cosine similarity loss." },
+      { "field": "backbone", "quote": "The language branch leverages Qwen2.5-0.5B [ 3 ] , a transformer-based decoder with 0.5B parameters." },
+      { "field": "actionHead", "quote": "Evo-1 adopts a conditional denoising module as action expert to predict continuous control actions from the fused multimodal embedding produced by the vision-language backbone." },
+      { "field": "params", "quote": "a lightweight VLA architecture with only 0.77B parameters that reduces training cost and improves inference speed for real-time deployment on consumer-grade GPUs" },
+      { "field": "trainingData", "quote": "For each of the 50 Meta-World manipulation tasks, we collect 50 high-quality demonstration trajectories." },
+      { "field": "trainingData", "quote": "For each task, we collect 100 teleoperation demonstrations to build the training dataset." },
+      { "field": "compute", "quote": "In our Meta-World experiments, Stage 1 is trained for 10k steps with the VLM frozen, and Stage 2 proceeds for 65k steps with full-model finetuning enabled." },
+      { "field": "compute", "quote": "「注」正文未给 GPU 数量与训练总时长，compute 记未公开；只把已披露的两阶段步数留在 hzNote 之外的 compute 说明中" },
+      { "field": "hzNote", "quote": "It maintains a low memory consumption of 2.3 GB, achieves the highest inference frequency of 16.4 Hz, and attains the top real-world success rate of 78%." },
+      { "field": "controlHz", "quote": "「注」Table 2 的 16.4 Hz 是真机任务平均推理频率（RTX 4090d），论文未单列低层闭环控制频率；按推理即控制的部署口径记 controlHz=16.4" },
+      { "field": "benchmark", "quote": "Evo-1 attains an average success rate of 80.6%, significantly surpassing much larger models such as SmolVLA (2.25B, 68.2%) and pi_0 (3.5B, 47.9%)." },
+      { "field": "benchmark", "quote": "Evo-1 attains an average success rate of 94.8%, exceeding strong baselines such as pi_0 (94.2%) and SmolVLA (88.8%)." },
+      { "field": "benchmark", "quote": "Evo-1 achieves the highest overall performance on the RoboTwin suite, attaining an average success rate of 37.8%, surpassing the previous SOTA model pi_0 (30.9%)." },
+      { "field": "benchmark", "quote": "In real-world evaluations, Evo-1 attains a 78% success rate with high inference frequency and low memory overhead, outperforming all baseline methods." },
+      { "field": "openness", "quote": "We release code, data, and model weights to facilitate future research on lightweight and efficient VLA models." },
+      { "field": "weights", "quote": "2025-11-06 — Uploaded model weights to HuggingFace; hf download MINT-SJTU/Evo1_LIBERO --local-dir /path/to/save/checkpoint/（来源：官方仓库，非论文正文）" },
+      { "field": "code", "quote": "2025-11-06 — Released official code - https://github.com/MINT-SJTU/Evo-1（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "「注」论文声明 release data，但官方仓库只给出 IPEC-COMMUNITY/libero_* 等公开基准数据及处理脚本，未见自采真机演示（每任务 100 条）的下载入口 → 判 partial" },
+      { "field": "license", "quote": "LICENSE - Add MIT License to the project (Nov 29, 2025)（来源：官方仓库，非论文正文）" },
+      { "field": "links.github", "quote": "https://github.com/MINT-SJTU/Evo-1（来源：官方仓库，非论文正文）" },
+      { "field": "released", "quote": "「注」arXiv 2511.04555 首次提交于 2025-11（v2 为 2025-12-05），released 取 2025-11" }
+    ]
+  }
+]

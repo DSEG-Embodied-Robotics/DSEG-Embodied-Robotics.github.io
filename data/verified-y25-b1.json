@@ -1,0 +1,231 @@
+[
+  {
+    "id": "particleformer",
+    "name": "ParticleFormer",
+    "org": "Stanford University / RAI Institute",
+    "released": "2025-06",
+    "family": "WorldModel",
+    "framework": {
+      "backbone": "FoundationStereo 立体匹配重建稠密点云 + GroundingDINO/SAM 分割目标粒子；3 层多头自注意力 Transformer 动力学主干（L=3，无需位置编码）",
+      "actionHead": "世界模型本身不出动作：配 MPPI 在采样动作序列上滚动预测轨迹、选最低代价序列；训练时自回归展开 k=5 步",
+      "architecture": "立体 RGB→粒子级状态（位置/材质/运动）→Transformer 隐式交互→共享解码器预测粒子位移；Chamfer + 可微 Hausdorff 混合损失直接监督点云流，无需 3D 场景重建",
+      "params": "未公开（正文只给 L=3 自注意力层与嵌入维 d，未报总参数量）"
+    },
+    "training": {
+      "data": "NVIDIA FleX 仿真每任务 1000 条 episode；真机每任务 500 s 随机机器人-物体交互",
+      "compute": "动力学训练单卡 NVIDIA A100；真机 model-based visuomotor control 用 RTX 3090"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "ZED-2i 相机采集 10 Hz、末端位姿记录 10 FPS，均为数据采集帧率；真机 MPPI 闭环控制频率未公开",
+      "benchmarks": [
+        {
+          "name": "多材料仿真动力学预测 · MSE（Cloth Gathering / Rope Maneuver / Rope Sweeping，越低越好）",
+          "metric": "MSE",
+          "value": "0.0023 / 0.0013 / 0.0008"
+        },
+        {
+          "name": "多材料仿真动力学预测 · CD+HD（同上三任务，越低越好）",
+          "metric": "CD+HD",
+          "value": "0.484 / 0.216 / 0.328"
+        }
+      ]
+    },
+    "openness": { "weights": "unknown", "code": "unknown", "data": "unknown", "license": "CC BY 4.0（论文）" },
+    "links": {
+      "paper": "https://arxiv.org/abs/2506.23126",
+      "site": "https://suninghuang19.github.io/particleformer_page/"
+    },
+    "summary": "面向多材料交互的 Transformer 点云世界模型，配 MPPI 做操作",
+    "confidence": "medium",
+    "evidence": [
+      { "field": "framework.backbone", "quote": "we apply a stack of L=3 multi-head self-attention layers, implemented as a dynamics transition module f_dyn" },
+      { "field": "framework.actionHead", "quote": "The learned world model f is deployed for downstream robotic manipulation via model-based control." },
+      { "field": "framework.actionHead", "quote": "we set k=5 to balance long-term supervision and computational efficiency" },
+      { "field": "framework.architecture", "quote": "leverages a hybrid point cloud loss that jointly optimizes the Chamfer Distance and a differentiable approximation of the Hausdorff Distance" },
+      { "field": "framework.params", "quote": "「注」正文只给 L=3 自注意力层与嵌入维度 d，未报总参数量，判未公开。" },
+      { "field": "controlHz", "quote": "A ZED-2i camera is positioned in front of the workspace to capture stereo RGB images at 10 Hz" },
+      { "field": "benchmark", "quote": "MSE downarrow Ours 0.0023 0.0013 0.0008" },
+      { "field": "benchmark", "quote": "CD+HD downarrow Ours 0.484 0.216 0.328" },
+      { "field": "site", "quote": "https://suninghuang19.github.io/particleformer_page/（来源：官方仓库，非论文正文）" },
+      { "field": "openness.code", "quote": "Code (Coming soon)（来源：官方仓库，非论文正文）" },
+      { "field": "openness.weights", "quote": "「注」官方项目页只有 Code (Coming soon)，未见权重仓库或 HF 模型页，判 unknown。" },
+      { "field": "openness.data", "quote": "「注」训练数据为自建仿真/真机交互轨迹，项目页与 HF 均未见数据集下载入口，判 unknown。" }
+    ]
+  },
+  {
+    "id": "dexvlg",
+    "name": "DexVLG",
+    "org": "北京智源研究院 / Galbot / 清华大学 / 北京大学",
+    "released": "2025-07",
+    "family": "VLA",
+    "framework": {
+      "backbone": "Uni3D 预训练点云编码器（ViT，23M–307M）+ MLP projector + Florence-2 LLM（Base 232M–Large 771M）",
+      "actionHead": "与 LLM 共享 cross-attention 的 flow-matching 位姿去噪头；MLP pose decoder 输出手基座位姿与各指关节角",
+      "architecture": "单视角 RGBD→彩色点云→Uni3D+projector→Florence-2 LLM→流匹配位姿头→抓取位姿；仅语言 tokenizer 冻结，其余端到端全参数微调",
+      "params": "255M–1B 多规模消融，论文称 320M 为部件精度与效率的折中；正文亦称 billions of parameters"
+    },
+    "training": {
+      "data": "DexGraspNet 3.0：1.7 亿灵巧抓取位姿、17.4 万物体、部件级语义描述",
+      "compute": "64× NVIDIA RTX 4090 训练 230 epochs"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "真机 ShadowHand+UR10e，单视角点云生成位姿后经安全过滤由 motion planning 执行，无闭环控制频率",
+      "benchmarks": [
+        {
+          "name": "Isaac Gym 仿真零样本抓取成功率（LVIS-Seen / Unseen / SamPart3D）",
+          "metric": "成功率 Suc",
+          "value": "87.7% / 79.1% / 76.3%"
+        },
+        {
+          "name": "部件抓取精度 PGA（LVIS-Seen / Unseen / SamPart3D）",
+          "metric": "PGA",
+          "value": "62.1% / 36.3% / 52.0%"
+        },
+        {
+          "name": "真机简单物体抓取（ShadowHand / UR10e）",
+          "metric": "成功率 / 部件对齐精度",
+          "value": "80% / 75%"
+        }
+      ]
+    },
+    "openness": { "weights": "unknown", "code": "unknown", "data": "unknown", "license": "未公开" },
+    "links": {
+      "paper": "https://arxiv.org/abs/2507.02747",
+      "github": "https://github.com/jiaweihe1996/DexVLG",
+      "site": "https://jiaweihe.com/dexvlg"
+    },
+    "summary": "大规模合成数据训练的语言对齐灵巧抓取位姿生成模型",
+    "confidence": "medium",
+    "evidence": [
+      { "field": "framework.backbone", "quote": "We adopt the pretrained Uni3D [ 71 ] backbone, which has a ViT [ 14 ] -based architecture scaled from small (23M) to large (307M)." },
+      { "field": "framework.actionHead", "quote": "the LLM will share the cross-attention with the flow-matching-based pose prediction head" },
+      { "field": "framework.architecture", "quote": "DexVLG tasks a single-view point cloud observation and a language instruction as input, and outputs a grasp pose that satisfies the language instruction." },
+      { "field": "framework.params", "quote": "Our model size study (Table 6 ) shows that increasing parameters from 255M to 1B provides only marginal improvements" },
+      { "field": "trainingData", "quote": "DexGraspNet 3.0 comprises 170 million dexterous grasps across 174k objects, making it the largest dexterous grasp dataset to date in terms o" },
+      { "field": "controlHz", "quote": "The generated poses are filtered against safety constraints and executed with motion planning." },
+      { "field": "benchmark", "quote": "Suc uparrow 70.8 67.8 87.7" },
+      { "field": "benchmark", "quote": "DexVLG achieves 80% success rate and 75% part accuracy with these simple objects." },
+      { "field": "github", "quote": "https://github.com/jiaweihe1996/DexVLG（来源：官方仓库，非论文正文）" },
+      { "field": "site", "quote": "https://jiaweihe.com/dexvlg（来源：官方仓库，非论文正文）" },
+      { "field": "openness.code", "quote": "- [ ] Release the training/inference code of DexVLG - [ ] Release model weights（来源：官方仓库，非论文正文）" },
+      { "field": "openness.weights", "quote": "「注」官方仓库 TODO 里训练/推理代码与模型权重两项均未勾选，未见 HF 权重页，判 unknown。" },
+      { "field": "openness.data", "quote": "「注」DexGraspNet 3.0 在 HF 未找到数据集页（仅搜到第三方 DexGraspNet2.0），判 unknown。" }
+    ]
+  },
+  {
+    "id": "dreamvla",
+    "name": "DreamVLA",
+    "org": "Galbot / 清华大学 / 北京大学 / UIUC 等",
+    "released": "2025-07",
+    "family": "VLA",
+    "framework": {
+      "backbone": "MAE 预训练 ViT-B 视觉编码器 + Perceiver Resampler + GPT-2 Medium 语言基座（24 层/16 头/hidden 1024，约 345M）",
+      "actionHead": "DiT-B 扩散 Transformer 动作解码器（action token 1024；2 步 / 10 步动作 chunk）",
+      "architecture": "感知-预测-动作闭环：dream queries 预测动态区域、深度与 DINOv2/SAM 语义；block-wise 结构化注意力隔离各类知识，DiT-B 出动作",
+      "params": "未公开（正文只给 GPT-2 Medium 约 345M、ViT-B 与 DiT-B，未给模型总参数量）"
+    },
+    "training": {
+      "data": "CALVIN（4 个环境，每环境 >6 小时遥操作数据）+ 真机多任务数据；LIBERO 微调",
+      "compute": "PyTorch，8× NVIDIA A800"
+    },
+    "perf": {
+      "controlHz": 11,
+      "hzNote": "RTX 4090 上处理两路相机图像的端到端推理频率 11 Hz（91 ms/step，bfloat16，无显式图像解码，附录 B.5）",
+      "benchmarks": [
+        {
+          "name": "CALVIN ABC-D（1/2/3/4/5 步成功率与平均完成长度）",
+          "metric": "成功率 / Avg.Len",
+          "value": "98.2 / 94.6 / 89.5 / 83.4 / 78.1，Avg.Len 4.44"
+        },
+        {
+          "name": "真机语言条件操作任务",
+          "metric": "成功率",
+          "value": "76.7%"
+        }
+      ]
+    },
+    "openness": { "weights": "open", "code": "open", "data": "unknown", "license": "Apache-2.0（代码）" },
+    "links": {
+      "paper": "https://arxiv.org/abs/2507.04447",
+      "github": "https://github.com/Zhangwenyao1/DreamVLA",
+      "site": "https://zhangwenyao1.github.io/DreamVLA/",
+      "hf": ["https://huggingface.co/WenyaoZhang/DreamVLA"]
+    },
+    "summary": "显式预测动态/深度/语义世界知识的 VLA，用 DiT-B 出动作",
+    "confidence": "medium",
+    "evidence": [
+      { "field": "framework.backbone", "quote": "GPT-2 Medium is a 24-layer, 16-head Transformer decoder with a hidden size of 1,024 and a total of approximately 345 million parameters." },
+      { "field": "framework.backbone", "quote": "The visual backbone is initialized with a ViT-B model pre-trained using MAE [ 104 ]" },
+      { "field": "framework.actionHead", "quote": "we adopt a diffusion-based Transformer architecture, DiT-B [ 115 ] , as our action decoder" },
+      { "field": "framework.architecture", "quote": "we adopt a block-wise structured attention mechanism that masks their mutual attention, preventing information leakage and keeping each representation clean and disentangled" },
+      { "field": "framework.params", "quote": "「注」正文只给语言基座 345M 与 ViT-B/DiT-B 配置，未给 DreamVLA 总参数量，判未公开。" },
+      { "field": "controlHz", "quote": "At inference time, no explicit image decoding is required, and the system runs at 11 Hz." },
+      { "field": "benchmark", "quote": "DreamVLA 98.2 94.6 89.5 83.4 78.1 4.44" },
+      { "field": "benchmark", "quote": "DreamVLA achieves 76.7% success rate on real robot tasks and 4.44 average length on the CALVIN ABC-D benchmarks." },
+      { "field": "github", "quote": "git clone https://github.com/Zhangwenyao1/DreamVLA（来源：官方仓库，非论文正文）" },
+      { "field": "hf", "quote": "https://huggingface.co/WenyaoZhang/DreamVLA（来源：官方仓库，非论文正文）" },
+      { "field": "openness.weights", "quote": "dreamvla_dynamic_depth_semantic.pth（来源：官方仓库，非论文正文）" },
+      { "field": "openness.code", "quote": "This repository's code is based on the [Seer](https://github.com/OpenRobotLab/Seer/tree/main).（来源：官方仓库，非论文正文）" },
+      { "field": "openness.data", "quote": "「注」训练用 CALVIN/LIBERO 为公开 benchmark，官方仓库只见 Data License 徽章与代码发布，未见官方数据集下载页；HF 上 dreamvla_il_data 非官方，判 unknown。" }
+    ]
+  },
+  {
+    "id": "monodream",
+    "name": "MonoDream",
+    "org": "中国人民大学 / 地平线机器人 / 新加坡国立大学",
+    "released": "2025-08",
+    "family": "VLN",
+    "framework": {
+      "backbone": "NVILA-lite-2B（SigLIP 视觉编码器 + projection module + Qwen2 语言模型），2B 参数",
+      "actionHead": "以自然语言形式自回归预测接下来 3 个动作；动作空间四类：前进（25/50/75 cm）、左转/右转（15/30/45 度）、停止",
+      "architecture": "UNR 统一导航表征 + LPD 潜在全景梦境（当前/未来全景 RGB-D 隐特征 MSE 监督）；动作预测与指令推理多任务共训，推理时仅用单目 RGB、辅助模块关闭",
+      "params": "2B（论文 Table 7；HF safetensors 总参数 2,000,137,328）"
+    },
+    "training": {
+      "data": "仅用 R2R-CE 与 RxR-CE 仿真数据，不用外部数据（External Data 0K）",
+      "compute": "模型效率在单卡 NVIDIA 4090 上评测"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "单步决策延迟 0.8 s（单卡 4090，Table 7，约 1.25 次/秒）；属决策频率，非底层闭环控制频率",
+      "benchmarks": [
+        {
+          "name": "R2R-CE Val-Unseen（单目 RGB）",
+          "metric": "SR / SPL / OSR / NE",
+          "value": "55.8 / 49.1 / 61.5 / 5.45"
+        },
+        {
+          "name": "RxR-CE Val-Unseen（单目 RGB）",
+          "metric": "SR / SPL / OSR / NE",
+          "value": "49.4 / 40.9 / 55.8 / 6.38"
+        }
+      ]
+    },
+    "openness": { "weights": "open", "code": "open", "data": "unknown", "license": "MIT（HF 权重）/ Apache-2.0（RoboOrchard）" },
+    "links": {
+      "paper": "https://arxiv.org/abs/2508.02549",
+      "github": "https://github.com/HorizonRobotics/RoboOrchard",
+      "site": "https://horizonrobotics.github.io/robot_lab/monodream",
+      "hf": ["https://huggingface.co/HorizonRobotics/MonoDream"]
+    },
+    "summary": "单目 VLN 智能体，用潜在全景梦境监督统一导航表征",
+    "confidence": "medium",
+    "evidence": [
+      { "field": "framework.backbone", "quote": "which includes a SigLIP vision encoder ( Tschannen et al. 2025 ) , a projection module, and a Qwen2-based language model ( Bai et al. 2025 )" },
+      { "field": "framework.actionHead", "quote": "The action space of the agent is designed into four categories: move forward, turn left, turn right, and stop." },
+      { "field": "framework.architecture", "quote": "Panoramic RGB and depth signals are not required during inference, where the agent predicts actions based on monocular RGB images with the internalized global awareness." },
+      { "field": "framework.params", "quote": "MonoDream (Ours) 2B 0.8s" },
+      { "field": "controlHz", "quote": "we report the size of model parameters and the average inference time per step on a single NVIDIA 4090 GPU with the same local hardware." },
+      { "field": "benchmark", "quote": "MonoDream (Ours) checkmark 5.45 61.5 55.8 49.1 0K" },
+      { "field": "benchmark", "quote": "MonoDream (Ours) 6.38 55.8 49.4 40.9" },
+      { "field": "site", "quote": "https://horizonrobotics.github.io/robot_lab/monodream（来源：官方仓库，非论文正文）" },
+      { "field": "github", "quote": "https://github.com/HorizonRobotics/RoboOrchard（来源：官方仓库，非论文正文）" },
+      { "field": "hf", "quote": "hf://HorizonRobotics/MonoDream（来源：官方仓库，非论文正文）" },
+      { "field": "openness.weights", "quote": "llm/model.safetensors（来源：官方仓库，非论文正文）" },
+      { "field": "openness.code", "quote": "robo_orchard_lab.models.monodream.processor（来源：官方仓库，非论文正文）" },
+      { "field": "openness.data", "quote": "「注」训练只用公开的 R2R-CE/RxR-CE 仿真数据，官方未发布自建数据集，判 unknown。" }
+    ]
+  }
+]

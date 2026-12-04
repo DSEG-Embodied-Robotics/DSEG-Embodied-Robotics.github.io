@@ -1,0 +1,302 @@
+[
+  {
+    "id": "geovla",
+    "name": "GeoVLA",
+    "family": "VLA",
+    "org": "Tianjin University / Dexmal / Tsinghua University",
+    "released": "2025-08",
+    "summary": "3D几何增强VLA，PEN点云编码加3DAE融合，LIBERO 97.7%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Prismatic-7B（VLM），用 OpenVLA 发布的预训练权重初始化",
+      "actionHead": "3D-enhanced Action Expert（3DAE）：模态专属专家融合视觉与几何特征，输出动作序列（官方仓库为 DiT 动作头，含 MoE 变体）",
+      "architecture": "双流结构：VLM 处理图像+语言得视觉语言嵌入；深度图转点云经 Point Embedding Network（PEN）得 3D 几何嵌入；两路拼接后送 3DAE",
+      "params": "7B（Prismatic-7B）；PEN 与 3DAE 随机初始化，其参数量未公开"
+    },
+    "training": {
+      "data": "VLM 继承 OpenVLA 在 Open X-Embodiment 上的预训练权重；仿真 LIBERO / ManiSkill2，真机 WidowX-250s + RealSense-435i",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "全文未出现闭环控制频率或单步推理延迟数值",
+      "benchmarks": [
+        {
+          "name": "LIBERO（5 套件平均成功率）",
+          "metric": "成功率",
+          "value": "97.7%"
+        },
+        {
+          "name": "ManiSkill2（5 任务平均成功率）",
+          "metric": "成功率",
+          "value": "77%"
+        },
+        {
+          "name": "真机 8 任务平均成功率",
+          "metric": "成功率",
+          "value": "86.3%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "MIT（官方仓库）；论文 CC BY-NC-SA 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2508.09071",
+      "github": "https://github.com/linsun449/geovla.code",
+      "site": "https://linsun449.github.io/GeoVLA",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "In this paper, we present GeoVLA, a novel VLA framework that effectively integrates 3D information to advance robotic manipulation."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The VLM component in GeoVLA is Prismatic-7B ( Karamcheti et al., 2024 ) , initialized using the pre-trained weights released by OpenVLA"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The VLM component in GeoVLA is Prismatic-7B ( Karamcheti et al., 2024 ) , initialized using the pre-trained weights released by OpenVLA"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "it converts depth maps into point clouds and employs a customized point encoder, called Point Embedding Network, to generate 3D geometric embeddings independently."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "called 3D-enhanced Action Expert, which combines information from different sensor modalities to produce precise action sequences."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Overall, GeoVLA achieves an average success rate of 97.7%, outperforming both CogACT ( Li et al., 2024 ) (93.2%) and OpenVLA-OFT ( Kim et al., 2025a ) (95.3%)."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "GeoVLA achieves the highest overall success rate of 77%, clearly surpassing both CogACT (69%) and Dita (66%)."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "yielding an overall average success rate of 86.3%, which outperforms pi_0 and CogACT 28.8% and 10.0% respectively by a clear margin."
+      },
+      {
+        "field": "openness.code",
+        "quote": "this is the official implementation of GeoVLA（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "MIT License（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库仅提供训练/微调/部署代码，训练需从 OpenVLA Prismatic checkpoint 初始化，未找到 GeoVLA 权重下载页或 HF 模型卡"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」全文未出现 Hz、推理时延或闭环控制频率，perf.controlHz 记为未公开"
+      }
+    ]
+  },
+  {
+    "id": "reconvla",
+    "name": "ReconVLA",
+    "family": "VLA",
+    "org": "HKUST(GZ) / Westlake University / Zhejiang University / Monash University",
+    "released": "2025-08",
+    "summary": "隐式grounding重构VLA，重建gaze区，CALVIN 64.1%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "LLaVA-7b（LLM 为 Qwen2-7b，视觉编码器 siglip-so400m-patch14-384）",
+      "actionHead": "动作部分输出离散动作 token，并自回归生成；重建部分为轻量 diffusion transformer，以重构 token 为条件从噪声还原 gaze 区域",
+      "architecture": "隐式 grounding：以 gaze 区域重建作为视觉监督，促使 VLA 把视觉注意力落到目标物体；重建模块与动作模块共享 VLA 视觉输出",
+      "params": "7B（LLaVA-7b / Qwen2-7b）"
+    },
+    "training": {
+      "data": "自建 100k+ 轨迹、2M 样本预训练集（BridgeData V2 + LIBERO + CALVIN，用 Grounding DINO 自动标注 gaze 区域）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "全文未出现闭环控制频率或单步推理延迟数值",
+      "benchmarks": [
+        {
+          "name": "CALVIN ABC→D（5/5 连续任务成功率）",
+          "metric": "成功率",
+          "value": "64.1%"
+        },
+        {
+          "name": "CALVIN ABC→D（1/5 成功率）",
+          "metric": "成功率",
+          "value": "95.6%"
+        },
+        {
+          "name": "CALVIN ABCD→D（平均连续完成任务数）",
+          "metric": "平均完成数",
+          "value": "4.23/5"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "Apache 2.0（HF 模型卡）；代码 MIT"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2508.10333",
+      "github": "https://github.com/Chowzy069/Reconvla",
+      "site": "https://zionchow.github.io/ReconVLA/",
+      "hf": ["zzyzyzy/ReconVLA"]
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "we propose ReconVLA , a reconstructive VLA model with an implicit grounding paradigm."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we construct our ReconVLA based on a pretrained vision-language model LLaVA-7b ( Liu et al. 2024b ) , which uses Qwen2-7b ( Yang et al. 2024a ) as the LLM backbone"
+      },
+      {
+        "field": "framework.params",
+        "quote": "we construct our ReconVLA based on a pretrained vision-language model LLaVA-7b ( Liu et al. 2024b ) , which uses Qwen2-7b ( Yang et al. 2024a ) as the LLM backbone"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "For the action part, the model outputs discrete action tokens."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Conditioned on the model’s visual outputs, a diffusion transformer aims to reconstruct the gaze region of the image, which corresponds to the target manipulated objects."
+      },
+      {
+        "field": "training.data",
+        "quote": "we curated a pretraining dataset containing over 100k trajectories and 2 million data samples."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "ReconVLA (ours) ABC rightarrow D 95.6 87.6 76.9 69.3 64.1 3.95"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "successfully completing an average of 4.23 out of 5 consecutive tasks, with a success rate of 98.0% on the first task."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "This repository contains the model introduced in ReconVLA: Reconstructive Vision-Language-Action Model as Effective Robot Perceiver（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "license: apache-2.0（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Official implementation of ReconVLA: Reconstructive Vision-Language-Action Model as Effective Robot Perceiver.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库声明不附带原始数据，仅列出 BridgeData V2 / LIBERO / CALVIN 三个公开数据集及预处理脚本；自建 100k 轨迹 gaze 数据集未公开"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」全文未出现 Hz、推理时延或闭环控制频率，perf.controlHz 记为未公开"
+      }
+    ]
+  },
+  {
+    "id": "long-vla",
+    "name": "Long-VLA",
+    "family": "VLA",
+    "org": "Westlake University / Zhejiang University / Xi'an Jiaotong University / UESTC",
+    "released": "2025-08",
+    "summary": "首个长程端到端VLA，相位感知掩码解决技能链，L-CALVIN领先",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "MDT（主实验骨干；另在 HULC 上验证架构无关性）",
+      "actionHead": "条件扩散模型生成动作，DDIM 采样去噪，两层 MLP + GELU 映射为动作向量",
+      "architecture": "统一端到端 VLA + phase-aware 输入掩码：每个子任务切分 moving / interaction 两相，moving 用第三人称视角、interaction 用第一人称视角，不改模型结构",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "基于 CALVIN 原始轨迹构造 L-CALVIN，按 moving / interaction 两段切分任务",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "全文未出现闭环控制频率或单步推理延迟数值",
+      "benchmarks": [
+        {
+          "name": "L-CALVIN D→D（10 任务连续完成率，Table 2）",
+          "metric": "连续任务完成率",
+          "value": "0.20（基线 0.11）"
+        },
+        {
+          "name": "真机 8 任务长程排序平均成功率",
+          "metric": "成功率",
+          "value": "约 25%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2508.19958",
+      "site": "https://long-vla.github.io/",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "Our approach features a novel phase-aware input masking strategy that adaptively segments each subtask into moving and interaction phases"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "While our main experiments use MDT [52] as the backbone, we also report results with HULC [62]."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "After decoding through the diffusion model, the output is mapped to action vectors via a two-layer MLP with GELU activation."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "with the reverse process implemented using DDIM sampling"
+      },
+      {
+        "field": "training.data",
+        "quote": "We further propose the L-CALVIN benchmark to systematically evaluate long-horizon manipulation."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Long-VLA 0.92 0.74 0.65 0.50 0.43 0.39 0.36 0.30 0.26 0.20"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "while the success rate of the base policy drops to zero after the seventh task, our approach is still able to achieve a success rate of nearly 25% across all eight tasks."
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code (Coming Soon)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」全文未出现 Hz、推理时延或闭环控制频率，perf.controlHz 记为未公开"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」论文未给出模型参数量，framework.params 记为未公开"
+      },
+      {
+        "field": "papers",
+        "quote": "「注」arXiv 无 HTML 版本，正文引文取自官方 arXiv PDF（2508.19958v2）并逐字核对"
+      }
+    ]
+  }
+]

@@ -1,0 +1,259 @@
+[
+  {
+    "id": "asyncvla",
+    "name": "AsyncVLA",
+    "family": "VLA",
+    "org": "上海人工智能实验室 / 浙江大学 / Lumos Robotics",
+    "released": "2025-11",
+    "framework": {
+      "backbone": "Qwen2.5-VL-3B-Instruct（VLM 主干）+ 流匹配（FM）动作头 + confidence rater",
+      "actionHead": "同步/异步流匹配（SFM→AFM）动作头，10 步去噪；置信度低的动作 token 才被重新生成",
+      "architecture": "先用 SFM 一次性生成全部动作 token 并建好 VL KV-cache，confidence rater 打分后，AFM 复用该 cache 只对低置信 token 做非均匀时间表的自纠错重生成",
+      "params": "整体 4.08B；confidence rater 为 4 层 transformer + linear rate head，308M（占 7.56%）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文只给单次推理耗时：RTX 4090、两路相机、10 步 FM 下整体 95.9±1.6 ms（SFM 83.2 + confidence rater 2.6 + AFM 10.1 ms），属每 chunk 延迟，不是闭环控制频率",
+      "benchmarks": [
+        {
+          "name": "LIBERO（Spatial / Object / Goal / Long / Average）",
+          "metric": "成功率",
+          "value": "98.4 / 99.2 / 98.6 / 93.4 / 97.4"
+        },
+        {
+          "name": "SimplerEnv WidowX Robot benchmark（平均成功率）",
+          "metric": "成功率",
+          "value": "70.8%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2511.14148",
+      "github": "https://github.com/YuhuaJiang2002/AsyncVLA"
+    },
+    "summary": "异步流匹配+置信度自纠错的 VLA，整体 4.08B，LIBERO 均分 97.4%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "which sums up to 308M parameters and takes up 7.56% of the total 4.08B parameters of the overall VLA model."
+      },
+      {
+        "field": "backbone",
+        "quote": "We adopt Qwen2.5-VL-3B-Instruct ( Bai et al., 2025 ) as the VLM backbone and augment it with an FM action head along with a confidence rater."
+      },
+      {
+        "field": "actionHead",
+        "quote": "AsyncVLA breaks from the vanilla SFM in VLA models by generating the action tokens in a non-uniform time schedule with action context awareness."
+      },
+      {
+        "field": "architecture",
+        "quote": "AFM does not recompute these caches in subsequent steps. Instead, it only updates the subset of action tokens whose confidence is below the threshold."
+      },
+      {
+        "field": "benchmark",
+        "quote": "AsyncVLA (Ours) 98.4 99.2 98.6 93.4 97.4"
+      },
+      {
+        "field": "benchmark",
+        "quote": "AsyncVLA achieves the best overall performance, obtaining the highest average success rate (70.8%)."
+      },
+      {
+        "field": "controlHz",
+        "quote": "「注」全文未给闭环控制频率；Appendix B Table 6 只给 RTX 4090、两路相机、10 步 FM 下的单次推理耗时（整体 95.9±1.6 ms，SFM 83.2 + rater 2.6 + AFM 10.1 ms），属每 chunk 延迟。"
+      },
+      {
+        "field": "github",
+        "quote": "Code is available at https://github.com/YuhuaJiang2002/AsyncVLA ."
+      },
+      {
+        "field": "openness.code",
+        "quote": "Train the complete AsyncVLA model with unified training procedure supporting both asynchronous and synchronous flow matching modes:（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库给出模型架构与训练/评测脚本，但 README 未见 checkpoint 下载链接；HF 上 NHirose/AsyncVLA_* 非作者组织发布，判 unknown。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练用 LIBERO / Bridge-V2 / Fractal / Open X-Embodiment 均为公开数据集，官方未发布自建数据集，判 unknown。"
+      }
+    ]
+  },
+  {
+    "id": "evovla",
+    "name": "EvoVLA",
+    "family": "VLA",
+    "org": "北京大学（Peking University）",
+    "released": "2025-11",
+    "framework": {
+      "backbone": "OpenVLA-OFT 主干：冻结的 SigLIP-SO400M/14（第三人称）+ DINOv2-Large（腕部）双视觉塔 + Llama-2-7B 语言模型（FiLM 调制）",
+      "actionHead": "并行动作解码 + action chunking + L1 回归损失（沿用 OpenVLA-OFT），PPO 在线微调",
+      "architecture": "自监督 RL 框架：SAR（Gemini 2.5 Pro 生成硬负样本 + CLIP 三元组对比 + 时序平滑）、POE（相对夹爪-物体位姿的好奇心）、Long-Horizon Memory（选择性上下文 + gated fusion），三模块共享主干联合优化",
+      "params": "7B（Llama-2-7B 语言主干；视觉编码器冻结，trainable 约 7B）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文未给闭环控制频率；只给仿真 episode 上限 400 步、8 个并行 DISCOVERSE 环境、2M PPO steps/seed 与 4×H20 上约 24 小时/seed 的训练耗时",
+      "benchmarks": [
+        {
+          "name": "Discoverse-L（Bridge / Jujube-Cup / Stack / Avg，3 seeds × 50 episodes）",
+          "metric": "成功率",
+          "value": "65.3 / 72.6 / 69.7 / 69.2"
+        },
+        {
+          "name": "真机 AIRBOT-Play（3 个 Sim2Real 任务 + 新任务 Cup Stacking with Insertion，平均）",
+          "metric": "成功率",
+          "value": "54.6%"
+        },
+        {
+          "name": "阶段幻觉率 Hallucination Rate（EvoVLA vs OpenVLA-OFT）",
+          "metric": "幻觉率（越低越好）",
+          "value": "14.8% vs 38.5%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "MIT（官方仓库 README badge）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2511.16166",
+      "github": "https://github.com/AIGeeksGroup/EvoVLA",
+      "site": "https://aigeeksgroup.github.io/EvoVLA",
+      "hf": [
+        "https://huggingface.co/AIGeeksGroup/EvoVLA",
+        "https://huggingface.co/datasets/AIGeeksGroup/Discoverse-L"
+      ]
+    },
+    "summary": "自进化 VLA：SAR+POE+长程记忆抑制阶段幻觉，Discoverse-L 69.2%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "Policies are initialized from an OpenVLA-OFT backbone (7B parameters: frozen SigLIP+DINOv2 towers, trainable Llama-2-7B language head, and action decoder)"
+      },
+      {
+        "field": "backbone",
+        "quote": "The full EvoVLA model inherits the 7B-parameter Llama-2-7B backbone plus pretrained vision encoders (SigLIP-SO400M and DINOv2-Large)."
+      },
+      {
+        "field": "actionHead",
+        "quote": "optimized fine-tuning techniques including parallel action decoding, action chunking, and L1 regression loss"
+      },
+      {
+        "field": "architecture",
+        "quote": "EvoVLA integrates three modules: Stage-Aligned Reward (SAR) with hard negatives and temporal smoothing, Pose-Based Object Exploration (POE) via world models"
+      },
+      {
+        "field": "benchmark",
+        "quote": "EvoVLA (OURS) 65.3 72.6 69.7 69.2"
+      },
+      {
+        "field": "benchmark",
+        "quote": "EvoVLA attains 54.6% average success across the three Sim2Real tasks plus the on-robot insertion task"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Simulation rollouts report a 14.8% Hallucination Rate versus 38.5% for OpenVLA-OFT"
+      },
+      {
+        "field": "controlHz",
+        "quote": "「注」全文 0 次出现 Hz 或闭环控制频率；只给仿真 episode 上限 400 步、8 个并行环境、2M PPO steps/seed 与 4×H20 上约 24 小时/seed 的训练耗时。"
+      },
+      {
+        "field": "github",
+        "quote": "Code: https://github.com/AIGeeksGroup/EvoVLA . Website: https://aigeeksgroup.github.io/EvoVLA ."
+      },
+      {
+        "field": "openness.code",
+        "quote": "[2025-12-05] Code released! We have released the training code, evaluation scripts, and pre-trained models.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库 News 写预训练模型已发布并链接 HF AIGeeksGroup/EvoVLA；该页现需登录访问（HTTP 401），按官方声明判 open。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "[![Data](https://img.shields.io/badge/HuggingFace-Data-blue)](https://huggingface.co/datasets/AIGeeksGroup/Discoverse-L)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "vla-4d",
+    "name": "VLA-4D",
+    "family": "VLA",
+    "org": "新加坡国立大学（NUS）/ 华中科技大学（HUST）",
+    "released": "2025-11",
+    "framework": {
+      "backbone": "Qwen2.5-VL-7B（VLM：视觉编码器 + LLM）+ VGGT 几何编码器 + Transformer 交叉注意力融合模块",
+      "actionHead": "LLM 后接 action head，输出时空动作 A=[X,T]（空间平移/旋转/夹爪 + 时间变量 Δt）",
+      "architecture": "两阶段：①4D 视觉表征——3D 位置与 1D 时间经 Fourier 嵌入成 4D embedding，用 cross-attention 融入视觉特征；②时空动作表征——时间控制变量扩展空间动作并对齐到 LLM；LoRA 微调",
+      "params": "未公开（正文只注明主干为 Qwen2.5-VL-7B + VGGT，未给 VLA-4D 总参数量）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文未给闭环控制频率；只报数据采集的固定采样频率与 LIBERO 每任务平均完成时间（Average 5.8 s），不是控制频率",
+      "benchmarks": [
+        {
+          "name": "LIBERO（Spatial / Object / Goal / Long / Average，成功率与平均完成时间 s）",
+          "metric": "成功率 / 完成时间",
+          "value": "97.9±0.2 / 98.6±0.3 / 97.8±0.3 / 94.8±0.8 / 97.4±0.3；时间 4.1 / 5.6 / 4.6 / 6.9 / 5.8 s"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2511.17199"
+    },
+    "summary": "把 3D 位置与 1D 时间融入视觉与动作表征的 4D VLA，LIBERO 均分 97.4%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "「注」正文只注明主干为 Qwen2.5-VL-7B 与 VGGT，未给 VLA-4D 总参数量，判未公开。"
+      },
+      {
+        "field": "backbone",
+        "quote": "Our VLA-4D model utilizes the pre-trained weights of Qwen2.5-VL-7B [ 35 ] as the VLM (vision encoder + LLM) backbone, and VGGT [ 31 ] as the geometry encoder."
+      },
+      {
+        "field": "actionHead",
+        "quote": "We formulate the robotic action representation along the spatiotemporal dimension: A=[X,T] , where X , T denote spatiotemporal control variables."
+      },
+      {
+        "field": "architecture",
+        "quote": "A cross-attention mechanism fuses 3D positions and 1D time into visual features for stronger fine-grained spatiotemporal reasoning of our model."
+      },
+      {
+        "field": "benchmark",
+        "quote": "VLA-4D (Ours) 97.9 +- 0.2 4.1 98.6 +- 0.3 5.6 97.8 +- 0.3 4.6 94.8 +- 0.8 6.9 97.4 +- 0.3 5.8"
+      },
+      {
+        "field": "controlHz",
+        "quote": "「注」全文 0 次出现 Hz 或闭环控制频率；只给数据采集的固定采样频率与 Table 1 中各任务的平均完成时间（Ours Avg. 5.8 s）。"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文正文与 arXiv HTML 页面均无代码/项目主页链接，GitHub/HF 也未找到官方仓库或模型页，三项均判 unknown。"
+      }
+    ]
+  }
+]

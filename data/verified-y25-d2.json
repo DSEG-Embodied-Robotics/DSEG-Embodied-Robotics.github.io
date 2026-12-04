@@ -1,0 +1,232 @@
+[
+  {
+    "id": "gigaworld-0",
+    "name": "GigaWorld-0",
+    "aliases": ["World Models as Data Engine to Empower Embodied AI"],
+    "family": "WorldModel",
+    "org": "GigaAI",
+    "released": "2025-11",
+    "venue": "arXiv 2511.19861",
+    "summary": "视频+3D双组件世界模型，作VLA数据引擎",
+    "confidence": "high",
+    "framework": {
+      "backbone": "GigaWorld-0-Video-Dreamer：3D VAE（4,8,8 压缩，16 通道）+ T5 文本编码 + 稀疏注意力 DiT + MoE FFN（4 专家）；3D 侧用 3DGS/Trellis 重建与 Qwen3-VL 物理专家",
+      "actionHead": "无端到端动作头：GigaWorld-0-IDM 从生成视频反推机械臂动作；GigaWorld-0-3D-Act 合成可执行机械臂运动，产物供 VLA 训练",
+      "architecture": "双组件数据引擎：GigaWorld-0-Video（视频基座 Dreamer + Appearance/View/MimicTransfer 三个后训练控制分支）+ GigaWorld-0-3D（FG 生成、BG 3DGS 重建、Phys 可微系统辨识、Act 运动规划）；FP8 + 稀疏注意力 + 步蒸馏",
+      "params": "Video-Dreamer 2B 激活参数（PBench/DreamGen 表记 2B(Act.)）；其余模块参数量未公开"
+    },
+    "training": {
+      "data": "大规模具身交互视频语料 + GR1 机器人数据集（29/50/47 序列，用于 DreamGen 微调）；语料规模未公开",
+      "compute": "训练用 8×H20、batch 32，480×768、61 帧；卡时未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "世界模型/数据引擎，不闭环控制；正文未报闭环控制频率或单次推理延迟，只给训练分辨率与分布式训练耗时",
+      "benchmarks": [
+        { "name": "PBench Robot Set", "metric": "Overall Score", "value": "82.07（Cosmos-Predict2-14B 79.88，Cosmos-Predict2.5-2B 79.95）" },
+        { "name": "DreamGen Bench（GR1-Env / GR1-Object / GR1-Behavior）", "metric": "Qwen-IF", "value": "0.966 / 0.920 / 0.894（Cosmos-Predict2.5-2B 0.930 / 0.920 / 0.830）" }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0（官方仓库 LICENSE / HF 模型卡）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2511.19861",
+      "github": "https://github.com/open-gigaai/giga-world-0",
+      "hf": [
+        "https://huggingface.co/open-gigaai/GigaWorld-0-Video-Pretrain-2b",
+        "https://huggingface.co/open-gigaai/GigaWorld-0-Video-GR1-2b"
+      ],
+      "site": "https://gigaworld0.github.io/"
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "The core generative backbone of GigaWorld-0-Video-Dreamer is a DiT built upon sparse attention mechanisms ( Hassani et al., 2023 ) ." },
+      { "field": "framework.backbone", "quote": "For text conditioning, we utilize the T5 encoder ( Raffel et al., 2020 ) to extract textual embeddings." },
+      { "field": "framework.actionHead", "quote": "We then train an Inverse Dynamics Model, GigaWorld-0-IDM , to infer the corresponding robotic arm actions from these generated videos." },
+      { "field": "framework.architecture", "quote": "the introduced GigaWorld-0 comprises GigaWorld-0-Video and GigaWorld-0-3D ." },
+      { "field": "framework.architecture", "quote": "GigaWorld-0-Video-Dreamer serves as our Video Foundation Model—a Mixture-of-Experts (MoE) architecture for image-text-to-video (IT2V) generation" },
+      { "field": "params", "quote": "GigaWorld-0-Video-Dreamer , with only 2B activated parameters, consistently outperforms the comparable Cosmos-Predict2.5-2B" },
+      { "field": "benchmark", "quote": "GigaWorld-0-Video-Dreamer 2B(Act.) 97.6 97.6 48.1 93.6 66.8 99.2 12.6 91.9 88.2 82.07" },
+      { "field": "benchmark", "quote": "GigaWorld-0-Video-Dreamer 2B(Act.) 0.966 0.586 0.529 0.920 0.540 0.481 0.894 0.638 0.446" },
+      { "field": "hzNote", "quote": "「注」世界模型作数据引擎，不闭环控制；正文未报控制频率或推理延迟" },
+      { "field": "code", "quote": "官方仓库 open-gigaai/giga-world-0 公开训练/推理脚本与配置，LICENSE 为 Apache-2.0（来源：官方仓库，非论文正文）" },
+      { "field": "weights", "quote": "HF 仓库 open-gigaai/GigaWorld-0-Video-Pretrain-2b 与 open-gigaai/GigaWorld-0-Video-GR1-2b 放出 2b 权重（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "「注」仓库只提供用户自备视频的数据打包脚本，未发布 GigaWorld-0 预训练语料包，判为未见公开" }
+    ]
+  },
+  {
+    "id": "tracegen",
+    "name": "TraceGen",
+    "aliases": ["World Modeling in 3D Trace-Space Enables Learning from Cross-Embodiment Videos"],
+    "family": "WorldModel",
+    "org": "马里兰大学 · CMU 等",
+    "released": "2025-11",
+    "venue": "arXiv 2511.21690",
+    "summary": "3D轨迹空间世界模型，0.67B，5段演示80%成功率",
+    "confidence": "high",
+    "framework": {
+      "backbone": "CogVideoX 流匹配解码器 + Prismatic-VLM 多编码器融合；冻结的 DINOv2/SigLIP（RGB）、SigLIP+stem adapter（深度）、T5（文本），只训融合层与解码器",
+      "actionHead": "无独立动作头：输出未来 3D 场景轨迹（关键点增量），经逆运动学转成关节指令；细节操作需脚本化抓取配合",
+      "architecture": "在紧凑 3D trace-space 而非像素空间预测未来运动；Stochastic Interpolant / flow matching，100 步 ODE 积分，可选 classifier-free guidance；TraceForge 数据管线提供 123K 视频、1.8M 观测-轨迹-语言三元组预训练",
+      "params": "0.67B（正文 Fig.7 口径）"
+    },
+    "training": {
+      "data": "TraceForge 从人类与机器人视频构造 123K 条轨迹、1.8M 三元组；5 段机器人或手持手机人类视频做 warm-up 微调",
+      "compute": "未公开（正文未给训练卡型与卡时）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "正文未给闭环控制频率或绝对延迟；只报相对速度：比 trace 生成基线快 3.8 倍、比大型视频生成模型快 50 倍以上（NovaFlow-Wan2.2 超过 600 倍）",
+      "benchmarks": [
+        { "name": "Franka Research 3 真机 4 任务（5 段目标机器人视频 warm-up）", "metric": "成功率", "value": "80%（15 段为 82.5%；From Scratch 25% / 30%）" },
+        { "name": "Franka Research 3 真机 4 任务（5 段手持手机人类视频）", "metric": "成功率", "value": "67.5%（From Scratch 0%）" }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "官方仓库已加 LICENSE（类型未逐字核对）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2511.21690",
+      "github": "https://github.com/jayLEE0301/TraceGen",
+      "hf": [
+        "https://huggingface.co/JayLee131/TraceGen",
+        "https://huggingface.co/collections/furonghuang-lab/tracegen"
+      ],
+      "site": "https://tracegen.github.io/"
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "Our model builds on the CogVideoX [ 49 ] architecture and employs a Prismatic-VLM [ 20 ] multi-encoder fusion strategy to integrate heterogeneous visual and linguistic information." },
+      { "field": "framework.backbone", "quote": "To leverage pretrained representations efficiently, we keep all encoders (DINOv2, SigLIP, T5) frozen throughout training and train only the fusion layer and decoder." },
+      { "field": "framework.actionHead", "quote": "Given a single RGB-D frame and a language instruction, TraceGen predicts a 3D trace, which is converted to joint commands via inverse kinematics." },
+      { "field": "framework.architecture", "quote": "We propose TraceGen , a world model that predicts future motion directly in 3D trace-space rather than pixels." },
+      { "field": "params", "quote": "except TraceGen (0.67B) —fail to produce executable trajectories in the zero-shot setting" },
+      { "field": "benchmark", "quote": "With five target-robot videos, the pretrained model achieves an overall success rate of 80% , whereas the scratch model attains 25% ." },
+      { "field": "benchmark", "quote": "Increasing warmup to fifteen videos yields limited additional improvement for the pretrained model ( 82.5% ) and marginal change for the scratch variant ( 30% )." },
+      { "field": "benchmark", "quote": "TraceGen, finetuned on 5 in-the-wild handheld phone videos, successfully executes four manipulation tasks, with a success rate of 67.5%." },
+      { "field": "hzNote", "quote": "TraceGen runs 3.8x faster than trace-generation baselines and over 50x faster than large video-generation models." },
+      { "field": "code", "quote": "官方仓库 jayLEE0301/TraceGen 公开训练与评测代码并已加 LICENSE（来源：官方仓库，非论文正文）" },
+      { "field": "weights", "quote": "HF 仓库 JayLee131/TraceGen 与 furonghuang-lab/tracegen 集合放出预训练 checkpoint（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "「注」官方只发布五个数据集的训练/测试标签与 checkpoint，未打包完整 123K 视频语料，判为 partial" }
+    ]
+  },
+  {
+    "id": "swiftvla",
+    "name": "SwiftVLA",
+    "aliases": ["Unlocking Spatiotemporal Dynamics for Lightweight VLA Models at Minimal Overhead"],
+    "family": "VLA",
+    "org": "GigaAI · 北京大学 · 清华大学 · 墨芯",
+    "released": "2025-11",
+    "venue": "arXiv 2512.00903",
+    "summary": "450M轻量VLA，训练借4D、推理只2D，端侧18倍快",
+    "confidence": "high",
+    "framework": {
+      "backbone": "SmolVLM（SigLIP 视觉编码，每帧 64 视觉 token，只用前 16 层）；训练期冻结的 StreamVGGT 式 4D 视觉几何 transformer + 时序 cache 提供 4D 特征，推理期移除",
+      "actionHead": "条件扩散模型动作专家（约 100M 参数）；Fusion Tokens 由末端执行器未来轨迹监督，训练期随机掩码 2D/4D 并重建，推理期只留 VLM + 动作专家",
+      "architecture": "轻量 VLA + 增量 4D 特征提取（三视角顺序、FIFO 时序 cache）+ Fusion Tokens 未来预测监督 + mask-and-reconstruct 蒸馏；推理丢弃 4D 分支",
+      "params": "部署模型约 450M（主干约 350M + 动作专家约 100M）；带 4D 输入配置 1.65B"
+    },
+    "training": {
+      "data": "公开数据集两阶段预训练（10 万步 + 5 万步，global batch 256）；RoboTwin 2.0 每子任务 50 条演示微调",
+      "compute": "输入 512×512；仿真/真机训练卡型未公开，边缘评测用 NVIDIA Jetson Orin"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "正文未报闭环控制频率；Jetson Orin 上单次推理 0.167 s（π0 为 2.966 s，快 18 倍），显存 1398.4 MB（π0 16236.2 MB，省 12 倍）——按 chunk 推理口径，非闭环频率",
+      "benchmarks": [
+        { "name": "LIBERO（Spatial / Object / Goal / Long，四项均值）", "metric": "成功率", "value": "94.7（SwiftVLA 带 4D 输入 95.1；SpatialVLA 78.1）" },
+        { "name": "真机 AgileX PiPER（Clean the Desk / Throw the Bottle / Stack Bowls，均值）", "metric": "成功率", "value": "0.80（π0 0.61，SmolVLA 0.34）" },
+        { "name": "NVIDIA Jetson Orin 端侧（4 任务均值）", "metric": "成功率", "value": "0.76（π0 0.48，SmolVLA 0.30）" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2512.00903",
+      "github": "https://github.com/GigaAI-research/SwiftVLA",
+      "hf": [],
+      "site": "https://swiftvla.github.io/"
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "We adopt SmolVLM [ 44 ] as the backbone. The complete model comprises approximately 450 million parameters, of which around 100 million are allocated to the action-expert module." },
+      { "field": "framework.actionHead", "quote": "The action expert is formulated as a conditional diffusion model." },
+      { "field": "framework.architecture", "quote": "The VLM processes the input to extract both 2D and 4D features with a pretrained 4D visual geometry transformer [ 86 ] ." },
+      { "field": "framework.architecture", "quote": "To further reduce the overall parameter count and facilitate deployment on edge platforms, we retain only the 2D feature branch during inference." },
+      { "field": "params", "quote": "The complete model comprises approximately 450 million parameters, of which around 100 million are allocated to the action-expert module." },
+      { "field": "benchmark", "quote": "SwiftVLA 0.45B 97.0 96.4 96.8 88.4 94.7" },
+      { "field": "benchmark", "quote": "SwiftVLA 0.86 1140 0.80 980 0.74 800 0.80 973" },
+      { "field": "benchmark", "quote": "SwiftVLA 0.167 1398.4 0.76" },
+      { "field": "hzNote", "quote": "The results show that SwiftVLA delivers an 18x speedup in inference compared to the larger VLA model pi_0 , while reducing memory consumption by 12x ." },
+      { "field": "code", "quote": "官方仓库 GigaAI-research/SwiftVLA（GitHub）当前只有 README.md，未见代码文件（来源：官方仓库，非论文正文）" },
+      { "field": "weights", "quote": "「注」项目页与官方仓库均未给出 checkpoint 或 HF 模型卡，判为未见公开" },
+      { "field": "data", "quote": "「注」预训练用公开数据集，未发布自有数据集，正文未给数据集版本清单，判为未见公开" }
+    ]
+  },
+  {
+    "id": "manualvla",
+    "name": "ManualVLA",
+    "aliases": ["A Unified VLA Model for Chain-of-Thought Manual Generation and Robotic Manipulation"],
+    "family": "VLA",
+    "org": "北京大学 · 香港中文大学 · 至简动力",
+    "released": "2025-12",
+    "venue": "arXiv 2512.02013",
+    "summary": "MoT统一VLA，先生成多模态说明书再出动作",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Janus-Pro 基座（VQGAN 式视觉 tokenizer + SigLIP-Large 384 连续视觉编码器），语言骨干 DeepSeek-LLM 1.5B",
+      "actionHead": "扩散式动作专家：两层 MLP 噪声编码器/解码器 + 两层 MLP 机器人状态编码器；50 步去噪，动作分块预测",
+      "architecture": "Mixture-of-Transformers 双专家（规划专家产多模态说明书：子目标图 + (U,V) 坐标 + 文字；动作专家消费），ManualCoT 显式视觉提示 + 隐式 token 条件；跨任务共享注意力；三阶段训练；3DGS 数字孪生造数据",
+      "params": "语言骨干 1.5B（DeepSeek-LLM）；其余模块参数量未公开"
+    },
+    "training": {
+      "data": "40 万+ 条跨本体装配轨迹（Open X-Embodiment / Droid / Robomind）+ 自建/3DGS 合成说明书数据；每下游任务约 100 条轨迹微调",
+      "compute": "8×NVIDIA H20、500 epoch、混合精度；真机双 Franka Research 3"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "真机数据采集 15 Hz（640×480 第三视角图）、相机 30 Hz；两者都不是闭环控制频率，正文未报控制频率或推理延迟",
+      "benchmarks": [
+        { "name": "真机双 Franka（2D LEGO / 3D LEGO / 物体重排，20 个未见目标态，整任务）", "metric": "成功率", "value": "0.85 / 0.65 / 0.65（CoT-VLA 0.30 / 0.25 / 0.30，VLM+π0.5 0.60 / 0.35 / 0.50）" },
+        { "name": "RLBench（10 任务多任务均值）", "metric": "成功率", "value": "0.70 ± 0.02（π0 0.63 ± 0.01，CoT-VLA 0.59 ± 0.03）" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2512.02013",
+      "github": null,
+      "hf": [],
+      "site": "https://sites.google.com/view/maunalvla"
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "ManualVLA adopts Janus-Pro [ 14 ] as its foundation model due to its strong capability in general multimodal understanding and generation." },
+      { "field": "framework.actionHead", "quote": "ManualVLA employs a diffusion-based approach for action modeling, therefore, a noise encoder is introduced to inject the noised actions into the action expert" },
+      { "field": "framework.architecture", "quote": "we introduce ManualVLA, a unified VLA framework built upon a Mixture-of-Transformers (MoT) architecture, enabling coherent collaboration" },
+      { "field": "params", "quote": "The base language model in ManualVLA is DeepSeek-LLM 1.5B [ 4 ] ." },
+      { "field": "benchmark", "quote": "ManualVLA 0.95 0.90 0.85 0.85 0.90 0.75 0.65 0.65 0.90 0.70 0.80 0.65" },
+      { "field": "benchmark", "quote": "ManualVLA (ours) 0.90 0.90 0.90 1.00 0.85 0.30 0.50 0.70 0.65 0.35 0.70 +- 0.02" },
+      { "field": "hzNote", "quote": "Each trajectory is recorded at a frequency of 15hz, and each step contains a third-angle image shaped 640x480" },
+      { "field": "hzNote", "quote": "we utilize an Intel RealSense 455 camera to capture a static third-person view at the speed of 30Hz." },
+      { "field": "code", "quote": "「注」项目页 sites.google.com/view/maunalvla 与论文均未给代码仓库，检索未找到官方仓库，判为未见公开" },
+      { "field": "weights", "quote": "「注」未见 HF 模型卡或 checkpoint 链接，判为未见公开" },
+      { "field": "data", "quote": "「注」预训练用 Open X-Embodiment / Droid / Robomind 等公开数据集，未发布整理后的预训练语料，判为未见公开" }
+    ]
+  }
+]

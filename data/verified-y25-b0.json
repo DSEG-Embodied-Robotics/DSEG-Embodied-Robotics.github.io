@@ -1,0 +1,199 @@
+[
+  {
+    "id": "bitvla",
+    "name": "BitVLA",
+    "org": "中国科学院计算技术研究所 / 中国科学院大学",
+    "released": "2025-06",
+    "family": "VLA",
+    "summary": "首个全原生 1-bit 三值 VLA，3B/1.4GB，LIBERO 均分 96.0%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "BitNet b1.58 2B4T（1.58-bit 三值 LLM）+ SigLIP-L 视觉编码器（224×224、256 visual token），两层和 MLP connector 投影到语言嵌入空间",
+      "actionHead": "统一 transformer 解码：连续动作每维离散为 256 bin，自回归 next-action 预训练 + OpenVLA-OFT 式并行解码 / action chunking（保留 causal attention）",
+      "architecture": "三阶段：多模态训练 → Quantize-then-Distill（全精度教师蒸馏，视觉编码器压到 1.58-bit 权重 + INT8 激活）→ 跨本体机器人预训练与下游微调",
+      "params": "3.0B（表 I；主干 BitNet b1.58 2B4T 为 2B，视觉编码器与 connector 另计）"
+    },
+    "training": {
+      "data": "VLM 阶段 LLaVA-1.5-558k + MammoTH-VL 10M 单图子集 + 5M/10B token 蒸馏子集；VLA 预训练基于 Open X-Embodiment 约 1M 样本；LIBERO 四套各 500 条示范",
+      "compute": "VLM 三阶段 7 天 × 8× H800 80GB；VLA 预训练 14 天 × 16× H800 80GB"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文只报 A100 上 100 次查询平均的推理吞吐 341.1 Hz / 73 ms 延迟（action chunk K=25，3 张 224×224 图 + 14 维状态），非闭环控制频率；官方仓库另报 robot.cpp 在 RTX 4090 上 17 ms/chunk（58.8 Hz），同为推理口径",
+      "benchmarks": [
+        {
+          "name": "LIBERO（Spatial / Object / Goal / Long / Average，成功率 %）",
+          "metric": "成功率",
+          "value": "96.6 / 99.0 / 95.4 / 92.8 / 96.0"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（官方仓库 LICENSE）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2506.07530",
+      "github": "https://github.com/ustcwhy/BitVLA",
+      "hf": ["lxsy/bitvla-bf16", "hongyuw/bitvla-bitsiglipL-224px-bf16"]
+    },
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "BitVLA adopts BitNet b1.58 2B4T [ 29 ] as the 1-bit LLM backbone and uses SigLIP-L [ 49 ] as the vision encoder."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We decode continuous robot actions through an action head conditioned on the corresponding hidden states."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "each action dimension is discretized independently into 256 bins"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we introduce Quantize-then-Distill, a lightweight quantization-aware training strategy that compresses the full-precision vision encoder to 1.58-bit weights"
+      },
+      {
+        "field": "framework.params",
+        "quote": "BitVLA 3.0B 1.4GB ( 1.00x ) 96.6 99.0 95.4 92.8 96.0"
+      },
+      {
+        "field": "training.data",
+        "quote": "We curate a large-scale robotics pre-training corpus based on Open X-Embodiment [ 17 , 34 ] , resulting in ~ 1M training samples."
+      },
+      {
+        "field": "training.compute",
+        "quote": "The full pre-training takes 14 days on 16 NVIDIA H800 GPUs (80GB each)."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "BitVLA 3.0B 1.4GB ( 1.00x ) 96.6 99.0 95.4 92.8 96.0"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "BitVLA achieves 73 ms latency and 341.1 Hz throughput, substantially outperforming OpenVLA-OFT+ (321 ms, 77.9 Hz) and RDT-1B (297 ms, 84.1 Hz)"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We release the code in https://github.com/ustcwhy/BitVLA , model weights in https://huggingface.co/lxsy/bitvla-bf16 ."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "✅ Paper, Pre-trained VLM and evaluation code. ✅ Fine-tuned VLA code and models ✅ Pre-trained VLA. BitVLA - VL &VLA pre-trained lxsy/bitvla-bf16（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库给出 LIBERO 微调数据下载地址（openvla/modified_libero_rlds），预训练语料写明是 Open X-Embodiment 子集但未放出策展后数据本体，判 partial。"
+      },
+      {
+        "field": "released",
+        "quote": "「注」arXiv:2506.07530 首次提交 2025-06；v2 为 2026-03，按首次提交取 2025-06。"
+      }
+    ]
+  },
+  {
+    "id": "anchordp3",
+    "name": "AnchorDP3",
+    "org": "京东科技（JD-TFS Team）/ 清华大学 / 复旦大学 / 东南大学 / 中国科学技术大学",
+    "released": "2025-06",
+    "family": "VLA",
+    "summary": "3D 可供性引导的稀疏关键点扩散双臂策略，RoboTwin 98.7%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "BERT-base 任务分类器（10,000 条改写指令微调，输出 8 类 logits 路由）+ 8 个并行轻量 MLP 点云编码器（每任务私有权重）；另用轻量 PointNet++ 做模拟器监督语义分割",
+      "actionHead": "Conditional U-Net 1D 扩散动作专家（全任务共享，FiLM 条件化），输出 H=8 个 32 维 action anchor（关节角 + 末端位姿），推理只执行第一个 anchor",
+      "architecture": "模块化扩散策略：① Simulator-Supervised Semantic Segmentation（渲染真值掩码标关键点）② Task-Conditioned Feature Encoders（按语言任务路由）③ Affordance-Anchored Keypose Diffusion + 全状态 L2 监督（关节角与末端位姿联合监督）",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "RoboTwin 程序化生成的双臂仿真数据（8 类任务）；稀疏轨迹采集：每两个相邻 action anchor 间只随机渲染 2 帧，相同预算下轨迹数增 14.5 倍；10,000 条改写语言指令训练 BERT 分类器；DAgger 以 10% 概率注入纠错观测",
+      "compute": "未公开（正文只提到 24GB GPU 显存约束，未报卡数/时长）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文的 20-25Hz 是训练用稠密动作的采集/采样频率，非闭环控制频率；推理无历史观测、只执行第一个预测 action anchor，未报告闭环频率",
+      "benchmarks": [
+        {
+          "name": "RoboTwin Challenge 仿真赛道 I / II（双臂协作，平均成功率）",
+          "metric": "成功率",
+          "value": "98.7%（两个仿真赛道均为最高）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "论文 CC BY 4.0；模型/代码许可证未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2506.19269",
+      "site": "https://robotwin-platform.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "The policy employs eight parallel point cloud encoders E_1,E_2,dots,E_8 . Every encoder follows an identical lightweight architecture consisting of:"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A pre-trained BERT-base model was then fine-tuned on this dataset."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We use the Conditional U-Net 1D network as the action expert [ 25 , 26 ] . One action expert network is adopted for all the tasks."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We use H=8 in AnchorDP3. However, only the first predicted action anchor is executed during inference."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we propose AnchorDP3, a diffusion-policy-based framework for dual-arm robotic manipulation under high scene variability."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we train a lightweight PointNet++ model to predict the critical object labels with the 11-dimensional downsampled point cloud mathcalS as inputs"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未给出 AnchorDP3 总参数量；只提到 32 维状态/动作、H=8、8 个任务编码器、PointNet++ 与 BERT-base，无可引用的参数数字，故写未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "To train the classifier, we generated a dataset of 10,000 diverse language instructions through systematic paraphrasing and combinatorial augmentation of task descriptions."
+      },
+      {
+        "field": "training.data",
+        "quote": "The number of trajectories with diverse environments can be increased by 14.5 times within the same computational budget and dataset size."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文只在架构说明里提到 24GB GPU memory constraint，未报训练卡数、步数与时长，compute 写未公开。"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "AnchorDP3 achieves a 98.7% average success rate in the RoboTwin benchmark across diverse tasks under extreme randomization"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Our approach attained the highest success rate (98.7%) in the RoboTwin Challenge simulation tracks"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Conventional diffusion policies trained on dense action sequences (typically sampled at 20-25Hz) exhibit inherent limitations in robotic manipulation."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文只给出 RoboTwin 挑战赛主页 https://robotwin-platform.github.io/ ，未见 AnchorDP3 自身代码仓库或 HF 模型页；联网检索 github.com / Hugging Face 亦未找到官方发布，三项判 unknown。"
+      },
+      {
+        "field": "released",
+        "quote": "「注」arXiv:2506.19269 首次提交 2025-06-24（v2 为 2025-06-25），按首次提交取 2025-06。"
+      }
+    ]
+  }
+]
