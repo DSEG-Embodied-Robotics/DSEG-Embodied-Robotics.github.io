@@ -1,0 +1,935 @@
+[
+  {
+    "id": "vlas",
+    "name": "VLAS",
+    "family": "VLA",
+    "org": "西湖大学（Westlake University）",
+    "released": "2025-02",
+    "framework": {
+      "backbone": "LLaVA（CLIP 视觉编码器 + Vicuna/LLaMA 基座），另接 Whisper 语音编码器与 MLP 投影",
+      "actionHead": "自回归离散动作 token（256 个均匀 bin），再由 detokenizer 转成连续动作值",
+      "architecture": "端到端 VLA：语音-文本对齐三阶段训练（VLAS-Base → 行为克隆）+ Voice RAG（声纹检索个性化知识）",
+      "params": "未公开（正文只注明 VLAS-Base 的 LLM 为 Vicuna-7B，未给策略模型总参数量）"
+    },
+    "training": {
+      "data": "SQA（185K 语音问答样本，1152+ 音色）、CSI（CALVIN 指令转语音，约 194K 条音频）、VQA 与 CALVIN 操作数据",
+      "compute": "8× A100（Stage I 语音粗对齐用单卡）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文只给推理吞吐（Actions/Sec 1.17–2.88，附录 B.5），不是闭环控制频率",
+      "benchmarks": [
+        {
+          "name": "CALVIN ABCD/D（语音指令，LH-1…LH-5 与平均完成长度）",
+          "metric": "成功率 / 平均完成子任务数",
+          "value": "LH-1 94.2%、LH-2 84.0%、LH-3 73.2%、LH-4 64.3%、LH-5 54.6%，Len 3.70"
+        },
+        {
+          "name": "自建定制任务 benchmark（Ownership/Preference/Compound，语音指令）",
+          "metric": "成功率",
+          "value": "平均 86.5%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2502.13508",
+      "github": "https://github.com/whichwhichgone/VLAS"
+    },
+    "summary": "把语音识别直接并入机器人策略的端到端 VLA，带声纹检索",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "VLAS-Base Vicuna-7B 78.7 51.1 72.2 58.1 85.5 62.0"
+      },
+      {
+        "field": "backbone",
+        "quote": "In particular, we use the CLIP (Radford et al., 2021) model as the visual encoder and Vicuna (Chiang et al., 2023), a fine-tuned variant of LLaMA, as the foundation model."
+      },
+      {
+        "field": "actionHead",
+        "quote": "This concatenated embedding is then fed into the LLM backbone to produce the predicted actions in an autoregressive manner"
+      },
+      {
+        "field": "architecture",
+        "quote": "we propose a novel Voice RAG framework to bolster model performance on tasks that require extensive personal knowledge"
+      },
+      {
+        "field": "trainingData",
+        "quote": "In total, 185K SQA samples were generated, featuring over 1,152 different voices."
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "All models are trained using 8× A100 GPUs, except for the fine-tuning in Stage I."
+      },
+      {
+        "field": "benchmark",
+        "quote": "VLAS ^textbf* ABCD/D 94.2% 84.0% 73.2% 64.3% 54.6% 3.70"
+      },
+      {
+        "field": "benchmark",
+        "quote": "VLAS ^textbf* 94.7% 84.6% 100.0% 100.0% 66.7% 86.5%"
+      },
+      {
+        "field": "controlHz",
+        "quote": "Models Actions / Sec (Hz) Len VLAS ^textbf* (r=1) 1.17 2.02 VLAS ^textbf* (r=5) 2.50 3.70 VLAS ^textbf* (r=12) 2.88"
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/whichwhichgone/VLAS"
+      },
+      {
+        "field": "openness.code",
+        "quote": "This document describes the complete three-stage training pipeline for the VLAS model, including data preparation and training procedures.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库只有三阶段训练流程与数据准备脚本，未见 checkpoint 链接；HF 上 author=whichwhichgone 无模型页。论文只写「model, data and code will be publicly available」，据此判 unknown。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」SQA / CSI 语料只有生成脚本（ESPnet TTS + LibriSpeech/CALVIN），仓库与 HF 均未见数据集本体，判 unknown。"
+      }
+    ]
+  },
+  {
+    "id": "otter",
+    "name": "OTTER",
+    "family": "VLA",
+    "org": "UC Berkeley & Meta",
+    "released": "2025-03",
+    "framework": {
+      "backbone": "冻结的预训练 CLIP（真机 ViT-L/14、仿真 ViT-L/32）视觉与文本编码器",
+      "actionHead": "causal transformer 策略（4/8 个 attention block、latent 512/768），自回归预测动作；真机动作视界 12",
+      "architecture": "文本感知视觉特征抽取：按语言指令用余弦相似度只挑出对齐的 CLIP patch 特征，经 attention pooling 与本体感知一起喂给策略 transformer，视觉语言编码器全程冻结",
+      "params": "策略 transformer 11,790,522（真机加大版 25,516,986）"
+    },
+    "training": {
+      "data": "LIBERO-Spatial/Object/Goal/90 仿真数据、真机 pick-and-place 与多任务（pouring/drawer/poking）数据，可选 OXE 预训练",
+      "compute": "未公开（正文只给 AdamW + cosine 衰减等超参，未报卡数与时长）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文只给单卡 3090Ti 上缓存 CLIP 特征后的推理频率 50 Hz（称可实时控制），真机动作视界为 12，未给闭环控制频率",
+      "benchmarks": [
+        {
+          "name": "LIBERO（LIBERO-Spatial / Object / Goal / 训练任务平均 / 未见任务）",
+          "metric": "成功率",
+          "value": "84% / 89% / 79% / 84% / 61%"
+        },
+        {
+          "name": "真机 pick-and-place（训练任务 / 未见任务）",
+          "metric": "成功率",
+          "value": "68% / 62%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "open",
+      "license": "Apache 2.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2503.03734",
+      "github": "https://github.com/FangchenLiu/otter_jax",
+      "site": "https://ottervla.github.io/"
+    },
+    "summary": "冻结 CLIP、只抽取与指令对齐的视觉 token 的轻量 VLA",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "# Parameter 11,790,522 (25,516,986)"
+      },
+      {
+        "field": "backbone",
+        "quote": "We use CLIP for its zero-shot capabilities and wide adoption, employing a lightweight selection mechanism to preserve its pre-trained vision-language understanding"
+      },
+      {
+        "field": "actionHead",
+        "quote": "With a context window of T steps, the model autoregressively predicts the future actions(a_t)at each step."
+      },
+      {
+        "field": "architecture",
+        "quote": "OTTER selectively extracts and passes only task-relevant visual features that are semantically aligned with the language instruction to the policy transformer"
+      },
+      {
+        "field": "benchmark",
+        "quote": "OTTER(Ours)84% +- 1.0% 89% +- 1.2% 79% +- 0.9% 84% +- 1.1% 61% +- 1.1%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "OTTER(Ours)68% +- 4.3% 62% +- 4.2%"
+      },
+      {
+        "field": "controlHz",
+        "quote": "This enables the ViT-L/14 OTTER model to perform inference at 50Hz on a single NVIDIA 3090Ti, allowing real-time control."
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/FangchenLiu/otter_jax"
+      },
+      {
+        "field": "site",
+        "quote": "https://ottervla.github.io/"
+      },
+      {
+        "field": "openness.code",
+        "quote": "This repo contains the official implementation for Otter: A Vision-Language-Action Model with Text-Aware Feature Extraciton.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "We host the OTTER dataset on Hugging Face.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」JAX 官方仓库 Updates 写「WIP: release pretrained models」，PyTorch 版推理示例要求自备 model_ckpt_folder；HF 上未见 OTTER 权重页（同名 Otter 为其他项目），判 unknown。"
+      },
+      {
+        "field": "license",
+        "quote": "This project is under the Apache 2.0 license.（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "dywa",
+    "name": "DyWA",
+    "family": "WAM",
+    "org": "北京大学 CFCS & Galbot",
+    "released": "2025-03",
+    "framework": {
+      "backbone": "简化 PointNet++ 点云编码器（观测与目标点云共享）+ 浅层 MLP 编码关节位置/速度与末端位姿；RL teacher policy 提供特权信息蒸馏",
+      "actionHead": "MLP 同时输出动作 A_t 与下一任务状态 S_t+1（动作与未来状态联合预测），底层用变阻抗控制执行",
+      "architecture": "世界动作模型 + Dynamics Adaptation Module：历史观测-动作序列编码成 adaptation embedding，再解码成 dynamics embedding，经 FiLM 条件化世界动作模型",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "仿真中用特权信息训练 RL teacher，再蒸馏到单视角点云策略；真机 10 个未见物体、多种桌面摩擦与质量分布",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文未给控制频率，只报单次任务平均耗时（Table 4：45–124 s）",
+      "benchmarks": [
+        {
+          "name": "仿真非抓取操作 benchmark（6 条赛道，闭环）",
+          "metric": "成功率",
+          "value": "87.9 / 85.0 / 85.8 / 82.3 / 82.2 / 75.0"
+        },
+        {
+          "name": "真机 10 个未见物体（每物体 5 次）",
+          "metric": "成功率",
+          "value": "34/50 = 68%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2503.16806",
+      "github": "https://github.com/jiangranlv/DyWA",
+      "site": "https://pku-epic.github.io/DyWA/",
+      "hf": [
+        "https://huggingface.co/Steve3zz/Dywa_abs_1view"
+      ]
+    },
+    "summary": "联合预测动作与未来状态、并用 FiLM 适配动力学变化的非抓取操作世界动作模型",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "「注」正文与补充材料只给网络结构（PointNet++、MLP、FiLM），全文未出现参数量，判未公开。"
+      },
+      {
+        "field": "backbone",
+        "quote": "For the partial point cloud observation, we process it using a simplified PointNet++[41]to obtain f_t^P"
+      },
+      {
+        "field": "actionHead",
+        "quote": "the observation and goal embeddings are processed through MLPs to produce both the action A_t and the next task state S_t+1"
+      },
+      {
+        "field": "architecture",
+        "quote": "an adaptation module encodes historical observations and actions, decoding them into the dynamics embedding that conditions the model via FiLM"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours Closed-loop 87.9 85.0 85.8 82.3 82.2 75.0"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours 3/5 4/5 4/5 4/5 3/5 2/5 4/5 3/5 4/5 3/5 34/50(68%)"
+      },
+      {
+        "field": "controlHz",
+        "quote": "「注」全文 0 次出现 Hz 或控制频率；Table 4 只给各摩擦条件下的平均完成时间（Ours 45–51 s）。"
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/jiangranlv/DyWA/"
+      },
+      {
+        "field": "site",
+        "quote": "https://pku-epic.github.io/DyWA/"
+      },
+      {
+        "field": "hf",
+        "quote": "https://huggingface.co/Steve3zz/Dywa_abs_1view"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "To run our pretrained policy in a simulation, download the pretrained weights from here（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "DyWA: Dynamics-adaptive World Action Model for Generalizable Non-prehensile Manipulation（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "https://huggingface.co/datasets/Fanqi-Lin/Processed-Task-Dataset（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "pin-wm",
+    "name": "PIN-WM",
+    "family": "WorldModel",
+    "org": "国防科技大学 / 武汉大学 / 深圳大学",
+    "released": "2025-04",
+    "framework": {
+      "backbone": "可微物理仿真（3D 刚体动力学参数端到端辨识）+ 2D Gaussian Splatting 渲染给出的观测损失，无需状态估计",
+      "actionHead": "模型本身不出动作：辨识出的世界模型用于 model-based RL 训练任务策略，再做 Sim2Real 迁移",
+      "architecture": "少样本、任务无关的物理交互轨迹 → 端到端可微系统辨识 → physics-aware digital cousins（扰动物理与渲染参数）→ 策略学习",
+      "params": "未公开（可微物理参数 + Gaussian Splatting，不是神经网络参数量口径）"
+    },
+    "training": {
+      "data": "少样本、任务无关的随机推/戳交互轨迹（真实世界采集 + 仿真）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文未给控制频率，只报每种方法完成任务的平均步数（#Steps）",
+      "benchmarks": [
+        {
+          "name": "仿真目标域策略表现（Push / Flip，各 100 episode）",
+          "metric": "成功率",
+          "value": "Push 97%、Flip 83%"
+        },
+        {
+          "name": "真机部署（Push / Flip，20 次试验）",
+          "metric": "成功率",
+          "value": "Push 75%、Flip 65%"
+        },
+        {
+          "name": "系统辨识一步误差（Push 平移 / Push 朝向 / Flip 平移 / Flip 朝向）",
+          "metric": "误差",
+          "value": "1.7e-2 / 1.3e-1 / 1.4e-2 / 0.3"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2504.16693",
+      "github": "https://github.com/XuAdventurer/PIN-WM",
+      "site": "https://pinwm.github.io"
+    },
+    "summary": "用可微物理+高斯泼溅从视觉辨识刚体动力学的世界模型",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "「注」全文未出现参数量；模型主体是可微物理参数辨识与 2D Gaussian Splatting，判未公开。"
+      },
+      {
+        "field": "backbone",
+        "quote": "Adopting differentiable physics simulation, PIN-WM can be learned with only few-shot and task-agnostic physical interaction trajectories."
+      },
+      {
+        "field": "actionHead",
+        "quote": "we opt to learn a world model of the 3D rigid body dynamics involved in non-prehensile manipulations and use it for model-based reinforcement learning"
+      },
+      {
+        "field": "architecture",
+        "quote": "we turn the learned PIN-WM into a group of Digital Cousins via physics-aware randomizations which perturb physics and rendering parameters"
+      },
+      {
+        "field": "benchmark",
+        "quote": "PIN-WM w/ PADC 97% 30.1 83% 11.4"
+      },
+      {
+        "field": "benchmark",
+        "quote": "PIN-WM w/ PADC 75 % 37.5 65 % 11.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "PIN-WM 1.7x 10^-2 1.3x 10^-1 1.4x 10^-2 0.3"
+      },
+      {
+        "field": "controlHz",
+        "quote": "「注」全文 0 次出现 Hz 或控制频率；Table I/III 只给成功率与平均步数（#Steps）。"
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/XuAdventurer/PIN-WM"
+      },
+      {
+        "field": "site",
+        "quote": "https://pinwm.github.io"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Release the code of data preparation. Release the code of 2dgs training. Release the code of physical parameters identification.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库 TODO 只勾了数据准备 / 2DGS 训练 / 物理参数辨识三步，未见 checkpoint 或 HF 模型页，判 unknown。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」仓库只提供数据采集脚本（collect_2dgs_data.py / collect_video_data.py），未发布交互轨迹数据集，判 unknown。"
+      }
+    ]
+  },
+  {
+    "id": "nora",
+    "name": "NORA",
+    "family": "VLA",
+    "org": "Singapore University of Technology and Design & Lambda Labs",
+    "released": "2025-04",
+    "framework": {
+      "backbone": "Qwen-2.5-VL-3B 多模态模型",
+      "actionHead": "FAST+ action tokenizer 离散化动作序列后自回归解码（7-DoF）；NORA-Long 变体一次预测 5 步动作",
+      "architecture": "VLM 端到端策略：图像 + 指令 → 动作 token 序列，无额外动作专家或空间网格",
+      "params": "3B"
+    },
+    "training": {
+      "data": "970k 条真机机器人示范（Open X-Embodiment）",
+      "compute": "未公开（正文只给 batch size 256、1.1M 梯度步与 AdamW 设置）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文只提 LIBERO 仿真环境 20 Hz 与他人基线频率（Diffusion Policy 10 Hz、ALOHA 25 Hz），未给 NORA 自身的闭环控制频率",
+      "benchmarks": [
+        {
+          "name": "真机 WidowX-250 九项操作任务（平均）",
+          "metric": "成功率",
+          "value": "56.7%"
+        },
+        {
+          "name": "LIBERO（NORA-Long 微调：Spatial / Object / Goal / Long / 平均）",
+          "metric": "成功率",
+          "value": "92.2 / 95.4 / 89.4 / 74.6 / 87.9"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2504.19854",
+      "github": "https://github.com/declare-lab/nora",
+      "site": "https://declare-lab.github.io/nora",
+      "hf": [
+        "https://huggingface.co/collections/declare-lab/nora-6811ba3e820ef362d9eca281"
+      ]
+    },
+    "summary": "3B 小尺寸通用 VLA，FAST+ 动作 token 化，消费级显卡可微调",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "we propose NORA, a 3B-parameter model designed to reduce computational overhead while maintaining strong task performance"
+      },
+      {
+        "field": "backbone",
+        "quote": "NORA adopts the Qwen-2.5-VL-3B multimodal model as its backbone, leveraging its superior visual-semantic understanding to enhance visual reasoning and action grounding."
+      },
+      {
+        "field": "actionHead",
+        "quote": "our NORA is trained on 970k real-world robot demonstrations and equipped with the FAST+ tokenizer for efficient action sequence generation"
+      },
+      {
+        "field": "architecture",
+        "quote": "NORA-Long shares the exact same architecture as NORA, but predicts an action horizon of 5 actions from a given state."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Spatial Move the banana close to the pan 30 50 50 80 Average 4.4 40 11.1 56.7"
+      },
+      {
+        "field": "benchmark",
+        "quote": "NORA -Long-fine-tuned(Ours)92.2 95.4 89.4 74.6 87.9"
+      },
+      {
+        "field": "controlHz",
+        "quote": "Since we currently lack access to a robotic embodiment capable of high-frequency control, we evaluate this hypothesis in the LIBERO simulation environment, which operates at 20 Hz."
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/declare-lab/nora"
+      },
+      {
+        "field": "site",
+        "quote": "https://declare-lab.github.io/nora"
+      },
+      {
+        "field": "hf",
+        "quote": "https://huggingface.co/collections/declare-lab/nora-6811ba3e820ef362d9eca281"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "All the eval scripts and model checkpoints have been released.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Training scripts have been released.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练数据是公开的 Open X-Embodiment，官方未发布自建数据集，判 unknown。"
+      }
+    ]
+  },
+  {
+    "id": "tesseract",
+    "name": "TesserAct",
+    "family": "WorldModel",
+    "org": "UMass Amherst / HKUST / Harvard University",
+    "released": "2025-04",
+    "framework": {
+      "backbone": "在 CogVideoX 上微调的潜空间视频扩散模型（沿用其 3D VAE，DiT 主干）",
+      "actionHead": "世界模型不出动作；配套逆动力学模型（PointNet 编码 4D 点云 + 指令 embedding + MLP）输出 7-DoF 动作",
+      "architecture": "RGB / Depth / Normal 三路独立 projector + DNProj/Conv3D 输出头联合预测 RGB-DN 视频，再做深度优化重建 4D 场景并供逆动力学模型预测动作",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "自建 4D 具身视频数据集：RLBench 合成 80k、RT1 Fractal 80k、Bridge 25k、Something-Something V2 100k（真机数据用 Rolling Depth / Marigold 标注深度与法线）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文未给控制频率，只给新视角合成耗时（Table 4：约 1 分钟）",
+      "benchmarks": [
+        {
+          "name": "4D 场景生成（真实域：FVD / SSIM / PSNR / 深度 AbsRel / 法线 Mean / 点云 Chamfer L1）",
+          "metric": "FVD / SSIM / PSNR / AbsRel / 法线误差 / Chamfer L1",
+          "value": "21.59 / 75.86 / 20.27 / 22.07 / 15.74 / 0.2030"
+        },
+        {
+          "name": "RLBench 动作规划（10 个任务，成功率）",
+          "metric": "成功率",
+          "value": "88 / 80 / 44 / 70 / 70 / 56 / 73 / 62 / 41"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2504.20995",
+      "github": "https://github.com/UMass-Embodied-AGI/TesserAct",
+      "site": "https://TesserActWorld.github.io",
+      "hf": [
+        "https://huggingface.co/anyeZHY/tesseract"
+      ]
+    },
+    "summary": "同时预测 RGB、深度、法线视频的 4D 具身世界模型，可重建场景并出动作",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "「注」正文只说在 CogVideoX 上修改并微调，未给模型参数量，判未公开。"
+      },
+      {
+        "field": "backbone",
+        "quote": "we modify and fine-tune CogVideoX[69]to serve as our RGB-DN prediction model, leveraging the pre-trained knowledge within it to effectively bootstrap our 4D model"
+      },
+      {
+        "field": "actionHead",
+        "quote": "we employ an inverse dynamics model built on the 4D point clouds, predicting the appropriate robot action a_i based on the current state s_i"
+      },
+      {
+        "field": "architecture",
+        "quote": "we utilize the 3D VAE[35 , 60]from CogVideoX to separately encode the RGB(v), depth(d), and normal(n)videos, without any additional fine-tuning of the VAE"
+      },
+      {
+        "field": "trainingData",
+        "quote": "our RGB-DN dataset, even with automatic annotation, comprises only about 200k data points, which is insufficient to train a world model from scratch"
+      },
+      {
+        "field": "benchmark",
+        "quote": "TesserAct(Ours)21.59 75.86 20.27 22.07 66.80 82.60 15.74 7.32 27.80 0.2030"
+      },
+      {
+        "field": "benchmark",
+        "quote": "4DWM(Ours)88 80 44 70 70 56 73 62 41"
+      },
+      {
+        "field": "controlHz",
+        "quote": "「注」全文 0 次出现 Hz 或控制频率；Table 4 只给新视角合成的 Time Costs（Ours ~1 mins）。"
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/UMass-Embodied-AGI/TesserAct"
+      },
+      {
+        "field": "site",
+        "quote": "https://TesserActWorld.github.io"
+      },
+      {
+        "field": "hf",
+        "quote": "https://huggingface.co/anyeZHY/tesseract"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "We have released the inference code and TesserAct-v0.1 model weights!（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We have released the training code and data generation scripts!（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "We don't have a clear plan for releasing the whole dataset yet, because depth data is usually stored as floats（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "graspvla",
+    "name": "GraspVLA",
+    "family": "VLA",
+    "org": "Galbot / 北京大学 / 香港大学 / 北京智源研究院",
+    "released": "2025-05",
+    "framework": {
+      "backbone": "可训练 LLM（InternLM2 1.8B）+ 融合冻结 DINO-v2 与 SigLIP 的视觉编码器 + 可训练 projector",
+      "actionHead": "条件 flow matching 动作专家，生成 chunked 末端 delta 动作",
+      "architecture": "Progressive Action Generation：先自回归预测目标 2D 框与抓取位姿（CoT 中间步），动作专家再基于 VLM 的 KV cache 生成动作 chunk；合成动作数据与互联网语义数据联合训练",
+      "params": "未公开（正文只给 LLM 为 InternLM2 1.8B，未给模型总参数量）"
+    },
+    "training": {
+      "data": "SynGrasp-1B：1000 万条轨迹、约 10 亿帧合成抓取数据（10680 个物体 / 240 类，域随机化），加互联网 GRIT 语义数据",
+      "compute": "数据生成用 160 张 NVIDIA 4090 跑 10 天；模型训练算力未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文只给推理速度：Table 3 记 5 Hz；L40s 上单次推理拆分（视觉编码 9 ms + 框 72 ms + 抓取位姿 50 ms + flow matching 64 ms）。机器人侧用非阻塞阻抗控制器，未给闭环控制频率",
+      "benchmarks": [
+        {
+          "name": "真机零样本抓取（合成类 SPL / 网络类 SPL）",
+          "metric": "SPL（按路径长度加权的成功率）",
+          "value": "87.2 / 84.7"
+        },
+        {
+          "name": "LIBERO 零样本（Long / Goal / Object）",
+          "metric": "成功率",
+          "value": "82.0 / 91.2 / 94.1"
+        },
+        {
+          "name": "与 AnyGrasp 对比（语言条件抓取 / 任意抓取 / 常见物体 / 透明物体）",
+          "metric": "成功率",
+          "value": "93.3 / 93.3 / 93.3 / 86.6"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2505.03233",
+      "github": "https://github.com/PKU-EPIC/GraspVLA",
+      "site": "https://pku-epic.github.io/GraspVLA-web",
+      "hf": [
+        "https://huggingface.co/vegebirrd/GraspVLA"
+      ]
+    },
+    "summary": "纯合成十亿帧数据预训练的抓取基座 VLA，零样本真机抓取",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "It comprises a trainable large language model(InternLM2 1.8B[69]), a vision encoder that fuses features from frozen DINO-v2[70]and SigLIP[71]"
+      },
+      {
+        "field": "backbone",
+        "quote": "It comprises a trainable large language model(InternLM2 1.8B[69]), a vision encoder that fuses features from frozen DINO-v2[70]and SigLIP[71]"
+      },
+      {
+        "field": "actionHead",
+        "quote": "We use a conditional flow matching action expert[72]for fine-grained end-effector action generation."
+      },
+      {
+        "field": "architecture",
+        "quote": "the action expert generates action chunk conditioned on the VLM's key-value cache of both input and intermediate reasoning tokens"
+      },
+      {
+        "field": "trainingData",
+        "quote": "The dataset consists of 10 million trajectories, each containing approximately 100 frames, resulting in a total of 1 billion frames"
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "SynGrasp-1B, using 160 NVIDIA 4090 GPUs for 10 days"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours 93.3 96.6 93.3 93.3 90.0 87.2 93.3 90.0 93.3 86.6 86.6 84.7"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours(zero-shot)82.0 91.2 94.1"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours 93.3 93.3 93.3 86.6 5 Hz"
+      },
+      {
+        "field": "controlHz",
+        "quote": "component inference time(ms)vision encoder 9 bounding boxes(8 tokens)72 grasp pose(6 tokens)50 flow matching 64"
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/PKU-EPIC/GraspVLA"
+      },
+      {
+        "field": "site",
+        "quote": "https://pku-epic.github.io/GraspVLA-web"
+      },
+      {
+        "field": "hf",
+        "quote": "https://huggingface.co/vegebirrd/GraspVLA"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "We provide the checkpoint of GraspVLA on huggingface（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "https://huggingface.co/datasets/vegebirrd/SynGrasp-1B（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Release the GraspVLA model, simulation playground and real world control interface.（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "ladi-wm",
+    "name": "LaDi-WM",
+    "family": "WorldModel",
+    "org": "国防科技大学 / 北京大学 / 深圳大学",
+    "released": "2025-05",
+    "framework": {
+      "backbone": "预训练视觉基座模型的潜空间：DINO（几何）+ SigLIP（语义）；去噪网络为 8 层 transformer（hidden 384）+ cross-attention 让两路潜表示交互",
+      "actionHead": "世界模型本身只预测未来潜状态；配套 diffusion policy 在 DINO/CLIP 潜空间内用预测状态迭代精化动作序列",
+      "architecture": "潜空间扩散世界模型（几何与语义两路交互式扩散）+ imagination-guided diffusion policy（多步想象迭代精化动作）",
+      "params": "未公开（正文只给 8 层 transformer、hidden 384 的结构，未给参数量）"
+    },
+    "training": {
+      "data": "任务无关视频片段训练世界模型（LIBERO-90），策略在 LIBERO-LONG / CALVIN D-D 上训练，真机每任务 10 条示范微调",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文未给控制频率，只给推理阶段的迭代精化次数（1–4 次想象）",
+      "benchmarks": [
+        {
+          "name": "LIBERO-LONG（每任务 10 条示范，10 个任务平均）",
+          "metric": "成功率",
+          "value": "68.7%"
+        },
+        {
+          "name": "CALVIN D-D（连续完成 1–5 个子任务 / 平均完成长度）",
+          "metric": "子任务完成率 / Avg.Len",
+          "value": "92.7 / 83.1 / 72.1 / 61.2 / 54.1，Avg.Len 3.63"
+        },
+        {
+          "name": "真机 7 个任务（CR10 机械臂）",
+          "metric": "成功率",
+          "value": "平均 60.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2505.11528",
+      "github": "https://github.com/GuHuangAI/LaDiWM"
+    },
+    "summary": "在 DINO+SigLIP 潜空间做扩散预测未来状态的世界模型",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "For the denoising process, we adopt an 8-layer transformer with a hidden dimension of 384 as the decomposition network."
+      },
+      {
+        "field": "backbone",
+        "quote": "LaDi-WM leverages the well-established latent space aligned with pre-trained Visual Foundation Models(VFMs), which comprises both geometric features(DINO-based)and semantic features(CLIP-based)"
+      },
+      {
+        "field": "actionHead",
+        "quote": "we design a diffusion policy that iteratively refines output actions by incorporating forecasted states, thereby generating more consistent and accurate results"
+      },
+      {
+        "field": "architecture",
+        "quote": "we introduce an interactive diffusion process that performs cross-attention between clean latent components decomposed from noisy latent representations of geometry and semantics"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours 88.3 68.3 63.3 45.0 83.3 65.0 78.3 63.3 60.0 71.7 68.7"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours 92.7 83.1 72.1 61.2 54.1 3.63"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours 55.0 45.0 35.0 65.0 75.0 70.0 75.0 60.0"
+      },
+      {
+        "field": "controlHz",
+        "quote": "「注」全文 0 次出现 Hz 或控制频率；只讨论推理时的迭代精化次数（Tab. 4：1–4 iter imagination）。"
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/GuHuangAI/LaDiWM"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The weights contain DINO, Siglip, world model and policy model.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "code for CoRL2025 LaDiWM: A Latent Diffusion-based World Model for Predictive Manipulation（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练数据是公开的 LIBERO / CALVIN，官方未发布自建数据集，判 unknown。"
+      }
+    ]
+  },
+  {
+    "id": "vtla",
+    "name": "VTLA",
+    "family": "VLA",
+    "org": "中科院自动化所 / 三星北京研究院 / 北京智源研究院",
+    "released": "2025-05",
+    "framework": {
+      "backbone": "Qwen2-VL 7B（LlamaFactory 做 SFT，再做 DPO）",
+      "actionHead": "Next Token Prediction：触觉与视觉 token + 文本指令一起自回归出动作 token（x / y / rz 等方向）",
+      "architecture": "VGTE（视觉引导的时序增强 token，触觉图像序列拼成 2×2 网格）在 tokenization 前强调视觉先验并做时序融合，再用 DPO 提供回归式监督",
+      "params": "未公开（正文只注明基座为 Qwen2-VL 7B，未给 VTLA 总参数量）"
+    },
+    "training": {
+      "data": "自建仿真视-触-动作-指令数据集：28000 条装配样本（5 种销孔形状，间隙 0.6–2.0 mm，域随机化）",
+      "compute": "未公开（只给 SFT/DPO 的学习率、batch size 与 epoch 数）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "全文未给控制频率，只报每次插入的平均尝试步数（Step）",
+      "benchmarks": [
+        {
+          "name": "仿真方销插入（间隙 2.0 / 1.6 / 1.0 / 0.6 mm）",
+          "metric": "成功率",
+          "value": "100 / 98 / 96 / 90"
+        },
+        {
+          "name": "仿真 0.6 mm 间隙多形状（ID 方销 / OOD 三角 / 六角 / 五角 / 圆销）",
+          "metric": "成功率",
+          "value": "90 / 88 / 90 / 92 / 92"
+        },
+        {
+          "name": "真机方销插入（间隙 1.6 / 1.0 / 0.6 mm，每项 20 次）",
+          "metric": "成功率",
+          "value": "100 / 100 / 95"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2505.09577",
+      "site": "https://sites.google.com/view/vtla"
+    },
+    "summary": "融合视觉、触觉与语言的插入操作 VLA，用 DPO 做偏好学习",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "params",
+        "quote": "During the SFT stage, we used the Qwen2-VL 7B model as the base model, with a learning rate of 5x 10^-4 , a batch size of 64, and 10 epochs."
+      },
+      {
+        "field": "backbone",
+        "quote": "During the SFT stage, we used the Qwen2-VL 7B model as the base model, with a learning rate of 5x 10^-4 , a batch size of 64, and 10 epochs."
+      },
+      {
+        "field": "actionHead",
+        "quote": "we formulate VTLA as a Next Token Prediction(NTP)task as shown in Fig. 3"
+      },
+      {
+        "field": "architecture",
+        "quote": "we design Vision-Guided Temporally Enhanced Tokens(VGTE)based on the VLM capabilities and the characteristics of vision-tactile manipulation tasks"
+      },
+      {
+        "field": "trainingData",
+        "quote": "The VTLA dataset comprises 28,000 assembly samples, each containing left/right tactile image sequences, a visual image, and an action label."
+      },
+      {
+        "field": "benchmark",
+        "quote": "VTLA(Ours)100 2.12 98 2.87 96 4.64 90 5.91"
+      },
+      {
+        "field": "benchmark",
+        "quote": "VTLA(Ours)90 5.91 88 4.53 90 4.68 92 3.97 92 4.74"
+      },
+      {
+        "field": "benchmark",
+        "quote": "VTLA 100 1.60 100 1.95 95 4.31"
+      },
+      {
+        "field": "controlHz",
+        "quote": "「注」全文 0 次出现 Hz 或控制频率；Table 2/3/5 只给成功率（Suc）与平均尝试步数（Step）。"
+      },
+      {
+        "field": "site",
+        "quote": "https://sites.google.com/view/vtla"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」官方项目页（Google Sites）只有论文与演示视频的 Google Drive 链接，未见代码、权重或数据集入口；GitHub/HF 上也无官方仓库（同名 VTLA 仓库均为第三方），三项均判 unknown。"
+      }
+    ]
+  }
+]

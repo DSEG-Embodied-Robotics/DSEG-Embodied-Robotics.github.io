@@ -1,0 +1,402 @@
+{
+  "verified": [
+    {
+      "id": "video2act",
+      "name": "Video2Act",
+      "aliases": ["A Dual-System Video Diffusion Policy with Robotic Spatio-Motional Modeling"],
+      "family": "VLA",
+      "org": "北京大学 · AI2Robotics",
+      "released": "2025-12",
+      "venue": "arXiv 2512.03044",
+      "summary": "Hunyuan 视频扩散当慢系统、1B DiT 当快系统的双系统策略",
+      "confidence": "high",
+      "framework": {
+        "backbone": "SigLIP-ViT-L/14 图像编码器 + T5 文本编码器；System 2 用 Hunyuan 视频扩散模型（60 个 transformer block，取前 25 个提特征）",
+        "actionHead": "1B 参数扩散 Transformer（DiT）动作专家，图像/文本/VDM token 经 cross-attention 注入；action chunk H=64",
+        "architecture": "表征驱动的双系统：VDM 作慢 System 2（Sobel 空间滤波 + FFT 运动滤波 + 两个 Q-Former 压缩），DiT 作快 System 1；VDM 与动作模块特征更新比 1:8",
+        "params": "System 1 动作 DiT 1B；System 2 为 Hunyuan VDM（正文未给其参数量）"
+      },
+      "training": {
+        "data": "RoboTwin 1.0 / 2.0 各 6 个仿真任务（每任务 100 条专家演示）+ Agilex Cobot Magic 6 个真机任务",
+        "compute": "未公开（正文未给训练卡型与卡时）"
+      },
+      "perf": {
+        "controlHz": 5.96,
+        "latencyMs": null,
+        "hzNote": "正文口径：VDM 与动作模块特征更新比 1:8 时模型推理频率 5.96 Hz；action chunk H=64 时整体系统高频控制约 380 Hz；首帧冷启动 587.9 ms（单次 VDM 前向），Sobel/FFT 额外开销 0.56 / 1.33 ms",
+        "benchmarks": [
+          { "name": "RoboTwin 1.0（6 任务平均）", "metric": "成功率", "value": "54.6%" },
+          { "name": "RoboTwin 2.0（6 任务平均）", "metric": "成功率", "value": "54.1%" },
+          { "name": "真机 Agilex Cobot Magic（6 任务平均）", "metric": "成功率", "value": "73.3%" }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "open",
+        "data": "unknown",
+        "license": "MIT（官方仓库 LICENSE）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2512.03044",
+        "github": "https://github.com/jiayueru/Video2Act",
+        "hf": [],
+        "site": "https://video2act.github.io/"
+      },
+      "evidence": [
+        { "field": "framework.backbone", "quote": "we employ SigLIP-ViT-L/14 [ 56 ] as the image encoder to extract visual tokens, and a text encoder [ 48 ] to produce instruction embeddings" },
+        { "field": "framework.backbone", "quote": "we adopt the transformer-based Video Diffusion Model Hunyuan [ 31 ] , which includes a pretrained 3D VAE to encode images into latent space and consists of 60 transformer blocks" },
+        { "field": "framework.actionHead", "quote": "For System 1, we employ a 1B-parameter diffusion transformer. The image tokens, text tokens, and VDM tokens are integrated into action DiT through cross-attention." },
+        { "field": "params", "quote": "For System 1, we employ a 1B-parameter diffusion transformer." },
+        { "field": "framework.architecture", "quote": "the VDM acts as a slow perceptual module (System 2) that extracts spatio-motional representations, while the DiT action expert serves as a fast execution module (System 1)" },
+        { "field": "hz", "quote": "the model achieves the best trade-off between accuracy and inference efficiency when the ratio is set to 1:8, resulting in a model inference frequency of 5.96 Hz" },
+        { "field": "hzNote", "quote": "Since we set the action chunk size to H=64 , the overall system achieves real-time, high-frequency control (approximately 380 Hz)." },
+        { "field": "benchmark", "quote": "Video2Act achieves an average success rate of 54.6% and 54.1% across the manipulation tasks in RoboTwin 1.0 and RoboTwin 2.0, respectively." },
+        { "field": "benchmark", "quote": "Video2Act achieves superior real-world performance with an average success rate of 73.3% on the Agilex Robot, outperforming all baseline methods across six real-world tasks." },
+        { "field": "code", "quote": "「注」官方仓库 jiayueru/Video2Act 已公开 RoboTwin 2.0 策略实现（policy/video2act），MIT 许可" },
+        { "field": "weights", "quote": "「注」官方仓库 README 写明不含 model checkpoints，TODO 仍挂着 Upload eval checkpoint，故权重判为未见公开" },
+        { "field": "data", "quote": "「注」仓库 README 里 HF 数据集条目 jiayueru/Video2Act-RoboTwin-20Tasks-WAN22 只是 planned，尚未上传" }
+      ]
+    },
+    {
+      "id": "mind-v",
+      "name": "MIND-V",
+      "aliases": ["Hierarchical World Model for Long-Horizon Robotic Manipulation with RL-based Physical Alignment"],
+      "family": "WorldModel",
+      "org": "清华大学 · 中国地质大学 · 中山大学 · X Square Robot · 港科大 · 中南大学",
+      "released": "2025-12",
+      "venue": "arXiv 2512.06628",
+      "summary": "Gemini 规划 + CogVideoX-5B 渲染的分层长程操作视频世界模型",
+      "confidence": "high",
+      "framework": {
+        "backbone": "SRH 用 Gemini-2.5-Pro 做规划 + Affordance-R1 做视觉定位；MVG 由 CogVideoX-5B 初始化（3D VAE + 潜扩散 Transformer）",
+        "actionHead": "无动作输出：SRH/BSB 产出子任务与轨迹条件，MVG 条件化渲染视频，产物给下游策略当数据",
+        "architecture": "认知分层：SRH 语义推理中枢 → BSB 行为语义桥（域不变中间表示）→ MVG 运动视频生成；GRPO 后训练用 V-JEPA2 当物理裁判的 PFC 奖励；推理期 Staged Visual Future Rollouts 做 propose-verify-refine",
+        "params": "MVG 约 5.9B（CogVideoX-5B 微调）；SRH 用闭源 Gemini-2.5-Pro"
+      },
+      "training": {
+        "data": "Bridge V2（480×640，每子任务 37 帧）做 SFT；GRPO 后训练 1,500 迭代",
+        "compute": "4 张 NVIDIA H200；SFT 30,000 步（AdamW，lr 2e-5）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "视频世界模型，不闭环控制；生成 111 帧（跨 3 个子任务）长程视频约需 50 GB 显存，4×H200 上训练",
+        "benchmarks": [
+          { "name": "长程操作视频生成（自建评测，PFC Score / Task Success Rate / User Pref.）", "metric": "PFC 分数 / 子任务成功率 / 用户偏好", "value": "0.462 / 0.613 / 49%（WoW-1-Wan-14B 0.420 / 0.347 / 14%）" },
+          { "name": "MimicGen 策略学习（Coffee / StackThree / Square，均值）", "metric": "成功率", "value": "51.7% / 48.3% / 30.4%，均值 43.5%（Base policy 27.7%，纯 IL 33.4%）" }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "unknown",
+        "license": "未公开"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2512.06628",
+        "github": "https://github.com/Richard-Zhang-AI/MIND-V",
+        "hf": ["https://huggingface.co/Richard-ZZZZZ/MIND-V"],
+        "site": null
+      },
+      "evidence": [
+        { "field": "framework.backbone", "quote": "The MVG is initialized from the pretrained CogVideoX-5B Yang et al. (2024) architecture." },
+        { "field": "framework.backbone", "quote": "The SRH employs Gemini-2.5 Pro Comanici et al. (2025) as the core Vision-Language Model and Affordance-R1 Wang et al. (2025) as the visual localizer." },
+        { "field": "framework.architecture", "quote": "(1) a Semantic Reasoning Hub (SRH) that performs high-level task planning via a pretrained Vision-Language Model (VLM)" },
+        { "field": "framework.architecture", "quote": "a GRPO-based RL post-training stage guided by a Physical Foresight Coherence (PFC) reward, which employs V-JEPA2 as a physics referee" },
+        { "field": "params", "quote": "HF 模型卡 safetensors 总参数量 5,905,943,680（来源：官方模型卡，非论文正文）" },
+        { "field": "benchmark", "quote": "MIND-V M I N D - V (Ours) 0.462 0.613 49" },
+        { "field": "benchmark", "quote": "MIND-V M I N D - V + IL 51.7 48.3 30.4 43.5" },
+        { "field": "hzNote", "quote": "At inference time, generating a 111-frame long-horizon video spanning three subtasks requires approximately 50 GB of VRAM." },
+        { "field": "training.compute", "quote": "All experiments are run on four NVIDIA H200 GPUs" },
+        { "field": "code", "quote": "「注」官方仓库 Richard-Zhang-AI/MIND-V 公开推理与训练脚本（长程视频流水线 + GRPO 后训练）" },
+        { "field": "weights", "quote": "「注」官方 HF 仓库 Richard-ZZZZZ/MIND-V 放出微调后的 transformer 权重（3 个 safetensors 分片）" },
+        { "field": "data", "quote": "「注」训练用 Bridge V2 + 自建 GRPO 数据，官方仓库未提供数据集下载，故判为未见公开" }
+      ]
+    },
+    {
+      "id": "astra",
+      "name": "Astra",
+      "aliases": ["General Interactive World Model with Autoregressive Denoising"],
+      "family": "WorldModel",
+      "org": "清华大学 · 快手科技",
+      "released": "2025-12",
+      "venue": "arXiv 2512.08931",
+      "summary": "Wan2.1-1.3B 上的自回归去噪交互世界模型，多动作专家路由",
+      "confidence": "high",
+      "framework": {
+        "backbone": "Wan2.1-1.3B 预训练视频扩散骨干（冻结，仅调 self-attention 与 ACT-Adapter），3D VAE 潜空间",
+        "actionHead": "无动作输出：相机位姿 / 机器人位姿 / 离散指令经 MoAE 路由成统一动作嵌入，逐 block 元素相加注入去噪模型",
+        "architecture": "自回归去噪 + temporal causal attention 支持流式输出；noise-augmented history memory 抑制过依赖历史帧；ACT-Adapter（每个 self-attention block 后一个恒等初始化的线性层）；Mixture of Action Experts（top-k 路由）；action-free guidance",
+        "params": "基座 Wan2.1-1.3B；可训练参数 366.8M（只调 adapter 与 self-attention）"
+      },
+      "training": {
+        "data": "约 397K 样本 / 360 小时：nuScenes、Sekai、SpatialVID、Multi-Cam Video、RT-1",
+        "compute": "8 张 80GB GPU，AdamW lr 1e-5，30 epoch，约 24 小时收敛"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "世界模型不闭环控制；生成口径为 480×832、20 FPS、96 帧、每模型 50 步推理，正文自述长程 rollout 实时部署仍有困难",
+        "benchmarks": [
+          { "name": "Astra-Bench（各数据集 20 个 held-out 样本）", "metric": "Instruction Following", "value": "0.669（Yume 0.652，MatrixGame 0.268，Wan-2.1 0.061）" },
+          { "name": "Astra-Bench", "metric": "Subject Consistency / Background Consistency / Motion Smoothness", "value": "0.939 / 0.945 / 0.989" },
+          { "name": "Astra-Bench", "metric": "Aesthetic Quality / Imaging Quality", "value": "0.531 / 0.747" }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "partial",
+        "license": "MIT（官方仓库 LICENSE / HF 模型卡）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2512.08931",
+        "github": "https://github.com/EternalEvan/Astra",
+        "hf": ["https://huggingface.co/EvanEternal/Astra"],
+        "site": "https://eternalevan.github.io/Astra-project/"
+      },
+      "evidence": [
+        { "field": "params", "quote": "Astra (ours) Wan2.1-1.3B 366.8M Tuning adapters & self-attn." },
+        { "field": "framework.backbone", "quote": "Astra (ours) Wan2.1-1.3B 366.8M Tuning adapters & self-attn." },
+        { "field": "framework.actionHead", "quote": "The resulting action features are injected into the denoising model through element-wise addition at every block" },
+        { "field": "framework.architecture", "quote": "we design a Mixture of Action Experts (MoAE), where modality-specific experts specialize in different action types under a learnable routing mechanism" },
+        { "field": "framework.architecture", "quote": "We adopt an autoregressive denoising framework, which integrates the long-horizon modeling of autoregression with the high-fidelity synthesis of diffusion." },
+        { "field": "benchmark", "quote": "Astra (Ours) 0.669 0.939 0.945 0.989 0.531 0.747" },
+        { "field": "hzNote", "quote": "All test videos are generated at 480×832 resolution, 20 FPS, and 96 frames, using 50 inference steps for each model." },
+        { "field": "training.data", "quote": "we use nuScenes ( caesar2020nuscenes ) for vehicle pose prediction, Sekai ( li2025sekai ) and SpatialVID ( wang2025spatialvid ) for large-scale in-the-wild videos" },
+        { "field": "code", "quote": "Code: https://github.com/EternalEvan/Astra" },
+        { "field": "weights", "quote": "「注」官方仓库 2025-12-09 放出推理代码与模型 checkpoint，HF 仓库 EvanEternal/Astra 有 diffusion_pytorch_model.ckpt（约 3.15 GB）" },
+        { "field": "data", "quote": "「注」训练数据是公开数据集（nuScenes / Sekai / SpatialVID / RT-1 / Multi-Cam Video），仓库已放预处理脚本但未打包数据，判为 partial" }
+      ]
+    },
+    {
+      "id": "motus",
+      "name": "Motus",
+      "aliases": ["A Unified Latent Action World Model"],
+      "family": "WAM",
+      "org": "清华大学 · 北京大学 · 地平线",
+      "released": "2025-12",
+      "venue": "arXiv 2512.13030",
+      "summary": "8B MoT 统一潜动作世界模型，RoboTwin 2.0 达 87.02%",
+      "confidence": "high",
+      "framework": {
+        "backbone": "视频生成专家 Wan 2.2 5B + 理解专家 Qwen3-VL-2B（Mixture-of-Transformers 三专家）",
+        "actionHead": "动作专家：与 Wan 同深度的 Transformer block（AdaLN 注入 rectified flow 时间步 + FFN + Tri-model Joint Attention），flow matching 10 步推理",
+        "architecture": "MoT 三专家（理解 / 视频生成 / 动作）+ UniDiffuser 式调度器在世界模型 / VLA / IDM / 视频生成 / 视频-动作联合预测 5 种模式间切换；光流学 14 维潜动作（delta action）；三阶段训练 + 六层数据金字塔",
+        "params": "总 8B（VGM 5.00B + VLM 2.13B + 动作专家 641.5M + 理解专家 253.5M）"
+      },
+      "training": {
+        "data": "六层数据金字塔：Egodex 等第一视角人类视频、合成数据、任务无关数据、多机器人轨迹（AgiBot World 等），最后在目标机器人数据上 SFT",
+        "compute": "未公开（正文未给训练卡型与卡时；推理需 >24 GB 显存）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "正文只给采样口径：视频帧 8 @ 5 Hz、动作 chunk 48 步 @ 30 Hz、flow matching 10 步推理；未给闭环控制频率或单次推理延迟",
+        "benchmarks": [
+          { "name": "RoboTwin 2.0（50 任务多任务，clean / randomized）", "metric": "成功率", "value": "88.66% / 87.02%（π0.5 42.98% / 43.84%，X-VLA 72.80% / 72.84%）" },
+          { "name": "LIBERO-Long", "metric": "平均成功分", "value": "97.6（X-VLA 97.6，OpenVLA-OFT 94.5）" },
+          { "name": "VLABench（3 任务均值，In Distribution / Cross Category）", "metric": "成功率", "value": "0.48 / 0.25（π0.5 0.43 / 0.22）" },
+          { "name": "真机 AC-One（9 任务平均）", "metric": "部分成功率", "value": "63.22%（π0.5 14.79%）" },
+          { "name": "真机 Agilex-Aloha-2（5 任务平均）", "metric": "部分成功率", "value": "59.30%（π0.5 48.60%）" }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "partial",
+        "license": "Apache-2.0（官方仓库 LICENSE）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2512.13030",
+        "github": "https://github.com/thu-ml/Motus",
+        "hf": [
+          "https://huggingface.co/motus-robotics/Motus",
+          "https://huggingface.co/motus-robotics/Motus_robotwin2",
+          "https://huggingface.co/motus-robotics/Motus_Wan2_2_5B_pretrain"
+        ],
+        "site": "https://motus-robotics.github.io/motus"
+      },
+      "evidence": [
+        { "field": "params", "quote": "Model Scale VGM 5.00B VLM 2.13B Act. Expert 641.5M Und. Expert 253.5M Total 8B" },
+        { "field": "framework.backbone", "quote": "For the generative expert, we employ Wan 2.2 5B [ 42 ] as the video foundation model for its accessibility and ease of use." },
+        { "field": "framework.backbone", "quote": "We select Qwen3-VL-2B [ 2 , 44 , 3 ] for our understanding expert due to its inherent capabilities in 3D grounding, spatial understanding, and precise object localization" },
+        { "field": "framework.actionHead", "quote": "For the action expert, we construct a Transformer block of the same depth as Wan." },
+        { "field": "framework.actionHead", "quote": "Each block comprises AdaLN for injecting rectified flow timesteps, a Feed-Forward Network (FFN), and the Tri-model Joint Attention for cross-expert interaction." },
+        { "field": "framework.architecture", "quote": "Motus introduces a Mixture-of-Transformer (MoT) architecture to integrate three experts" },
+        { "field": "hzNote", "quote": "Sampling Rate Video Frames 8 @ 5Hz Action Chunk 48 @ 30Hz Flow Matching Inference Steps 10" },
+        { "field": "benchmark", "quote": "Average (%) 42.98 43.84 72.80 72.84 72.8 77.00 82.86 81.86 88.66 87.02" },
+        { "field": "benchmark", "quote": "our method achieves an average success score of 97.6 , matching the best reported performance of X-VLA and thereby reaching state-of-the-art results on this benchmark" },
+        { "field": "benchmark", "quote": "In Distribution pi_0.5 0.56 0.3 0.42 0.43 Motus 0.63 0.47 0.33 0.48 Cross Category pi_0.5 0.06 0.24 0.36 0.22 Motus 0.14 0.40 0.20 0.25" },
+        { "field": "benchmark", "quote": "Average 14.79 25.86 63.22" },
+        { "field": "benchmark", "quote": "Average 48.60 26.60 59.30" },
+        { "field": "code", "quote": "「注」官方仓库 thu-ml/Motus 2025-12-16 放出预训练 checkpoint 与训练代码，Apache-2.0" },
+        { "field": "weights", "quote": "「注」官方 HF 组织 motus-robotics 放出 Motus / Motus_robotwin2 / Motus_Wan2_2_5B_pretrain 三个 checkpoint" },
+        { "field": "data", "quote": "「注」训练用 RoboTwin 2.0 与公开数据集，仓库提供数据转换脚本但未打包全部预训练数据，判为 partial" }
+      ]
+    },
+    {
+      "id": "mivla",
+      "name": "MiVLA",
+      "aliases": ["Towards Generalizable Vision-Language-Action Model with Human-Robot Mutual Imitation Pre-training"],
+      "family": "VLA",
+      "org": "同济大学 · 电子科技大学",
+      "released": "2025-12",
+      "venue": "arXiv 2512.15411",
+      "summary": "人-机互模仿预训练的扩散 VLA，RoboTwin 20 任务 69%",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "DINOv2 + SigLIP 视觉 tokenizer（224×224，每帧 392 个视觉 token）+ T5 语言 tokenizer，本体状态用 MLP 编码（无 VLM 底座）",
+        "actionHead": "扩散 Transformer 动作解码器（self-attention / cross-attention block，flow matching 迭代去噪），预测 H 步动作 chunk",
+        "architecture": "人-机互模仿预训练：统一动作空间（人 48 维关节 / 机器人 14 维关节 / 14 维 EEF），以拇指指节与 EEF 位姿为参考点做双向映射；给定一具身演示，预测另一具身的行为轨迹",
+        "params": "未公开（正文未给参数量；官方 HF 权重 pytorch_model.bin 约 4.12 GB）"
+      },
+      "training": {
+        "data": "模拟机器人数据 + 人类视频做互模仿预训练（正文未给具体数据集名与规模）；RoboTwin-2.0 每任务 50 条演示微调",
+        "compute": "预训练 4×A100（每卡 batch 32，有效 batch 128），微调 2×A100"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "正文未报闭环控制频率或单次推理延迟",
+        "benchmarks": [
+          { "name": "RoboTwin-2.0（20 任务多任务，easy / hard）", "metric": "成功率", "value": "69% / 66%（ACT 9% / 8%，π0 23% / 25%，π0.5 35% / 53%，H-RDT 36% / 43%）" },
+          { "name": "真机 3 任务（PiPER / ARX-5 / LocoMan）", "metric": "全任务成功率 / 子任务成功率", "value": "55% / 69%" }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "CC BY-NC-ND 4.0（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2512.15411",
+        "github": null,
+        "hf": ["https://huggingface.co/Jingkuan/MiVLA"],
+        "site": "https://struggleyin.github.io/MiVLA_WEB/"
+      },
+      "evidence": [
+        { "field": "framework.backbone", "quote": "we adopt DINOv2 [ 22 ] and Siglip [ 31 ] as the vision tokenizers, and use T5 [ 23 ] as the language tokenizer" },
+        { "field": "framework.actionHead", "quote": "MiVLA uses a diffusion transformer as the action decoder, where each computational block is built upon self-attention/cross-attention mechanism" },
+        { "field": "framework.architecture", "quote": "we propose MiVLA, a generalizable VLA empowered by human-robot mutual imitation pre-training, which leverages inherent behavioral similarity between human hands and robotic arms" },
+        { "field": "params", "quote": "「注」正文未报参数量；官方 HF 仓库 Jingkuan/MiVLA 的 pytorch_model.bin 约 4.12 GB，config.json 显示沿用 H-RDT 式 DiT（depth 16、hidden 2176、action_dim 76）" },
+        { "field": "benchmark", "quote": "It achieves an average success rate of 69% under easy mode and 66% within hard mode" },
+        { "field": "benchmark", "quote": "proposed MiVLA achieves an average full-task success rate of 55%, and sub-task success rate of 69%" },
+        { "field": "training.compute", "quote": "Proposed MiVLA is pre-trained on 4 A100 GPUs." },
+        { "field": "weights", "quote": "「注」官方 HF 仓库 Jingkuan/MiVLA 公开权重（pytorch_model.bin，2025-12-15 创建）" },
+        { "field": "code", "quote": "「注」论文与项目页均未给出代码仓库链接，检索也未找到官方仓库，判为未见公开" },
+        { "field": "data", "quote": "「注」预训练用模拟机器人数据与人类视频，正文未给数据集清单，官方也未发布数据，判为未见公开" }
+      ]
+    },
+    {
+      "id": "chronodreamer",
+      "name": "ChronoDreamer",
+      "aliases": ["Action-Conditioned World Model as an Online Simulator for Robotic Planning"],
+      "family": "WorldModel",
+      "org": "威斯康星大学麦迪逊分校",
+      "released": "2025-12",
+      "venue": "arXiv 2512.18619",
+      "summary": "接触丰富的动作条件世界模型，30–50M，仅定性结果",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "NVIDIA Cosmos Tokenizer（DI8×8）+ 有限标量量化（FSQ）：256×256 输入 → 每帧 32×32 离散 token",
+        "actionHead": "无动作输出：动作指令与关节角作为条件输入，联合预测未来 RGB、接触图（depth-weighted Gaussian splat）与关节角",
+        "architecture": "时空 Transformer（factorized attention）+ MaskGIT 式掩码预测，离散 token 上联合预测视频/接触/关节角；推理时把 rollout 交给 VLM（Gemma-3-27b-it）判碰撞，对不安全动作重采样（最多 3 次）",
+        "params": "约 30–50M（随配置变化）"
+      },
+      "training": {
+        "data": "DreamerBench（Project Chrono 生成的仿真数据集：RGB、接触 splat、本体感知、动作与物理标注）",
+        "compute": "未公开（正文只说训练 4 个 epoch）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "世界模型不闭环控制；正文未给推理频率或延迟",
+        "noBenchmarkNote": "论文只有定性分析与 VLM 碰撞判别示例，消融实验作者自述受算力限制未跑，全文没有任何量化 benchmark 数字",
+        "benchmarks": []
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "open",
+        "data": "open",
+        "license": "Apache-2.0（代码）/ MIT（DreamerBench 数据集）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2512.18619",
+        "github": "https://github.com/uwsbel/ChronoDreamer",
+        "hf": ["https://huggingface.co/datasets/zzhou292/DreamerBench"],
+        "site": null
+      },
+      "evidence": [
+        { "field": "params", "quote": "yielding roughly 30-50M parameters depending on configuration" },
+        { "field": "framework.backbone", "quote": "tokenized by the Cosmos DI8 x 8 encoder via finite-scalar quantization, yielding 32x 32 discrete token grids per frame" },
+        { "field": "framework.architecture", "quote": "ChronoDreamer predicts future video frames, contact distributions, and joint angles via a spatial-temporal transformer trained with MaskGIT-style masked prediction" },
+        { "field": "framework.architecture", "quote": "Gemma-3-27b-it from Google Gemini family is used for the example rasoning" },
+        { "field": "noBenchmarkNote", "quote": "Due to very limited compute resources, we have not been able to run these experiments yet." },
+        { "field": "code", "quote": "「注」官方仓库 uwsbel/ChronoDreamer 公开仿真数据生成、世界模型训练/采样与 VLM-AUC 评测脚本，Apache-2.0" },
+        { "field": "data", "quote": "「注」DreamerBench 数据集在 HF 公开（zzhou292/DreamerBench，MIT），含预计算的 Cosmos token" },
+        { "field": "weights", "quote": "「注」官方仓库只给训练与采样脚本，未提供训练好的 checkpoint，判为未见公开" }
+      ]
+    },
+    {
+      "id": "act2goal",
+      "name": "Act2Goal",
+      "aliases": ["From World Model To General Goal-conditioned Policy"],
+      "family": "WAM",
+      "org": "智元机器人 AgiBot Research",
+      "released": "2025-12",
+      "venue": "arXiv 2512.23541",
+      "summary": "Genie Envisioner 目标条件世界模型加多尺度时间哈希的策略",
+      "confidence": "high",
+      "framework": {
+        "backbone": "Genie Envisioner 1.6B 视频世界模型（去掉语言条件，改为把目标图像与当前观测沿隐状态序列拼接）",
+        "actionHead": "与世界模型同构的动作专家（同数量 DiT block、宽度更小），经 layer-wise cross-attention 读世界模型多尺度特征，flow matching 出 54 个近端动作（执行 50）+ 9 个远端引导动作",
+        "architecture": "目标条件世界模型先想象中间视觉状态 → MSTH 拆成密集近端帧（闭环细控）与稀疏远端帧（锚定全局目标）→ 端到端 cross-attention 耦合动作专家；部署期用 LoRA + 事后目标重标注做无奖励在线适应",
+        "params": "1.6B（Genie Envisioner 基座微调；动作专家宽度更小，正文未给其参数量）"
+      },
+      "training": {
+        "data": "AgiBot World 数据集 + 少量自采数据；Stage 1 微调世界模型，Stage 2 端到端行为克隆",
+        "compute": "Stage 1 7×24 小时、Stage 2 48 小时，均 16×A800；在线适应只训 LoRA（rank 64）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": 200,
+        "hzNote": "正文只给 chunk 延迟：AgiBot Genie-01 + RTX 4090 上 200 ms 出 50 个可执行动作；未给闭环控制频率",
+        "benchmarks": [
+          { "name": "Robotwin 2.0 Easy（Move Can / Pick Bottles / Place Cup / Place Shoe）", "metric": "成功率", "value": "0.62 / 0.80 / 0.64 / 0.52（π0.5-GC 0.54 / 0.13 / 0.16 / 0.30）" },
+          { "name": "Robotwin 2.0 Hard（同上四任务）", "metric": "成功率", "value": "0.13 / 0.43 / 0.13 / 0.15（π0.5-GC 0.42 / 0.06 / 0.04 / 0.06）" },
+          { "name": "真机 OOD Plug-In（在线自主适应）", "metric": "成功率", "value": "0.30 → 0.90" },
+          { "name": "真机白板写字（OOD，w/ MSTH，Short / Medium / Long）", "metric": "成功率", "value": "0.93 / 0.90 / 0.88（w/o MSTH 0.60 / 0.20 / 0.00）" }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "CC BY 4.0（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2512.23541",
+        "github": null,
+        "hf": [],
+        "site": "https://act2goal.github.io/"
+      },
+      "evidence": [
+        { "field": "params", "quote": "Stage 1 fine-tunes a pre-trained 1.6B-parameter Genie Envisioner (7×24 hours, 16×A800)." },
+        { "field": "framework.backbone", "quote": "our goal-conditioned world model builds upon the Genie Envisioner architecture with key modifications tailored for goal-conditioned policy learning" },
+        { "field": "framework.actionHead", "quote": "our action expert employs a network architecture that is isomorphic to the world model, featuring the same number of DiT blocks but with reduced network width" },
+        { "field": "framework.actionHead", "quote": "The action expert outputs 54 proximal actions (execute 50) and 9 distal actions (for guidance only; not executed)." },
+        { "field": "framework.architecture", "quote": "decomposes the imagined trajectory into dense proximal frames for fine-grained closed-loop control and sparse distal frames that anchor global task consistency" },
+        { "field": "hz", "quote": "Inference latency is 200ms for 50 executable actions." },
+        { "field": "benchmark", "quote": "Easy DP-GC 0.18 0.04 0.03 0.04 pi_0.5 -GC 0.54 0.13 0.16 0.30 HyperGoalNet 0.11 0.08 0.08 0.01 Act2Goal 0.62 0.80 0.64 0.52" },
+        { "field": "benchmark", "quote": "Hard DP-GC 0.00 0.00 0.00 0.00 pi_0.5 -GC 0.42 0.06 0.04 0.06 HyperGoalNet 0.00 0.00 0.00 0.00 Act2Goal 0.13 0.43 0.13 0.15" },
+        { "field": "benchmark", "quote": "On the OOD Plug-In task, the model also demonstrates a consistent increase in success rate throughout online training (from 0.30 to 0.90)." },
+        { "field": "benchmark", "quote": "OOD w/o MSTH 0.60 0.20 0.00 w/ MSTH 0.93 0.90 0.88" },
+        { "field": "training.data", "quote": "We train the model on the AgiBot World dataset and a small proprietary dataset" },
+        { "field": "code", "quote": "「注」项目页 act2goal.github.io 与论文均未给出代码仓库或权重链接，检索未找到官方仓库，判为未见公开" },
+        { "field": "weights", "quote": "「注」官方入口只有项目页，未见 checkpoint 或 HF 模型卡，判为未见公开" }
+      ]
+    }
+  ]
+}

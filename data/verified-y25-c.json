@@ -1,0 +1,371 @@
+[
+  {
+    "id": "eo-1",
+    "name": "EO-1",
+    "aliases": ["EO-1-3B", "EO-Robotics"],
+    "family": "VLA",
+    "org": "上海人工智能实验室（Shanghai AI Laboratory）/ 智元机器人 AgiBot",
+    "released": "2025-08",
+    "venue": "arXiv 2508.21112",
+    "summary": "3B 统一解码器，交错视-文-动预训练的具身基座",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Qwen2.5-VL 初始化（3B）；文本 tokenizer 与视觉编码器沿用预训练 VLM，机器人状态用线性投影进同一嵌入空间",
+      "actionHead": "flow matching 连续动作头，与语言头并列挂在共享主干上、不加动作专用参数；16 步动作 chunk、10 次去噪",
+      "architecture": "单一 decoder-only transformer：离散自回归解码（文本/推理）+ 连续 flow matching 去噪（动作）共享参数",
+      "params": "3B"
+    },
+    "training": {
+      "data": "1.2M 真机演示（AgiBotWorld / Open X-Embodiment / RoboMIND / SO100-Community）+ 5.7M 网页多模态样本 + 1.5M 交错具身数据对，共 135B token",
+      "compute": "未公开（正文只给 5 epoch、Flash-Attention 变长打包、DeepSpeed ZeRO-1，未写 GPU 数量与时长）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "论文未给闭环控制频率；单张 RTX 4090 上只占 6 GB 显存即可做实时评测",
+      "benchmarks": [
+        { "name": "LIBERO（四个子集平均）", "metric": "成功率", "value": "98.2%", "note": "Table 3" },
+        { "name": "SimplerEnv WidowX", "metric": "成功率", "value": "72.7%", "note": "Table 4" },
+        { "name": "SimplerEnv Google-VM（Visual Matching）", "metric": "成功率", "value": "76.5%", "note": "Table 4" },
+        { "name": "SimplerEnv Google-VA（Visual Aggregation）", "metric": "成功率", "value": "63.0%", "note": "Table 4" },
+        { "name": "ERQA", "metric": "准确率", "value": "45.5", "note": "Table 2；InternVL2.5 8B 为 45.2" },
+        { "name": "RoboVQA", "metric": "BLEU-4", "value": "58.5", "note": "Table 2；GPT-4o 为 47.2" },
+        { "name": "EO-Bench@Spatial", "metric": "得分", "value": "36.4", "note": "Table 2；主流 VLM 平均 32" },
+        { "name": "EO-Bench@Temporal", "metric": "得分", "value": "38.9", "note": "Table 2" },
+        { "name": "真机 · Make Breakfast Sandwich", "metric": "完成分", "value": "84.0%", "note": "pi_0 70.0% / GR00T-N1.5 66.0%" }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "MIT（EO-1-3B 权重）/ Apache-2.0（EO-Data1.5M 数据集）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2508.21112",
+      "github": "https://github.com/EO-Robotics/EO1",
+      "hf": ["IPEC-COMMUNITY/EO-1-3B"],
+      "site": "https://eo-robotics.ai/eo-1"
+    },
+    "evidence": [
+      { "field": "params", "quote": "EO -1 , a unified embodied foundation model comprising 3B parameters, is trained on the carefully curated interleaved embodied dataset" },
+      { "field": "backbone", "quote": "The unified transformer backbone, initialized from Qwen 2.5 VL ( Bai et al., 2025 ) , processes this interleaved multimodal input sequence with shared parameters" },
+      { "field": "actionHead", "quote": "It predicts a 16-step action chunk through 10 denoising iterations for robot execution." },
+      { "field": "architecture", "quote": "we adopt a single unified decoder-only transformer that integrates discrete auto-regressive decoding with continuous flow matching denoising" },
+      { "field": "trainingData", "quote": "integrates 1.2M real-robot demonstrations from AgiBotWorld ( Bu et al., 2025 ) , Open X-Embodiment ( OpenX-Embodiment et al., 2024 ) , RoboMIND ( Wu et al., 2024 )" },
+      { "field": "hzNote", "quote": "while requiring only 6 GB of GPU memory on a single NVIDIA RTX 4090, thus enabling real-time evaluation in both simulation and real-world environments" },
+      { "field": "benchmark", "quote": "On the LIBERO benchmark, it attains an average success rate of 98.2%, outperforming recent state-of-the-art models, including OpenVLA-OFT" },
+      { "field": "benchmark", "quote": "in the WidowX, Google-VM, and Google-VA variants, respectively, achieving the highest success rates of 72.7%, 76.5%, and 63.0%" },
+      { "field": "benchmark", "quote": "-1 achieves the accuracy of 45.5, surpassing InternVL2.5 8B (45.2) and outperforming other public and private VLMs" },
+      { "field": "benchmark", "quote": "-1 achieves the BLEU-4 score of 58.5, significantly outperforming leading closed-source models, such as GPT-4o (47.2)" },
+      { "field": "benchmark", "quote": "-1 outperforms other open-source models of comparable size, securing a score of 36.4" },
+      { "field": "benchmark", "quote": "-1 achieves 38.9, underscoring its strong aptitude for scene-level abstraction and temporal prediction" },
+      { "field": "benchmark", "quote": "Make Breakfast Sandwich ( 84.0% vs. 70.0%/ pi_0 and 66.0%/GR00T-N1.5)" },
+      { "field": "openness", "quote": "EO-Robotics is released with full openness, including model weights, training code, and all components of the interleaved embodied dataset" },
+      { "field": "weights", "quote": "https://huggingface.co/IPEC-COMMUNITY/EO-1-3B（来源：官方仓库，非论文正文）" },
+      { "field": "code", "quote": "https://github.com/EO-Robotics/EO1（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "https://huggingface.co/datasets/IPEC-COMMUNITY/EO-Data1.5M（来源：官方仓库，非论文正文）" },
+      { "field": "license", "quote": "license: mit（来源：官方模型卡，非论文正文）" },
+      { "field": "links.github", "quote": "https://github.com/EO-Robotics/EO1（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）" },
+      { "field": "links.site", "quote": "https://eo-robotics.ai/eo-1（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）" },
+      { "field": "released", "quote": "「注」arXiv 2508.21112 首次提交于 2025-08，released 取 2025-08" }
+    ]
+  },
+  {
+    "id": "llada-vla",
+    "name": "LLaDA-VLA",
+    "aliases": [],
+    "family": "VLA",
+    "org": "中国科学技术大学 / 南京大学 / Dexmal（原力灵机）",
+    "released": "2025-09",
+    "venue": "arXiv 2509.06932",
+    "summary": "首个建在掩码扩散 d-VLM 上的视觉语言扩散动作模型",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "语言主干 LLaDA（用 LLaDA-V 预训练权重）+ SigLIP-2 视觉编码器 + MLP 投影器",
+      "actionHead": "掩码扩散动作解码：局部特殊 token 分类 + 分层动作结构化解码；每步动作 7 个 token，chunk 5，推理 10 步扩散（每动作 2 步）",
+      "architecture": "视觉/文本 token 与掩码 token 拼接进语言扩散主干，并行去掩码生成动作序列（非自回归）",
+      "params": "未公开（论文只写主干为 LLaDA、用 LLaDA-V 预训练权重，未给总参数量）"
+    },
+    "training": {
+      "data": "CALVIN（ABC→D）、SimplerEnv WidowX Visual Matching、WidowX 250S 真机 8 个任务（4 已见 + 4 OOD）",
+      "compute": "未公开（只给微调 3 epoch、lr 2e-5、batch 128，未写 GPU 数量与时长）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "论文未给闭环控制频率；推理用 10 步迭代扩散（每动作 2 步）并用 dllm-cache 加速解码",
+      "benchmarks": [
+        { "name": "SimplerEnv（WidowX Visual Matching，4 任务）", "metric": "平均成功率", "value": "55.5%", "note": "Table 1；四任务 56.9 / 76.3 / 30.6 / 58.3" },
+        { "name": "CALVIN ABC-D", "metric": "平均完成子任务数（Avg. Len.）", "value": "4.01", "note": "Table 2；五连任务成功率 95.6 / 87.8 / 79.5 / 73.9 / 64.5" },
+        { "name": "真机 WidowX（4 个已见任务）", "metric": "平均成功率", "value": "58%", "note": "Table 3；pi_0 35%、CogACT 30%" }
+      ]
+    },
+    "conflicts": [
+      {
+        "field": "perf.benchmarks.SimplerEnv",
+        "note": "论文自身对 SimplerEnv WidowX Visual Matching 的平均值给了两个数：Table 1 行是 55.5，4.2.1 正文写「average performance of 55.1」。页面采用 Table 1 的 55.5%。",
+        "values": [
+          { "v": "55.5%", "src": "论文 Table 1（WidowX Visual Matching 四任务平均）" },
+          { "v": "55.1", "src": "论文 4.2.1 正文「LLaDA-VLA achieves an average performance of 55.1」" }
+        ]
+      }
+    ],
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2509.06932",
+      "site": "https://wenyuqing.github.io/llada-vla/"
+    },
+    "evidence": [
+      { "field": "backbone", "quote": "we use LLaDA [ 39 ] as the language backbone, and adopt SigLIP-2 [ 49 ] as the vision encoder and MLP as projector, respectively" },
+      { "field": "actionHead", "quote": "In our main experiments, the action chunk size is set to 5, and the model predicts delta actions." },
+      { "field": "actionHead", "quote": "During inference, we use 10 iterative diffusion steps, with 2 iterations per action." },
+      { "field": "architecture", "quote": "We propose the first Vision-Language-Diffusion-Action model (LLaDA-VLA) built on pretrained d-VLMs, establishing a new paradigm for robotic policy learning." },
+      { "field": "params", "quote": "「注」正文只写语言主干为 LLaDA、预训练权重取自 LLaDA-V，全文未给总参数量，故 params 记未公开（不按 LLaDA-8B 推算）" },
+      { "field": "trainingData", "quote": "Following the ABC-D protocol, we train on environments A, B, and C, and evaluate generalization on environment D." },
+      { "field": "compute", "quote": "All our experiments are fine-tuned for 3 epochs, with a learning rate of 2e-5 and a batch size of 128." },
+      { "field": "hzNote", "quote": "We adopt the dllm-cache [ 34 ] method to accelerate the decoding." },
+      { "field": "benchmark", "quote": "LLaDA-VLA 56.9 76.3 30.6 58.3 55.5" },
+      { "field": "benchmark", "quote": "LLaDA-VLA 95.6 87.8 79.5 73.9 64.5 4.01" },
+      { "field": "benchmark", "quote": "LLaDA-VLA achieves an average success rate of 58% across four real-world manipulation tasks" },
+      { "field": "conflicts", "quote": "LLaDA-VLA achieves an average performance of 55.1, which is significantly higher than OpenVLA, a typical" },
+      { "field": "weights", "quote": "「注」官方项目页 wenyuqing.github.io/llada-vla 只挂出 github.com/wenyuqing/LLaDA-VLA，该仓库仅含项目页静态文件（index.html / css），无代码与权重；HF 搜 LLaDA-VLA 无模型卡 → 判 unknown（未见公开）" },
+      { "field": "code", "quote": "「注」同上：官方仓库 wenyuqing/LLaDA-VLA 未见任何训练或推理代码，论文正文也未声明开源 → 判 unknown（未见公开）" },
+      { "field": "data", "quote": "「注」论文未提供训练数据下载入口（SimplerEnv / CALVIN 为公开基准，真机 WidowX 数据未发布）→ 判 unknown（未见公开）" },
+      { "field": "links.site", "quote": "https://wenyuqing.github.io/llada-vla/（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）" },
+      { "field": "released", "quote": "「注」arXiv 2509.06932 首次提交于 2025-09，released 取 2025-09" }
+    ]
+  },
+  {
+    "id": "mowm",
+    "name": "MoWM",
+    "aliases": [],
+    "family": "WAM",
+    "org": "清华大学（Tsinghua University）/ 上海交通大学 / Manifold AI",
+    "released": "2025-09",
+    "venue": "arXiv 2509.21797",
+    "summary": "像素与潜空间双世界模型特征融合的具身动作规划模型",
+    "confidence": "high",
+    "framework": {
+      "backbone": "像素世界模型用 SVD（按 VPP 的实现）；潜空间世界模型用 V-JEPA 2 的 ViT-g 编码器 + 24 层 transformer",
+      "actionHead": "Diffusion Policy 动作解码器，以融合后的未来状态特征为条件做多步去噪；真机输出 30 步（1 秒）动作 chunk",
+      "architecture": "两阶段：先分别训练像素/潜空间世界模型，再把两路预测特征 concat + 线性投影 + 可学习门控残差融合后做端到端动作解码",
+      "params": "潜空间世界模型约 400M（24 层 transformer）；像素世界模型沿用 SVD；分析用可视化解码器约 8.04M"
+    },
+    "training": {
+      "data": "CALVIN（ABC→D，只用带语言指令的数据）+ AgileX 双 Piper 臂真机叠衣服 600 条轨迹",
+      "compute": "潜空间世界模型 4×H20 约 7 小时（75 epoch）；动作规划阶段 4×H20 13 小时（7000 步、batch 28）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "论文未给闭环控制频率；真机把底层控制器从 50 Hz 降到 30 Hz，策略输出 30 步（1 秒）动作 chunk，平均推理延迟 110 ms（50 步）",
+      "benchmarks": [
+        { "name": "CALVIN ABC→D（5 连子任务）", "metric": "第 5 个子任务成功率", "value": "0.675", "note": "Table 1；1–5 子任务 0.943 / 0.873 / 0.812 / 0.750 / 0.675" },
+        { "name": "CALVIN ABC→D", "metric": "平均完成子任务数（Avg. Len.）", "value": "4.10", "note": "Table 1；最强基线 Pi0 为 3.92、VPP 为 3.58" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2509.21797",
+      "github": "https://github.com/tsinghua-fib-lab/MoWM"
+    },
+    "evidence": [
+      { "field": "backbone", "quote": "For the pixel-space world model, we leverage Stable Video Diffusion (SVD) ( Blattmann et al., 2023 ) as the base model, following the practice in VPP" },
+      { "field": "params", "quote": "The latent world model is built upon the ViT-g encoder from V-JEPA 2 ( Assran et al., 2025 ) and comprises a 24-layer transformer network with approximately 400M parameters." },
+      { "field": "actionHead", "quote": "we adopt a Diffusion Policy ( Chi et al., 2023 ) as the action decoding module." },
+      { "field": "architecture", "quote": "This concatenated representation is then passed through a linear projection layer, yielding the fused feature representation" },
+      { "field": "trainingData", "quote": "On the AgileX platform, we use two Piper robot arms and three cameras (one top-down and two wrist-mounted), applying a challenging cloth-folding task for validation." },
+      { "field": "trainingData", "quote": "We train the model using 600 trajectories for this task." },
+      { "field": "trainingData", "quote": "we train our model exclusively on data with language instructions and assess its generalization performance using the ABC rightarrow D split" },
+      { "field": "compute", "quote": "For the second stage, we trained our end-to-end action planning module on four NVIDIA H20 GPUs for 13 hours." },
+      { "field": "hzNote", "quote": "For efficiency, we reduce the controller frequency from 50 Hz to 30 Hz." },
+      { "field": "hzNote", "quote": "The average inference latency is 110 ms for 50 steps." },
+      { "field": "benchmark", "quote": "MoWM 0.943 0.873 0.812 0.750 0.675 4.10" },
+      { "field": "code", "quote": "The code is available at: https://github.com/tsinghua-fib-lab/MoWM ." },
+      { "field": "weights", "quote": "「注」官方仓库 tsinghua-fib-lab/MoWM 的 README 只有标题、没有任何权重下载链接，HF 搜 MoWM 无对应模型卡 → 判 unknown（未见公开）" },
+      { "field": "data", "quote": "「注」论文只声明代码开源；CALVIN 为公开基准，自采 600 条 AgileX 真机轨迹未发布，官方仓库无数据入口 → 判 unknown（未见公开）" },
+      { "field": "links.github", "quote": "https://github.com/tsinghua-fib-lab/MoWM（可访问；正文亦有同一链接）" },
+      { "field": "released", "quote": "「注」arXiv 2509.21797 首次提交于 2025-09，released 取 2025-09" }
+    ]
+  },
+  {
+    "id": "physiagent",
+    "name": "PhysiAgent",
+    "aliases": [],
+    "family": "EmbodiedAgent",
+    "org": "清华大学 AIR / 北京大学 / UC Berkeley",
+    "released": "2025-09",
+    "venue": "arXiv 2509.24524",
+    "summary": "免训练具身智能体框架：VLM 按 VLA 实时能力自组织规划",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "规划器/推理内核：Gemini 2.0 Flash 作 Planner 与 Reflector，Gemini 2.0 Flash Lite 作 Monitor；VLM 全部免微调、只做 prompt 工程",
+      "actionHead": "动作落地靠低层 VLA：RDT-1B 与 Diffusion Policy 两个实例（在域内演示上微调），跑在 AIRBOT 6-DOF 机械臂上",
+      "architecture": "Planner / Monitor / Reflector / Memory（短期 + 长期）/ Toolbox 五件套，异步并发执行；Monitor 输出离散进度标记，Reflector 生成视觉约束回灌修正",
+      "params": "未公开（框架本身免训练、无自有权重；VLM 用 Gemini 2.0 Flash 系列）"
+    },
+    "training": {
+      "data": "自采真机桌面操作演示：5 个 VLA 子任务各 150 条人工遥操作；Diffusion Policy 多任务版用 ResNet-50 + FiLM 训 120 万步，RDT-1B 微调 5 万步",
+      "compute": "Diffusion Policy：4×A800 27 小时；RDT-1B 微调：8×A800 20 小时"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "智能体框架，论文未给闭环控制频率，只说在保持可接受运行频率的前提下提升成功率",
+      "noBenchmarkNote": "真机桌面操作三个任务（2 / 3 / 5 个子任务）的结果只以 Figure 7 的累积任务进度曲线呈现（5 次独立试验平均），正文未给任何绝对成功率数值，故不写 benchmark",
+      "benchmarks": []
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2509.24524"
+    },
+    "evidence": [
+      { "field": "backbone", "quote": "we deploy Gemini 2.0 Flash Lite as the Monitor , and Gemini 2.0 Flash as both the Planner and Reflector ." },
+      { "field": "actionHead", "quote": "one using RDT-1B ( Liu et al., 2024a ) and the other using Diffusion Policy ( Chi et al., 2024 ) as the low-level controller" },
+      { "field": "architecture", "quote": "Specifically, PhysiAgent consists of five key components: Planner , Monitor , Reflector , Memory , and Toolbox ." },
+      { "field": "params", "quote": "「注」PhysiAgent 是 training-free 框架，自身不训练任何权重；正文只写所用 VLM 为 Gemini 2.0 Flash / Flash Lite，未给参数量 → 记未公开" },
+      { "field": "trainingData", "quote": "Each task comprises 150 human teleoperated demonstrations, collected under real-world tabletop manipulation settings." },
+      { "field": "compute", "quote": "This model is trained on the dataset described in Appendix C for 1.2 million steps using 4 NVIDIA A800 GPUs in 27 hours" },
+      { "field": "hzNote", "quote": "our framework achieved a substantial improvement in task success rates while maintaining an acceptable operational frequency" },
+      { "field": "noBenchmarkNote", "quote": "The main experimental results are presented in Figure. 7 , with performance averaged over five independent trials." },
+      { "field": "weights", "quote": "「注」框架无自有权重，官方也未发布任何 checkpoint；GitHub 搜 PhysiAgent 无官方仓库 → 判 unknown（未见公开）" },
+      { "field": "code", "quote": "「注」论文正文与 arXiv HTML 均未给代码链接，GitHub 搜 PhysiAgent 无官方仓库 → 判 unknown（未见公开）" },
+      { "field": "data", "quote": "「注」Appendix C 只描述自采 5×150 条演示的采集方式，未给下载入口 → 判 unknown（未见公开）" },
+      { "field": "released", "quote": "「注」arXiv 2509.24524 首次提交于 2025-09，released 取 2025-09" }
+    ]
+  },
+  {
+    "id": "wristworld",
+    "name": "WristWorld",
+    "aliases": [],
+    "family": "WorldModel",
+    "org": "北京大学 / 香港科技大学 / 新加坡国立大学 / 北京人形机器人创新中心",
+    "released": "2025-10",
+    "venue": "arXiv 2510.07313",
+    "summary": "两阶段 4D 世界模型：仅凭锚点视角生成腕部视角视频",
+    "confidence": "high",
+    "framework": {
+      "backbone": "重建阶段 VGGT-1B 主干（点 / 深度 / 相机头冻结，新训 wrist head）；生成阶段视频 DiT（VAE 压缩 + 时空注意力）",
+      "actionHead": "无动作输出。生成几何一致的腕部视角视频序列，作为下游 VLA 的训练数据",
+      "architecture": "两阶段：重建（VGGT + wrist head + SPC Loss 估腕部位姿与 4D 点云）→ 生成（以腕部投影条件图 + 锚点视角 CLIP 特征为条件的扩散视频生成）",
+      "params": "重建主干 VGGT-1B；生成阶段视频 DiT 参数量未公开"
+    },
+    "training": {
+      "data": "Droid 10k 子集预训练、Calvin D split 10%、自采 Franka Panda 1700 条演示",
+      "compute": "Droid 预训练：重建 8×A800 12 小时、生成 8×A800 24 小时（batch 4、640×480、condition token 512）；Franka 跨视角微调再 6 小时 + 12 小时"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "世界模型、不出动作，无控制频率；自采真机视频按 30 fps 采集并按 3 倍时间下采样",
+      "benchmarks": [
+        { "name": "Droid 腕部视角视频生成", "metric": "FVD / LPIPS / SSIM / PSNR", "value": "421.10 / 0.39 / 0.64 / 14.78", "note": "Table 1，无需腕部首帧" },
+        { "name": "Franka Panda 腕部视角视频生成", "metric": "FVD / LPIPS / SSIM / PSNR", "value": "231.43 / 0.33 / 0.78 / 17.84", "note": "Table 1，无需腕部首帧" },
+        { "name": "CALVIN 下游 VLA（VPP + 生成的腕部视角）", "metric": "平均完成子任务数（Avg. Len.）", "value": "3.81", "note": "Table 2；5/5 连任务成功率 60.4%，基线 VPP 为 3.67" },
+        { "name": "Franka Panda 下游 VLA（Anchor + 生成的腕部视角）", "metric": "平均成功率", "value": "53.3%", "note": "Table 3；真腕视角 66.7%、仅 Anchor 37.8%" }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "partial",
+      "data": "partial",
+      "license": "MIT"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2510.07313",
+      "github": "https://github.com/XuWuLingYu/WristWorld",
+      "hf": ["XuWuLingYu/WristWorld"],
+      "site": "https://wrist-world.github.io"
+    },
+    "evidence": [
+      { "field": "backbone", "quote": "We adopt VGGT-1B with point, depth, and camera heads (frozen) and train a new wrist head." },
+      { "field": "actionHead", "quote": "The generated wrist observations effectively expanding training data to novel view and lead to significant performance improvements for downstream VLA models" },
+      { "field": "architecture", "quote": "WristWorld operates in two stages: (i) Reconstruction , which extends VGGT and incorporates our Spatial Projection Consistency (SPC) Loss" },
+      { "field": "params", "quote": "「注」重建阶段主干为 VGGT-1B（正文明确）；生成阶段视频 DiT 的参数量全文未给，故 params 只写已公开部分" },
+      { "field": "trainingData", "quote": "Beyond simulation, we collect 1700 demonstrations on a real Franka Panda manipulator." },
+      { "field": "compute", "quote": "the reconstruction stage is optimized on 8 x A800 GPUs for 12 hours with a batch size of 4 and resolution of 640 x 480" },
+      { "field": "hzNote", "quote": "Videos are captured at 30 fps and downsampled temporally by a factor of three." },
+      { "field": "benchmark", "quote": "Ours x 421.10 0.39 0.64 14.78 231.43 0.33 0.78 17.84" },
+      { "field": "benchmark", "quote": "VPP + Ours Static RGB 92.9% uparrow 1.7 84.2% uparrow 2.0 75.4% uparrow 2.2 67.6% uparrow 2.4 60.4% uparrow 5.0 3.81 uparrow 0.14" },
+      { "field": "benchmark", "quote": "Anchor + Ours Gen Wrist 73.3% uparrow 13.3 53.3% uparrow 13.3 33.3% uparrow 20.0 53.3% uparrow 15.5" },
+      { "field": "weights", "quote": "https://huggingface.co/XuWuLingYu/WristWorld（含 VGGT/checkpoint.pt 与 VideoModel/video_dit_lora.safetensors，license: mit）（来源：官方模型卡，非论文正文）" },
+      { "field": "code", "quote": "- [x] Open-sourced inference code - [x] Released weights - [ ] Open-sourced training code（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "「注」训练用的 Droid 与 Calvin 为公开数据集，自采 1700 条 Franka Panda 演示未发布，官方仓库无数据入口 → 判 partial" },
+      { "field": "license", "quote": "license: mit（来源：官方模型卡，非论文正文）" },
+      { "field": "links.github", "quote": "https://github.com/XuWuLingYu/WristWorld（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）" },
+      { "field": "links.site", "quote": "https://wrist-world.github.io（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）" },
+      { "field": "released", "quote": "「注」arXiv 2510.07313 首次提交于 2025-10，released 取 2025-10" }
+    ]
+  },
+  {
+    "id": "gigabrain-0",
+    "name": "GigaBrain-0",
+    "aliases": ["GigaBrain-0-Small"],
+    "family": "VLA",
+    "org": "GigaAI",
+    "released": "2025-10",
+    "venue": "arXiv 2510.19430",
+    "summary": "世界模型生成数据驱动的 VLA 基座，另出 402M 端侧版",
+    "confidence": "high",
+    "framework": {
+      "backbone": "PaliGemma2 VLM + SigLIP（首层卷积零初始化扩到 RGB-D 输入，训练时随机丢掉深度通道）；Small 版换 SmolVLM2",
+      "actionHead": "action DiT + flow matching 预测动作 chunk；VLM 头另加离散动作 token 预测；具身 CoT 用 10 个可学习轨迹 token + GRU 回归 2D 轨迹",
+      "architecture": "mixture-of-transformers：VLM 与动作 DiT 解耦，训练用 Knowledge Insulation 隔离动作学习与语义推理",
+      "params": "GigaBrain-0-Small 402M（动作专家约 100M）；GigaBrain-0 本体论文未给参数量，官方 HF 模型卡为 3.5B（GigaBrain-0-3.5B-Base）"
+    },
+    "training": {
+      "data": "自采 1182 小时真机数据（AgiBot G1 983 小时 + Agilex Cobot Magic 199 小时，14 类真实场景）+ 世界模型生成数据（视频生成、Real2Real、human transfer、view transfer、Sim2Real）",
+      "compute": "未公开（正文只给各任务后训练的步数与 batch，未写 GPU 数量与时长）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "论文未给闭环控制频率；GigaBrain-0-Small 在 Jetson AGX Orin 上单次推理 0.13 秒（840 GFLOPs、1.9 GB 显存），pi_0 为 1.28 秒",
+      "benchmarks": [
+        { "name": "桌面清理 table bussing（Orin 端侧，1K episodes 微调）", "metric": "成功率", "value": "80%", "note": "Table 2；GigaBrain-0-Small 与 pi_0 同为 80%" },
+        { "name": "衣物折叠 · 外观泛化（生成数据采样比 α=75%–90%）", "metric": "成功率", "value": ">80%", "note": "Fig. 17(a)；α=50% 时接近 70%" },
+        { "name": "桌面清理 · 位置泛化（Sim2Real 数据 α=75%）", "metric": "成功率", "value": ">90%", "note": "Fig. 17(b)" },
+        { "name": "桌面清理 · 视角泛化（view transfer 数据 α=90%）", "metric": "成功率", "value": ">80%", "note": "Fig. 17(c)" }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "closed",
+      "license": "Apache-2.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2510.19430",
+      "github": "https://github.com/open-gigaai/giga-brain-0",
+      "hf": ["open-gigaai/GigaBrain-0-3.5B-Base"],
+      "site": "https://gigabrain0.github.io"
+    },
+    "evidence": [
+      { "field": "backbone", "quote": "it leverages a pretrained Vision-Language Model (VLM), PaliGemma2 ( Steiner et al., 2024 ) , to encode multimodal inputs, and employs an action Diffusion Transformer (DiT)" },
+      { "field": "actionHead", "quote": "we augment the VLM head with discrete action token prediction ( Pertsch et al., 2025 ) , which significantly accelerates pretraining convergence" },
+      { "field": "architecture", "quote": "GigaBrain-0 adopts a mixture-of-transformers ( Liang et al., 2024 ) architecture" },
+      { "field": "params", "quote": "GigaBrain-0-Small 840 402 M 1.9 0.13 80%" },
+      { "field": "params", "quote": "https://huggingface.co/open-gigaai/GigaBrain-0-3.5B-Base（来源：官方模型卡，非论文正文）" },
+      { "field": "trainingData", "quote": "we collect 1182 hours proprietary data using Agilex Cobot Magic platform (199 hours) and the AgiBot G1 platform (983 hours)" },
+      { "field": "hzNote", "quote": "GigaBrain-0-Small 840 402 M 1.9 0.13 80%" },
+      { "field": "benchmark", "quote": "GigaBrain-0-Small 840 402 M 1.9 0.13 80%" },
+      { "field": "benchmark", "quote": "Further increasing alpha to 75% and 90% yields additional gains, pushing the success rate above 80%" },
+      { "field": "benchmark", "quote": "As alpha increases from 0 to 75%, the success rate climbs sharply, surpassing 90%" },
+      { "field": "benchmark", "quote": "As alpha increases from 0 to 90%, the success rate rises sharply, exceeding 80%" },
+      { "field": "weights", "quote": "[2025/11/27] Released GigaBrain-0 model weights.（来源：官方仓库，非论文正文）" },
+      { "field": "code", "quote": "[2025/11/27] Released the model architecture, as well as the pre-training and post-training implementations.（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "「注」正文写明 1182 小时为 proprietary data；官方仓库 Data 段只描述后续 GigaBrain-0.7 的 37.3k 小时数据构成，HF 上 open-gigaai 仅放出 GigaBrain-0.7-SampleData 等样例数据，未见 GigaBrain-0 训练数据 → 判 closed" },
+      { "field": "license", "quote": "license: apache-2.0（来源：官方模型卡，非论文正文）" },
+      { "field": "links.github", "quote": "https://github.com/open-gigaai/giga-brain-0（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）" },
+      { "field": "links.site", "quote": "https://gigabrain0.github.io（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）" },
+      { "field": "released", "quote": "「注」arXiv 2510.19430 首次提交于 2025-10，released 取 2025-10" }
+    ]
+  }
+]
