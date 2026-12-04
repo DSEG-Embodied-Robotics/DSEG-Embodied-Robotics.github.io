@@ -366,10 +366,18 @@
   .ev-field{font-family:var(--mono);color:var(--ink-3);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
   .ev-quote{color:var(--ink-2)}
 
-  .cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:13px}
+  .cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:13px;align-items:start}
   .cov-item{position:relative;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;background:var(--panel);transition:border-color .2s,transform .2s var(--e-ui)}
   .cov-item:hover{border-color:var(--line-2);transform:translateY(-2px)}
   .cov-item h3{margin:0 0 6px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+  /* 六类定义：两列紧凑网格，扫得住又不占高 */
+  .cov-wide{grid-column:span 2}
+  .cov-limits{margin:0;padding-left:18px;display:grid;gap:5px}
+  .cov-limits li{color:var(--ink-2);font-size:12.5px;line-height:1.6}
+  .cov-limits li::marker{color:var(--ink-3)}
+  .cov-defs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px;margin:0}
+  .cov-defs span{color:var(--ink-2);font-size:12.5px}
+  .cov-defs b{color:var(--ink);font-weight:600;margin-right:5px}
   .cov-item h3::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--acc)}
   .cov-item p{margin:0;font-size:12px;color:var(--ink-2);line-height:1.75}
   .kbd{font-family:var(--mono);font-size:11px;background:var(--sunk);border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--ink-2)}
@@ -448,7 +456,7 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
     <div class="hero-grid" aria-hidden="true"></div>
     <div class="hero-main">
       <h1><span class="h1-line"><span style="--i:0">具身雷达</span></span></h1>
-      <p class="sub">VLA、动作世界模型、视觉语言导航与具身智能体 —— 框架、规模、速度、成功率、开源与热度，每个数字都能回到论文原句。</p>
+      <p class="sub">框架、规模、速度、成绩、开源、热度 —— 每个数字都能回到论文原句。</p>
       <div class="rail" id="meta"></div>
     </div>
     <aside class="hero-card" id="heroCard" aria-label="热度最高的模型"></aside>
@@ -939,13 +947,19 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
     }).join('');
     return '<h2 class="sec">数据从哪来</h2><div class="cov">' + items + '</div>' +
       '<h2 class="sec">怎么核对的</h2><div class="cov">' +
-      '<div class="cov-item"><h3>逐条开正文</h3><p>每条数字都在论文正文（HTML 全文）里定位，并把原句抄进 <span class="kbd">evidence</span>；正文没有的一律写"未公开"，不用常识补全。</p></div>' +
-      '<div class="cov-item"><h3>成功率不跨榜</h3><p>每条成绩记录自己的 benchmark（LIBERO / CALVIN / 真机任务集…），页面不做跨榜排名，只做同榜比较。</p></div>' +
-      '<div class="cov-item"><h3>速度带口径</h3><p>控制频率一律附硬件与精度；口径不明的留空，不猜。具身智能体多数没有闭环控制频率，就记"未公开"并附决策频率或单步延迟。</p></div>' +
-      '<div class="cov-item"><h3>六类模型分开看</h3><p>VLA 是端到端动作策略；WAM 是输出动作的世界模型；World Model 只预测未来不出动作；Agent 是「规划 / 记忆 / 工具调用」的智能体；VLN 专指视觉语言导航（含 ObjectNav / 音频导航）；感知类是深度、重建与视觉表征骨干。六类的成绩与速度不可直接横比。</p></div>' +
-      '<div class="cov-item"><h3>热度是机器信号</h3><p>GitHub Stars 45% + HF 下载 30% + 点赞 10% + 论文引用 15%，对数归一化；缺失项按可用权重重新归一。</p></div>' +
+      '<div class="cov-item"><h3>逐条开正文</h3><p>每个数字都定位到正文原句，存进可核对的引文。正文没有的写「未公开」。</p></div>' +
+      '<div class="cov-item"><h3>成功率不跨榜</h3><p>成绩带 benchmark 名，不跨榜排名。</p></div>' +
+      '<div class="cov-item"><h3>速度带口径</h3><p>控制频率附硬件与精度。智能体没有闭环频率的，记决策频率与延迟。</p></div>' +
+      '<div class="cov-item cov-wide"><h3>六类模型分开看</h3><p class="cov-defs">' +
+        '<span><b>VLA</b> 出动作</span><span><b>Agent</b> 规划与调用工具</span><span><b>VLN</b> 做导航</span>' +
+        '<span><b>感知</b> 不出动作</span><span><b>世界模型</b> 只预测未来</span><span><b>WAM</b> 出动作的世界模型</span>' +
+        '</p><p>六类不可横比。</p></div>' +
+      '<div class="cov-item"><h3>热度是机器信号</h3><p>Stars 45% · 下载 30% · 点赞 10% · 引用 15%，对数归一化。</p></div>' +
       '</div>' +
-      (cov.limits ? '<h2 class="sec">已知限制</h2><div class="cov"><div class="cov-item"><p>' + esc(cov.limits) + '</p></div></div>' : '');
+      (cov.limits ? '<h2 class="sec">已知限制</h2><div class="cov"><div class="cov-item" style="grid-column:1/-1"><ul class="cov-limits">' +
+        String(cov.limits).split(/[。；]/).map(function (t) { return t.trim(); }).filter(Boolean)
+          .map(function (t) { return '<li>' + esc(t) + '。</li>'; }).join('') +
+        '</ul></div></div>' : '');
   }
 
   // 字段名匹配：精确/前缀 → 末段字段名（容忍 params vs framework.params、benchmark vs benchmarks）
@@ -1201,10 +1215,8 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
     decorate();
     syncModalState();
     document.getElementById('foot').innerHTML =
-      '具身雷达 · 数据版本 ' + esc((DATA && DATA.updatedAt) || '—') + ' · ' + entries().length + ' 条 · ' +
-      '每个数字都标注了正文出处，成功率按各自 benchmark 记录不做跨榜排名 · ' +
-      (DATA && DATA.repo ? '仓库 ' + esc(DATA.repo) : '') +
-      ' · 更新方式：每日自动扫描 + 人工确认';
+      '具身雷达 · ' + esc((DATA && DATA.updatedAt) || '—') + ' · ' + entries().length + ' 条 · 每日自动更新' +
+      (DATA && DATA.repo ? ' · 仓库 ' + esc(DATA.repo) : '');
     var q = document.getElementById('q');
     if (q) {
       q.addEventListener('input', function () { S.query = q.value; render(); var n = document.getElementById('q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });

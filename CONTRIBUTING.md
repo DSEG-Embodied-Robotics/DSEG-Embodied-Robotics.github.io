@@ -175,6 +175,7 @@ node tools/smoke.mjs      # 必须全绿
 | `perf.controlHz` | 只填**闭环控制频率**。数据采集帧率、底层控制器频率、云端推理频率都不算，写进 `hzNote` |
 | `perf.benchmarks` | 绝对值 + benchmark 名；**禁止**把「+16.5%」这类相对增益当成功率 |
 | `released` | `YYYY-MM`，用论文首次提交时间 |
+| `perf.noBenchmarkNote` | 没有 benchmark 时必须写明原因（如「闭源，官方只发演示」），否则入库会被触发器拒绝 |
 | 不收的东西 | 综述、教程、纯 benchmark、纯数据/场景生成管线（会让类别统计失真） |
 
 ---
