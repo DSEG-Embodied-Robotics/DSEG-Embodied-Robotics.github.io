@@ -3,7 +3,9 @@
     {
       "id": "veloloop",
       "name": "VeloLoop",
-      "aliases": ["Mixture-of-Loops Observation Encoders for Flow-Matching Manipulation Policies"],
+      "aliases": [
+        "Mixture-of-Loops Observation Encoders for Flow-Matching Manipulation Policies"
+      ],
       "family": "VLA",
       "org": "未公开（单作者 A Adith，正文未标注机构）",
       "released": "2026-11",
@@ -87,8 +89,10 @@
     {
       "id": "objmimic",
       "name": "ObjMimic",
-      "aliases": ["Amortizing Object-Trajectory Tracking with a Differentiable Contact World Model"],
-      "family": "WorldModel",
+      "aliases": [
+        "Amortizing Object-Trajectory Tracking with a Differentiable Contact World Model"
+      ],
+      "family": "MotionControl",
       "org": "未公开（正文未列机构）",
       "released": "2026-11",
       "venue": "arXiv 2611.39343",
@@ -174,13 +178,19 @@
         {
           "field": "weights",
           "quote": "「注」论文提到 released code（程序化生成器参数范围见 released code），但未给出仓库/HF 地址；GitHub 与 HF 检索未找到官方入口，权重/代码/数据均未见公开。"
+        },
+        {
+          "field": "family",
+          "quote": "「注」可微世界模型做控制：世界模型 + 解析梯度优化策略，归「运控」而非 VLA / WorldModel"
         }
       ]
     },
     {
       "id": "pawn-uav-vln",
       "name": "PAWN",
-      "aliases": ["Progress-Aware World Action Models for UAV Vision-and-Language Navigation"],
+      "aliases": [
+        "Progress-Aware World Action Models for UAV Vision-and-Language Navigation"
+      ],
       "family": "VLN",
       "org": "中山大学（Sun Yat-Sen University）",
       "released": "2026-11",

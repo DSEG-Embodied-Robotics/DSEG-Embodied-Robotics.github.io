@@ -1,0 +1,300 @@
+[
+  {
+    "id": "dexic",
+    "name": "DexIC",
+    "org": "Meituan（美团）/ 清华大学 / 北京大学 / 北京工业大学",
+    "released": "2026-12",
+    "family": "MotionControl",
+    "summary": "可微人机-物体世界模型控制，50Hz闭环，真机10/10",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "分组可微世界模型：归一化 MLP 预测根/身体/手指/物体状态增量，SO(3) 积分+四元数归一化",
+      "actionHead": "参考条件策略 πθ 输出身体与主动手指关节目标位置；可微前向运动学把表面几何梯度送到手指动作",
+      "architecture": "仿真收集→拟合 Fφ(s,a,ξ)→短想象 rollout（L≤16 步）经世界模型与 FK 反传梯度优化策略；上层 GPT 静态校验技能编排在 50Hz 状态保持执行器中运行",
+      "params": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "参考条件策略与数值技能执行器均为 50 Hz；200 Hz 只用于事后抓取力/穿透审计，不是控制频率。",
+      "benchmarks": [
+        {
+          "name": "G1-Inspire whole-body interaction（固定起始，20 训练/5 留出片段）",
+          "metric": "跟踪完成率",
+          "value": "34/40（85.0%）训练；留出 6/10（60.0%）"
+        },
+        {
+          "name": "H2-Dex5 clothes-stand held-out lift（18h，SCALE）",
+          "metric": "手指参与提起完成率",
+          "value": "28/32（87.5%）"
+        },
+        {
+          "name": "Unitree G1 真机零样本 lift-and-place",
+          "metric": "连续试验成功率",
+          "value": "10/10"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.01123",
+      "site": "https://ldt29.github.io/DexIC/",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "family",
+        "quote": "「注」论文写明 imagined rollouts backpropagate gradients through dynamics and FK to policy，以可微世界模型解析梯度训练控制器，符合运控定义；上层 GPT 技能编排不改变底层的可微控制训练。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A normalized multilayer perceptron (MLP) predicts state increments covering root motion, body and finger joint positions and velocities, and object pose and velocities."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy outputs target positions for body and active finger joints, while object motion arises from simulated physical contact."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "imagined rollouts backpropagate gradients through dynamics and FK to policy"
+      },
+      {
+        "field": "framework.architecture.rollout",
+        "quote": "Differentiating through F_phi and forward kinematics over imagined horizon L yields the short-horizon objective"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」论文给出根/身体/手指/物体的状态维度与 G1 29+12、H2 29+32 动作维度，未报告世界模型与策略的参数量。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The reference-conditioned policy a_t=pi_theta(o_t-H+1:t,g_t,c_o) runs at 50 Hz"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "DexIC achieves 34/40 (85.0%) fixed-start and 93/120 (77.5%) RSI training completions, compared to 0/40 and 13/120 for PPO."
+      },
+      {
+        "field": "perf.benchmarks[0].heldout",
+        "quote": "On held-out clips, DexIC generalizes to 6/10 (60.0%) fixed-start and 23/30 (76.7%) RSI completions"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "boosts held-out lift completion nearly fourfold from 7/32 (21.9%) to 28/32 (87.5%)"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "the policy achieves a 10/10 success rate, smoothly coordinating whole-body posture and bimanual arm closure"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方项目页只列视频与论文，未见权重下载（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方项目页只列视频与论文，未见代码仓库（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文描述 4,881 条策划交互轨迹的整理流程，官方页面未放出该训练集。"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.01123v1 [cs.RO] 01 Dec 2026"
+      }
+    ]
+  },
+  {
+    "id": "diffgroot",
+    "name": "DiffGR00T",
+    "org": "上海交通大学自动化系",
+    "released": "2026-11",
+    "family": "MotionControl",
+    "summary": "可微世界模型反传执行梯度训GR00T动作头，50Hz",
+    "confidence": "high",
+    "framework": {
+      "backbone": "GR00T N1.7 VLA（VLM backbone 冻结，1.64B）+ 冻结 SONIC 全身行为基础模型（29 维关节指令）",
+      "actionHead": "LoRA（rank 16, alpha=32）加在 attention/FFN 与 output projection；4 步 Euler 流匹配采样出 40 步 token chunk，前 20 步闭环执行",
+      "architecture": "可微动作条件世界模型 Fφ（MLP+残差动作头，预测 70 维状态增量）在训练期替代不可微仿真器；10 步可微窗口 BPTT，执行成本经世界模型→冻结 SONIC 解码器→流采样器反传至动作头",
+      "params": "16.9M 可训练（占 1.64B 的 1.0%，LoRA）；世界模型参数量未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "每个 50 Hz（20 ms）控制步由 SONIC 解码 29 维关节目标；世界模型与 critic 只在训练期使用，推理期不增加开销。",
+      "benchmarks": [
+        {
+          "name": "HumanoidArena（OpenDoor/Boxing/SitSofa/VisionNavi 四任务平均，60 episodes/任务）",
+          "metric": "闭环任务成功率",
+          "value": "71.7%（Base 59.2%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.32665",
+      "github": "https://github.com/NVIDIA/Isaac-GR00T",
+      "hf": ["nvidia/GR00T-N1.7-3B"]
+    },
+    "evidence": [
+      {
+        "field": "family",
+        "quote": "「注」论文用 learned action-conditioned world model 做 10 步 BPTT，执行损失经世界模型/SONIC/流采样器反传更新策略；世界模型只在训练期替代仿真器，推理期不用，但策略优化确靠其解析梯度，故归运控。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The VLA is initialized from GR00T N1.7 and fine-tuned on task demonstrations that carry recorded motion tokens"
+      },
+      {
+        "field": "framework.backbone.decoder",
+        "quote": "the frozen SONIC decoder maps the current token and proprioceptive history to 29 joint targets"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "and the four-step flow-matching sampler to update only the VLA action head (via LoRA adapters and the output projection)"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "allowing execution gradients to propagate through the world model, the frozen SONIC decoder, and the flow-matching sampler directly into the VLA action head"
+      },
+      {
+        "field": "framework.params",
+        "quote": "LoRA is applied to the attention and feed-forward blocks and the output projection (rank 16, alpha=32 , 16.9M trainable parameters, 1.0% of the 1.64B-parameter model)."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "At each 50 Hz control step, the frozen SONIC decoder maps the current token and proprioceptive history to 29 joint targets"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "DiffGR00T improves average task success by 12.5 percentage points over the supervised base VLA (59.2% rightarrow 71.7%)"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Pre-trained GR00T N1.7 model weights and reference code（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights.scope",
+        "quote": "「注」上游 GR00T N1.7 权重开放，但论文中的 LoRA 动作头、世界模型与 critic 未见发布，故只判 partial。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」GitHub 检索无 DiffGR00T 官方仓库；论文仅引用上游 NVIDIA/Isaac-GR00T，未见本方法训练代码发布。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练用 HumanoidArena 演示与控制器激励回放，论文未给出数据集下载入口。"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2611.32665v2 [cs.RO] 25 Nov 2026"
+      }
+    ]
+  },
+  {
+    "id": "xmimic-xsoma",
+    "name": "XMimic and XSoma",
+    "org": "Technical University of Darmstadt（达姆施塔特工业大学）",
+    "released": "2026-11",
+    "family": "MotionControl",
+    "summary": "JAX编译可微世界模型，分钟级训人形追踪/行走，50Hz",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "学习的机器人动力学世界模型 f(s,a,ξ)：预测含 Domain Randomization 参数的一步状态转移；XSoma 只把动力学交给世界模型，地形高度用精确高度图查询",
+      "actionHead": "策略 πθ 在世界模型想象轨迹中按解析梯度更新；XMimic 保留 critic（H=32），XSoma 无 critic（H=48≈1s），用直通估计器给终止梯度",
+      "architecture": "JAX/XLA 编译整个训练循环（含 MuJoCo Warp）；XMimic 采集/世界模型更新/策略更新跨 GPU 流水，XSoma 多策略学习器并行算连续更新梯度",
+      "params": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "模拟控制率 50 Hz（H=48 步约 1 秒）；0.86/0.77 分钟是四张 H100 从零训练到达标的耗时，不是控制频率；尚未真机部署。",
+      "benchmarks": [
+        {
+          "name": "LAFAN1 40 clips（Unitree G1 全身跟踪，4×H100）",
+          "metric": "达到目标归一化回报 0.82 的训练时间",
+          "value": "0.86 分钟"
+        },
+        {
+          "name": "Holosoma rough-terrain velocity tracking（Unitree G1，4×H100）",
+          "metric": "达到线速度 0.95 / 偏航角速度 0.80 目标的训练时间",
+          "value": "0.77 分钟"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "open",
+      "data": "partial"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.20452",
+      "github": "https://github.com/nico-bohlinger/xmimic",
+      "site": "https://github.com/nico-bohlinger/xsoma",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "family",
+        "quote": "「注」论文明确用可微世界模型想象 rollout 的解析梯度优化策略（backpropagation through the H imagined steps gives the analytic gradient），不是 PPO/SAC 那类似然比梯度，符合运控定义。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "the world model f learns to predict the next state from the current state, the action, and the Domain Randomization (DR) parameters xi of the environment"
+      },
+      {
+        "field": "framework.backbone.locomotion",
+        "quote": "XSoma therefore computes everything that Holosoma’s task defines exactly on the imagined states and leaves only the dynamics of the robot to the world model."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "In the policy update, the policy pi_theta is rolled out in the world model from states of the replay buffer and maximizes the return of these imagined rollouts"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "As the world model, the policy, and the reward and termination functions are differentiable, backpropagation through the H imagined steps gives the analytic gradient nabla_thetaJ ."
+      },
+      {
+        "field": "framework.architecture.compile",
+        "quote": "We compile the complete training loop with JAX, including the MuJoCo Warp simulator."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」论文写 “The policy has the observations, actions, and network size of Holosoma’s PPO policy.”，未给具体层数/参数量。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "a horizon of H=48 steps, about one second at the control rate of 50 Hz, is enough to learn the task without a critic"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On four H100 GPUs, XMimic learns to track all 40 LAFAN1 clips with the Unitree G1 in 0.86 minutes, 3.7 times faster than BlinkMimic on one GPU."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "With four GPUs, XSoma reaches the target after 0.77 minutes, 12.3 times faster than FastSAC on one GPU"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The GIF and trained checkpoints derive from LAFAN1: non-commercial use only.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "XMimic is released under the [MIT License](LICENSE).（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "bash tools/download_data.sh # 40 G1 LAFAN1 clips and the G1 meshes, checked against tools/data_sha256.txt（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2611.20452v1 [cs.RO] 16 Nov 2026"
+      }
+    ]
+  }
+]

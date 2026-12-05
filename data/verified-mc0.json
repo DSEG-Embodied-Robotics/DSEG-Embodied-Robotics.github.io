@@ -1,0 +1,148 @@
+[
+  {
+    "id": "supermimic",
+    "name": "SuperMimic",
+    "org": "UC Berkeley（加州大学伯克利分校）",
+    "released": "2026-10",
+    "family": "MotionControl",
+    "summary": "单可微世界模型+短程BPTT解析梯度，单卡3h超128卡全身跟踪基线",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "学习的可微世界模型：确定性 dynamics MLP(2048×3) + 奖励/观测/终止头（32 维 latent）",
+      "actionHead": "确定性策略 π_θ(o,g) 输出归一化关节设定点；参考编码器 MLP(2048,1024,512,256) → 32 维 latent → 共享解码器 MLP(2048,1024,512,256)",
+      "architecture": "三相位循环：仿真采样→拟合可微世界模型→冻结模型上 BPTT(H=32) 优化策略；critic V_ψ 自举 H 步外回报",
+      "params": "总参数量未公开（正文 Table A.4 给网络隐宽，latent 32 维）"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "MuJoCo Warp 中策略闭环控制步 50 Hz（4×5 ms 子步）；真机 Unitree G1 已部署，正文未单列真机控制频率。",
+      "benchmarks": [
+        {
+          "name": "BONES-SEED 129,514 动作 benchmark",
+          "metric": "失败动作数",
+          "value": "25/129,514（1×H100 3h）；0/129,514（2×H100 9.8h）；SONIC 179/129,514"
+        },
+        {
+          "name": "LAFAN1（40 clips，受控对比）",
+          "metric": "归一化回报",
+          "value": "0.82（单卡 1.2h）；PPO-Sim 18h 未达到，最终 0.60/0.70/0.72（1/4/8 GPU）"
+        }
+      ]
+    },
+    "openness": { "weights": "unknown", "code": "open", "data": "unknown" },
+    "links": {
+      "paper": "https://arxiv.org/abs/2610.28480",
+      "github": "https://github.com/HybridRobotics/supermimic",
+      "site": "https://supermimic.github.io"
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "SuperMimic amortizes learning across all motions with one differentiable world model of their shared dynamics, fit from logged transitions of a standard rigid-body simulator." },
+      { "field": "framework.architecture", "quote": "The policy is improved by backpropagation-through-time through the frozen world model over H imagined steps" },
+      { "field": "framework.actionHead", "quote": "The policy is deterministic, bma_t=pi_theta(bmo_t,bmg_t) , and bma_t parameterizes a normalized joint setpoint" },
+      { "field": "framework.params", "quote": "「注」正文 Table A.4 给出网络隐宽与 32 维 latent，未报告总参数量。" },
+      { "field": "perf.controlHz", "quote": "One step is one 50 Hz control step, which MuJoCo Warp computes as four 5 ms substeps" },
+      { "field": "perf.benchmarks[0]", "quote": "On a shared benchmark of 129,514 motions, it also fails on fewer motions than SONIC: 25 after 3 h on one GPU and 0 after 9.8 h on two GPUs" },
+      { "field": "perf.benchmarks[1]", "quote": "SuperMimic reaches a return of 0.82 in evaluation within 1.2 h on one GPU." },
+      { "field": "openness.weights", "quote": "「注」官方仓库 HybridRobotics/supermimic 仅含训练/回放脚本，未附 checkpoint；HF 搜索 supermimic 只命中第三方复现，无作者权重。" },
+      { "field": "openness.code", "quote": "Released under the Apache License 2.0.（来源：官方仓库，非论文正文）" },
+      { "field": "openness.data", "quote": "「注」训练数据为 BONES-SEED 公开子集（264.56 h，第三方公开数据），官方未发布作者整理的数据包。" },
+      { "field": "released", "quote": "「注」arXiv v1 提交于 2026-10-20（arXiv 摘要页），released 取 2026-10。" }
+    ]
+  },
+  {
+    "id": "dynamimic",
+    "name": "DynaMimic",
+    "org": "Australian National University / AgiBot（澳大利亚国立大学 / 智元机器人）",
+    "released": "2026-11",
+    "family": "MotionControl",
+    "summary": "物理信息可微世界模型：预测接触力旋量+刚体前向动力学，BPTT优化全身跟踪策略",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "物理信息可微世界模型：力预测器 F_φ 预测 4×15×6 接触力旋量与 35 维残差广义力，接可微拉格朗日刚体积分器 I_phys",
+      "actionHead": "确定性策略 π_θ：10 帧本体感受历史 + 10 帧参考窗口 → 29 维关节目标设定点；部署时丢弃世界模型，仅运行策略",
+      "architecture": "交替循环：仿真采样→状态/力旋量联合监督拟合世界模型→冻结模型上 32 步 BPTT；梯度穿过接触力旋量与刚体动力学回传策略；地形任务附加局部高度图条件",
+      "params": "总参数量未公开（正文仅给动作 29 维、力旋量 4×15×6 等结构）"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "仿真中每个控制步 20 ms（即 50 Hz 闭环），含两个 10 ms 积分子步；真机 A3 部署正文未另给控制频率。",
+      "benchmarks": [
+        {
+          "name": "LAFAN1（60 full motions / 18 challenging intervals）",
+          "metric": "归一化回报 / MPJPE(mm)",
+          "value": "0.8301 / 1,045.39 mm（60 段）；0.8123 / 513.07 mm（18 段）"
+        },
+        {
+          "name": "A3 Parkour / GRAIL terrain clips",
+          "metric": "MPJPE(mm)",
+          "value": "A3 Parkour 56.28 mm（地形版 SuperMimic 66.15）；GRAIL 126.57 mm（141.88）"
+        }
+      ]
+    },
+    "openness": { "weights": "unknown", "code": "unknown", "data": "unknown" },
+    "links": { "paper": "https://arxiv.org/abs/2611.32944" },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "DynaMimic then uses these predictions to compute the next state through closed-form Lagrangian forward dynamics." },
+      { "field": "framework.backbone.force", "quote": "its network predicts a contact wrench at each candidate support link and a residual generalized force." },
+      { "field": "framework.actionHead", "quote": "at control step t , the policy pi_theta , with parameters theta , selects an action a_tinmathbbR^29 specifying targets for the actuated joints." },
+      { "field": "framework.architecture", "quote": "backpropagation-through-time passes gradients through the rigid-body updates and predicted wrenches back to every action along the trajectory." },
+      { "field": "framework.params", "quote": "「注」正文给出动作 29 维、力旋量 4×15×6、残差 35 维等结构，未报告网络总参数量。" },
+      { "field": "perf.controlHz", "quote": "Each control step lasts 20 ms and uses two integration timesteps" },
+      { "field": "perf.benchmarks[0].full", "quote": "DynaMimic 0.8301 1,045.39 39.62 5.022 1.881 0.006790" },
+      { "field": "perf.benchmarks[0].intervals", "quote": "DynaMimic 0.8123 513.07 49.41 6.242 2.293 0.009016" },
+      { "field": "perf.benchmarks[1]", "quote": "Relative to terrain-conditioned SuperMimic, DynaMimic reduces MPJPE by 14.9% on A3 Parkour (66.15 to 56.28 mm) and by 10.8% on GRAIL terrain clips (141.88 to 126.57 mm)." },
+      { "field": "openness", "quote": "「注」论文正文与项目页均未给出官方 GitHub / Hugging Face 入口；GitHub、HF 搜索 DynaMimic 无对应官方仓库或权重。" },
+      { "field": "released", "quote": "arXiv:2611.32944v1 [cs.RO] 24 Nov 2026" }
+    ]
+  },
+  {
+    "id": "nabla-po",
+    "name": "∇PO (NablaPO)",
+    "org": "UC Davis（加州大学戴维斯分校）",
+    "released": "2026-11",
+    "family": "MotionControl",
+    "summary": "一阶策略优化：可微仿真精确伴随梯度+逐样本裁剪+动作目标回归，分钟级训练",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "NablaEngine 可微 GPU 物理引擎（MuJoCo 接触动力学精确 adjoint；20 ms 控制步含 4×5 ms 子步），支持在线学习世界模型/解析 surrogate 作反向梯度源",
+      "actionHead": "动作目标回归：裁剪梯度按 δ/RMS 归一化为关节单位目标 y_t，策略经 M=8 步回归；输出 29 维关节设定点（PD 控制）",
+      "architecture": "短窗 H=64 步（1.28 s@50 Hz）+ TD(λ) critic 自举；闭环反向传播穿过动力学与策略反馈，逐样本中值相对裁剪 κ=3；WM 模式用在线拟合世界模型替代模拟器导数",
+      "params": "总参数量未公开（正文给 actor MLP 2048-1024-512-256、32 维 tanh latent、H=64、M=8、κ=3）"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "真机 Unitree G1 闭环部署 50 Hz（无真机数据/系统辨识/微调）；仿真 20 ms 控制步=4×5 ms 物理子步，H=64 步=1.28 s。",
+      "benchmarks": [
+        {
+          "name": "LAFAN1 40 clips（Unitree G1）",
+          "metric": "归一化回报",
+          "value": "0.929 ± 0.002（78 min，1×RTX PRO 6000；零跌倒）"
+        },
+        {
+          "name": "DeepMind Control + Brax（16 tasks）",
+          "metric": "到峰值 80% 时间快于 PPO 的任务数 / 最终回报最高任务数",
+          "value": "14/16 / 13/16"
+        }
+      ]
+    },
+    "openness": { "weights": "unknown", "code": "open", "data": "partial" },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.39503",
+      "github": "https://github.com/sailab-ai/NablaPO",
+      "site": "https://sailab.ai/nablapo/"
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "nabla PO, a first-order policy optimization framework built on three pillars: per-sample gradient clipping relative to the batch median" },
+      { "field": "framework.architecture", "quote": "ultrafast exact adjoints in NablaEngine—our GPU physics engine that computes exact MuJoCo contact adjoints 8–12 x faster and forward dynamics 5 x faster" },
+      { "field": "framework.actionHead", "quote": "nabla PO converts the clipped gradients tildeg_t into fixed target actions y_t and regresses the policy onto them with M minibatch steps" },
+      { "field": "framework.params", "quote": "Goal encoder–decoder MLP 2048 – 1024 – 512 – 256 ( to 32 -D tanh latent), LayerNorm + SiLU, µP initialization; outputs joint offsets around the reference frame" },
+      { "field": "perf.controlHz", "quote": "A nabla Mimic tracker deploys directly from simulation to a physical Unitree G1 at 50 Hz, with no real-world data, system identification, or fine-tuning." },
+      { "field": "perf.benchmarks[0]", "quote": "It converges to 0.929+- 0.002 with zero fallen clips" },
+      { "field": "perf.benchmarks[1]", "quote": "Across 16 DeepMind Control and Brax benchmarks, nabla PO reaches 80% of peak return faster than PPO on 14 of 16 tasks , achieves the highest final return on 13 of 16" },
+      { "field": "openness.weights", "quote": "「注」官方仓库 README 写 released policies 将在后续版本发布；HF Weyl09/NablaPO 仅空 README，无权重文件。" },
+      { "field": "openness.code", "quote": "Apache License 2.0 (`LICENSE`, `NOTICE`); third-party code, models and data: `THIRD_PARTY_NOTICES.md`.（来源：官方仓库，非论文正文）" },
+      { "field": "openness.data", "quote": "「注」官方仓库提供 BONES-SEED 数据脚本与 LAFAN1 下载脚本（LAFAN1 CC BY-NC-ND 4.0），未提供作者自采数据集。" },
+      { "field": "released", "quote": "arXiv:2611.39503v1 [cs.RO] 29 Nov 2026" }
+    ]
+  }
+]

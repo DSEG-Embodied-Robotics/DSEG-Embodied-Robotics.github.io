@@ -1,0 +1,197 @@
+[
+  {
+    "id": "gradient-fidelity-wm-bptt",
+    "name": "Gradient-Fidelity WM-BPTT",
+    "org": "Humanoid Robotics (Shanghai) Co., Ltd. / 北京理工大学",
+    "released": "2026-12",
+    "family": "MotionControl",
+    "summary": "梯度保真WM-BPTT：可微世界模型一阶路径梯度训G1跟踪，收敛快2.7倍",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "沿用 SuperMimic 的 29-DoF G1 前馈 actor + 在线拟合的神经前向世界模型 f_φ（GenCoord 68 维 / MaxCoord）",
+      "actionHead": "前馈策略直接输出关节动作（无测试时规划）；训练早期叠加余弦衰减到 0 的运动学+残差逆动力学先验 h_ω",
+      "architecture": "梯度保真 WM-BPTT：H=48 想象 rollout + 梯度中位值裁剪 + 分解式生存/跟踪 critic（Sobolev 导数对齐 + 真实 TD 接地）+ 误差感知优先采样",
+      "params": "未公开（沿用 SuperMimic 的 actor/世界模型；本文给出 critic MLP (512,512,256)、IDM h_ω MLP (512,256) 的隐层）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "「注」全文为仿真研究（29-DoF G1，MuJoCo-Warp，E=4096 环境，1×RTX 4090），未报告闭环控制频率；H=48 为想象 rollout 步数，不是控制频率。",
+      "benchmarks": [
+        {
+          "name": "Unitree G1 440 动作库·全身跟踪（GenCoord，收敛，3 seed）",
+          "metric": "MPJPE-L (mm)，越低越好",
+          "value": "29.00 mm（Ours）；SuperMimic 38.76 mm"
+        },
+        {
+          "name": "Unitree G1 81 敏捷动作子集（GenCoord，收敛，3 seed）",
+          "metric": "MPJPE-L (mm)，越低越好",
+          "value": "37.89 mm（Ours）；SuperMimic 52.38 mm"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.05318"
+    },
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "using SuperMimic ’s exact actor, world model, reward, and simulator"
+      },
+      {
+        "field": "framework.backbone.worldModel",
+        "quote": "A neural forward model f_phi(s_rep,a_t,c_sim) predicts frame-local velocity increments integrated into (hats_t+1,hatr_t,hatp_t) , trained on 8-frame autoregressive real windows"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "actions for k<2000 add a detached kinematic-plus-residual prior scaled by alpha(k) :"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present a unified gradient-fidelity algorithm addressing all three factors jointly via median-capped long-horizon backpropagation with cosine annealing"
+      },
+      {
+        "field": "framework.architecture.bptt",
+        "quote": "we unite Sobolev derivative supervision [ 2 ] , generalized advantage estimation (GAE) [ 15 ] , prioritized sampling [ 14 ] , and vanishing residual scaffolding"
+      },
+      {
+        "field": "framework.params",
+        "quote": "(512,512,256) MLP branching into alive-return and failure-probability heads (psi_0,psi_1)"
+      },
+      {
+        "field": "framework.params.note",
+        "quote": "「注」论文给出 critic (512,512,256)、IDM h_ω (512,256) 的隐层结构，未报告总参数量；actor/世界模型沿用 SuperMimic。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」全文为仿真研究，未报告闭环控制频率；H=48 为想象 rollout 步数，不是控制频率。"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Full Lib. (Final) 38.76 29.00 - 25.2% 57.25 42.40 - 25.9%"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "81 Agile (Final) 52.38 37.89 - 27.7%"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文正文与 arXiv 页面未给代码/权重/数据发布入口；截至核对日检索未见本文方法的官方仓库或 HF 模型卡（上游 SuperMimic 有开源实现，但不是本文发布）。"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.05318v1 [cs.RO] 03 Dec 2026"
+      }
+    ]
+  },
+  {
+    "id": "muscle-supermimic",
+    "name": "Muscle-SuperMimic",
+    "org": "Clone Robotics / 清华大学 / 北京大学",
+    "released": "2026-11",
+    "family": "MotionControl",
+    "summary": "肌骨全身跟踪可微世界模型BPTT，50Hz控制，单卡6.3分钟达基线（37倍）",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "确定性策略 e=π_θ(o,g)：encoder MLP(2048,1024,512,256)→z∈R^32，decoder MLP(2048,1024,512,256)→肌肉激励；critic MLP(256,128)",
+      "actionHead": "sigmoid 输出每块肌肉激励（MS-Human-700 694 维 / MyoFullBody 354 维），Beta 噪声探索；测试时经世界模型 5 步梯度上升精修动作",
+      "architecture": "SuperMimic 式可微世界模型 BPTT：f_φ 半隐式积分速度增量/触地、MuJoCo 肌肉与肌腱的可微 torch 复现，解析奖励反传训策略；快速配方去掉肌肉几何观测、并发采集、Beta 噪声、50 Hz",
+      "params": "策略 encoder/decoder 各 MLP(2048,1024,512,256)、critic MLP(256,128)；总参数量未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "50 Hz 为快速配方闭环控制（每 20 ms 一步、10 个物理子步）；初版/基线为 100 Hz。测试时动作精修约 4× 单步成本、非实时，不作控制频率。",
+      "benchmarks": [
+        {
+          "name": "MS-Human-700 / KIT 108 held-out clips（20 min 训练，50 Hz）",
+          "metric": "归一化回报 / 失败数 / MPJPE (mm)",
+          "value": "0.936 / 3.0 / 18.2 mm"
+        },
+        {
+          "name": "MyoFullBody / KIT 108 held-out clips（20 min 训练，50 Hz）",
+          "metric": "归一化回报 / MPJPE (mm)",
+          "value": "0.906 / 28.0 mm"
+        },
+        {
+          "name": "训练到 held-out 回报 0.83 的墙钟时间（MS-Human-700，单卡 RTX 5090）",
+          "metric": "分钟",
+          "value": "6.3 min（Ours 快速配方）；SuperMimic 超参基线 3.9 h"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "Apache-2.0（代码）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.33460",
+      "github": "https://github.com/kaibohex/muscle-supermimic",
+      "site": "https://muscle-supermimic.beanpow.top/",
+      "hf": ["Beanpow/muscle-supermimic"]
+    },
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "The policy is an encoder-decoder ( Fig. S1 ): an MLP (2048, 1024, 512, 256) encodes the goal to zinmathbbR^32 (tanh), and an MLP (2048, 1024, 512, 256) maps"
+      },
+      {
+        "field": "framework.backbone.critic",
+        "quote": "The critic is an MLP (256, 128)."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy maps the observation and an encoding of the goal to e=sigmoid(cdot) , and a Polyak average barpi of it is deployed"
+      },
+      {
+        "field": "framework.actionHead.refine",
+        "quote": "we move the deployed policy’s action e_pi by K normalized gradient-ascent steps on the imagined return of Eq. 6"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We learn a world model f_phi from simulator transitions and train the policy pi_theta by backpropagating the analytic tracking reward through rollouts of f_phi ( Fig. 2 )"
+      },
+      {
+        "field": "framework.params.note",
+        "quote": "「注」论文给出策略 encoder/decoder MLP(2048,1024,512,256) 与 critic MLP(256,128) 的层结构，未报告总参数量；文中 50M 参数指 PPO 基线的 MuscleMimic tracker，非本文策略。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "(d) 50 Hz control. The policy acts every 20 ms, so an imagined horizon of the same duration has half the steps."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "ours, 50 Hz MS-Human-700, KIT, 20 min 0.936 3.0 3.37 1.91 5.36 18.2"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "ours, 50 Hz MyoFullBody, KIT, 20 min 0.906 1.0 5.45 2.59 8.44 28.0"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "On one RTX 5090 it trains MS-Human-700 in 6.3 minutes to the held-out return that SuperMimic’s published hyperparameters reach in 3.9 hours"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The checkpoints of iterations 10000 and 16000 of both runs are on Hugging Face: Beanpow/muscle-supermimic.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code, the training recipe and videos are on the project page https://muscle-supermimic.beanpow.top/ ."
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练用 MuscleMimic 的 KIT（AMASS）split，为 gated 数据集需接受条款方可下载；官方仓库提供 retarget 脚本，但不随仓库再分发动作片段。"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2611.33460v1 [cs.LG] 24 Nov 2026"
+      }
+    ]
+  }
+]

@@ -4,7 +4,7 @@
     "name": "HoloMotion-2",
     "org": "Horizon Robotics（地平线机器人）",
     "released": "2026-11",
-    "family": "VLA",
+    "family": "MotionControl",
     "summary": "地平线全身行为基础模型，MoE流策略+世界模型RL，50Hz闭环",
     "confidence": "medium",
     "framework": {
@@ -38,7 +38,9 @@
       "paper": "https://arxiv.org/abs/2611.41643",
       "github": "https://github.com/HorizonRobotics/HoloMotion",
       "site": "https://horizonrobotics.github.io/robot_lab/holomotion_2/",
-      "hf": ["HorizonRobotics/HoloMotion_models"]
+      "hf": [
+        "HorizonRobotics/HoloMotion_models"
+      ]
     },
     "evidence": [
       {
@@ -96,6 +98,10 @@
       {
         "field": "released",
         "quote": "arXiv:2611.41643v1 [cs.RO] 30 Nov 2026"
+      },
+      {
+        "field": "family",
+        "quote": "「注」可微世界模型做控制：世界模型 + 解析梯度优化策略，归「运控」而非 VLA / WorldModel"
       }
     ]
   },

@@ -1,0 +1,260 @@
+[
+  {
+    "id": "myodyssey",
+    "name": "Myodyssey",
+    "family": "MotionControl",
+    "org": "New Jersey Institute of Technology",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "策略 MLP：隐藏层 2,048 / 2,048 / 1,024；世界模型 MLP 三隐层 4,096（只学骨骼与接触动力学）；肌骨几何代理 MLP 三隐层 512",
+      "actionHead": "输出全部 354 块肌肉的激励（excitation），100 Hz 逐控制步下发；观测用关节力矩构成的 recruitment-invariant observation（RIO）",
+      "architecture": "混合可微肌骨世界模型：Hill 型肌肉力和关节力矩解析计算，接触丰富的骨骼动力学用网络从力矩学习；冻结世界模型中想象 32 步、BPTT 更新策略，critic 估尾部回报",
+      "params": "未公开"
+    },
+    "perf": {
+      "controlHz": 100,
+      "hzNote": "100 Hz 是策略输出 354 块肌肉激励的闭环控制频率（模拟器控制步）；参考动作重采样与离线分析帧率不算控制频率",
+      "benchmarks": [
+        {
+          "name": "BONES-SEED 测试集（8 名未见受试者，1,574 clips），0.5 m tracking rule",
+          "metric": "成功率",
+          "value": "97.8 ± 0.5%"
+        },
+        {
+          "name": "KIT 未见数据集（108 个测试动作），0.5 m tracking rule",
+          "metric": "成功率",
+          "value": "100%"
+        },
+        {
+          "name": "地形扩展（楼梯/坡道/座椅/箱阶）与 KIT 地形",
+          "metric": "成功率",
+          "value": "92–100% / 81%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "closed",
+      "code": "closed",
+      "data": "closed"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.40448",
+      "github": "https://github.com/Fitz-Yuan/Myodyssey",
+      "hf": [],
+      "site": "https://fitz-yuan.github.io/Myodyssey/"
+    },
+    "summary": "354 肌肉运动通用策略，靠可微肌骨世界模型 BPTT 训练",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "The policy pi_theta^tau is a multilayer perceptron with hidden layers of 2,048, 2,048 and 1,024 units."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "It outputs the excitations of all 354 muscles."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A hybrid differentiable world model that computes the muscles analytically and learns only the skeletal and contact dynamics from the joint torques."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文只给出策略 MLP 2048-2048-1024、世界模型 MLP 3×4096 与几何代理 3×512 的隐层，未报总参数量"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "At 100 Hz it maps an observation o_t of the body and of the reference to the excitations u_t=pi_theta(o_t) of all 354 muscles"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Under the 0.5 m rule, the policy tracks 97.8 % of the BONES-SEED test clips and all KIT test motions."
+      },
+      {
+        "field": "benchmark",
+        "quote": "92 to 100 % success on stairs, ramps, seats and box steps and 81 % on KIT terrain"
+      },
+      {
+        "field": "family",
+        "quote": "「注」正文称 trained through a differentiable musculoskeletal world model，策略在冻结世界模型的 32 步想象 rollout 上用 BPTT 更新，100 Hz 出肌肉激励，符合运控定义"
+      },
+      {
+        "field": "openness",
+        "quote": "It contains no code, no model weights and no motion capture data.（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "terrain-grounded-imagination",
+    "name": "Terrain-Grounded Imagination (TGI)",
+    "family": "MotionControl",
+    "org": "ETH Zürich, Robotic Systems Lab",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "策略 pi_phi / critic V_psi 为 MLP [512,256,128] / [512,256]（ELU）；可微世界模型 f_theta 为 MLP 3×1024（LN+SiLU）； foothold 预测模型 FPM [128,128]（LN+LeakyReLU）",
+      "actionHead": "输出关节目标 q^* 给 50 Hz PD 控制器；世界模型在 20 ms 步上自回归想象 32 步，回报经世界模型/地形查询/reward 反传，支撑不足的触地cut梯度由 critic 接管",
+      "architecture": "TGI：世界模型只学机器人对地形的响应，地形特征、奖励、终止与感知全靠对已知地形几何的可微查询；reparameterized actions 经 32 步想象 BPTT 优化策略",
+      "params": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "50 Hz 是策略输出关节 PD 目标的控制频率；世界模型内部 32 步想象每步 20 ms，不是新的控制频率",
+      "benchmarks": [
+        {
+          "name": "G1 locomotion test（Newton，13 种地形，TGI 40k iterations）",
+          "metric": "成功率",
+          "value": "91.8 ± 1.2%"
+        },
+        {
+          "name": "G1 locomotion test（Newton，13 种地形，TGI 40k iterations）",
+          "metric": "跌倒率",
+          "value": "1.0 ± 0.2%"
+        },
+        {
+          "name": "ANYmal-D goals reached（Newton，全地形，3D TGI + 冲量世界模型）",
+          "metric": "到达目标率",
+          "value": "91.0 ± 2.1%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "MIT"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.41771",
+      "github": "https://github.com/leggedrobotics/terrain-grounded-imagination",
+      "hf": [],
+      "site": "https://github.com/leggedrobotics/terrain-grounded-imagination"
+    },
+    "summary": "地形接地想象：可微世界模型训练感知腿式运动控制",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "pi_phi / V_psi (ELU) [512, 256, 128] / [512, 256]"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "World model f_theta MLP 3x 1024 , LN, SiLU, Muon"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action a sets joint targets q^* for proportional-derivative (PD) control at 50 Hz"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Terrain-grounded imagination (TGI), a method for training perceptive legged locomotion entirely in a world model that learns only the robot"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文 Table I 给出各网络隐层尺寸，但未汇总总参数量"
+      },
+      {
+        "field": "benchmark",
+        "quote": "91.8+- 1.2"
+      },
+      {
+        "field": "benchmark",
+        "quote": "91.0+- 2.1"
+      },
+      {
+        "field": "family",
+        "quote": "「注」正文称 a learned, differentiable transition function，回报经世界模型与地形查询反传（reparameterized actions），50 Hz 出 PD 关节目标，符合运控定义"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Licensed under the MIT License (see LICENSE).（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库只给训练与导出脚本，未见预训练权重或 HF 模型卡（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "dexify",
+    "name": "Dexify",
+    "family": "MotionControl",
+    "org": "Shanghai Jiao Tong University / Shanghai AI Laboratory / USTC / Zhejiang University",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "策略 goal encoder/decoder MLP 2048-1024-512-256（goal latent 32）+ PointNet 物体点云编码（每点 MLP 64-128-128）；世界模型 MLP 3×2048（SiLU+LayerNorm）；critic MLP 256-128",
+      "actionHead": "在参考 PD 目标上加残差 Delta^h_t；双手镜像共享一个模块（单手 clip 也训练同一权重），参考重采样到 60 Hz 控制率下发",
+      "architecture": "几何感知可微世界模型（手-物体接触几何 SDF+法向、场景几何、无逐物体参数的物体 code）+ hand-relative 策略；在 H=24 步想象 rollout 上 BPTT 优化，critic 估尾部回报",
+      "params": "未公开"
+    },
+    "perf": {
+      "controlHz": 60,
+      "hzNote": "60 Hz 是仿真控制率（物理 240 Hz），参考动作重采样到该频率；egocentric 视频重建参考约 10 Hz 采样，不是控制频率",
+      "benchmarks": [
+        {
+          "name": "自建训练集（37 h 参考 / 3,406 物体，XHAND），训练 clips",
+          "metric": "转化率",
+          "value": "69.4%"
+        },
+        {
+          "name": "零样本 clips（未见物体/类别/数据集）",
+          "metric": "转化率",
+          "value": "51.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "open",
+      "license": "MIT（代码）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.41056",
+      "github": "https://github.com/sanbens/dexify",
+      "hf": [
+        "https://huggingface.co/datasets/sanbens/Dexify"
+      ],
+      "site": "https://sanbens.github.io/dexify/"
+    },
+    "summary": "灵巧手-物体重定向，靠可微世界模型 BPTT 训练",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "MLP 2048-1024-512-256; goal latent 32"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy outputs a residual on the reference PD target"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "One mirrored module serves both hands, letting single-hand clips train the same weights that bimanual clips use"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文 Table 9 给出各网络隐层尺寸，但未报总参数量"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "resampling it to the 60 Hz control rate"
+      },
+      {
+        "field": "benchmark",
+        "quote": "it converts 69.4% of its training clips and 51.0% of zero-shot clips with unseen objects into robot trajectories."
+      },
+      {
+        "field": "family",
+        "quote": "「注」正文称 policy is trained by backpropagating through a differentiable world model、BPTT over H imagined steps，60 Hz 出 PD 目标，符合运控定义"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Dexify's original code is licensed under the [MIT License](https://opensource.org/license/mit).（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "https://huggingface.co/datasets/sanbens/Dexify（来源：官方仓库，非论文正文）"
+      }
+    ]
+  }
+]

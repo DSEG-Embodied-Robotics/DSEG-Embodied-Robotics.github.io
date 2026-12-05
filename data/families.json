@@ -40,5 +40,12 @@
     "cls": "fam-perc",
     "color": "#94a3b8",
     "full": "空间感知（深度 / 重建 / 视觉表征）"
+  },
+  "MotionControl": {
+    "tag": "MC",
+    "label": "运控",
+    "cls": "fam-mc",
+    "color": "#ff9f7a",
+    "full": "可微世界模型驱动的运动控制：靠解析梯度优化策略，区别于自回归出动作的 WAM 与纯策略 VLA"
   }
 }

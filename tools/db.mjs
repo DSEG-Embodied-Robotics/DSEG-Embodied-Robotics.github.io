@@ -38,6 +38,14 @@ const opt = (n, d) => { const i = rest.indexOf(`--${n}`); return i >= 0 && rest[
 // ---------- init ----------
 if (cmd === 'init') {
   if (fs.existsSync(DB_PATH) && !flag('force')) { console.error('radar.db 已存在；加 --force 重建'); process.exit(1) }
+  // --force 会清空整个库（252 条 + 248 篇正文），必须显式二次确认。
+  // 曾因手滑执行 `db.mjs init --force` 把真库清空，靠 git checkout 才恢复。
+  if (fs.existsSync(DB_PATH) && flag('force') && !flag('yes-really-erase')) {
+    console.error('✗ --force 会清空 radar.db 的全部数据（条目/引文/论文正文）。')
+    console.error('  确认要重建空库，再加 --yes-really-erase。')
+    console.error('  如果只是想同步 families.json，请直接 INSERT 或用 db.mjs sync-families。')
+    process.exit(1)
+  }
   if (fs.existsSync(DB_PATH)) fs.rmSync(DB_PATH)
   const db = openDb(DB_PATH, { create: true })
   const fam = JSON.parse(fs.readFileSync(path.join(root, 'data', 'families.json'), 'utf8'))
@@ -45,6 +53,20 @@ if (cmd === 'init') {
   Object.entries(fam).forEach(([k, f], i) => ins.run(k, i, f.tag, f.label, f.cls, f.color, f.full))
   db.close()
   console.log(`radar.db 已建 · families ${Object.keys(fam).length}`)
+}
+
+// ---------- sync-families（只同步家族定义，不碰条目数据）----------
+if (cmd === 'sync-families') {
+  const db = openDb()
+  const fam = JSON.parse(fs.readFileSync(path.join(root, 'data', 'families.json'), 'utf8'))
+  const ins = db.prepare(`INSERT INTO families(key,sort,tag,label,cls,color,full) VALUES(?,?,?,?,?,?,?)
+    ON CONFLICT(key) DO UPDATE SET sort=excluded.sort, tag=excluded.tag, label=excluded.label,
+      cls=excluded.cls, color=excluded.color, full=excluded.full`)
+  db.exec('BEGIN')
+  Object.entries(fam).forEach(([k, f], i) => ins.run(k, i, f.tag, f.label, f.cls, f.color, f.full))
+  db.exec('COMMIT')
+  db.close()
+  console.log(`families 已同步：${Object.keys(fam).length} 个家族`)
 }
 
 // ---------- import ----------
