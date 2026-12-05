@@ -1,0 +1,270 @@
+{
+  "verified": [
+    {
+      "id": "veloloop",
+      "name": "VeloLoop",
+      "aliases": ["Mixture-of-Loops Observation Encoders for Flow-Matching Manipulation Policies"],
+      "family": "VLA",
+      "org": "未公开（单作者 A Adith，正文未标注机构）",
+      "released": "2026-11",
+      "venue": "arXiv 2611.39287",
+      "framework": {
+        "backbone": "SigLIP-B/16 视觉塔 + 文本塔 + 状态 MLP；6 层权重共享 MoLA 循环编码器（循环 N 次，loop-KV 记忆），基于 Mixture-of-Loops Transformer",
+        "actionHead": "cross-only MoLT 解码器作流匹配动作专家，10 步 Euler，输出 48 步关节 chunk（1.6 s）；不回灌观察编码器",
+        "architecture": "循环 MoLT 观察编码器 + 非循环 cross-only 流匹配动作解码器；loop forcing 每个循环后都加动作损失，推理只跑一个循环",
+        "params": "198.8M 参数（155.6M 可训练）"
+      },
+      "training": {
+        "data": "Tabletop-1.1k：1,116 条遥操作 pick-and-place 演示，6-DoF 桌面机械臂 + 平行夹爪",
+        "compute": "单卡 RTX A6000 48GB（与其他任务共享），0.55–1.0 s/step；总卡时未公开"
+      },
+      "perf": {
+        "controlHz": 30,
+        "latencyMs": 35,
+        "hzNote": "30 Hz 闭环控制；每 48 步 chunk 中位延迟 35 ms（p95 44 ms），输入帧中位 23 ms；推理在机器人自带 GPU 上",
+        "benchmarks": [
+          {
+            "name": "Tabletop-1.1k held-out open-loop（56 episodes，2,000 samples，48-step chunks）",
+            "metric": "arm MAE（°，越低越好）",
+            "value": "3.24°（ACT 3.22°、Diffusion Policy 3.21°、SmolVLA 3.03°）"
+          },
+          {
+            "name": "真机 6-DoF 机械臂闭环（11.0 分钟单次运行，30 Hz）",
+            "metric": "放置次数 / 抓取尝试次数",
+            "value": "14 次放置 / 25 次抓取尝试（17 次抓稳）"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "未公开"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2611.39287",
+        "github": null,
+        "hf": [],
+        "site": null
+      },
+      "summary": "MoLT 循环 VLA，198.8M，真机闭环 30 Hz 放置 14/25",
+      "confidence": "high",
+      "evidence": [
+        {
+          "field": "backbone",
+          "quote": "We present VeloLoop , a vision-language-action (VLA) policy whose observation encoder is a looped Transformer built on the Mixture-of-Loops Transformer (MoLT)"
+        },
+        {
+          "field": "actionHead",
+          "quote": "A cross-only decoder serves as a flow-matching action expert and never feeds back into the loop."
+        },
+        {
+          "field": "architecture",
+          "quote": "VeloLoop , a looped MoLT encoder over the observation context with a non-looped MoLT decoder as the flow-matching action expert"
+        },
+        {
+          "field": "params",
+          "quote": "VeloLoop has 198.8M parameters, 155.6M trainable."
+        },
+        {
+          "field": "hz",
+          "quote": "The 30 Hz control loop reads the joint state over CAN and both cameras directly, and executes each 48-step chunk receding-horizon"
+        },
+        {
+          "field": "benchmark",
+          "quote": "VeloLoop reaches an arm error of 3.24 ∘ over 1.6 s action chunks on 56 held-out episodes (holding the current pose: 4.90 ∘ )"
+        },
+        {
+          "field": "benchmark",
+          "quote": "VeloLoop ran an uninterrupted 11-minute session, holding the block in 17 of 25 grasp attempts and placing it at the box 14 times"
+        },
+        {
+          "field": "weights",
+          "quote": "「注」论文正文称 released checkpoint，但未给出官方仓库/HF 地址；GitHub 与 HF 检索未找到对应官方入口，权重/代码/数据均未见公开。"
+        }
+      ]
+    },
+    {
+      "id": "objmimic",
+      "name": "ObjMimic",
+      "aliases": ["Amortizing Object-Trajectory Tracking with a Differentiable Contact World Model"],
+      "family": "WorldModel",
+      "org": "未公开（正文未列机构）",
+      "released": "2026-11",
+      "venue": "arXiv 2611.39343",
+      "framework": {
+        "backbone": "Contact-Patch World Model（CP-WM）：物体坐标系 64 个 patch token（PointNet 编码每点 32 近邻），接触边 + edge transformer 耦合，摩擦锥内脉冲，SE(3) 刚体推进",
+        "actionHead": "目标条件策略：本体感觉 + 部分点云 patch token + 目标位姿 → actor；冻结 CP-WM 的短想象 rollout 反传更新 actor/critic（RGI 可靠性门控）",
+        "architecture": "可微接触世界模型 CP-WM + Reliability-Gated Imagination（用黑盒仿真有限差分探针学梯度可靠性，随机截断 BPTT）+ 单策略追踪多轨迹的 actor/critic",
+        "params": "CP-WM 约 2.7M；actor 1.4M"
+      },
+      "training": {
+        "data": "程序化生成器 5 类接触机制轨迹 + 人机交互视频恢复的 6-DoF 物体运动；ManiSkill3 训练，reBot B601 真机零样本迁移",
+        "compute": "1.4B 仿真步 + 38.1B 想象步；单节点 8 张同型 GPU（型号未公开）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "未公开闭环控制频率；正文 20 Hz 是 4096 个仿真并行环境的过渡采集频率，不是策略在真机上的闭环频率。CP-WM 步进比 PhysX 快 4.2×。",
+        "benchmarks": [
+          {
+            "name": "ManiSkill3 物体轨迹跟踪（程序化 + 视频轨迹，5 个 split）",
+            "metric": "tracking success rate",
+            "value": "78.2%（±0.4）"
+          },
+          {
+            "name": "达标所需仿真步数（vs PPO，同一仿真器）",
+            "metric": "仿真步数倍数",
+            "value": "12.7× fewer simulator steps"
+          },
+          {
+            "name": "reBot B601 真机 6 任务 ×10 trials（零样本）",
+            "metric": "成功次数 / 试验次数",
+            "value": "43/60（PPO-Sim 22/60）"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "未公开"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2611.39343",
+        "github": null,
+        "hf": [],
+        "site": null
+      },
+      "summary": "ObjMimic：可微接触世界模型，跟踪 78.2%，真机 43/60",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "field": "architecture",
+          "quote": "We introduce ObjMimic, whose contact-patch world model operates on partial point clouds and couples contacts through friction-cone-constrained impulses."
+        },
+        {
+          "field": "actionHead",
+          "quote": "updates the actor and critic by backpropagation through short imagined rollouts of the frozen model"
+        },
+        {
+          "field": "architecture",
+          "quote": "The Contact-Patch World Model (CP-WM) operates on partial point clouds: patch tokens fixed in the object frame form candidate contact edges with the gripper and the scene"
+        },
+        {
+          "field": "params",
+          "quote": "CP-WM has about 2.7M parameters and the actor 1.4M."
+        },
+        {
+          "field": "hz",
+          "quote": "Each iteration collects transitions with probes in 4096 parallel environments at 20 Hz, fits CP-WM on a replay buffer of recent transitions"
+        },
+        {
+          "field": "hzNote",
+          "quote": "「注」20 Hz 为仿真并行环境的过渡采集频率，不是闭环控制频率；真机闭环频率未公开。"
+        },
+        {
+          "field": "benchmark",
+          "quote": "On these trajectories, ObjMimic reaches 78.2% tracking success and matches a fixed target success rate with 12.7 times fewer simulator steps than PPO in the same simulator"
+        },
+        {
+          "field": "benchmark",
+          "quote": "ObjMimic succeeds in 43 of 60 trials, against 22 for PPO-Sim"
+        },
+        {
+          "field": "weights",
+          "quote": "「注」论文提到 released code（程序化生成器参数范围见 released code），但未给出仓库/HF 地址；GitHub 与 HF 检索未找到官方入口，权重/代码/数据均未见公开。"
+        }
+      ]
+    },
+    {
+      "id": "pawn-uav-vln",
+      "name": "PAWN",
+      "aliases": ["Progress-Aware World Action Models for UAV Vision-and-Language Navigation"],
+      "family": "VLN",
+      "org": "中山大学（Sun Yat-Sen University）",
+      "released": "2026-11",
+      "venue": "arXiv 2611.38696",
+      "framework": {
+        "backbone": "Qwen2.5-VL-7B 共享视觉语言骨干（7B）",
+        "actionHead": "策略头生成候选动作序列（N 个采样），世界模型头预测各候选的未来任务进度与视觉潜变量，执行进度最高者；进度头 cross-attention + 池化 + MLP + sigmoid",
+        "architecture": "世界动作模型（WAM）：共享 VLM 骨干 + 策略头 + 世界模型头；训练用多任务损失，推理用多候选生成 + 进度排序（N=5 时 1.85 s/step）",
+        "params": "骨干 7B（Qwen2.5-VL-7B）；其余头参数未公开"
+      },
+      "training": {
+        "data": "AirNav（室外）与 IndoorUAV（Habitat 室内，>1000 场景 / 16000 轨迹）仿真数据",
+        "compute": "8×A100，每 epoch 约 20 小时"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "未公开闭环控制频率；真机采用云端推理，N=5 时 1.85 s/step，是单步推理延迟而非闭环频率",
+        "benchmarks": [
+          {
+            "name": "AirNav Test Unseen",
+            "metric": "SR（成功率）",
+            "value": "56.08%"
+          },
+          {
+            "name": "AirNav Test Unseen",
+            "metric": "SPL",
+            "value": "54.77%"
+          },
+          {
+            "name": "真实无人机（DJI Matrice 350 RTK，200 任务，20 m 成功阈值）",
+            "metric": "成功次数 / 任务数",
+            "value": "54/200（NE 89.2 m）"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "未公开"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2611.38696",
+        "github": null,
+        "hf": [],
+        "site": null
+      },
+      "summary": "PAWN：世界动作 VLN，AirNav SR 56.08%，真机 54/200",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "field": "backbone",
+          "quote": "We use Qwen2.5-VL-7B as the visual-language backbone."
+        },
+        {
+          "field": "architecture",
+          "quote": "PAWN consists of three components: a shared visual-language backbone, a policy head, and a world model head."
+        },
+        {
+          "field": "actionHead",
+          "quote": "the policy head generates multiple candidate action sequences, the world model predicts future progress for each"
+        },
+        {
+          "field": "hz",
+          "quote": "At N=5 , PAWN’s inference latency is 1.85 s/step"
+        },
+        {
+          "field": "hzNote",
+          "quote": "「注」1.85 s/step 为云端推理延迟，不是闭环控制频率；真机闭环频率未公开。"
+        },
+        {
+          "field": "benchmark",
+          "quote": "On the test unseen split, PAWN achieves an SR of 56.08% and an SPL of 54.77%, validating its generalization to unseen environments."
+        },
+        {
+          "field": "benchmark",
+          "quote": "PAWN achieves a success rate of 54/200 with a navigation error of 89.2 m, significantly outperforming traditional imitation learning methods"
+        },
+        {
+          "field": "weights",
+          "quote": "「注」正文未给出官方仓库/HF 地址；GitHub 与 HF 检索未找到 PAWN 对应官方入口，权重/代码/数据均未见公开。"
+        }
+      ]
+    }
+  ]
+}

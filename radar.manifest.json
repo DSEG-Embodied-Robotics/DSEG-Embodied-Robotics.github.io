@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-05",
-  "count": 247,
+  "count": 252,
   "entries": {
     "abot-n0": {
       "sha256": "b9e79245b265a1ff",
@@ -322,6 +322,11 @@
       "evidence": 18,
       "benchmarks": 1
     },
+    "flowstride": {
+      "sha256": "26f56127f59a638b",
+      "evidence": 10,
+      "benchmarks": 2
+    },
     "frontier-as-token": {
       "sha256": "fd565947f995ba13",
       "evidence": 9,
@@ -450,6 +455,11 @@
     "haf-vla": {
       "sha256": "0469a6b98d36f223",
       "evidence": 12,
+      "benchmarks": 2
+    },
+    "holomotion-2": {
+      "sha256": "a1f18b78a9a3ecf3",
+      "evidence": 14,
       "benchmarks": 2
     },
     "hy-embodied-0-5-vla": {
@@ -712,6 +722,11 @@
       "evidence": 15,
       "benchmarks": 1
     },
+    "objmimic": {
+      "sha256": "51f0e78277b12290",
+      "evidence": 9,
+      "benchmarks": 3
+    },
     "octo": {
       "sha256": "276338e5c8563208",
       "evidence": 14,
@@ -775,6 +790,11 @@
     "pat": {
       "sha256": "4db3e0c23987dd09",
       "evidence": 11,
+      "benchmarks": 3
+    },
+    "pawn-uav-vln": {
+      "sha256": "7686b113ced397da",
+      "evidence": 8,
       "benchmarks": 3
     },
     "perceptive-whole-body-loco-manipulation": {
@@ -1106,6 +1126,11 @@
       "sha256": "be6a57b4ba2c4877",
       "evidence": 15,
       "benchmarks": 4
+    },
+    "veloloop": {
+      "sha256": "3af6e180f112fcfa",
+      "evidence": 8,
+      "benchmarks": 2
     },
     "video-policy": {
       "sha256": "0ab95fd26f2b1055",

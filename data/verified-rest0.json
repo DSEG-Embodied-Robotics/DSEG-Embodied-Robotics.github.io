@@ -1,0 +1,183 @@
+[
+  {
+    "id": "holomotion-2",
+    "name": "HoloMotion-2",
+    "org": "Horizon Robotics（地平线机器人）",
+    "released": "2026-11",
+    "family": "VLA",
+    "summary": "地平线全身行为基础模型，MoE流策略+世界模型RL，50Hz闭环",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Transformer 稀疏先验 + latent-routed MoE 状态-动作流解码器（6 层/宽 512，64 维潜变量）",
+      "actionHead": "MoE 流解码器：K=5 Euler 步生成 5 步状态-动作序列，执行首动作",
+      "architecture": "两阶段：BC+DAgger 稠密到稀疏蒸馏 → 可微世界模型闭环 RL 后训练；System 0 全身控制器",
+      "params": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "Jetson Orin NX 上端到端推理均值/P99 均 <9 ms，落在 20 ms（50 Hz）预算内；与上游 HoloBrain-0.5 闭环实测 50 Hz。",
+      "benchmarks": [
+        {
+          "name": "HumanTracker（2500 个未见动作，零样本/OOD）",
+          "metric": "类别平均成功率 / 总体成功率 / MPJPE",
+          "value": "76.78% / 90.04% / 0.0580 rad"
+        },
+        {
+          "name": "MotionChallenge（129,561 个 BONES-SEED G1 动作）",
+          "metric": "总体成功率 / 全 rollout XY 关键点误差",
+          "value": "99.27% / 19.66 mm"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "partial",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.41643",
+      "github": "https://github.com/HorizonRobotics/HoloMotion",
+      "site": "https://horizonrobotics.github.io/robot_lab/holomotion_2/",
+      "hf": ["HorizonRobotics/HoloMotion_models"]
+    },
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "trains a transformer sparse prior paired with a latent-routed Mixture-of-Experts (MoE) state–action flow decoder"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The denoised sequence x^(K) is then denormalized to obtain X_t , from which the first joint action a_t is extracted for execution."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a generative behavior foundation model trained in two stages. First, we train a sparse prior and latent-routed Mixture-of-Experts (MoE) state–action flow policy"
+      },
+      {
+        "field": "framework.architecture.stage1",
+        "quote": "via behavior cloning and DAgger, distilling dense demonstrations to handle spatio-temporally sparse commands"
+      },
+      {
+        "field": "framework.architecture.stage2",
+        "quote": "Second, we perform physical post-training via closed-loop RL with a differentiable world model"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」论文给出架构超参（稀疏先验 6 层/宽 512、64 维潜变量、MoE Top-2/1024 专家），未报告总参数量。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "HoloBrain-0.5 predicts task-driven motion commands from onboard perception, and HoloMotion-2 executes them in closed loop at 50 Hz."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "HoloMotion-2 reaches 76.78% Avg. SR, 90.04% Overall SR, and 0.0580 rad MPJPE"
+      },
+      {
+        "field": "perf.benchmarks[1].SR",
+        "quote": "HoloMotion-2 maintains 99.27% overall SR, and its nearly identical full-rollout and early-termination errors indicate consistent tracking across the corpus."
+      },
+      {
+        "field": "perf.benchmarks[1].MPKPE",
+        "quote": "It reduces full-rollout XY and XY+Yaw errors to 19.66 mm and 19.08 mm (28.3% and 25.3% below HEFT PMG)"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "[v2.0 pretrained checkpoint](https://huggingface.co/HorizonRobotics/HoloMotion_models/tree/main/HoloMotion_motion_tracking_model_v2.0.0)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "The HoloMotion-2 technical report describes v2.1. We are preparing the v2.1 code for release.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」语料来自公开 mocap/视频重建数据（>99%）加少量内部采集与机器人轨迹；官方未发布该训练语料包。"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2611.41643v1 [cs.RO] 30 Nov 2026"
+      }
+    ]
+  },
+  {
+    "id": "flowstride",
+    "name": "FlowStride",
+    "org": "University of Twente（特温特大学）",
+    "released": "2026-11",
+    "family": "VLA",
+    "summary": "特温特大学具名双足流匹配步态策略，50Hz闭环，平地全成功",
+    "confidence": "high",
+    "framework": {
+      "backbone": "本体感受历史编码器 MLP（3 层×256，GELU，128 维潜观测）",
+      "actionHead": "去噪器参数化条件流速度场 MLP（7 层×512），4 步 Euler 积分出关节位置 chunk",
+      "architecture": "条件流匹配 + warm-start 滚动时域分块；冻结噪声得确定性 Lipschitz 反馈律",
+      "params": "1.94 M（评测配置 H=1, N=4）"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "MuJoCo 中物理 1 kHz、策略 50 Hz；每控制步 4 次网络评估（14.17 MFLOP），warm-start 变体 2 次（7.65 MFLOP），均未上真机。",
+      "benchmarks": [
+        {
+          "name": "Unitree G1 多步态离线蒸馏（MuJoCo，50 episodes/条件）",
+          "metric": "成功率 SR（平地 seen / 插值 / 外推）",
+          "value": "100% / 100% / 100%"
+        },
+        {
+          "name": "Unitree G1 平地速度跟踪（seen 指令）",
+          "metric": "速度误差 e_v",
+          "value": "0.104 m/s（与专家持平，DDPM 0.114）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.41600"
+    },
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "It is an MLP with three hidden layers of width 256 and GELU activations [ 56 ], scaled up from BiRoDiff for the larger observation space."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "we parameterise the velocity field of FlowStride through a denoiser D_theta(A,tau,z) that predicts the clean chunk"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A conditional flow-matching locomotion policy that maps a proprioceptive history to chunks of joint-position targets with one to four ODE steps."
+      },
+      {
+        "field": "framework.architecture.velocityField",
+        "quote": "It is an MLP with seven hidden layers of width 512 and GELU activations, the depth of the BiRoDiff denoiser at twice its width."
+      },
+      {
+        "field": "framework.params",
+        "quote": "FlowStride, H=1 (evaluated) 4 14.17 1.94 M"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Policies run at f_c=50 Hz and send joint-position targets to the PD law ( 1 )."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "FlowStride ( H=1 , N=4 ) 100 100 100 0 0 0 0 0 0 0.0"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "FlowStride also tracks velocity best among the learned policies on seen commands ( e_v=0.104 m/s, matching the experts, vs. 0.114 for DDPM and 0.134 for MLP-BC)"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文未给出权重/代码发布入口；GitHub 与 HF 搜 'FlowStride' 只命中同名前端测试框架，与本文无关。论文引用的 unitree_rl_gym 是专家策略，非 FlowStride 本体。"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2611.41600v1 [cs.RO] 30 Nov 2026"
+      }
+    ]
+  }
+]
