@@ -1,0 +1,167 @@
+[
+  {
+    "id": "perceptive-whole-body-loco-manipulation",
+    "name": "Perceptive Whole-Body Loco-Manipulation Policy",
+    "aliases": ["Perceptive whole-body controller"],
+    "family": "VLA",
+    "org": "ETH Zurich / ANYbotics AG",
+    "released": "2026-12",
+    "venue": "arXiv 2612.00607",
+    "summary": "感知全身策略，50Hz闭环，真机末端误差1.58cm",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "两阶段强化学习：多批评家 actor-critic（PPO）教师策略，DAgger 蒸馏为学生；外感知编码器 128 维、特权编码器 32 维，本体感受经长短期输入输出（LSIO，时序 CNN）编码器",
+      "actionHead": "输出 18 维关节位置目标（腿 12 + 臂 6），由 400 Hz 底层跟踪；末端以 6D twist 指令驱动，ScLERP 生成恒 twist 参考轨迹",
+      "architecture": "地形自适应控制系中的末端 twist 跟踪 + ScLERP 螺旋插值恒扭率轨迹 + 基座运动补偿；教师/学生策略分离，本体感受隐空间可线性解码接触力",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "在仿真崎岖地形课程上用多批评家 RL 训练教师，再蒸馏到带 2 s 本体历史的学生；真机 ALMA-D 四足臂与 Unitree G1 人形部署，数据规模未公开",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "学生策略在机器人端以 50 Hz 闭环运行；18 维关节位置目标由 400 Hz 底层控制器跟踪（底层频率不算闭环频率）",
+      "noBenchmarkNote": "论文以真机与仿真任务实验报告绝对误差，未提供 LIBERO/CALVIN 等标准 benchmark",
+      "benchmarks": [
+        { "name": "真机草书书写（爬户外楼梯，12 段文本）", "metric": "平均末端位置误差", "value": "4.9 cm" },
+        { "name": "真机湿滑楼梯定时目标到达（72 次）", "metric": "中位末端位置误差", "value": "3.4 cm" },
+        { "name": "真机轨迹跟踪（5 类参考，含保持）", "metric": "平均末端位置/姿态误差", "value": "1.58 cm / 0.91°" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开（仅 arXiv  perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.00607",
+      "hf": []
+    },
+    "evidence": [
+      { "field": "name", "quote": "We present a perceptive whole-body policy that unifies the capabilities of the best existing rough-terrain locomotion policies with precise task-space end-effector twist tracking." },
+      { "field": "framework.backbone", "quote": "In the second stage, the teacher policy is distilled into a student policy without access to privileged information, so that it can be deployed on the real robot" },
+      { "field": "framework.actionHead", "quote": "sets the joint-position targets that are tracked at 400 Hz (Supplementary Text)." },
+      { "field": "framework.architecture", "quote": "expressing manipulation references in a terrain-adaptive control frame, training with constant-twist trajectories via screw linear interpolation" },
+      { "field": "perf.controlHz", "quote": "The policy acts at a control step of Delta t_c=0.02 s (50 Hz)." },
+      { "field": "perf.benchmark", "quote": "with a mean end-effector position error of 2.4 cm in the laboratory (11 texts) and 4.9 cm while climbing outdoor stairs (12 texts)." },
+      { "field": "perf.benchmark", "quote": "with a median position error of 3.4 cm (Supplementary Text)." },
+      { "field": "perf.benchmark", "quote": "our controller achieved mean position and orientation errors of 1.58 cm and 0.91 ∘ on the real robot" },
+      { "field": "framework.params", "quote": "「注」正文只给观测与动作维度，未给出策略网络参数量，framework.params 记为未公开" },
+      { "field": "openness.code", "quote": "「注」论文与检索到的官方渠道均未给出代码仓库、权重下载或项目页，openness 三项记为未见公开" },
+      { "field": "perf.noBenchmarkNote", "quote": "「注」论文以真机/仿真任务绝对误差为指标，无标准 benchmark，故写 noBenchmarkNote" }
+    ]
+  },
+  {
+    "id": "sam-wm",
+    "name": "SAM-WM",
+    "aliases": ["SAM-World Model"],
+    "family": "WorldModel",
+    "org": "CNR-ISTI / University of Pisa",
+    "released": "2026-12",
+    "venue": "arXiv 2612.01651",
+    "summary": "SAM3特征世界模型，语言掩码规划，Push-T 83%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "冻结 SAM3 图像骨干（840.4M 参数、1024 维特征、224×224 输入），不微调",
+      "actionHead": "无端到端动作头；动作由 CEM MPC 轨迹优化给出，动作向量经 MLP + AdaLN 注入 transition Transformer",
+      "architecture": "冻结 SAM3 提稠密特征 → 动作条件 decoder-only Transformer（6 层 / 16 注意力头 / ~10M）自回归预测未来特征 → 冻结 SAM3 mask decoder 按语言提示解码目标掩码 → gIoU 代价 + CEM 重规划",
+      "params": "SAM3 骨干 840.4M；transition Transformer 约 10M（6 层、16 头）；动作注入 AdaLN"
+    },
+    "training": {
+      "data": "四个环境的无标注离线轨迹（Two-Room / Reacher / Push-T / OGBench-Cube），沿用 LeWM 专家数据集；掩码阈值按各环境 500 集验证集标定",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "世界模型 + MPC 规划，不报闭环控制频率；正文只给各环境平均规划耗时（Appendix B），并明确承认 substantial computational latency，controlHz 记为未公开",
+      "benchmarks": [
+        { "name": "Two-Room（长程 100/150 步）", "metric": "成功率", "value": "74% ± 2" },
+        { "name": "Push-T", "metric": "成功率", "value": "83% ± 2" },
+        { "name": "Reacher", "metric": "成功率", "value": "61% ± 2" },
+        { "name": "OGBench-Cube", "metric": "成功率", "value": "64% ± 2" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "partial",
+      "license": "未公开（官方仓库无 LICENSE；论文 CC BY 4.0）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.01651",
+      "github": "https://github.com/lorebianchi98/SAM-WM",
+      "site": "https://lorebianchi98.github.io/SAM-WM/",
+      "hf": []
+    },
+    "evidence": [
+      { "field": "name", "quote": "we introduce SAM-WM, an action-conditioned world model that replaces goal images with language-grounded destination masks." },
+      { "field": "framework.backbone", "quote": "For the visual encoder operatornameenc_phi , we use the frozen SAM3 image backbone to project raw observations o_t into dense spatial token grids" },
+      { "field": "framework.backbone", "quote": "our framework builds on SAM 3, which features a substantially larger parameter count (840.4M vs. 22.1M)" },
+      { "field": "framework.actionHead", "quote": "Robotic actions are mapped to the latent space via a Multi-Layer Perceptron (MLP) and integrated dynamically into the transformer blocks using Adaptive Layer Normalization (AdaLN)" },
+      { "field": "framework.architecture", "quote": "uses an identical architecture: a standard Transformer network consisting of 6 layers and 16 attention heads, totaling approximately 10M parameters." },
+      { "field": "framework.params", "quote": "a standard Transformer network consisting of 6 layers and 16 attention heads, totaling approximately 10M parameters." },
+      { "field": "perf.benchmark", "quote": "Finally, powered by SAM3 representations, SAM-WM nearly matches the Oracle Planner across all benchmarks (within 1--2% ), reaching 74% on Two-Room and 83% on Push-T." },
+      { "field": "perf.benchmark", "quote": "SAM-WM (Ours) Masks 74 +- 2 61 +- 2 83 +- 2 64 +- 2（来源：官方仓库，非论文正文）" },
+      { "field": "hzNote", "quote": "「注」正文没有闭环控制频率（Hz）；Appendix B 只给平均规划耗时并明确提到 substantial computational latency，controlHz 记为未公开" },
+      { "field": "openness.code", "quote": "SAM-WM extends the stable-worldmodel project by adding action-conditioned transition-model training over frozen Segment Anything 3 (SAM3) features.（来源：官方仓库，非论文正文）" },
+      { "field": "openness.data", "quote": "We use the same expert datasets as LeWorldModel. You can obtain them from the Hugging Face collection:（来源：官方仓库，非论文正文）" },
+      { "field": "openness.weights", "quote": "「注」官方仓库与 Hugging Face 均未找到 SAM-WM 训练好的 checkpoint，仓库只给训练/评测脚本与配置，权重记为未见公开" },
+      { "field": "openness.license", "quote": "「注」官方仓库无 LICENSE 文件（GitHub API license 为 null），论文为 CC BY 4.0，代码许可未公开" }
+    ]
+  },
+  {
+    "id": "skilledvla",
+    "name": "SkilledVLA",
+    "family": "VLA",
+    "org": "Carnegie Mellon University / FieldAI / MIT",
+    "released": "2026-11",
+    "venue": "arXiv 2611.41634",
+    "summary": "VLA原生调度经典技能，20Hz，真机5%→60%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "预训练 GR00T VLA（VLM 主干 + 流匹配动作专家），用与 vanilla GR00T 相同的 checkpoint 微调",
+      "actionHead": "每臂两层 MLP 分类头（选经典技能或基础 VLA）+ 两层 MLP 目标头（9-D 目标：位置 + 两行旋转矩阵，masked L1）；基础 GR00T 头输出 16 步 delta 末端目标 chunk",
+      "architecture": "经典技能库（VLA / lockout / pick_up / move_to / insertion / handoff / toss）直接并入 VLA 动作空间；按臂调度—仲裁—回接，两次推理去抖 + 前置条件检查；技能以 VLA 原生推理率运行",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "每任务 50 条遥操作演示（45 条微调、5 条离线验证），仿真用 DexMimicGen 每任务 300 条生成演示；技能标签由人工借 VLM 辅助标注",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 20,
+      "hzNote": "策略以 20 Hz 输出 16 步末端目标 chunk，chunk 内由底层 IK/阻抗跟踪重锚定；20 Hz 是推理/技能调度频率，底层伺服频率未公开",
+      "benchmarks": [
+        { "name": "真机 Unitree G1 双臂抛球（pong toss，20 trials）", "metric": "成功率", "value": "60%（vanilla GR00T 5%）" },
+        { "name": "真机 Unitree G1 吐司准备（toast prepare，20 trials）", "metric": "成功率", "value": "50%（vanilla GR00T 20%）" },
+        { "name": "DexMimicGen 6 任务平均（两本体，每任务 50 rollouts）", "metric": "成功率", "value": "74%（vanilla GR00T 53%）" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.41634",
+      "site": "https://rumilog.github.io/skilledvla/",
+      "hf": []
+    },
+    "evidence": [
+      { "field": "name", "quote": "We present SkilledVLA, a system that adds the ability to invoke classical skills directly into a VLA." },
+      { "field": "framework.backbone", "quote": "The first, vanilla GR00T, uses the same pretrained GR00T checkpoint used in SkilledVLA without the additional skill-related heads." },
+      { "field": "framework.actionHead", "quote": "adding two auxiliary outputs per arm: a classifier head, which selects which skill (if any) to invoke, and a target head to parameterize the classical skills." },
+      { "field": "framework.actionHead", "quote": "The classifier and target heads are two-layer MLPs that read the VLA backbone’s pooled vision–language and state features." },
+      { "field": "framework.architecture", "quote": "By directly incorporating skill use into the action-space of the VLA, we seamlessly integrate classical skills at the VLA’s native inference rate." },
+      { "field": "framework.params", "quote": "「注」论文只给 23-D 状态、20-D 动作与 16 步 chunk，未给出模型参数量，framework.params 记为未公开" },
+      { "field": "perf.controlHz", "quote": "emits 20-D end-effector actions (a 9-D wrist pose and gripper command per arm) in 16-step chunks at 20 Hz" },
+      { "field": "perf.benchmark", "quote": "SkilledVLA succeeds in 60% and 50% of trials compared to vanilla GR00T’s 5% and 20%" },
+      { "field": "perf.benchmark", "quote": "53% → 74% 6 DexMimicGen sim tasks average, two embodiments（来源：官方仓库，非论文正文）" },
+      { "field": "openness.code", "quote": "「注」官方项目页只给论文、视频与 BibTeX，无代码或权重链接；作者 GitHub 未发现 SkilledVLA 仓库" },
+      { "field": "hzNote", "quote": "「注」20 Hz 为策略推理/技能调度频率（16 步 chunk），底层 IK/阻抗伺服频率未公开" }
+    ]
+  }
+]

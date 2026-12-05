@@ -1,0 +1,269 @@
+[
+  {
+    "id": "cuebridge-wam",
+    "name": "CueBridge-WAM",
+    "org": "西安交通大学 / 南方科技大学 / 深圳大学先进技术研究院 / Primotion / 深圳大学",
+    "released": "2026-12",
+    "family": "WAM",
+    "summary": "机器人派生上下文条件化世界动作模型，RoboTwin 58.3%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Wan2.2 视频 DiT + 动作 DiT（构建于 OpenWAM-Alpha）；共享 task-context memory（512 prompt slots + 1 proprioception slot），RACT 只调视频块 27–28 / 动作块 28–29 的 cross-attention K,V 投影 LoRA",
+      "actionHead": "动作分支读取 task memory 的 3072-to-1024 投影；视频 DiT 与动作 DiT 联合去噪，32 步 action chunk，真机执行前 28 步后重新请求",
+      "architecture": "六类机器人派生上下文编码进共享 task-context memory，同时条件化视频预测与动作生成；Response-Anchored Context Transfer（RACT）在一类上下文下构造虚拟更新、用另一类上下文的动作损失评估并锚定掩码响应",
+      "params": "未公开"
+    },
+    "perf": {
+      "controlHz": 30,
+      "hzNote": "30 Hz 为真机客户端执行频率（每次请求执行 chunk 前 28 个动作）；RoboTwin 仿真评估执行完整 chunk，未另报仿真闭环频率。",
+      "benchmarks": [
+        {
+          "name": "RoboTwin（人类视频上下文，未见任务 / 已见任务，成功率 %）",
+          "metric": "成功率",
+          "value": "56.0%（未见）/ 90.0%（已见）"
+        },
+        {
+          "name": "RoboTwin（各上下文类型汇总，未见任务平均成功率 %）",
+          "metric": "成功率",
+          "value": "58.3%（OpenWAM-Alpha 42.3%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0（论文正文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.01901"
+    },
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "we introduce CueBridge-WAM , a context-conditioned world–action model built on OpenWAM-Alpha [ 30 ] ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A shared task-context memory allows diverse contexts to condition both video prediction and action generation."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The conditioning sequence contains 512 prompt slots and one proprioception slot before the task tokens; the action branch reads a 3072 -to- 1024 projection of task memory."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the base-trainable modules are the video DiT, action DiT, proprioception encoder, and task-context conditioner, including its action-side projection."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We further propose Response-Anchored Context Transfer (RACT) to coordinate learning by evaluating source-guided virtual updates under another context type"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未给出 CueBridge-WAM 总参数量；只报 512 prompt slots、3072-to-1024 动作投影、视频/动作 DiT 等模块结构，无可引用的总参数数字，故写未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "the first 28 actions of each predicted chunk are executed at 30 Hz before requesting a new prediction."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "On RoboTwin, human-video conditioning achieves 56.0% success on tasks held out from post-training and 90.0% on seen tasks, without inference-time parameter updates."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Aggregated across evaluated context types, unseen-task success reaches 58.3% , compared with 42.3% for language-conditioned OpenWAM-Alpha."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文与官方入口（GitHub / Hugging Face）均未找到 CueBridge-WAM 自身代码仓库或权重页；检索亦未见官方发布，三项判 unknown（界面显示未见公开），非「未公开」。正文只声明 CC BY-NC-SA 4.0。"
+      },
+      {
+        "field": "released",
+        "quote": "「注」arXiv:2612.01901v1 [cs.RO] 首次提交 2026-12-01，按首次提交取 2026-12。"
+      }
+    ]
+  },
+  {
+    "id": "aspa",
+    "name": "AsPa",
+    "org": "西安交通大学 / 深圳Loop研究院 / 中山大学 / 香港理工大学",
+    "released": "2026-12",
+    "family": "WAM",
+    "summary": "控制通道结构化动作token的世界动作模型，LIBERO 98.8%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Wan2.2 TI2V 5B 视频 DiT 主干 + 随机初始化 1B action expert，mixture-of-transformers（MoT）架构",
+      "actionHead": "按控制通道组织 action chunk：每个通道整段预测时域的波形编码为单个 action token；32 步 chunk，LIBERO 执行前 10 步、RoboTwin/RoboCasa/真机执行前 24 步后重规划",
+      "architecture": "分层 Action-structured Predictive alignment：动作 token 按通道结构化；在视频流第 8/16/24 层及输出层挂辅助 IDM（Q-Former），DCT 系数预算 8/12/16/24，由粗到细把视频特征对齐动作轨迹；辅助模块仅训练用、推理移除",
+      "params": "5B 视频主干 + 1B action expert；4 个辅助 IDM 各约 40M（hidden 1024，训练时，推理移除）；总参数未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文 Figure S2 的 RoboTwin 50 Hz / LIBERO 20 Hz / Franka 15 Hz / Piper 15 Hz 是各数据集动作采样频率，非闭环控制频率；Table 6 只报单次动作规划延迟（如 LingBot-VA 2955.34 ms、DreamZero 536.66 ms），未给闭环频率，故 controlHz 未公开。",
+      "benchmarks": [
+        {
+          "name": "LIBERO（平均成功率 %）",
+          "metric": "成功率",
+          "value": "98.8%"
+        },
+        {
+          "name": "RoboTwin（平均成功率 %）",
+          "metric": "成功率",
+          "value": "94.17%"
+        },
+        {
+          "name": "RoboCasa（24 厨房任务，1,200 示范，成功率 %）",
+          "metric": "成功率",
+          "value": "63.6%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文正文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.01879"
+    },
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "AsPa combines the Wan2.2 TI2V 5B video backbone [ 32 , 33 ] with a randomly initialized 1B action expert in a mixture-of-transformers (MoT) architecture [ 19 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "AsPa structures the action chunk by control channel, encoding each channel’s waveform over the full prediction horizon as a single action token."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We attach auxiliary IDMs at layers 8, 16, and 24 of the video stream and at its output layer with coefficient budgets of 8, 12, 16, and 24, respectively."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "By retaining progressively more coefficients at deeper layers, the auxiliary targets extend from low-frequency motion structure to finer temporal details."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "These auxiliary modules are used only during training and are removed at inference."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Each IDM uses two Transformer blocks with a hidden dimension of 1,024 and contains approximately 40M parameters."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文只给数据集动作采样率与单次规划延迟，未见任何闭环控制频率数字，controlHz 写未公开，未用底层控制器频率冒充。"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "AsPa achieves the highest average success rates among the compared methods on both benchmarks, reaching 98.8% on LIBERO and 94.17% on RoboTwin."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "On RoboCasa, AsPa achieves 63.6% with only 1,200 training demonstrations, ranking second to Cosmos Policy [ 14 ] ."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文只出现骨干 Wan2.2 的仓库 https://github.com/Wan-Video/Wan2.2 ，未见 AsPa 自身官方代码仓库或 HF 权重页；检索亦未找到官方发布，三项判 unknown（界面显示未见公开）。"
+      },
+      {
+        "field": "released",
+        "quote": "「注」arXiv:2612.01879v1 [cs.RO] 首次提交 2026-12-01，取 2026-12。"
+      }
+    ]
+  },
+  {
+    "id": "dreampulse",
+    "name": "DreamPulse",
+    "org": "清华大学 / 山东大学",
+    "released": "2026-12",
+    "family": "WAM",
+    "summary": "仅RGB推理的事件残差世界动作模型，LIBERO-Plus 79.6%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "共享因果 diffusion transformer（DiT）联合建模事件残差、动作块与终帧 RGB；训练用 RGB 关键帧 + 事件监督，推理仅 RGB 输入（沿用预训练骨干权重并新初始化 DreamPulse 模态层）",
+      "actionHead": "PulseRollout 与动作 latent 联合去噪事件 latent，不渲染未来图像；每个 24 动作块用 192 个 event token 表示中间运动，10 步去噪",
+      "architecture": "slow-fast 事件残差世界动作模型：1.77M 参数事件编解码器把极性分离时间窗压缩为中间 dynamics 目标，替代稠密中间 RGB 预测；Event Residual Dynamics 模块用 EventBridge 把事件残差对齐到 RGB 端点特征差，PulseRollout 部署时联合去噪事件与动作",
+      "params": "事件编码器-解码器 1.77M；共享 DiT / 动作主干沿用预训练权重、总参数未公开"
+    },
+    "perf": {
+      "controlHz": 15,
+      "hzNote": "15 Hz 为真机客户端下发 24 条命令的执行频率（闭环，覆盖 1.6 s 命令运动后重新请求）；H20 上每 24 动作块延迟较 DreamZero 降 64%，未另报闭环频率。",
+      "benchmarks": [
+        {
+          "name": "LIBERO-Plus（光照变化 Light / 总体，成功率 %）",
+          "metric": "成功率",
+          "value": "84.6%（Light）/ 79.6%（overall）"
+        },
+        {
+          "name": "真机 pick-and-place（20 次试验，成功率 %）",
+          "metric": "成功率",
+          "value": "100%（20/20）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文正文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.01440"
+    },
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "a slow–fast event-residual world action model that learns multi-rate dynamics from RGB keyframes and event supervision while retaining RGB-only visual input at inference"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "In the Event Residual Dynamics module, a shared causal diffusion transformer jointly models event residuals, actions, and a terminal RGB state."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At deployment, PulseRollout jointly denoises event and action latents without rendering future images."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "For each 24-action chunk, 192 event tokens represent the intervening motion during training and inference."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A 1.77M-parameter event encoder–decoder compresses polarity-separated temporal windows into intermediate dynamics targets"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "During training, EventBridge aligns a summary of each chunk’s predicted residuals with the difference between its final and initial RGB features."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文只给事件编解码器 1.77M 参数；共享 DiT 与动作主干沿用预训练权重、未报总参数，故主干参数写未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The client executes 24 commands at 15 Hz, covering 1.6 s of commanded motion before the next chunk."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "On LIBERO-Plus, DreamPulse achieves 84.6% success under lighting changes and 79.6% overall."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Under normal lighting, DreamPulse completes the physical pick-and-place task in all 20 trials."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文与官方入口（GitHub / Hugging Face）均未见 DreamPulse 代码仓库或权重页；检索亦未找到官方发布，三项判 unknown（界面显示未见公开）。"
+      },
+      {
+        "field": "released",
+        "quote": "「注」arXiv:2612.01440v2 [cs.AI] 首次提交 v1 为 2026-12-01，取 2026-12。"
+      }
+    ]
+  }
+]

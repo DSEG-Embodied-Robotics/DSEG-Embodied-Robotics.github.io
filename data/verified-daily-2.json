@@ -1,0 +1,217 @@
+[
+  {
+    "id": "refwam",
+    "name": "RefWAM",
+    "aliases": ["Action from a Reference Image"],
+    "family": "WAM",
+    "org": "Joule Leap · 北京大学 · 西安电子科技大学 · 中国矿业大学 · 天津大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.03827",
+    "summary": "参考图像指定目标的WAM，真机与仿真均验证",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "规划器 Qwen-Image-2.1（改图像编码器+输入/输出 adapter、投影头、DiT LoRA）；执行器 Wan2.2-Fun-5B-InP（DiT 加 LoRA 与动作趋势 AdaLN）",
+      "actionHead": "无独立动作头：执行器以流匹配联合预测未来视频、动作块与剩余进度，时间弹性缓冲扩展未来观测",
+      "architecture": "子目标规划器 + 世界动作执行器；目标状态 latent、阶段动作趋势与任务进度反馈；两模块分别预训练后联合后训练",
+      "params": "Wan2.2-Fun-5B-InP（5B，模型名口径）；Qwen-Image-2.1 参数量未公开"
+    },
+    "training": {
+      "data": "JouleClaw 38,232 条轨迹 / 340.95 小时（自建工程机械平台）；仿真只用 LIBERO-Plus 与 RoboCasa365 原始演示，不加额外本体数据",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "「注」正文未报闭环控制频率；只给流匹配生成与分阶段执行，controlHz 留空",
+      "benchmarks": [
+        { "name": "LIBERO-Plus（Overall）", "metric": "成功率", "value": "75.0%" },
+        { "name": "RoboCasa365 Atomic-Seen", "metric": "成功率", "value": "52.3%" },
+        { "name": "JouleClaw 真机 · Truck Loading（Overall）", "metric": "成功率", "value": "80.0%" },
+        { "name": "JouleClaw 真机 · Grasping Multiple Objects（Overall）", "metric": "成功率", "value": "63.3%" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.03827"
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "we leverage a pretrained image editing model as the backbone of our planner. Specifically, we adapt Qwen-Image-2.1" },
+      { "field": "framework.backbone", "quote": "we adopt the Wan2.2-Fun-5B-InP [ 12 ] as our backbone, which meets our inpainting requirement." },
+      { "field": "framework.architecture", "quote": "We present RefWAM, a WAM-based framework that translates reference images into executable actions." },
+      { "field": "framework.params", "quote": "We initialize the image and action modules from Qwen-Image-2.1 [ 11 ] and Wan2.2-Fun-5B-InP [ 12 ] , respectively, and adapt both with LoRA." },
+      { "field": "benchmark", "quote": "RefWAM outperforms the compared baselines on LIBERO-Plus Object and RoboCasa365 Atomic-Seen , achieving success rates of 75.0% and 52.3%, respectively" },
+      { "field": "hzNote", "quote": "「注」正文未报闭环控制频率；只给流匹配生成与分阶段执行，controlHz 留空" },
+      { "field": "weights", "quote": "「注」检索未见 RefWAM 官方仓库或 HF 模型页；论文只写 will be open-sourced upon acceptance，判 unknown" },
+      { "field": "code", "quote": "「注」论文承诺接受后开源代码/数据，当前未见官方仓库，判 unknown" },
+      { "field": "data", "quote": "「注」JouleClaw 数据集与硬件图纸承诺接受后开源，当前未见官方发布，判 unknown" }
+    ]
+  },
+  {
+    "id": "anyh",
+    "name": "AnyH",
+    "aliases": ["One Action-Chunking Policy for Any Execution Horizon"],
+    "family": "VLA",
+    "org": "Show Lab, National University of Singapore",
+    "released": "2026-12",
+    "venue": "arXiv 2612.04360",
+    "summary": "执行时域可运行时指令化的动作分块策略，真机59/60",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "三种骨干实例化：A2A（ResNet-18 + 历史编码器 + 动作自编码器）、Consistency Policy（一步一致性蒸馏）、π0.5（VLA 动作流匹配头）",
+      "actionHead": "时域条件化单次流图 z_h = z + (h/H_max)·u(z,o,h)，1-NFE 生成动作块；外部控制器按时延与场景速度选 h",
+      "architecture": "把执行时域 h∈[2,H_max] 变成运行时输入；随机前缀监督 + 连续时域 dial + 单次流图生成；可行时域接口分离执行与选择",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "robomimic（Lift/Can/Square/Transport）、Push-T、RoboTwin 2.0 与 ManiSkill 传送带；真机 Franka 8 任务",
+      "compute": "仿真单卡 H200；真机推理 RTX 5090"
+    },
+    "perf": {
+      "controlHz": 15,
+      "hzNote": "Franka 真机 15 Hz 控制回路；H200 上每 chunk 5.77–6.13 ms、RTX 5090 上 1-NFE 前向 4.3 ms 中位，均非闭环频率",
+      "benchmarks": [
+        { "name": "robomimic Square（5 时域专家对比，N=300，3 seed）", "metric": "成功率", "value": "0.892（h=8 峰值；专家 0.846）" },
+        { "name": "RoboTwin 2.0 Grab Roller（AnyH-π0.5，off-menu）", "metric": "成功率", "value": "0.987" },
+        { "name": "RoboTwin 2.0 Stack Bowls（AnyH-π0.5，off-menu）", "metric": "成功率", "value": "0.883" },
+        { "name": "真机 Franka 静态抓取放置（注入时延，3 条件×20 次）", "metric": "成功率", "value": "59/60" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0（官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.04360",
+      "github": "https://github.com/Enderfga/AnyH",
+      "site": "https://enderfga.cn/AnyH"
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "Evaluated across three policy backbones (A2A, Consistency Policy, and pi_0.5 ) in simulation and on a physical Franka arm" },
+      { "field": "framework.actionHead", "quote": "We combine horizon-conditioned prefix learning across a sparse training menu with single-pass flow-map generation that preserves one-step inference at every requested length" },
+      { "field": "framework.architecture", "quote": "AnyH turns the execution horizon of an action-chunking policy from a training-time hyperparameter into an explicit runtime command over [2,H_max]" },
+      { "field": "framework.params", "quote": "「注」正文未给参数量，framework.params 写未公开" },
+      { "field": "perf.controlHz", "quote": "Physical experiments run at 15 Hz on a Franka arm with front and wrist cameras across eight manipulation tasks spanning four skill families." },
+      { "field": "hzNote", "quote": "Across 1,147 logged hardware replans on the RTX 5090, the 1 -NFE forward pass takes 4.3 ms median" },
+      { "field": "benchmark", "quote": "our single policy outperforms the specialist bank at every menu horizon , exceeding the corresponding specialist in all 15 seed-matched cells" },
+      { "field": "benchmark", "quote": "On pi_0.5 , our single-pass VLA head matches or exceeds the best fixed checkpoint on all three RoboTwin 2.0 tasks, reaching .987 off-menu on Grab Roller and .883 on Stack Bowls." },
+      { "field": "benchmark", "quote": "Reading L online without outcome labels, our latency dial commands h=8,17,32 across the three settings and completes 59 of 60 trials" },
+      { "field": "code", "quote": "官方仓库 Enderfga/AnyH 公开 A2A 实现的训练、评估与部署控制器代码，Apache-2.0（来源：官方仓库，非论文正文）" },
+      { "field": "weights", "quote": "「注」官方仓库只提供训练脚本与数据准备流程，未见预训练权重下载（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "「注」使用公开 robomimic 演示数据，未发布新数据集，判 unknown" }
+    ]
+  },
+  {
+    "id": "robotzero",
+    "name": "RobotZero",
+    "aliases": ["Learning Embodiment-Agnostic Action–Contact World Modeling from Human Videos"],
+    "family": "WorldModel",
+    "org": "University of Maryland, College Park",
+    "released": "2026-12",
+    "venue": "arXiv 2612.03019",
+    "summary": "人类视频训练跨本体动作-接触世界模型，20项指标18项第一",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Cosmos3-Nano（预训练视频扩散 DiT，rectified-flow）；HF 放出 LoRA rank 64/alpha 128 + 接触头（来源：官方模型卡）",
+      "actionHead": "无动作头：以 Visual Geometry Action（相机系稠密表面法线）为条件预测未来 RGB；VCF 线性读出接触，供离线排序/rollout 选择",
+      "architecture": "本体无关动作-接触接口：VGA + Visual Contact Field；仅人类第一视角数据后训练 20,000 步，无本体特定参数更新；分块自回归 rollout",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "HOT3D 人类第一视角交互（RGB + 手/物体网格 + 相机轨迹）做后训练；机器人数据只用于评估",
+      "compute": "约 1.5 天 / 2×H200，20,000 步"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "「注」世界模型只预测未来 RGB 与接触，不闭环控制；正文未报控制频率或单次推理延迟",
+      "benchmarks": [
+        { "name": "五本体视频保真/动作跟随（20 个 dataset–metric 对）", "metric": "排名第一项数", "value": "18/20" },
+        { "name": "RoboCasa365 离线 best-of-N rollout 选择（6 任务）", "metric": "成功率", "value": "选最高分候选优于均匀选择（正文未给绝对数值）" }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "Apache-2.0（HF 模型卡）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.03019",
+      "site": "https://jiayi-wu-leo.github.io/robotzero/",
+      "hf": ["https://huggingface.co/JiayiWuLeo/RobotZero"]
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "We introduce RobotZero, a world model built on a pretrained video diffusion backbone." },
+      { "field": "framework.architecture", "quote": "We use only these human data to adapt Cosmos3-Nano [ 1 ] , a pretrained video model built on a diffusion transformer (DiT)." },
+      { "field": "framework.actionHead", "quote": "Given historical RGB, the supplied VGA, and the camera trajectory, RobotZero jointly predicts future RGB and contact." },
+      { "field": "framework.params", "quote": "「注」正文未给参数量；HF 模型卡只给 LoRA rank 64/alpha 128 与接触头结构，判未公开" },
+      { "field": "benchmark", "quote": "Across five robot embodiments, RobotZero ranks first on 18 of 20 dataset–metric pairs for video fidelity and action following against recent world models." },
+      { "field": "hzNote", "quote": "「注」世界模型只预测未来 RGB 与接触，不闭环控制；正文未报控制频率或单次推理延迟" },
+      { "field": "weights", "quote": "HF 仓库 JiayiWuLeo/RobotZero 给出 robotzero.safetensors（LoRA adapters + contact readout head），需配 nvidia/Cosmos3-Nano 基座，判 partial（来源：官方仓库，非论文正文）" },
+      { "field": "code", "quote": "官方仓库 jiayi-wu-umd/RobotZero 目前为空（API 显示 This repository is empty），未见代码（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "「注」后训练用 HOT3D 人类第一视角数据，未发布新数据集，判 unknown" }
+    ]
+  },
+  {
+    "id": "sagevla-d0",
+    "name": "SageVLA-D0",
+    "aliases": ["A Dual-System Framework for High-Frequency Interaction-Aware Dexterous Manipulation"],
+    "family": "VLA",
+    "org": "Physical Intelligence Team · Shanghai AI Laboratory",
+    "released": "2026-12",
+    "venue": "arXiv 2612.02556",
+    "summary": "双系统VLA：10Hz规划+40Hz力反馈精修，真机85.71%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "System 1 初始化自 InternVLA-A1.5（VLM 主干 + 动作专家，流匹配/token/潜在 foresight 多目标）；System 0 复用其动作专家主干与流时间投影",
+      "actionHead": "System 1 输出 50 步 98 维手臂+手动作；System 0 以条件流匹配（2 步 Euler）预测 50 步末端位姿与 6D 腕力，位置控制器 120 Hz",
+      "architecture": "异步双系统：System 1 10 Hz 规划并给 hybrid guidance（缓存 VLM K/V + 时标手臂轨迹），System 0 40 Hz 用位姿-腕力历史局部精修；两阶段预训练 + Triton/CUDA Graph 加速",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "System 1：19 个数据集约 1.19B 帧 / 12,016 小时 + 9.58M 视觉语言对话；System 0：RH20T/FMB/ManuFacet 位姿-力矩序列",
+      "compute": "未公开（推理 RTX 5090）"
+    },
+    "perf": {
+      "controlHz": 40,
+      "hzNote": "System 0 力反馈精修 40 Hz（System 1 规划 10 Hz）；手臂位置控制 120 Hz 不计入；RTX 5090 优化后 S1/S0 单模块延迟 49.85/6.68 ms",
+      "benchmarks": [
+        { "name": "真机 6 任务 7 设置（平均）", "metric": "成功率", "value": "85.71%（D0-S1 45.71%，π0.5 53.33%）" },
+        { "name": "DexJoCo rand-obj（11 任务，System 1）", "metric": "成功率", "value": "66.18%" },
+        { "name": "DexVerse（19 任务，System 1）", "metric": "成功率", "value": "53.79%" },
+        { "name": "Bench2Dex（System 1）", "metric": "稳定成功率", "value": "33.6%" }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0（官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.02556",
+      "github": "https://github.com/Sage-PhysicalAI/SageVLA-D0",
+      "site": "https://sage-physicalai.github.io/SageVLA-D0/",
+      "hf": ["https://huggingface.co/collections/InternRobotics/sagevla-d0"]
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "We initialize System 1 from InternVLA-A1.5 ( Ma et al., 2026 ) and continue pretraining it on human and robot manipulation data alongside vision–language examples." },
+      { "field": "framework.actionHead", "quote": "System 0 jointly models future end-effector poses and 6D wrist wrenches through conditional flow matching." },
+      { "field": "framework.architecture", "quote": "We adopt a two-stage pretraining paradigm: System 1 learns coordinated arm–hand planning from human and robot trajectories with vision–language data" },
+      { "field": "framework.params", "quote": "「注」正文未给模型参数量，framework.params 写未公开" },
+      { "field": "perf.controlHz", "quote": "At deployment, System 1 plans at 10 Hz, while System 0 refines arm motion at 40 Hz using fresh physical feedback without repeated VLM inference." },
+      { "field": "hzNote", "quote": "In independent benchmarks on an RTX 5090, these optimizations reduced System 1 latency from 213.95 to 49.85 ms ( 4.29x ) and System 0 latency from 37.44 to 6.68 ms ( 5.60x )" },
+      { "field": "benchmark", "quote": "Its mean success of 85.71% exceeds pi_0.5 , the runner-up, by 32.38 percentage points." },
+      { "field": "benchmark", "quote": "In simulation, standalone System 1 achieves 66.18% on DexJoCo, leading evaluated policies without tactile input, 53.79% on the 19-task DexVerse benchmark" },
+      { "field": "benchmark", "quote": "and 33.6% stable success on Bench2Dex." },
+      { "field": "code", "quote": "官方仓库 Sage-PhysicalAI/SageVLA-D0 公开训练、评估与真机部署代码，CC BY-NC-SA 4.0（来源：官方仓库，非论文正文）" },
+      { "field": "weights", "quote": "官方仓库 Sage-PhysicalAI/SageVLA-D0 与 HF 集合 InternRobotics/sagevla-d0 放出 System 1 的 Base/DexJoCo/DexVerse checkpoint，System 0 见部署指南，判 partial（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "「注」预训练 19 数据集/约 12,016 小时语料未见发布，判 unknown" }
+    ]
+  }
+]

@@ -1,0 +1,189 @@
+[
+  {
+    "id": "next-wam",
+    "name": "Next-WAM",
+    "org": "香港中文大学 MMLab / CPII (InnoHK) / 复旦大学 / NovaXBot / 香港科技大学（广州）/ 中新国际联合研究院",
+    "released": "2026-12",
+    "family": "WAM",
+    "summary": "MoT 三专家任意到任意世界动作模型，LIBERO 98.4%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Lance-3B（理解专家含 Qwen2.5-VL ViT + MLP projector；生成专家用冻结 Wan2.2 VAE）",
+      "actionHead": "流匹配动作专家，36 个 Transformer block，hidden 512 / FFN 2048，线性输出头预测 action velocity；10 步积分，执行 action chunk 前缀后 replan",
+      "architecture": "Mixture-of-Transformers：理解/生成/动作三专家各自独立 QKV+FFN，结构化 masked joint attention；未来图像 latent 仅作监督，动作推理不生成未来图像",
+      "params": "主干 Lance-3B + 约 382M 动作专家参数（默认 0.4B；另有 0.2B / 1.0B 变体）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文只报推理延迟：RTX 4090 BF16 batch=1、两帧 384×320、20 维本体状态、30×20 action chunk，20 步 1965.98 ms → 10 步 168.29 ms（11.68×），非闭环控制频率",
+      "benchmarks": [
+        { "name": "LIBERO（Spatial/Object/Goal/Long/Average，成功率）", "metric": "成功率", "value": "98.6 / 99.8 / 98.2 / 97.0 / 98.4" },
+        { "name": "LIBERO-Plus（7 类扰动 overall，成功率）", "metric": "成功率", "value": "72.5%" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "论文 CC BY 4.0；代码/权重许可证未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.05971"
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "We initialize Next-WAM from the pretrained Lance-3B [ 20 ] and attach an action expert with about 382M parameters." },
+      { "field": "framework.actionHead", "quote": "The action expert contains 36 Transformer blocks with hidden and feed-forward dimensions of 512 and 2048, respectively." },
+      { "field": "framework.architecture", "quote": "Built upon a Mixture-of-Transformers (MoT) architecture, our model consists of understanding, generation, and action experts with disjoint parameters" },
+      { "field": "framework.params", "quote": "We initialize Next-WAM from the pretrained Lance-3B [ 20 ] and attach an action expert with about 382M parameters." },
+      { "field": "perf.benchmark", "quote": "Trained without extra embodied pretraining, Next-WAM attains 98.4% success on LIBERO and 72.5% on LIBERO-Plus, outperforming Fast-WAM by 0.8% and 21.0%, respectively." },
+      { "field": "perf.controlHz", "quote": "The combined execution optimizations reduce 20-step inference latency from 1965.98 ms to 201.64 ms." },
+      { "field": "openness.weights", "quote": "「注」论文写 Source code and checkpoints will be made public；截至核对日 GitHub/HF 未见官方仓库或模型页，三项判 unknown。" },
+      { "field": "released", "quote": "「注」arXiv:2612.05971 首次提交 2026-12-03，取 2026-12。" }
+    ]
+  },
+  {
+    "id": "pat",
+    "name": "PAT",
+    "org": "东北大学（美国）/ 佐治亚大学 / 罗格斯大学 / 香港中文大学",
+    "released": "2026-12",
+    "family": "EmbodiedAgent",
+    "summary": "本地分层智能体，蒸馏编排器+自举微调VLA，八基准领先",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "编排器 Qwen3.8-27B（LoRA rank64/alpha128，蒸馏自 GPT-5.5，合并后 FP8、关 thinking）；执行器 π0.5-DROID VLA",
+      "actionHead": "π0.5 输入双相机图+本体感觉，输出关节位置动作；grasp/place 工具兜底；全量微调，每批半 kept 半 DROID",
+      "architecture": "分层智能体：编排器逐子目标调用并监控 VLA、按需调用工具；executor self-bootstrapping 用自身成功轨迹微调 VLA；orchestrator distillation 本地化编排器，免云 API",
+      "params": "编排器 LoRA 更新 499M 参数（占 1.8%）；执行器 π0.5 全量微调"
+    },
+    "training": {
+      "data": "自身成功轨迹（全部动作来自 π0.5）+ DROID 回放；蒸馏数据为 GPT-5.5 在 33 个 Robolab-Vague 任务上的 2,080 次成功编排器调用",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "15 Hz (RoboLab) / 10 Hz (DOMINO) 是基准仿真控制率；蒸馏编排器中位响应 6.08 s、zero-shot Qwen3.8-27B 7.25 s，为决策延迟而非闭环控制频率",
+      "benchmarks": [
+        { "name": "RoboVoLo（成功率）", "metric": "成功率", "value": "33.9%" },
+        { "name": "RoboLab-120（Default，成功率）", "metric": "成功率", "value": "33.3%（frozen VLA 26.4%）" },
+        { "name": "LIBERO-Plus（成功率）", "metric": "成功率", "value": "86.2%（同步进微调对照 83.6%）" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "论文 arXiv.org perpetual non-exclusive license；项目页未给代码/权重"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.04896",
+      "site": "https://lukelin-web.github.io/pat-website/"
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "GPT-5.5 runs VoLo Full on 33 Robolab-Vague tasks, and its calls in its successes, including those where we drop or move objects mid-episode, fine-tune Qwen3.8-27B (Sec. G )." },
+      { "field": "framework.actionHead", "quote": "The executor is pi_0.5 -DROID [ 16 , 18 ] , which maps this sentence, two camera images and its proprioception to joint-position actions." },
+      { "field": "framework.architecture", "quote": "executor self-bootstrapping teaches the VLA to carry out the orchestrator’s subgoals, and orchestrator distillation trains a local vision-language model" },
+      { "field": "framework.params", "quote": "Token embeddings, normalization layers and all other weights stay frozen, so training updates 499M parameters, 1.8% of the model." },
+      { "field": "training.data", "quote": "GPT-5.5 runs VoLo Full on Robolab-Vague’s 33 distillation tasks in two runs, and we distill the orchestrator on the 2,080 orchestrator calls of their 526 successful episodes." },
+      { "field": "perf.benchmark", "quote": "it performs significantly better than its own self-bootstrapped pi_0.5 run alone on RoboVoLo and Robolab-Vague (33.9% against 14.3% on the former; Table H.2 )." },
+      { "field": "perf.benchmark", "quote": "On RoboLab-120, the full 120-task suite of the RoboLab benchmark [ 46 ], self-bootstrapping also boosts overall agent success from 26.4% to 33.3% (Table 1 )." },
+      { "field": "perf.benchmark", "quote": "On LIBERO-Plus, both significantly outperform an agent whose pi_0.5 trains for as many steps as PAT’s but on only LIBERO’s training set (86.2% for PAT against 83.6%)" },
+      { "field": "perf.controlHz", "quote": "at each benchmark’s control rate f (15 Hz on RoboLab, 10 Hz on DOMINO), and measure W_orch and W_tool from logs" },
+      { "field": "openness.code", "quote": "「注」官方项目页 https://lukelin-web.github.io/pat-website/ 只给论文与 leaderboard；作者 GitHub 仅有 pat-website 仓库，未见 PAT 代码/权重/数据发布，三项判 unknown。" },
+      { "field": "released", "quote": "「注」arXiv:2612.04896 首次提交 2026-12-03，取 2026-12。" }
+    ]
+  },
+  {
+    "id": "wax",
+    "name": "WAX",
+    "org": "复旦大学可信具身智能研究院 / 上海交通大学 / 华中科技大学 / 地平线机器人",
+    "released": "2026-12",
+    "family": "WAM",
+    "summary": "跨本体世界动作模型，任务空间运动+视觉动力学，DexJoCo 71.7%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "视频分支初始化自 Wan2.2；冻结因果视频自编码器，FramePack 式多尺度上下文打包（N=4L+1 帧→L+1 latent）",
+      "actionHead": "跨本体共享动作分支：共享 EEF 编码器/解码器 + 本体特定关节与夹爪映射；流匹配预测 action chunk，视频→动作有向注意力",
+      "architecture": "视频/动作双分支独立参数 + 联合流匹配；三阶段：视频预训练→世界与动作联合训练（共享 EEF 运动）→目标机器人适配（加本体特定关节监督）；视觉上下文条件化未来预测",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "约 10,000 小时人类操作视频 + 250 小时机器人数据（EgoSuite Alpha / ABC130K 等）；适配 Mind2Act、RoboDojo、DexJoCo、HandsOn",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未报告闭环控制频率或单步推理延迟；两分支推理时均迭代去噪",
+      "benchmarks": [
+        { "name": "DexJoCo rand-obj（11 任务平均 SR）", "metric": "成功率", "value": "71.7%" },
+        { "name": "HandsOn Core-50（50 任务宏平均 SR）", "metric": "成功率", "value": "40.56%" },
+        { "name": "RoboDojo（平均 Score / SR）", "metric": "Score / 成功率", "value": "28.22 / 22.06%" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "论文 arXiv.org perpetual non-exclusive license；项目页未给代码/权重"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.06185",
+      "site": "https://sunzhihao18.github.io/WAX"
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "WAX consists of a video branch initialized from Wan2.2 [ 25 ] and an action branch shared across embodiments, as shown in Figure 2 ." },
+      { "field": "framework.actionHead", "quote": "Shared end-effector encoders and decoders provide a common parameterization for task-space motion, while embodiment-specific mappings support arm joint commands" },
+      { "field": "framework.architecture", "quote": "The branches have separate parameters and are connected through directed video-to-action attention." },
+      { "field": "framework.params", "quote": "「注」正文未给出 WAX 总参数量；只说明视频分支初始化自 Wan2.2、动作分支共享，无可引用的参数数字，故写未公开。" },
+      { "field": "training.data", "quote": "We train WAX on about 10,000 hours of human data and only 250 hours of robot data." },
+      { "field": "perf.benchmark", "quote": "WAX achieves 71.7% average SR, compared with 65.3% for ME-Dex, a gain of 6.4 percentage points." },
+      { "field": "perf.benchmark", "quote": "WAX achieves a task-macro average of 40.56%, compared with 29.06% for OpenWAM, the strongest baseline in this comparison." },
+      { "field": "perf.benchmark", "quote": "WAX achieves an average Score of 28.22 and SR of 22.06%, compared with 17.18 and 11.92% for OpenWAM- alpha , and 20.29 and 14.35% for Ego4WAM." },
+      { "field": "perf.controlHz", "quote": "「注」正文未报告闭环控制频率或单步推理延迟，controlHz 写未公开。" },
+      { "field": "openness.code", "quote": "「注」论文给项目页 https://sunzhihao18.github.io/WAX ，核对时页面 404；作者 GitHub 未见 WAX 代码/权重仓库，三项判 unknown。" },
+      { "field": "released", "quote": "「注」arXiv:2612.06185 首次提交 2026-12-03，取 2026-12。" }
+    ]
+  },
+  {
+    "id": "adlib",
+    "name": "ADLIB",
+    "org": "佐治亚理工学院 / Neuromeka",
+    "released": "2026-12",
+    "family": "EmbodiedAgent",
+    "summary": "人形按需推理系统，LA选动作DM静默重编辑，15任务80.7%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "LA：Claude Opus 5.5（high effort，Claude Code）；DM：GPT-6 Luna 非生成式 VLM（OpenAI Decisions API，返回各选项概率）",
+      "actionHead": "74 个手工可编辑动作库；DM 选选项并编辑 SE(3) 控制点，IK 转 50 Hz 上半身/夹爪关节目标；行走/跪/爬用机器人自带策略",
+      "architecture": "按需推理：LA 定 what（选动作+绑定目标），DM 定 how/when（编辑、静默重编辑、无可行选项才召回 LA）；仅车载 RGB-D + SAM 3，无任务特定训练",
+      "params": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "DM 单次 look 约 250 ms（决策频率，非闭环）；上半身关节目标 50 Hz 为机器人既有控制器频率；仿真场景几何 10 Hz 刷新，均不作闭环控制频率",
+      "benchmarks": [
+        { "name": "15 个仿真人形 loco-manipulation 任务（150 episodes，成功率）", "metric": "成功率", "value": "80.7%（两基线最高 36.7%）" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "论文 arXiv.org perpetual non-exclusive license；项目页写 GitHub coming soon"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.05833",
+      "site": "https://dnjsxor999.github.io/Agentic-Motion-Adaptation/"
+    },
+    "evidence": [
+      { "field": "framework.backbone", "quote": "The LA is Claude Opus 5.5 [ 47 ] ( claude-opus-5-5 ) at high effort, running in Claude Code [ 48 ] ." },
+      { "field": "framework.backbone", "quote": "The DM’s model is GPT-6 Luna [ 49 ] ( gpt-6-luna ) , queried through the OpenAI Decisions API [ 16 ] , which returns a probability for each option and generates no text." },
+      { "field": "framework.actionHead", "quote": "ADLIB sends joint targets for the upper body and the grippers at 50 Hz and velocity commands to the robot’s walking policy." },
+      { "field": "framework.architecture", "quote": "A language agent (LA) decides what by choosing a motion from a library. A fast decision model (DM), a non-generative vision-language model, decides how and when" },
+      { "field": "framework.params", "quote": "「注」ADLIB 为免训练系统，复用现成 LA/DM 与机器人控制器，正文未给自身参数量，写未公开。" },
+      { "field": "perf.benchmark", "quote": "Success rate. ADLIB succeeds in 80.7% of the 150 episodes, and neither baseline exceeds 36.7% (Q1, Fig. 6 )." },
+      { "field": "perf.controlHz", "quote": "A look is a request to the DM’s model with the newest image and geometric context and takes about 250 ms." },
+      { "field": "openness.code", "quote": "GitHub coming soon（来源：官方仓库，非论文正文）" },
+      { "field": "released", "quote": "「注」arXiv:2612.05833 首次提交 2026-12-03，取 2026-12。" }
+    ]
+  }
+]

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-04",
-  "count": 231,
+  "generatedAt": "2026-12-05",
+  "count": 247,
   "entries": {
     "abot-n0": {
       "sha256": "b9e79245b265a1ff",
@@ -17,6 +17,16 @@
       "evidence": 13,
       "benchmarks": 4
     },
+    "adlib": {
+      "sha256": "0c4af79db4841cdd",
+      "evidence": 9,
+      "benchmarks": 1
+    },
+    "aerochrono": {
+      "sha256": "783ef55faed447b9",
+      "evidence": 14,
+      "benchmarks": 3
+    },
     "agentassemble": {
       "sha256": "cc90d9112884ac0e",
       "evidence": 11,
@@ -31,6 +41,16 @@
       "sha256": "c1cee8b93645ca0b",
       "evidence": 15,
       "benchmarks": 1
+    },
+    "anyh": {
+      "sha256": "260f51efbc30eb5e",
+      "evidence": 12,
+      "benchmarks": 4
+    },
+    "aspa": {
+      "sha256": "11b4afd24a9ae652",
+      "evidence": 11,
+      "benchmarks": 3
     },
     "aspire": {
       "sha256": "3202c4dabaf54705",
@@ -167,6 +187,11 @@
       "evidence": 12,
       "benchmarks": 2
     },
+    "cuebridge-wam": {
+      "sha256": "c55ca721b307f816",
+      "evidence": 11,
+      "benchmarks": 2
+    },
     "dash": {
       "sha256": "b54ef3a5dca2801c",
       "evidence": 6,
@@ -226,6 +251,11 @@
       "sha256": "b154a9be256ddbac",
       "evidence": 12,
       "benchmarks": 5
+    },
+    "dreampulse": {
+      "sha256": "a1bc686130a64356",
+      "evidence": 12,
+      "benchmarks": 2
     },
     "dreamvla": {
       "sha256": "fcd8af918fc9cf8e",
@@ -381,6 +411,11 @@
       "sha256": "914ac74ee9fefeef",
       "evidence": 16,
       "benchmarks": 6
+    },
+    "gripworld": {
+      "sha256": "4d6c5b8a940f49f9",
+      "evidence": 14,
+      "benchmarks": 4
     },
     "groot-n1": {
       "sha256": "b1d25e93e16157a3",
@@ -662,6 +697,11 @@
       "evidence": 14,
       "benchmarks": 4
     },
+    "next-wam": {
+      "sha256": "de9f021e7b8dce26",
+      "evidence": 8,
+      "benchmarks": 2
+    },
     "nora": {
       "sha256": "95e54323827b0028",
       "evidence": 13,
@@ -729,6 +769,16 @@
     },
     "parvulus": {
       "sha256": "363e7ca5a5192131",
+      "evidence": 11,
+      "benchmarks": 3
+    },
+    "pat": {
+      "sha256": "4db3e0c23987dd09",
+      "evidence": 11,
+      "benchmarks": 3
+    },
+    "perceptive-whole-body-loco-manipulation": {
+      "sha256": "471e5d6c1f010feb",
       "evidence": 11,
       "benchmarks": 3
     },
@@ -812,6 +862,11 @@
       "evidence": 13,
       "benchmarks": 3
     },
+    "refwam": {
+      "sha256": "8551a146fb76737f",
+      "evidence": 9,
+      "benchmarks": 4
+    },
     "rho": {
       "sha256": "86d7dc974e5a13d4",
       "evidence": 14,
@@ -841,6 +896,11 @@
       "sha256": "34d40257d2b50791",
       "evidence": 7,
       "benchmarks": 0
+    },
+    "robotzero": {
+      "sha256": "0ac020180f29ce56",
+      "evidence": 9,
+      "benchmarks": 2
     },
     "roboverify": {
       "sha256": "5e497866b16f8241",
@@ -877,6 +937,16 @@
       "evidence": 16,
       "benchmarks": 4
     },
+    "sagevla-d0": {
+      "sha256": "44d6bb7338f45f2b",
+      "evidence": 12,
+      "benchmarks": 4
+    },
+    "sam-wm": {
+      "sha256": "3394e5657081f174",
+      "evidence": 13,
+      "benchmarks": 4
+    },
     "sana-robot": {
       "sha256": "93568d1314900b01",
       "evidence": 12,
@@ -896,6 +966,11 @@
       "sha256": "3e90f71760153afb",
       "evidence": 9,
       "benchmarks": 4
+    },
+    "skilledvla": {
+      "sha256": "e8a480ce9ec891bc",
+      "evidence": 11,
+      "benchmarks": 3
     },
     "smolvla": {
       "sha256": "4160dad809149bb5",
@@ -1094,6 +1169,11 @@
     },
     "wall-oss": {
       "sha256": "61aef4f6630861c0",
+      "evidence": 11,
+      "benchmarks": 3
+    },
+    "wax": {
+      "sha256": "126a38017fb61349",
       "evidence": 11,
       "benchmarks": 3
     },

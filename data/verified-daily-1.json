@@ -1,0 +1,242 @@
+[
+  {
+    "id": "gripworld",
+    "name": "GRIPWorld",
+    "aliases": [
+      "Geometry-guided Robot Interaction Prediction",
+      "Interaction-Aware Robot World Modeling with Single-Pass Geometric Guidance"
+    ],
+    "family": "WorldModel",
+    "org": "哈尔滨工业大学（深圳）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.04926",
+    "framework": {
+      "backbone": "双分支 DiT 视频世界模型：RGB 分支 Wan2.2-TI2V-5B、深度分支 Wan2.1-T2V-1.3B，各 30 block，rank-64 LoRA 适配，VAE 冻结；DPT 头初始化自 Depth Anything 3",
+      "actionHead": "不适用（只预测未来观测，不产动作）；下游 pi_0.5 策略消费预测帧。深度分支在 sigma=1 单次前向给出预测几何特征，逐层残差注入 RGB DiT 去噪，不采样完整未来深度",
+      "architecture": "交互感知动作条件世界模型：单次前向几何引导 + 交互 ROI 监督；深度特征每预测窗口计算一次并在去噪步复用，自回归 rollout 生成 48 帧×3 视角（192×256）",
+      "params": "未公开（正文未报总参数量；骨干为 Wan2.2-TI2V-5B + Wan2.1-T2V-1.3B，rank-64 LoRA）"
+    },
+    "training": {
+      "data": "RoboTwin 2.0 RGB-D 双臂演示 27,500 条（50 任务×550）；真机 Cobot Magic 250 条演示（5 任务）",
+      "compute": "4× RTX PRO 6000，50K steps，batch 16；推理单卡 RTX PRO 6000 Blackwell"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率；报告的是全 rollout 吞吐 5.695 FPS（50 去噪步/窗口，单卡 RTX PRO 6000）。真机演示数据记录频率 20 Hz，非策略控制频率",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0 视觉预测（50 任务，100 验证轨迹，Table 1a）",
+          "metric": "PSNR / SSIM / LPIPS",
+          "value": "24.53 dB / 0.7483 / 0.1589（Cosmos-Predict2.5：21.90 / 0.6773 / 0.2227）"
+        },
+        {
+          "name": "RoboTwin 2.0 深度一致性 / 吞吐（Table 1a）",
+          "metric": "AbsRel / delta_1 / FPS",
+          "value": "0.5432 / 0.6310 / 5.695 FPS（BWM 6.563，Retain 86.8%）"
+        },
+        {
+          "name": "真机 Cobot Magic 固定 pi_0.5 策略世界模型评估（5 任务，20 trials/任务）",
+          "metric": "成功率 MAE（百分点）",
+          "value": "12.0 pp（BWM 29.0；r=0.641，rho=0.359）"
+        },
+        {
+          "name": "真机 Cobot Magic 策略微调（5 任务平均成功率，20 trials/任务）",
+          "metric": "成功率",
+          "value": "66.0%（50% 实数据 53.0%，100% 实数据 74.0%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.04926",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "sources": [],
+    "conflicts": [],
+    "summary": "几何引导世界模型，RoboTwin PSNR 24.53，真机 MAE 12pp",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Our model uses Wan2.2-TI2V-5B as its RGB generation backbone and Wan2.1-T2V-1.3B [ 27 ] as its depth backbone."
+      },
+      {
+        "field": "params",
+        "quote": "Both backbones are adapted using rank-64 LoRA, while the pretrained VAEs remain frozen."
+      },
+      {
+        "field": "architecture",
+        "quote": "GRIPWorld consists of an action-conditioned depth prediction branch and an RGB generation branch."
+      },
+      {
+        "field": "trainingData",
+        "quote": "The dataset contains 27,500 demonstrations, with 550 per task."
+      },
+      {
+        "field": "compute",
+        "quote": "For the main RoboTwin comparison, we train for 50K optimization steps with an effective batch size of 16 on four RTX PRO 6000 GPUs."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours 24.53 0.7483 0.1589 0.5442 0.5432 0.6310 5.695"
+      },
+      {
+        "field": "hz",
+        "quote": "GRIPWorld achieves 5.695 FPS, retaining 86.8% of the throughput of the fastest baseline, BWM, and outperforming the other three baselines by 2.38–5.07 x in throughput."
+      },
+      {
+        "field": "hz",
+        "quote": "「注」5.695 FPS 是视频 rollout 吞吐，不是闭环控制频率；20 Hz 为附录 D.1 的演示数据记录频率，故 controlHz 留空。"
+      },
+      {
+        "field": "benchmark",
+        "quote": "We compare task success rates from 20 closed-loop trials per task in each world model with 20 physical trials per task of the same fixed pi_0.5 checkpoint."
+      },
+      {
+        "field": "benchmark",
+        "quote": "As shown in table 2 , GRIPWorld achieves the lowest MAE at 12 percentage points, reducing the error of the next-best model by 45.5%."
+      },
+      {
+        "field": "benchmark",
+        "quote": "It also obtains the highest Pearson ( r=0.641 ) and Spearman ( rho=0.359 ) correlations"
+      },
+      {
+        "field": "benchmark",
+        "quote": "As shown in table 3 , GRIPWorld augmentation increases average success from 53% to 66%, improving all five tasks over the 50% real-data baseline."
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "weights",
+        "quote": "「注」正文与 arXiv 页面均未给出官方仓库 / Hugging Face 权重或代码；检索亦未找到对应官方发布，故 weights / code / data 均记 unknown（未见公开）。论文 PDF 首页所列项目页当前返回 404，未作为 site 收录。"
+      }
+    ]
+  },
+  {
+    "id": "aerochrono",
+    "name": "AeroChrono",
+    "aliases": [
+      "A Geometry-Guided Temporal Vision-Language-Action Model for Fine-Grained UAV Flight"
+    ],
+    "family": "VLA",
+    "org": "中科院空天信息创新研究院 / 中国科学院大学 / 百度 / 复旦大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.03337",
+    "framework": {
+      "backbone": "从 OpenVLA 初始化；以航向对齐局部坐标系表示缓存历史相机位姿，在固定视觉 token 预算下按当前观测检索决策相关的历史特征（4 帧历史）",
+      "actionHead": "自回归生成 4 个动作 token（Δx, Δy, Δz, Δψ）；训练期附加未来运动头预测多 horizon 相对位移与偏航，推理时移除该头",
+      "architecture": "时序 VLA：几何条件历史检索 + 免标注未来运动监督；在线只编码新帧并复用视觉缓存，决策相关历史融合后送入 VLA 骨干",
+      "params": "未公开（正文只写初始化自 OpenVLA，未列 AeroChrono 参数量）"
+    },
+    "training": {
+      "data": "UAV-Flow-Sim 仿真示范 + 真机 UAV-Flow 示范（DJI Mavic 3E），真机在自建测试场景评估且不做场景特定微调",
+      "compute": "真机推理 NVIDIA RTX 6000 Ada 服务器；训练算力未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": 143.75,
+      "hzNote": "未公开闭环控制频率；报告单控制步端到端延迟：带视觉缓存 143.75±21.93 ms，无缓存 161.76±12.45 ms，OpenVLA-UAV 120.75±13.27 ms（RTX 6000 Ada）",
+      "benchmarks": [
+        {
+          "name": "UAV-Flow-Sim 开放式指令（closed-loop）",
+          "metric": "SR / nDTW",
+          "value": "70.33% / 41.18%（OpenVLA-UAV 61.90% / 33.51%）"
+        },
+        {
+          "name": "UAV-Flow-Sim 固定模板指令（closed-loop）",
+          "metric": "SR / nDTW",
+          "value": "68.13% / 39.28%（OpenVLA-UAV 59.34% / 33.69%）"
+        },
+        {
+          "name": "真机 DJI Mavic 3E（4 类任务×5 次，共 20 次飞行）",
+          "metric": "成功率",
+          "value": "13/20（65%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.03337",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "sources": [],
+    "conflicts": [],
+    "summary": "时序 VLA，UAV-Flow-Sim SR 70.33%，真机 13/20",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "AeroChrono is initialized from OpenVLA ( Kim et al. 2024 ) and trained jointly with the policy"
+      },
+      {
+        "field": "architecture",
+        "quote": "AeroChrono combines geometry-conditioned visual history with short-horizon future-motion supervision to capture temporal information during continuous flight."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The policy outputs the action"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The policy parameterized by Theta generates the four action tokens autoregressively according to"
+      },
+      {
+        "field": "architecture",
+        "quote": "The future-motion head is used only during training, while cached historical visual features enable efficient online control at deployment without additional manual annotations."
+      },
+      {
+        "field": "trainingData",
+        "quote": "For real-world deployment, AeroChrono is trained on the real-world UAV-Flow demonstrations and evaluated in our own test scenes without scene-specific fine-tuning."
+      },
+      {
+        "field": "compute",
+        "quote": "We use a DJI Mavic 3E, with model inference running on an NVIDIA RTX 6000 Ada server."
+      },
+      {
+        "field": "benchmark",
+        "quote": "It reaches 70.33% SR and 41.18% nDTW on open-vocabulary instructions, and 68.13% SR and 39.28% nDTW on fixed-template instructions"
+      },
+      {
+        "field": "benchmark",
+        "quote": "giving 20 real-world flights in total, of which 13 are successful (65%)."
+      },
+      {
+        "field": "latency",
+        "quote": "Table 3: End-to-end deployment latency per control step. AeroChrono disables its future-motion head online, while geometry-conditioned history fusion remains active."
+      },
+      {
+        "field": "latency",
+        "quote": "OpenVLA-UAV – 120.75+- 13.27 AeroChrono x 161.76+- 12.45 AeroChrono checkmark 143.75+- 21.93"
+      },
+      {
+        "field": "hz",
+        "quote": "「注」正文只给单控制步延迟，未给闭环控制频率，故 controlHz 留空；143.75 ms 为带视觉缓存的端到端延迟，不是频率。"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "weights",
+        "quote": "「注」正文与 arXiv 页面均未给出官方仓库 / Hugging Face 权重或代码链接；检索亦未找到对应官方发布，故 weights / code / data 均记 unknown（未见公开）。"
+      }
+    ]
+  }
+]
