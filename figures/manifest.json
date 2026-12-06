@@ -1,0 +1,3239 @@
+{
+  "2610.28480": {
+    "source": "ar5iv",
+    "figures": [
+      {
+        "fig": 4,
+        "file": "2610.28480-fig4.svg",
+        "caption": "Figure 2: SuperMimic training loop. (1) The current policy π θ \\pi_{\\theta} collects transitions in simulation into a fixed-size replay buffer ℬ \\mathcal{B} , where new transitions replace the oldest.",
+        "bytes": 36280
+      }
+    ]
+  },
+  "2607.06403": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2607.06403-fig1.webp",
+        "caption": "Figure 1 : Overview of LingBot-VLA 2.0 . We revamp the data processing pipeline and curate 60,000 hours of pretraining data, including 50,000 hours of robot trajectories across 20 robot configurations",
+        "bytes": 346601,
+        "url": "https://arxiv.org/html/2607.06403v1/framework.png"
+      },
+      {
+        "fig": 5,
+        "file": "2607.06403-fig5.webp",
+        "caption": "Figure 4 : Unified action representation . We map heterogeneous embodiment controls into compact action vectors composed of shared body-part components.",
+        "bytes": 939363,
+        "url": "https://arxiv.org/html/2607.06403v1/data_dimension.png"
+      }
+    ]
+  },
+  "2504.16054": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2504.16054-fig2.webp",
+        "caption": "Fig. 3 : Model overview. π 0.5 \\pi_{0.5} is trained in two stages. First, a pre-training stage combines all of the different data sources to produce an initial VLA with discrete tokens. This stage use",
+        "bytes": 296289,
+        "url": "https://arxiv.org/html/2504.16054v1/Figure_3.png"
+      },
+      {
+        "fig": 4,
+        "file": "2504.16054-fig4.webp",
+        "caption": "Fig. 5 : Robot system overview. We use two mobile manipulator platforms – each has four cameras (forward, backward, and both wrists), two 6 DoF arms with parallel jaw grippers, a mobile base, and a to",
+        "bytes": 1375234,
+        "url": "https://arxiv.org/html/2504.16054v1/robot_system_overview.png"
+      }
+    ]
+  },
+  "2602.14979": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2602.14979-fig1.webp",
+        "caption": "Figure 1 : Overview of the RynnBrain embodied foundation model. RynnBrain integrates four core capabilities: egocentric cognition, spatio-temporal localization, physically grounded reasoning, and phys",
+        "bytes": 2548811,
+        "url": "https://arxiv.org/html/2602.14979v1/intro.png"
+      },
+      {
+        "fig": 2,
+        "file": "2602.14979-fig2.webp",
+        "caption": "Figure 2 : Overview of the RynnBrain architecture. RynnBrain processes omni vision inputs, including single view images, multi view images, and videos, together with language instructions. A shared de",
+        "bytes": 333718,
+        "url": "https://arxiv.org/html/2602.14979v1/rynnbrain_framework_v3.png"
+      },
+      {
+        "fig": 5,
+        "file": "2602.14979-fig5.webp",
+        "caption": "Figure 3 : RynnBrain-VLA architecture.",
+        "bytes": 68626,
+        "url": "https://arxiv.org/html/2602.14979v1/vla_model.png"
+      }
+    ]
+  },
+  "2607.17977": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2607.17977-fig2.webp",
+        "caption": "Figure 2: Overview of the RynnBrain 1.1 architecture . Given language instructions and omni-visual inputs—including single-view images, multi-view images, and videos—RynnBrain produces a unified set o",
+        "bytes": 210411,
+        "url": "https://arxiv.org/html/2607.17977v2/RynnBrain_Architecture-02.png"
+      },
+      {
+        "fig": 5,
+        "file": "2607.17977-fig5.webp",
+        "caption": "Figure 3: RynnBrain-VLA architecture and unified action space. (Left) RynnBrain-VLA adopts a flow-matching framework in which the RynnBrain base model serves as a single-stream Diffusion Transformer (",
+        "bytes": 230439,
+        "url": "https://arxiv.org/html/2607.17977v2/vla_arch_v3.png"
+      }
+    ]
+  },
+  "2606.02800": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 4,
+        "file": "2606.02800-fig4.webp",
+        "caption": "Figure 3 : Unified action representation. We map heterogeneous embodiment controls into compact action vectors built from shared geometric components. Ego and effector motions are encoded as relative-",
+        "bytes": 269540,
+        "url": "https://arxiv.org/html/2606.02800v4/tikz_action_representation.png"
+      },
+      {
+        "fig": 56,
+        "file": "2606.02800-fig56.webp",
+        "caption": "Figure 32 : Overview of the SDG-RobotSim dataset. Clips are partitioned into three task categories—Motion, Manipulation, and Collision—with each category further broken down by its dominant robot embo",
+        "bytes": 881072,
+        "url": "https://arxiv.org/html/2606.02800v4/sdg_robotsim3.png"
+      }
+    ]
+  },
+  "2604.20834": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2604.20834-fig2.webp",
+        "caption": "Fig. 2: System overview. Our system is composed of two stages. The first stage involves pre-training the vision-language model using multimodal embodied data, enhancing its capabilities in understandi",
+        "bytes": 1687833,
+        "url": "https://arxiv.org/html/2604.20834v2/poke_system.png"
+      },
+      {
+        "fig": 3,
+        "file": "2604.20834-fig3.webp",
+        "caption": "Fig. 3: The architecture of our proposed PokeVLA. Visual tokens from SigLIP and DINOv2 encoders are fused with language, segmentation, and action query tokens, and then fed into our pre-trained large ",
+        "bytes": 392611,
+        "url": "https://arxiv.org/html/2604.20834v2/main_scratch.png"
+      }
+    ]
+  },
+  "2606.18363": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2606.18363-fig1.webp",
+        "caption": "Figure 1 : Overview. A frontier model teacher generates manipulation trajectories in simulation for training. Supervised fine-tuning distill these behaviors to Guava-4B , which operates through a mani",
+        "bytes": 273519,
+        "url": "https://arxiv.org/html/2606.18363v3/guava_overview_icra.png"
+      }
+    ]
+  },
+  "2608.30237": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2608.30237-fig1.webp",
+        "caption": "Figure 1 : Motus2 overview. A single general world model with one shared parameter set exposes three control interfaces. The policy generates action chunks from language, current robot observations, a",
+        "bytes": 305892,
+        "url": "https://arxiv.org/html/2608.30237v2/motus2_overview.png"
+      }
+    ]
+  },
+  "2607.03461": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2607.03461-fig1.webp",
+        "caption": "Figure 1 : Overview of WorldBagel . The model is built on a shared multimodal backbone with two experts: an Understanding (UND) expert and a Generation (GEN) expert, operating over a unified token emb",
+        "bytes": 134376,
+        "url": "https://arxiv.org/html/2607.03461v1/model_diagram.png"
+      }
+    ]
+  },
+  "2601.12993": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2601.12993-fig1.webp",
+        "caption": "Figure 1 : Overview of UniHand 2.0. UniHand 2.0 is our large-scale pre-training recipe for human-centric robot learning, comprising 35K hours of multimodal data from three complementary sources. 1) Hu",
+        "bytes": 2254926,
+        "url": "https://arxiv.org/html/2601.12993v1/dataset_unihand_2.png"
+      },
+      {
+        "fig": 5,
+        "file": "2601.12993-fig5.webp",
+        "caption": "Figure 4 : An overview of our data collection system UniCraftor.",
+        "bytes": 495259,
+        "url": "https://arxiv.org/html/2601.12993v1/data_craft.png"
+      },
+      {
+        "fig": 6,
+        "file": "2601.12993-fig6.webp",
+        "caption": "Figure 5 : Overview of Being-H0.5. Being-H0.5 is a specialized MoT that disentangles multimodal understanding ( Und. Expert ) and action generation ( Act. Expert ) while maintaining coupling through s",
+        "bytes": 707551,
+        "url": "https://arxiv.org/html/2601.12993v1/beingh05_arch_nar.png"
+      },
+      {
+        "fig": 7,
+        "file": "2601.12993-fig7.webp",
+        "caption": "Figure 6 : MPG and UAC Overview. Left (MPG): We compare observation embeddings with a reference action embedding (Train: ground truth; Inference: previous iterate) in the Sliced-Wasserstein Distance (",
+        "bytes": 324344,
+        "url": "https://arxiv.org/html/2601.12993v1/mpg-uac.png"
+      }
+    ]
+  },
+  "2605.00078": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 4,
+        "file": "2605.00078-fig4.webp",
+        "caption": "Figure 3 : Overview of the real-world embodiments used in this evaluation.",
+        "bytes": 1713670,
+        "url": "https://arxiv.org/html/2605.00078v1/exp-embodiments.png"
+      }
+    ]
+  },
+  "2610.11283": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2610.11283-fig3.webp",
+        "caption": "Figure 3 : Overview of the data collection system. During the data collection stage, an operator uses a VR-based teleoperation system to generate low-level motion commands, and a pretrained whole-body",
+        "bytes": 125727,
+        "url": "https://arxiv.org/html/2610.11283v1/experiment_settings.png"
+      }
+    ]
+  },
+  "2605.30280": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2605.30280-fig1.webp",
+        "caption": "Figure 1: Overview of Qwen-VLA, a unified embodied model trained on mixed manipulation, navigation, and vision-language understanding data to generate both robot actions and textual responses.",
+        "bytes": 1880555,
+        "url": "https://arxiv.org/html/2605.30280v2/qwenvla_overview_final.png"
+      }
+    ]
+  },
+  "2602.12684": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2602.12684-fig1.webp",
+        "caption": "Figure 1 : Overview. Xiaomi-Robotics-0 achieves state-of-the-art performance in three widely-used simulation benchmarks. It also attains high throughput on two challenging real-robot bimanual manipula",
+        "bytes": 354553,
+        "url": "https://arxiv.org/html/2602.12684v2/fig1.png"
+      }
+    ]
+  },
+  "2602.14974": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2602.14974-fig2.webp",
+        "caption": "Figure 2: Model Architecture. DM0 consists of a vision-language model (VLM) backbone and a Flow Matching ( Lipman et al., 2022 ) based action expert. The VLM processes multi-modal inputs and generates",
+        "bytes": 4521607,
+        "url": "https://arxiv.org/html/2602.14974v1/figs/dm0_arch_v2.png"
+      },
+      {
+        "fig": 3,
+        "file": "2602.14974-fig3.webp",
+        "caption": "Figure 3: Overview of Curated Vision-Language Data. The curated dataset is designed to enhance core embodied reasoning abilities while preserving the general multimodal understanding and reasoning cap",
+        "bytes": 1678748,
+        "url": "https://arxiv.org/html/2602.14974v1/data_vis_v2.png"
+      }
+    ]
+  },
+  "2603.12263": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 12,
+        "file": "2603.12263-fig12.webp",
+        "caption": "Fig. 10: Single Operator Teleoperation Framework. Our framework maps human upper-body motions to robot arm and hand control via retargeting and multi-target IK, while lower-body pose is generated thro",
+        "bytes": 203543,
+        "url": "https://arxiv.org/html/2603.12263v1/teleop-diag.png"
+      }
+    ]
+  },
+  "2602.11598": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2602.11598-fig2.webp",
+        "caption": "Figure 2 : The Architecture of ABot-N0. The model adopts a hierarchical “Brain-Action” design. The Universal Multi-Modal Encoder unifies heterogeneous inputs (RGB observations, visual history, and goa",
+        "bytes": 1080716,
+        "url": "https://arxiv.org/html/2602.11598v1/figs/robonavi_architecture.jpg"
+      },
+      {
+        "fig": 5,
+        "file": "2602.11598-fig5.webp",
+        "caption": "Figure 5 : Point-Goal Navigation Data Pipeline. Our 4.0M point-goal trajectory dataset aggregates three complementary streams: (Top) 2.0M pseudo-trajectories from first-person internet videos via 3D s",
+        "bytes": 1027736,
+        "url": "https://arxiv.org/html/2602.11598v1/figs/pointgoal.jpg"
+      },
+      {
+        "fig": 7,
+        "file": "2602.11598-fig7.webp",
+        "caption": "Figure 7 : Trajectory generation pipeline for Object Goal tasks in InteriorGS [ 45 ] . Our method selects the nearest visible position as the clip endpoint, ensuring cleaner training data compared to ",
+        "bytes": 1284144,
+        "url": "https://arxiv.org/html/2602.11598v1/figs/objectgoal.jpg"
+      },
+      {
+        "fig": 8,
+        "file": "2602.11598-fig8.webp",
+        "caption": "Figure 8 : Trajectory generation pipeline for Person-Following tasks. We track human trajectories and sample viewpoints along the path to create training data for person-following navigation.",
+        "bytes": 999900,
+        "url": "https://arxiv.org/html/2602.11598v1/figs/tracking.jpg"
+      },
+      {
+        "fig": 16,
+        "file": "2602.11598-fig16.webp",
+        "caption": "Figure 10 : Agentic Navigation System Overview. Our system integrates ABot-N0 with an agentic framework comprising Agentic Planner, Actor, short-term Episodic Memory, and long-term Topo-Memory to hand",
+        "bytes": 921705,
+        "url": "https://arxiv.org/html/2602.11598v1/figs/agentic.jpg"
+      },
+      {
+        "fig": 17,
+        "file": "2602.11598-fig17.webp",
+        "caption": "Figure 11 : Task Execution Pipeline in Agentic Navigation System. The system orchestrates a hierarchical navigation workflow: (1) Global Navigation employs Approaching (Point-Goal) to traverse known s",
+        "bytes": 433854,
+        "url": "https://arxiv.org/html/2602.11598v1/figs/agent_sys.jpg"
+      }
+    ]
+  },
+  "2603.23376": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2603.23376-fig2.webp",
+        "caption": "Figure 1 : Overview of the data curation pipeline. (a) shows the multi-stage filtering and balancing flow from raw aggregation ( ∼ \\sim 3M clips) to training-ready splits (SFT, RL, and A2V data). (b) ",
+        "bytes": 304546,
+        "url": "https://arxiv.org/html/2603.23376v2/data2.png"
+      },
+      {
+        "fig": 3,
+        "file": "2603.23376-fig3.webp",
+        "caption": "Figure 2 : Two-stage training pipeline. Stage 1 : SFT on the DiT to predict future frames from observations and instructions. Stage 2 : generate N N candidates, score via physics checklist, and apply ",
+        "bytes": 2078864,
+        "url": "https://arxiv.org/html/2603.23376v2/figs/overview.png"
+      },
+      {
+        "fig": 4,
+        "file": "2603.23376-fig4.webp",
+        "caption": "Figure 3 : Construction pipeline of the EZSbench. Top : dual-source image augmentation—Branch 1 generates synthetic initial observations via text-to-image (Nano Banana) by varying robot morphology, sc",
+        "bytes": 930304,
+        "url": "https://arxiv.org/html/2603.23376v2/ezs_fig3.png"
+      },
+      {
+        "fig": 6,
+        "file": "2603.23376-fig6.webp",
+        "caption": "Figure 4 : Architecture of the action-conditioned video generation model. We selectively duplicate DiT blocks as parallel context blocks to process action maps, and fuse their outputs residually into ",
+        "bytes": 123558,
+        "url": "https://arxiv.org/html/2603.23376v2/a2v_pipeline_compact.png"
+      }
+    ]
+  },
+  "2604.20100": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2604.20100-fig1.webp",
+        "caption": "Figure 1 : Overview. JoyAI-RA is trained on four complementary data sources: web data, egocentric human manipulation videos, simulation-generated trajectories, and real-robot demonstrations. Through a",
+        "bytes": 1074041,
+        "url": "https://arxiv.org/html/2604.20100v2/final_teaser_v9.png"
+      },
+      {
+        "fig": 3,
+        "file": "2604.20100-fig3.webp",
+        "caption": "Figure 3 : The model architecture of JoyAI-RA.",
+        "bytes": 200271,
+        "url": "https://arxiv.org/html/2604.20100v2/arch_v4.png"
+      },
+      {
+        "fig": 4,
+        "file": "2604.20100-fig4.webp",
+        "caption": "Figure 4 : An overview of real-world Agibot benchmark from 5 scenarios on the AgiBot G1 platform.",
+        "bytes": 1143005,
+        "url": "https://arxiv.org/html/2604.20100v2/real-instruct.png"
+      }
+    ]
+  },
+  "2604.18484": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2604.18484-fig3.webp",
+        "caption": "Figure 3: Overall architecture of XEmbodied. Given an image/video and an embodied instruction, XEmbodied first extracts 2D semantic tokens and 3D geometric tokens via dedicated encoders. Our 3DA fuses",
+        "bytes": 389709,
+        "url": "https://arxiv.org/html/2604.18484v2/Fig2v3.png"
+      },
+      {
+        "fig": 4,
+        "file": "2604.18484-fig4.webp",
+        "caption": "Figure 4: Our four-stage data curation pipeline for embodied closed-loop learning.",
+        "bytes": 167374,
+        "url": "https://arxiv.org/html/2604.18484v2/Fig3v3-datapipeline.png"
+      },
+      {
+        "fig": 8,
+        "file": "2604.18484-fig8.webp",
+        "caption": "Figure 5: Overall model architecture of the proposed 3D Adapter (3DA) and Efficient Image-Embodied Adapter (EIEA). The architecture integrates 3D geometric priors and heterogeneous embodied physical i",
+        "bytes": 1036559,
+        "url": "https://arxiv.org/html/2604.18484v2/supp-modelv1.png"
+      }
+    ]
+  },
+  "2611.14048": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2611.14048-fig1.webp",
+        "caption": "Figure 1: Overview. Existing WAMs directly transfer representations of global scene dynamics to action prediction, potentially overlooking the localized robot–environment interactions required for man",
+        "bytes": 291582,
+        "url": "https://arxiv.org/html/2611.14048v1/teaser.png"
+      }
+    ]
+  },
+  "2604.27792": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2604.27792-fig1.webp",
+        "caption": "Figure 1 : Overview of Motubrain ’s architecture. Motubrain builds on a unified video-action backbone and adopts a three-stream Mixture-of-Transformers architecture with text, video, and action stream",
+        "bytes": 123908,
+        "url": "https://arxiv.org/html/2604.27792v5/framework.png"
+      }
+    ]
+  },
+  "2609.39403": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2609.39403-fig1.webp",
+        "caption": "Figure 1: Overview of IronMind. (1) Pretraining Corpus: Over 10,000 hours in total, combining egocentric human video with heterogeneous robot data from non-target embodiments. (2) Curation &amp; Repre",
+        "bytes": 278444,
+        "url": "https://arxiv.org/html/2609.39403v1/fig1_teaser1.png"
+      },
+      {
+        "fig": 3,
+        "file": "2609.39403-fig3.webp",
+        "caption": "Figure 3: Overview of the data curation pipeline with representative examples. Rule-based filtering rejects recordings that fail the quality criteria (two examples shown). Atomic Re-annotation: Retain",
+        "bytes": 297771,
+        "url": "https://arxiv.org/html/2609.39403v1/fig_curation.png"
+      },
+      {
+        "fig": 4,
+        "file": "2609.39403-fig4.webp",
+        "caption": "Figure 4: IronMind architecture. A vision-language understanding expert takes an egocentric image, a language instruction, and optionally a set of query tokens as input. During training, the query tok",
+        "bytes": 91067,
+        "url": "https://arxiv.org/html/2609.39403v1/Figure4_IronMind_v10.png"
+      }
+    ]
+  },
+  "2601.03782": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2601.03782-fig2.webp",
+        "caption": "Figure 2 : Overview of PointWorld . Given calibrated RGB-D, robot joint-space actions, and a robot description file (URDF), we convert actions to robot flows and concatenate with scene to form a singl",
+        "bytes": 576846,
+        "url": "https://arxiv.org/html/2601.03782v1/method.png"
+      }
+    ]
+  },
+  "2607.27205": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2607.27205-fig3.webp",
+        "caption": "Figure 3: Overview of TurboVLA. (a) TurboVLA simply yet efficiently maps visual observations and language instructions to continuous action chunks through compact modality encoders, vision-language in",
+        "bytes": 154653,
+        "url": "https://arxiv.org/html/2607.27205v3/pipeline-crop.png"
+      }
+    ]
+  },
+  "2611.40739": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2611.40739-fig1.webp",
+        "caption": "Figure 1 : Overview of the pretraining dataset. The dataset combines egocentric human demonstrations, real-robot demonstrations, and simulation trajectories, totaling 7,830.80, 346.40, and 76.91 hours",
+        "bytes": 4117597,
+        "url": "https://arxiv.org/html/2611.40739v1/Overview-data.png"
+      }
+    ]
+  },
+  "2611.39553": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.39553-fig2.webp",
+        "caption": "Figure 2: Overview of AWAM. Left: Multi-intent rollout training updates the Action and Physical Heads using execution returns and physical supervision, with the video branch frozen and persistent memo",
+        "bytes": 188371,
+        "url": "https://arxiv.org/html/2611.39553v1/brain.png"
+      }
+    ]
+  },
+  "2610.28626": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2610.28626-fig2.webp",
+        "caption": "Figure 2: Overview of UniWALM . UniWALM is a unified mixture-of-transformers (MoT) world-action-language model that co-denoises video, language, and action in a single shared representation. Given the",
+        "bytes": 240235,
+        "url": "https://arxiv.org/html/2610.28626v1/Architecture_UniWALM_memory.png"
+      }
+    ]
+  },
+  "2610.23334": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2610.23334-fig1.webp",
+        "caption": "Figure 1 : Overview of the LAW agent.",
+        "bytes": 962705,
+        "url": "https://arxiv.org/html/2610.23334v2/figures/Teaser.png"
+      },
+      {
+        "fig": 2,
+        "file": "2610.23334-fig2.webp",
+        "caption": "Figure 2 : LAW architecture and progress-aware control loop. Planner, state, and value experts share a frozen VLM backbone. MoTE-WAM jointly learns video and action prediction, with future video predi",
+        "bytes": 1104125,
+        "url": "https://arxiv.org/html/2610.23334v2/figures/LAW_main.png"
+      },
+      {
+        "fig": 6,
+        "file": "2610.23334-fig6.webp",
+        "caption": "Figure 5 : MoTE architecture for joint video–action modeling. The video and action DiT branches exchange information through MoT mixed self-attention. After mixed attention, modality-specific top-1 ro",
+        "bytes": 203583,
+        "url": "https://arxiv.org/html/2610.23334v2/moe.png"
+      }
+    ]
+  },
+  "2606.16533": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2606.16533-fig2.webp",
+        "caption": "Figure 2 : Framework of Kairos. World Understanding extracts a control-sufficient state Z t Z_{t} ; World Generation regularizes physical consistency of Z t Z_{t} through future imagination; World Pre",
+        "bytes": 1221388,
+        "url": "https://arxiv.org/html/2606.16533v3/figures/framework_new_v1.png"
+      },
+      {
+        "fig": 6,
+        "file": "2606.16533-fig6.webp",
+        "caption": "Figure 4 : Model architecture of Kairos. Understanding, Generation, and Prediction operate as three interfaces to the shared control-sufficient state Z t Z_{t} .",
+        "bytes": 4798865,
+        "url": "https://arxiv.org/html/2606.16533v3/figures/kairos_arch1.jpg"
+      },
+      {
+        "fig": 14,
+        "file": "2606.16533-fig14.webp",
+        "caption": "Figure 11 : Hierarchical curation pipeline: basic quality filtering removes noisy clips, while control-relevant event filtering prioritizes clips with high control information density.",
+        "bytes": 358661,
+        "url": "https://arxiv.org/html/2606.16533v3/figures/filter.png"
+      }
+    ]
+  },
+  "2606.09215": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2606.09215-fig3.webp",
+        "caption": "Figure 2: Overview of MotionWAM. A dual-DiT video–motion model trained in three stages. Stage 1: the Video DiT is pre-trained alone on egocentric human and humanoid videos. Stage 2: the Motion DiT is ",
+        "bytes": 6131070,
+        "url": "https://arxiv.org/html/2606.09215v1/sections/images/arch.png"
+      }
+    ]
+  },
+  "2606.22136": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2606.22136-fig1.webp",
+        "caption": "Figure 1: Overview of Wh0. Top: WM-H provides world-model-generated egocentric manipulation videos with diverse objects, layouts, and hand-object interactions. Middle: WM-H uniquely combines scale wit",
+        "bytes": 1775771,
+        "url": "https://arxiv.org/html/2606.22136v2/teaser.png"
+      },
+      {
+        "fig": 2,
+        "file": "2606.22136-fig2.webp",
+        "caption": "Figure 2: The overview of WM-H data synthesis pipeline.",
+        "bytes": 726704,
+        "url": "https://arxiv.org/html/2606.22136v2/wm-h.png"
+      },
+      {
+        "fig": 3,
+        "file": "2606.22136-fig3.webp",
+        "caption": "Figure 3: Policy architecture and data composition. Top: A VITRA-style policy denoises actions in the unified MANO space, conditioned on PaliGemma cognition features, FoV, and current hand state. Bott",
+        "bytes": 264231,
+        "url": "https://arxiv.org/html/2606.22136v2/model2.png"
+      }
+    ]
+  },
+  "2606.18375": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2606.18375-fig2.webp",
+        "caption": "Figure 2 : Overview of the PAIWorld framework. Built on a DiT-based flow matching backbone, PAIWorld rests on two technical pillars realized by three components. Pillar 1, the inter-view pathway (two ",
+        "bytes": 347388,
+        "url": "https://arxiv.org/html/2606.18375v3/pipeline.png"
+      }
+    ]
+  },
+  "2605.31286": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2605.31286-fig3.webp",
+        "caption": "Figure 2 : Overview of DeMaVLA. DeMaVLA is trained from real-world dual-arm demonstrations and integrates a Qwen3-VL backbone, a layer-aligned pruned action expert, flow-matching action generation, tr",
+        "bytes": 860188,
+        "url": "https://arxiv.org/html/2605.31286v2/overview.png"
+      }
+    ]
+  },
+  "2603.22264": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 6,
+        "file": "2603.22264-fig6.webp",
+        "caption": "Figure 5 : Overview of UniDex-VLA. At time t t , the model consumes a single-view colored pointcloud P t P_{t} , a language instruction ℓ t \\ell_{t} , and proprioception q t q_{t} , and predicts an H ",
+        "bytes": 196137,
+        "url": "https://arxiv.org/html/2603.22264v1/model.png"
+      }
+    ]
+  },
+  "2601.02456": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2601.02456-fig2.webp",
+        "caption": "Figure 2 : Framework of InternVLA-A1 . The architecture comprises three experts: (1) an understanding expert that encodes scene context from image and text inputs; (2) a generation expert that predict",
+        "bytes": 548522,
+        "url": "https://arxiv.org/html/2601.02456v2/figure2_method_InternVLA-A1.png"
+      },
+      {
+        "fig": 3,
+        "file": "2601.02456-fig3.webp",
+        "caption": "Figure 3 : The internal architecture specifics of the Generation Expert .",
+        "bytes": 155569,
+        "url": "https://arxiv.org/html/2601.02456v2/figure3_specifics_gen_expert.png"
+      }
+    ]
+  },
+  "2611.37870": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.37870-fig2.webp",
+        "caption": "Figure 2: Overview of the Parvulus Architecture and Multi-Decoder Auxiliary Grounding. Top (Active Inference Policy Graph): Left-to-right inference pipeline ( &gt; 100 ​ Hz &gt;100\\,\\text{Hz} , &lt; 1",
+        "bytes": 1010003,
+        "url": "https://arxiv.org/html/2611.37870v1/figures/model_architecture_and_decoders.png"
+      }
+    ]
+  },
+  "2611.37674": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.37674-fig2.webp",
+        "caption": "Figure 2: M-WAM architecture. M-WAM takes current RGB, XYZ, and segmentation observations, a language instruction, and the robot state as inputs. PixelDiT predicts pixel-aligned 3D motion maps, with T",
+        "bytes": 1027035,
+        "url": "https://arxiv.org/html/2611.37674v2/method.png"
+      }
+    ]
+  },
+  "2611.38496": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.38496-fig2.webp",
+        "caption": "Figure 2 : Overview of BFA-WAM. (a) The world diffusion transformer (World DiT) guides action denoising in the action diffusion transformer (Action DiT) through RGB–flow fusion (RFF) and world-conditi",
+        "bytes": 319859,
+        "url": "https://arxiv.org/html/2611.38496v1/F2A-WAM_architecture.png"
+      }
+    ]
+  },
+  "2611.41489": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.41489-fig2.webp",
+        "caption": "Figure 2 : DINO-WAM Architecture and Attention Mask. Left : DINO-WAM adopts a Mixture-of-Transformers [ 27 ] with three modality-specific experts, each with its own normalization, projection, and feed",
+        "bytes": 100037,
+        "url": "https://arxiv.org/html/2611.41489v1/02DINOWAM.png"
+      },
+      {
+        "fig": 21,
+        "file": "2611.41489-fig21.webp",
+        "caption": "Figure 12 : Architectures for Future-Feature Supervision. (a) DINO-WAM uses a dedicated world expert to predict future DINO features in parallel with the action expert. Both streams attend to the shar",
+        "bytes": 45420,
+        "url": "https://arxiv.org/html/2611.41489v1/SuppSupervisionModel.png"
+      }
+    ]
+  },
+  "2611.40617": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.40617-fig2.webp",
+        "caption": "Figure 2: Gravis-WAM architecture. (a) Area-budgeted resizing, independent encoding, view embeddings, and per-view 3D RoPE accommodate heterogeneous cameras. (b) Actions share a masked 55D representat",
+        "bytes": 462969,
+        "url": "https://arxiv.org/html/2611.40617v1/wam_architecture_final_20261116_v20.png"
+      }
+    ]
+  },
+  "2612.01086": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2612.01086-fig2.webp",
+        "caption": "Figure 2 : Contact-WAM architecture. Each input is encoded by a frozen encoder or a learned projection, and every generated stream is noised at its own level σ \\sigma . After five private layers per s",
+        "bytes": 396658,
+        "url": "https://arxiv.org/html/2612.01086v2/architecture_diagram_v8.png"
+      }
+    ]
+  },
+  "2612.01138": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2612.01138-fig3.webp",
+        "caption": "Figure 3 : BiWAM architecture. (a) Arm-specific queries extract states from shared visual-language features; clean head-region and wrist features supervise the states and their future consequences. (b",
+        "bytes": 494100,
+        "url": "https://arxiv.org/html/2612.01138v1/x3.png"
+      }
+    ]
+  },
+  "2612.01342": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2612.01342-fig2.webp",
+        "caption": "Figure 2: Overview of GSWAM. Given multi-view observations, we construct a structured 3DGS scene and compress it into geometrically consistent 3D-aware latents using GSVAE. Scene tokens and action tok",
+        "bytes": 315821,
+        "url": "https://arxiv.org/html/2612.01342v2/main.png"
+      },
+      {
+        "fig": 8,
+        "file": "2612.01342-fig8.webp",
+        "caption": "Figure 4: Training architecture of GSVAE. We introduce a cross-view consistency constraint to encourage corresponding points to be close in the latent space, thereby improving geometric consistency.",
+        "bytes": 315102,
+        "url": "https://arxiv.org/html/2612.01342v2/gsvae.png"
+      },
+      {
+        "fig": 9,
+        "file": "2612.01342-fig9.webp",
+        "caption": "Figure 5: Overview of the LIBERO benchmark. LIBERO contains multiple language-conditioned manipulation task suites with diverse object layouts, goal conditions, and long-horizon instructions, providin",
+        "bytes": 192435,
+        "url": "https://arxiv.org/html/2612.01342v2/libero_overview.png"
+      }
+    ]
+  },
+  "2612.00916": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2612.00916-fig2.webp",
+        "caption": "Figure 2: Overview of DexLaWAM. (a) Current egocentric observation I t I_{t} is converted into latent world state z t z_{t} with frozen DINO encoders. The latent world model predicts the future world ",
+        "bytes": 256588,
+        "url": "https://arxiv.org/html/2612.00916v1/Pipeline_v2.png"
+      }
+    ]
+  },
+  "2612.04358": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2612.04358-fig2.webp",
+        "caption": "Figure 2 : SomaWAM Framework. (a) The whole-body world expert predicts future RGB frames and multi-view skeletal maps, while the coding expert predicts structured relation code for body–environment in",
+        "bytes": 812249,
+        "url": "https://arxiv.org/html/2612.04358v1/method_V2.png"
+      }
+    ]
+  },
+  "2612.03426": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2612.03426-fig2.webp",
+        "caption": "Figure 2 : Overview of MemE-WAM. (a) During training, latent transition (LT) supervision shapes multiscale historical representations through gradients from past and future LT prediction, without intr",
+        "bytes": 872018,
+        "url": "https://arxiv.org/html/2612.03426v1/sec/fig/method.png"
+      }
+    ]
+  },
+  "2612.03374": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2612.03374-fig1.webp",
+        "caption": "Figure 1 : Overview. UA-WAM is a WAM framework that enables cross-embodiment learning through a unified explicit representation of action states.",
+        "bytes": 2045262,
+        "url": "https://arxiv.org/html/2612.03374v1/figures/111_02.png"
+      },
+      {
+        "fig": 2,
+        "file": "2612.03374-fig2.webp",
+        "caption": "Figure 2 : Pipeline. UA-WAM builds on OpenWAM- α \\alpha , pairing a vision and action generator with a unified state encoder for cross-embodiment learning.",
+        "bytes": 1693075,
+        "url": "https://arxiv.org/html/2612.03374v1/figures/pipeline1.png"
+      }
+    ]
+  },
+  "2612.03534": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2612.03534-fig1.webp",
+        "caption": "Figure 1: LongContextVLA overview. LongContextVLA is a vision-language-action model that reasons over hundreds of images in real time. The model supports up to one million visual tokens (13.9k images)",
+        "bytes": 591333,
+        "url": "https://arxiv.org/html/2612.03534v1/figure1_v2.png"
+      },
+      {
+        "fig": 2,
+        "file": "2612.03534-fig2.webp",
+        "caption": "Figure 2: Architecture of LongContextVLA. The model receives a history of top-down images from the start of the episode, together with the current wrist images, task instruction, and robot state. Only",
+        "bytes": 544236,
+        "url": "https://arxiv.org/html/2612.03534v1/architecture_input_encoding.png"
+      }
+    ]
+  },
+  "2611.21607": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2611.21607-fig1.webp",
+        "caption": "Figure 1 : ScaleVLA overview. Top left: backbone sizes. Top right: the VLM encodes images and the instruction, and the action DiT uses these features and robot state to generate an action chunk. Middl",
+        "bytes": 85457,
+        "url": "https://arxiv.org/html/2611.21607v1/teaser.png"
+      },
+      {
+        "fig": 2,
+        "file": "2611.21607-fig2.webp",
+        "caption": "Figure 2 : ScaleVLA architecture. The VLM encodes the images and the instruction, and the action head reads the output of its causal encoder. The action DiT alternates cross-attention and self-attenti",
+        "bytes": 41567,
+        "url": "https://arxiv.org/html/2611.21607v1/architecture.png"
+      }
+    ]
+  },
+  "2611.29277": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.29277-fig2.svg",
+        "caption": "Figure 2 : Overview of ζ 𝟎 \\zeta_{0} . Bottom, deployed: the base VLM encodes the instruction and current view; with the measured state, the conditioner H H produces h t h_{t} , from which the shared",
+        "bytes": 148019
+      }
+    ]
+  },
+  "2611.37948": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 4,
+        "file": "2611.37948-fig4.webp",
+        "caption": "Figure 3 : Camera calibration pipeline. A three-stage camera-robot pose estimation approach that addresses limited EEF visibility, video–state misalignment, multi-camera configurations, and other robu",
+        "bytes": 175912,
+        "url": "https://arxiv.org/html/2611.37948v1/calib_pipeline_hor.png"
+      }
+    ]
+  },
+  "2610.30732": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2610.30732-fig1.webp",
+        "caption": "Figure 1 : Overview of the SmolVLA-MoE architecture. The frozen VLM backbone processes visual observations and language instructions to produce contextual representations. The action expert replaces d",
+        "bytes": 285418,
+        "url": "https://arxiv.org/html/2610.30732v1/img/architecture.png"
+      }
+    ]
+  },
+  "2204.01691": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 20,
+        "file": "2204.01691-fig20.webp",
+        "caption": "Figure 11: Network architecture in RL policy",
+        "bytes": 111019,
+        "url": "https://arxiv.org/html/2204.01691v2/figures/rl_architecture.png"
+      },
+      {
+        "fig": 21,
+        "file": "2204.01691-fig21.webp",
+        "caption": "Figure 12: Network architecture in BC policy",
+        "bytes": 83506,
+        "url": "https://arxiv.org/html/2204.01691v2/figures/bc_architecture.png"
+      }
+    ]
+  },
+  "2307.05973": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2307.05973-fig2.webp",
+        "caption": "Figure 2: Overview of VoxPoser . Given the RGB-D observation of the environment and a language instruction, LLMs generate code, which interacts with VLMs, to produce a sequence of 3D affordance maps a",
+        "bytes": 338420,
+        "url": "https://arxiv.org/html/2307.05973v2/method.png"
+      }
+    ]
+  },
+  "2402.15852": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2402.15852-fig2.webp",
+        "caption": "Fig. 2: The overview of NaVid. The inputs of NaVid consist of the RGB frames from the online video observation { 𝐱 0 , ⋯ , 𝐱 t } \\{\\mathbf{x}_{0},\\cdots,\\mathbf{x}_{t}\\} along with the human instruc",
+        "bytes": 292629,
+        "url": "https://arxiv.org/html/2402.15852v7/method.png"
+      },
+      {
+        "fig": 19,
+        "file": "2402.15852-fig19.webp",
+        "caption": "Fig. 11: Pipeline of our navigation system.",
+        "bytes": 48986,
+        "url": "https://arxiv.org/html/2402.15852v7/fig/img/pipeline.png"
+      }
+    ]
+  },
+  "2410.07166": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 23,
+        "file": "2410.07166-fig23.webp",
+        "caption": "Figure 15: Pipeline of subgoal decomposition based on LTL in Embodied Agent Interface",
+        "bytes": 165625,
+        "url": "https://arxiv.org/html/2410.07166v3/LTL-pipeline.png"
+      }
+    ]
+  },
+  "2612.02290": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2612.02290-fig1.webp",
+        "caption": "Figure 1: Overview of GigaEvo-Robotics. Coding agents evolve executable robot controllers through rollout-driven program refinement and quality-diversity search, while accumulating reusable skills, te",
+        "bytes": 425825,
+        "url": "https://arxiv.org/html/2612.02290v1/visual-abstract.png"
+      }
+    ]
+  },
+  "2612.01109": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2612.01109-fig2.webp",
+        "caption": "Figure 2 : Overview of the TouchMem architecture. Top: Within the CaP-X closed loop, a frozen VLM synthesizes tactile-guided control programs by comparing live touch features against retrieved memory ",
+        "bytes": 436060,
+        "url": "https://arxiv.org/html/2612.01109v1/fig02_memory_architecture.png"
+      }
+    ]
+  },
+  "2611.41012": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.41012-fig2.webp",
+        "caption": "Fig. 2 : UNMAKE architecture for adaptive dual-arm disassembly. Perception updates the structured world state, which the planner uses to dispatch parameterised skills to the role-specialised execution",
+        "bytes": 2438891,
+        "url": "https://arxiv.org/html/2611.41012v1/images/architecture_block_diagram_2.png"
+      }
+    ]
+  },
+  "2611.40946": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2611.40946-fig1.webp",
+        "caption": "Figure 1 : Overview of asynchronous skill scheduling and compact planner training. Left: Unlike blocking serial agents, our scheduler overlaps planning with execution, reacts to mid-skill reports, wai",
+        "bytes": 376834,
+        "url": "https://arxiv.org/html/2611.40946v1/teaser_v16_avg80.png"
+      }
+    ]
+  },
+  "2611.41507": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2611.41507-fig1.webp",
+        "caption": "Fig. 2: Extending the Cradle agent architecture into humanoid robot control. Information gathering, self-reflection, task inference and skill curation motivate the task-level agent; spatial action pla",
+        "bytes": 5351159,
+        "url": "https://arxiv.org/html/2611.41507v1/figures/png/robonoid_cradle.png"
+      },
+      {
+        "fig": 3,
+        "file": "2611.41507-fig3.webp",
+        "caption": "Fig. 4: Current architectural organization. Deliberation works at task abstraction, while spatial action planning and execution are coupled aspects of embodied action. The action interface is bidirect",
+        "bytes": 1460163,
+        "url": "https://arxiv.org/html/2611.41507v1/figures/png/current_implementation.png"
+      },
+      {
+        "fig": 9,
+        "file": "2611.41507-fig9.webp",
+        "caption": "Fig. 10: RANGER mapping and navigation pipeline ( Yu et al., 2026b ) . A keyframe bank links RGB reconstruction and localization, semantic fusion, frontier and value maps, and adaptive waypoint select",
+        "bytes": 219769,
+        "url": "https://arxiv.org/html/2611.41507v1/figures/png/ranger_mapping_pipeline.png"
+      }
+    ]
+  },
+  "2611.37268": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.37268-fig2.webp",
+        "caption": "Figure 2: Overview of the VimRobo framework for embodied reasoning. (a) Visual and Motion Memory Construction indexes evidence and summarizes motion. (b) Multi-Perspective Memory Retrieval locates evi",
+        "bytes": 275363,
+        "url": "https://arxiv.org/html/2611.37268v2/framework.png"
+      },
+      {
+        "fig": 6,
+        "file": "2611.37268-fig6.webp",
+        "caption": "Figure 4: Data construction pipeline. We construct question-answer pairs in two stages. Stage I: Preprocessing and Instance Extraction. Videos are split into overlapping segments to extract instances ",
+        "bytes": 298955,
+        "url": "https://arxiv.org/html/2611.37268v2/data_construction.png"
+      }
+    ]
+  },
+  "2611.40343": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2611.40343-fig3.webp",
+        "caption": "Fig. 2 : FaT closed-loop architecture. FaT represents each frontier as a persistent multimodal token and presents all candidates jointly via a Set-of-Marks (SoM) bundle (RGB with detections, bird’s-ey",
+        "bytes": 2426590,
+        "url": "https://arxiv.org/html/2611.40343v1/edge-2.png"
+      }
+    ]
+  },
+  "2612.01439": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2612.01439-fig3.webp",
+        "caption": "Figure 3: Overview of the proposed BioAVNav framework.",
+        "bytes": 574581,
+        "url": "https://arxiv.org/html/2612.01439v1/Intro-over.png"
+      }
+    ]
+  },
+  "2611.38523": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 7,
+        "file": "2611.38523-fig7.webp",
+        "caption": "Fig. 4: MobileCopilot workflow with compiler feedback. The agent retrieves components, writes a program, and revises it using compiler diagnostics (left). Adding the missing WorldDSL waypoint (lower r",
+        "bytes": 1015629,
+        "url": "https://arxiv.org/html/2611.38523v1/Fig_workflow.png"
+      }
+    ]
+  },
+  "2611.40798": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.40798-fig2.svg",
+        "caption": "Figure 2 : Overview of AgentAssemble. Runtime Assembly Loop (top): the Executor agent reads the current Skill and assembles the parts in the simulation and rendering engine, and the Runtime Validator ",
+        "bytes": 54075
+      }
+    ]
+  },
+  "2610.34356": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2610.34356-fig1.webp",
+        "caption": "Figure 1 : Overview of the RynnVLA-Latent pretraining corpus. We aggregate approximately 30.1K hours from 25 datasets, comprising 16.63M episodes and 3.057B frames. Human video and real-robot video ea",
+        "bytes": 2493934,
+        "url": "https://arxiv.org/html/2610.34356v2/vla_datasets.png"
+      },
+      {
+        "fig": 2,
+        "file": "2610.34356-fig2.webp",
+        "caption": "Figure 2 : Data curation pipeline. The video data is collected from diverse sources and partitioned into short clips during data preprocessing. Each clip undergoes a multi-modal annotation process: (1",
+        "bytes": 206735,
+        "url": "https://arxiv.org/html/2610.34356v2/data-generation.png"
+      },
+      {
+        "fig": 5,
+        "file": "2610.34356-fig5.webp",
+        "caption": "Figure 4 : Two-stage training pipeline of RynnVLA-Latent. (a) Latent-action pretraining. RynnLAM provides shared transition descriptors for human and heterogeneous robot videos. The policy predicts th",
+        "bytes": 261867,
+        "url": "https://arxiv.org/html/2610.34356v2/RynnLAM_VLA_Arch.png"
+      }
+    ]
+  },
+  "2610.23271": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2610.23271-fig1.webp",
+        "caption": "Figure 1: Motivation and overview of NestedVLA. (a) Model merging combines independently fine-tuned VLA weights into a shared model, where incompatible updates can impair the source tasks. (b) NestedV",
+        "bytes": 279437,
+        "url": "https://arxiv.org/html/2610.23271v3/figure1_nestedvla_v1.png"
+      },
+      {
+        "fig": 2,
+        "file": "2610.23271-fig2.webp",
+        "caption": "Figure 2: NestedVLA pipeline. (1) Skill acquisition : each task is fine-tuned independently from the same base Θ 0 \\Theta_{0} and the resulting task vector τ m \\tau_{m} is compressed into a sparse ski",
+        "bytes": 117145,
+        "url": "https://arxiv.org/html/2610.23271v3/main_nested.png"
+      },
+      {
+        "fig": 3,
+        "file": "2610.23271-fig3.webp",
+        "caption": "Figure 3: Architecture of the nested hypernetwork 𝒢 ϕ \\mathcal{G}_{\\phi} . Patches are addressed by ( ptype , layer , patch_h , patch_w ) (\\texttt{ptype},\\texttt{layer},\\texttt{patch\\_h},\\texttt{patc",
+        "bytes": 92492,
+        "url": "https://arxiv.org/html/2610.23271v3/hypernetwork.png"
+      }
+    ]
+  },
+  "2610.26584": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2610.26584-fig1.webp",
+        "caption": "Figure 1: Overview of HAF-VLA. (a) We demonstrate seven loco-manipulation tasks tested on the humanoid robot in real-world scenarios. (b) The pipeline illustrating our hierarchical approach to generat",
+        "bytes": 1574168,
+        "url": "https://arxiv.org/html/2610.26584v1/01-overview.png"
+      },
+      {
+        "fig": 2,
+        "file": "2610.26584-fig2.webp",
+        "caption": "Figure 2: Overall framework of HAF-VLA. Given visual observations, robot states, and language instructions, the model progressively generates whole-body action trajectories through hierarchical action",
+        "bytes": 402406,
+        "url": "https://arxiv.org/html/2610.26584v1/02-hierarchical-action-flow.png"
+      }
+    ]
+  },
+  "2611.11854": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.11854-fig2.webp",
+        "caption": "Fig. 3: DASH architecture. The policy is split into a slow VLM (System 2) and a fast action head (System 1), deployed as three concurrent processes (environment, VLM server, and action server) coupled",
+        "bytes": 353104,
+        "url": "https://arxiv.org/html/2611.11854v2/DASH_System_Overview.png"
+      }
+    ]
+  },
+  "2611.28943": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.28943-fig2.webp",
+        "caption": "Figure 2 : Overview of SANA-Robot, a unified world action model for FDM, IDM and policy. The video VAE encodes each camera view separately into the observation latent 𝒐 \\bm{o} and the future video la",
+        "bytes": 76526,
+        "url": "https://arxiv.org/html/2611.28943v1/wam_overview.png"
+      }
+    ]
+  },
+  "2611.31740": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.31740-fig2.webp",
+        "caption": "Figure 2 : Overview of LeanWAM. Stage 1: A Future Extractor produces a predictive code z z that conditions a frozen video model G G . Semantic, geometric, RGB, and action losses jointly shape the code",
+        "bytes": 196334,
+        "url": "https://arxiv.org/html/2611.31740v1/overview.png"
+      }
+    ]
+  },
+  "2610.33941": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2610.33941-fig2.webp",
+        "caption": "Figure 2 : Overview of the TurboWAM framework. The world representation aggregation mechanism operates within a bounded range of relevant world model layers, estimating aggregation weights based on th",
+        "bytes": 81168,
+        "url": "https://arxiv.org/html/2610.33941v3/Framework.png"
+      }
+    ]
+  },
+  "2611.39651": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2611.39651-fig1.webp",
+        "caption": "Figure 1 : Base DFM-WAM architecture and discrete generation. (a) The Video and Action Experts predict future head-frame tokens and an action chunk, with actions conditioned on the state and current-c",
+        "bytes": 129827,
+        "url": "https://arxiv.org/html/2611.39651v1/pipeline.png"
+      },
+      {
+        "fig": 3,
+        "file": "2611.39651-fig3.webp",
+        "caption": "Figure 3 : Overview of reinforcement learning over DFM paths. The Action Expert iteratively generates action proposals through multi-step DFM denoising. The parameter-independent metric transition ker",
+        "bytes": 177253,
+        "url": "https://arxiv.org/html/2611.39651v1/pipeline-rl.png"
+      }
+    ]
+  },
+  "2410.24164": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2410.24164-fig3.webp",
+        "caption": "Fig. 3: Overview of our framework. We start with a pre-training mixture, which consists of both our own dexterous manipulation datasets and open-source data. We use this mixture to train our flow matc",
+        "bytes": 424305,
+        "url": "https://arxiv.org/html/2410.24164v4/overview.png"
+      },
+      {
+        "fig": 4,
+        "file": "2410.24164-fig4.webp",
+        "caption": "Fig. 4: Overview of our dataset : The pre-training mixture consists of a subset of OXE [ 10 ] and the π \\pi dataset. We use a subset of OXE, which we refer to as OXE Magic Soup [ 24 ] . The right figu",
+        "bytes": 1567571,
+        "url": "https://arxiv.org/html/2410.24164v4/figures/combined-robot-allocation-chart.png"
+      }
+    ]
+  },
+  "2406.09246": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2406.09246-fig2.webp",
+        "caption": "Figure 2: OpenVLA model architecture. Given an image observation and a language instruction, the model predicts 7-dimensional robot control actions. The architecture consists of three key components: ",
+        "bytes": 296866,
+        "url": "https://arxiv.org/html/2406.09246v3/openvla_model.png"
+      }
+    ]
+  },
+  "2307.15818": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2307.15818-fig1.webp",
+        "caption": "Figure 1 : RT-2 overview: we represent robot actions as another language, which can be cast into text tokens and trained together with Internet-scale vision-language datasets. During inference, the te",
+        "bytes": 908957,
+        "url": "https://arxiv.org/html/2307.15818v1/rt2_teaser.png"
+      }
+    ]
+  },
+  "2405.12213": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2405.12213-fig2.webp",
+        "caption": "Fig. 1: Model architecture. Left : Octo tokenizes task descriptions (green) and input observations (blue) using a pretrained language model and a lightweight CNN, respectively. Top : The transformer b",
+        "bytes": 435681,
+        "url": "https://arxiv.org/html/2405.12213v2/architecture.png"
+      }
+    ]
+  },
+  "2410.07864": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2410.07864-fig1.webp",
+        "caption": "Figure 1: Overview of Robotics Diffusion Transformer with 1B-Parameters (RDT-1B) , a language-conditioned visuomotor policy for bimanual manipulation,with state-of-the-art generalizability to unseen s",
+        "bytes": 1214090,
+        "url": "https://arxiv.org/html/2410.07864v2/head.png"
+      },
+      {
+        "fig": 4,
+        "file": "2410.07864-fig4.webp",
+        "caption": "Figure 3: RDT framework. Heterogeneous action spaces of various robots are embedded into a unified action space for multi-robot training. Inputs: proprioception 𝒛 t {\\bm{z}}_{t} , noisy action chunk ",
+        "bytes": 326278,
+        "url": "https://arxiv.org/html/2410.07864v2/framework.png"
+      }
+    ]
+  },
+  "2602.03310": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 5,
+        "file": "2602.03310-fig5.webp",
+        "caption": "Figure 2 : A three-stage pipeline for training RDT2. In Stage 1, we pre-train a 7B VLM backbone with discretized action data for vision-language reasoning capabilities. Then, in Stage 2, we train a sm",
+        "bytes": 478812,
+        "url": "https://arxiv.org/html/2602.03310v1/pipeline.png"
+      }
+    ]
+  },
+  "2503.14734": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2503.14734-fig2.webp",
+        "caption": "Figure 2 : GR00T N1 Model Overview. Our model is a Vision-Language-Action (VLA) model that adopts a dual-system design. We convert the image observation and language instruction into a sequence of tok",
+        "bytes": 397812,
+        "url": "https://arxiv.org/html/2503.14734v2/groot_inference_yuke_v2.png"
+      },
+      {
+        "fig": 3,
+        "file": "2503.14734-fig3.webp",
+        "caption": "Figure 3 : GR00T N1 Model Architecture. GR00T N1 is trained on a diverse set of embodiments ranging from single-arm robot arms to bimanual humanoid dexterous hands. To deal with different robot embodi",
+        "bytes": 308000,
+        "url": "https://arxiv.org/html/2503.14734v2/groot_model_v6.png"
+      }
+    ]
+  },
+  "2409.12514": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2409.12514-fig2.webp",
+        "caption": "Fig. 2 : Model architecture. The left image illustrates the VLM pretraining pipeline, whereas the right image demonstrates the process of training TinyVLA using robotic data. We adopt diffusion policy",
+        "bytes": 175134,
+        "url": "https://arxiv.org/html/2409.12514v5/tinyvla_framework.png"
+      }
+    ]
+  },
+  "2411.19650": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2411.19650-fig1.webp",
+        "caption": "Figure 2 : Overview of our architecture. Our model is componentized into three parts: 1) a vision module encoding information from the current image observation into visual tokens; 2) a language modul",
+        "bytes": 159699,
+        "url": "https://arxiv.org/html/2411.19650v1/method-V3.png"
+      }
+    ]
+  },
+  "2502.05855": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2502.05855-fig2.webp",
+        "caption": "Figure 2: DexVLA architecture and embodied curriculum learning. Our model employs a three-stage training process. Stage 1 (left) trains the Diffusion Expert independently, without the VLM. Stages 2 an",
+        "bytes": 279235,
+        "url": "https://arxiv.org/html/2502.05855v3/framework2.png"
+      }
+    ]
+  },
+  "2505.06111": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2505.06111-fig3.webp",
+        "caption": "Fig. 3 : Architecture of the generalist policy. Our policy architecture is founded on the Prismatic-7B Vision-Language Model (VLM) [ 37 ] , which processes projected visual embeddings and tokenized ta",
+        "bytes": 51164,
+        "url": "https://arxiv.org/html/2505.06111v3/post-train_v1.png"
+      }
+    ]
+  },
+  "2501.15830": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2501.15830-fig2.webp",
+        "caption": "Fig. 2 : Overview of SpatialVLA . Given an image observation 𝐨 t \\mathbf{o}_{t} and a task instruction 𝐋 \\mathbf{L} , the model processes the image using Ego3D Position Encoding and auto-regressivel",
+        "bytes": 242108,
+        "url": "https://arxiv.org/html/2501.15830v5/pipeline.png"
+      }
+    ]
+  },
+  "2509.11766": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2509.11766-fig3.webp",
+        "caption": "Figure 3 : Architecture of WALL-OSS .",
+        "bytes": 148107,
+        "url": "https://arxiv.org/html/2509.11766v1/m1.png"
+      },
+      {
+        "fig": 5,
+        "file": "2509.11766-fig5.webp",
+        "caption": "Figure 5 : Overview of the multisource dataset. Left: composition across three sources (self-collected actions, open-source actions, and multimodal VQA). Middle (top to bottom): example images from se",
+        "bytes": 757868,
+        "url": "https://arxiv.org/html/2509.11766v1/d0_4.png"
+      }
+    ]
+  },
+  "2510.10274": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 12,
+        "file": "2510.10274-fig12.webp",
+        "caption": "Figure 10 : Illustration of the detailed architecture of our model. Most parameters are shared across different embodiments, with the exception of the soft prompt and input/output linear projections f",
+        "bytes": 47392,
+        "url": "https://arxiv.org/html/2510.10274v1/archi.png"
+      }
+    ]
+  },
+  "2507.15597": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2507.15597-fig1.webp",
+        "caption": "Figure 1 : Overview of Being-H0 . The text tokenizer and visual encoder are shared by both pretraining and post-training. For pretraining and hand motion/translation tasks, Being-H0 generates outputs ",
+        "bytes": 110611,
+        "url": "https://arxiv.org/html/2507.15597v1/01_arch.png"
+      },
+      {
+        "fig": 3,
+        "file": "2507.15597-fig3.webp",
+        "caption": "Figure 3 : Architecture of part-level hand motion tokenization based on GRQ.",
+        "bytes": 26984,
+        "url": "https://arxiv.org/html/2507.15597v1/03_motion_tokenizer.png"
+      },
+      {
+        "fig": 4,
+        "file": "2507.15597-fig4.webp",
+        "caption": "Figure 4 : The overview of our UniHand-2.5M . Left : The scenes and tasks from different data source types. Mid : The distribution of different data sources, data types, and durations. Right : Samples",
+        "bytes": 1172027,
+        "url": "https://arxiv.org/html/2507.15597v1/04_unihand.png"
+      }
+    ]
+  },
+  "2506.21539": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2506.21539-fig3.webp",
+        "caption": "Figure 2 : Overview of WorldVLA. WorldVLA integrates two distinct but complementary functional components: an action model and a world model. The action model is responsible for generating actions con",
+        "bytes": 192653,
+        "url": "https://arxiv.org/html/2506.21539v1/fig_1_3.png"
+      }
+    ]
+  },
+  "2410.06158": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2410.06158-fig1.webp",
+        "caption": "Figure 1 : Overview. GR-2 undegoes two stages of training: video generation pre-training and robot data fine-tuning.",
+        "bytes": 1615612,
+        "url": "https://arxiv.org/html/2410.06158v1/overview.png"
+      }
+    ]
+  },
+  "2505.12705": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2505.12705-fig2.webp",
+        "caption": "Figure 2: DreamGen Overview. We begin by fine-tuning a video world model on teleoperated robot trajectories. Given an initial frame and a language instruction, the model generates video rollouts depic",
+        "bytes": 1752741,
+        "url": "https://arxiv.org/html/2505.12705v2/figure2_3.png"
+      }
+    ]
+  },
+  "2508.05635": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2508.05635-fig1.webp",
+        "caption": "Figure 1: Overview of the Genie Envisioner World Foundation Platform. Genie Envisioner is a unified world foundation platform that integrates manipulation policy learning and evaluation within a singl",
+        "bytes": 1120552,
+        "url": "https://arxiv.org/html/2508.05635v3/Banner.png"
+      },
+      {
+        "fig": 3,
+        "file": "2508.05635-fig3.webp",
+        "caption": "Figure 3: Overview of the GE-Base World Foundation Model. (a) An illustration of the autoregressive video generation process. Given multi-view visual conditions, including the initial observation and ",
+        "bytes": 408860,
+        "url": "https://arxiv.org/html/2508.05635v3/GE-Base.png"
+      },
+      {
+        "fig": 4,
+        "file": "2508.05635-fig4.webp",
+        "caption": "Figure 4: Overview of the GE-Base Training Process. GE-Base is pre-trained on AgiBot-World-Beta, a large-scale real-world dual-arm robotic manipulation dataset containing 1 million instruction-aligned",
+        "bytes": 534506,
+        "url": "https://arxiv.org/html/2508.05635v3/Train-Video.png"
+      },
+      {
+        "fig": 6,
+        "file": "2508.05635-fig6.webp",
+        "caption": "Figure 6: Overview of the GE-Act World Action Model. GE-Act extends the GE-Base foundation model by incorporating a parallel action branch that converts visual latent representations into structured a",
+        "bytes": 570196,
+        "url": "https://arxiv.org/html/2508.05635v3/GE-Act.png"
+      },
+      {
+        "fig": 7,
+        "file": "2508.05635-fig7.webp",
+        "caption": "Figure 7: Overview of the GE-Act Training Pipeline. GE-Act is derived from the GE-Base foundation model through a three-stage training process utilizing text–video–policy triplets from the AgiBot-Worl",
+        "bytes": 537145,
+        "url": "https://arxiv.org/html/2508.05635v3/Train-Action.png"
+      },
+      {
+        "fig": 15,
+        "file": "2508.05635-fig15.webp",
+        "caption": "Figure 14: Overview of the GE-Sim World Simulator. (a) GE-Base is transferred into an action-conditioned video generator for simulating robotic behavior given predicted actions. Spatial pose condition",
+        "bytes": 566494,
+        "url": "https://arxiv.org/html/2508.05635v3/GE-Sim.png"
+      }
+    ]
+  },
+  "2501.03575": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 38,
+        "file": "2501.03575-fig38.webp",
+        "caption": "Figure 11 : Overall architecture of Cosmos-Predict1 World Foundation Model . The model processes an input video through the encoder of the Cosmos-Tokenize1-CV8 × \\times 8 × \\times 8-720p to obtain lat",
+        "bytes": 188465,
+        "url": "https://arxiv.org/html/2501.03575v3/cosmos_diffusion_architecture.png"
+      },
+      {
+        "fig": 44,
+        "file": "2501.03575-fig44.webp",
+        "caption": "Figure 14 : Architecture of Cosmos-Predict1-Video2World Model. The pipeline begins by encoding input video through the encoder of Cosmos-Tokenize1-DV8 × \\times 16 × \\times 16-720p to generate discrete",
+        "bytes": 175544,
+        "url": "https://arxiv.org/html/2501.03575v3/cosmos_ar_architecture_v5.png"
+      },
+      {
+        "fig": 116,
+        "file": "2501.03575-fig116.webp",
+        "caption": "Figure 30 : Cosmos Guardrail overview . Cosmos Guardrail contains pre-Guard and post-Guard, where pre-Guard blocks inputs based on Aegis ( Ghosh et al., 2024 ) and keywords, while post-Guard blocks ou",
+        "bytes": 52867,
+        "url": "https://arxiv.org/html/2501.03575v3/guardrail.png"
+      }
+    ]
+  },
+  "2506.09985": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2506.09985-fig1.webp",
+        "caption": "Figure 1 : V-JEPA 2 Overview. Leveraging 1M hours of internet-scale video and 1M images, we pretrain the V-JEPA 2 video model using a visual mask denoising objective ( Bardes et al., 2024 ; Assran et ",
+        "bytes": 120580,
+        "url": "https://arxiv.org/html/2506.09985v1/flowchart.png"
+      }
+    ]
+  },
+  "2611.25251": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2611.25251-fig3.webp",
+        "caption": "Fig. 3: WEVO pipeline. The LEGS simulator supplies synthetic task demonstrations and play data. Autonomous real robot rollouts adapt the world model, which is coupled with the VLA and SONIC–MuJoCo WBC",
+        "bytes": 426924,
+        "url": "https://arxiv.org/html/2611.25251v1/sys_plot.png"
+      }
+    ]
+  },
+  "2610.41877": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2610.41877-fig1.webp",
+        "caption": "Figure 1: Overview of Movens-Zero , a scalable understanding–generation–execution architecture built on Movens-5M . It translates multimodal human intent directly into physically executable humanoid b",
+        "bytes": 673944,
+        "url": "https://arxiv.org/html/2610.41877v1/overview.png"
+      },
+      {
+        "fig": 3,
+        "file": "2610.41877-fig3.webp",
+        "caption": "Figure 2: Overview of the Movens-5M data construction pipeline. Raw web videos are segmented and filtered, semantically annotated, and reconstructed as SMPL-family estimates canonicalized to SMPL-X. C",
+        "bytes": 554994,
+        "url": "https://arxiv.org/html/2610.41877v1/data_pipeline.png"
+      },
+      {
+        "fig": 4,
+        "file": "2610.41877-fig4.webp",
+        "caption": "Figure 3: Overview of our data-augmentation pipeline. Text design expands motion conditions through category-preserving rewriting, long- horizon composition, and targeted extreme-motion design; Movens",
+        "bytes": 239350,
+        "url": "https://arxiv.org/html/2610.41877v1/data_augmentation.png"
+      },
+      {
+        "fig": 9,
+        "file": "2610.41877-fig9.webp",
+        "caption": "Figure 7: Architecture of Movens-Zero . Its understanding–generation–execution hierarchy translates multimodal human intent directly into physically executable humanoid behaviors in real time: an omni",
+        "bytes": 157890,
+        "url": "https://arxiv.org/html/2610.41877v1/model_architecture.png"
+      },
+      {
+        "fig": 14,
+        "file": "2610.41877-fig14.webp",
+        "caption": "Figure 8: Qualitative overview of (a) video, (b) music, (c) speech, and (d) text conditioning. Each panel shows six temporal samples of the ground-truth motion (reference motion for music), Movens-Zer",
+        "bytes": 1358709,
+        "url": "https://arxiv.org/html/2610.41877v1/qualitative_overview.png"
+      }
+    ]
+  },
+  "2607.15330": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2607.15330-fig1.webp",
+        "caption": "Figure 1 : Overview. Xiaomi-Robotics-1 is pre-trained on over 100k hours of real-world UMI trajectories with auto-labeled state-transition language prompts. It is then aligned to robot embodiments and",
+        "bytes": 845967,
+        "url": "https://arxiv.org/html/2607.15330v2/teaser.png"
+      },
+      {
+        "fig": 2,
+        "file": "2607.15330-fig2.webp",
+        "caption": "Figure 2 : Model Architecture. Xiaomi-Robotics-1 adopts a Mixture-of-Transformers [ 44 ] architecture that couples a pre-trained VLM with a DiT. The VLM encodes the observation and language instructio",
+        "bytes": 300614,
+        "url": "https://arxiv.org/html/2607.15330v2/model.png"
+      }
+    ]
+  },
+  "2607.11643": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2607.11643-fig2.webp",
+        "caption": "Figure 2 : Overview of all tasks in Xiaomi-Robotics-U0 , Gray: inputs; Orange: outputs.",
+        "bytes": 1501146,
+        "url": "https://arxiv.org/html/2607.11643v2/alltask_refine.png"
+      },
+      {
+        "fig": 3,
+        "file": "2607.11643-fig3.webp",
+        "caption": "Figure 3 : Overview structure of Xiaomi-Robotics-U0 . The model is trained end-to-end at scale with a unified next-token prediction objective. An efficient inference extension is provided along.",
+        "bytes": 120154,
+        "url": "https://arxiv.org/html/2607.11643v2/figure2_structure_refine.png"
+      },
+      {
+        "fig": 5,
+        "file": "2607.11643-fig5.webp",
+        "caption": "Figure 5 : Overview of the unified data labeling pipeline. The upper part illustrates scene description generation, where each sample is annotated with structured semantic attributes. The lower part s",
+        "bytes": 383391,
+        "url": "https://arxiv.org/html/2607.11643v2/data_label.png"
+      }
+    ]
+  },
+  "2512.11047": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2512.11047-fig3.webp",
+        "caption": "Figure 2: Pipeline of WholeBodyVLA. LAM is pretrained on manipulation and manipulation-aware locomotion videos, yielding unified latent supervision for the VLM. Meanwhile, the LMO RL policy is trained",
+        "bytes": 147645,
+        "url": "https://arxiv.org/html/2512.11047v2/pipeline.png"
+      }
+    ]
+  },
+  "2606.14409": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2606.14409-fig1.webp",
+        "caption": "Figure 1: Overview of Hy-Embodied-0.5-VLA. An end-to-end VLA system that pairs the Hy-Embodied-0.5-MoT backbone with a flow-matching action expert under a delta-chunk action representation, pre-traine",
+        "bytes": 810525,
+        "url": "https://arxiv.org/html/2606.14409v2/teaser_1.png"
+      },
+      {
+        "fig": 2,
+        "file": "2606.14409-fig2.webp",
+        "caption": "Figure 2: Architectural overview of HyVLA-0 . 5 . The framework adopts a MoT architecture to facilitate cross-modal interactions via a shared joint-attention mechanism. To effectively process K K -fra",
+        "bytes": 271286,
+        "url": "https://arxiv.org/html/2606.14409v2/pipeline.png"
+      },
+      {
+        "fig": 5,
+        "file": "2606.14409-fig5.webp",
+        "caption": "Figure 5: FlowPRO data pipeline for collecting real-robot preference trajectories and converting them into dense per-state preference tuples. During policy rollouts, an operator triggers an interventi",
+        "bytes": 1296540,
+        "url": "https://arxiv.org/html/2606.14409v2/fig/rl/RL_Algorithm2.png"
+      }
+    ]
+  },
+  "2503.12533": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2503.12533-fig1.webp",
+        "caption": "Figure 1: Overview of the Being-0 framework. The humanoid agent framework, Being-0, comprises three key components: (1) the Foundation Model (FM) for high-level task planning and reasoning, (2) the Co",
+        "bytes": 503537,
+        "url": "https://arxiv.org/html/2503.12533v2/framework2.png"
+      },
+      {
+        "fig": 2,
+        "file": "2503.12533-fig2.webp",
+        "caption": "Figure 2: Workflow of Being-0 for the task “make a cup of coffee”. The figure illustrates the step-by-step execution of the task, with images arranged in two rows. The execution order proceeds left to",
+        "bytes": 770803,
+        "url": "https://arxiv.org/html/2503.12533v2/workingflow2.png"
+      }
+    ]
+  },
+  "2510.11027": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2510.11027-fig2.webp",
+        "caption": "Figure 2: An illustration of Vlaser architecture. Vlaser includes two components and corresponding training phases: 1) the Multimodal Pretraining is for embodied reasoning enhancement based on the cor",
+        "bytes": 266048,
+        "url": "https://arxiv.org/html/2510.11027v2/embodied_fig2.png"
+      }
+    ]
+  },
+  "2410.08001": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2410.08001-fig2.webp",
+        "caption": "Figure 2: The overall architecture of RoboDual . (a) Generalist . The generalist takes as inputs RGB images and language prompts, generating conditioning sources for the specialist model, including la",
+        "bytes": 114243,
+        "url": "https://arxiv.org/html/2410.08001v3/framework-v2.png"
+      }
+    ]
+  },
+  "2609.37181": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2609.37181-fig3.webp",
+        "caption": "Figure 3: Action and visual alignment pipelines. (a) Human motion initializes a robot trajectory through a SONIC rollout ( H H ). Offline IK corrects the reference geometry ( K K ), and dynamics-aware",
+        "bytes": 589033,
+        "url": "https://arxiv.org/html/2609.37181v1/alignment.png"
+      }
+    ]
+  },
+  "2512.13080": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2512.13080-fig1.webp",
+        "caption": "Figure 1 : Overview of the proposed Visual-Physical Alignment framework. We start from diverse human demonstration videos to extract 3D visual annotations and 3D action annotations, capturing how huma",
+        "bytes": 739121,
+        "url": "https://arxiv.org/html/2512.13080v1/fig-intro-v1.png"
+      },
+      {
+        "fig": 2,
+        "file": "2512.13080-fig2.webp",
+        "caption": "Figure 2 : Overview of the Hand3D-visual . By integrating point cloud estimation, object localization, and hand pose annotations from human manipulation videos, we bridge 2D visual observations with 3",
+        "bytes": 325648,
+        "url": "https://arxiv.org/html/2512.13080v1/fig-data-v1.png"
+      },
+      {
+        "fig": 6,
+        "file": "2512.13080-fig6.webp",
+        "caption": "Figure 4 : Model architecture of VIPA-VLA . A dual-encoder including a semantic vision encoder and a 3D encoder produces fused spatial–semantic features through a cross-attention fusion layer. During ",
+        "bytes": 159477,
+        "url": "https://arxiv.org/html/2512.13080v1/fig-arch.png"
+      }
+    ]
+  },
+  "2512.21233": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2512.21233-fig1.webp",
+        "caption": "Figure 1 : An overview of UniTacHand. (Left) Stage 1: We project tactile data from both human haptic gloves and robotic hands onto a unified MANO UV map. (Right) Stage 2: We introduce contrastive lear",
+        "bytes": 1539957,
+        "url": "https://arxiv.org/html/2512.21233v3/pipeline_final.png"
+      }
+    ]
+  },
+  "2602.21736": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2602.21736-fig2.webp",
+        "caption": "Figure 2 : The JALA framework . Pre-training (left) : Hidden states of masked motion chunks serve as predictive embeddings to align with latent actions from boundary frames. The Latent Action Perceive",
+        "bytes": 243191,
+        "url": "https://arxiv.org/html/2602.21736v1/JALA_arch.png"
+      }
+    ]
+  },
+  "2611.29912": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2611.29912-fig1.webp",
+        "caption": "Figure 2 : Overview of SuperNav-1.5. (a) Structured spatial memory combines an area-segmented occupancy map with agent-maintained memory nodes and descriptions of unvisited areas. (b) The agent uses t",
+        "bytes": 608197,
+        "url": "https://arxiv.org/html/2611.29912v2/pipeline.png"
+      }
+    ]
+  },
+  "2506.00123": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2506.00123-fig1.webp",
+        "caption": "Figure 1 : Overview of VeBrain and VeBrain-600 k . Compared to existing MLLMs, VeBrain achieves the best trade-off performance on benchmarks of multimodal understanding, visual-spatial reasoning, and ",
+        "bytes": 1069969,
+        "url": "https://arxiv.org/html/2506.00123v1/fig1_new2.png"
+      },
+      {
+        "fig": 2,
+        "file": "2506.00123-fig2.webp",
+        "caption": "Figure 2 : Illustration of VeBrain architecture and robotic adapter. In VeBrain, the MLLM is capable of perception, thinking, and decision-making in common MLLM tasks. For robot control, an additional",
+        "bytes": 494221,
+        "url": "https://arxiv.org/html/2506.00123v1/framework.png"
+      }
+    ]
+  },
+  "2602.06949": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2602.06949-fig1.webp",
+        "caption": "Figure 1 : DreamDojo overview. DreamDojo acquires comprehensive physical knowledge from large-scale human datasets by utilizing latent actions as unified labels. After post-training and distillation o",
+        "bytes": 1537130,
+        "url": "https://arxiv.org/html/2602.06949v1/overview_compressed.png"
+      }
+    ]
+  },
+  "2604.14268": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2604.14268-fig3.webp",
+        "caption": "Figure 2 : Architecture of HY-World 2.0. Our framework presents a four-stage process to transform multi-modal inputs into immersive 3D worlds: (1) initializing the world via Panorama Generation , (2) ",
+        "bytes": 270288,
+        "url": "https://arxiv.org/html/2604.14268v1/overview.png"
+      },
+      {
+        "fig": 4,
+        "file": "2604.14268-fig4.webp",
+        "caption": "Figure 3 : Overview of the panorama generation architecture of HY-Pano 2.0. The Left side shows the framework pipeline of panorama generation, while the right side illustrates the circle padding (late",
+        "bytes": 980091,
+        "url": "https://arxiv.org/html/2604.14268v1/pano_arch.png"
+      },
+      {
+        "fig": 9,
+        "file": "2604.14268-fig9.webp",
+        "caption": "Figure 7 : Overall pipeline of WorldStereo 2.0. (a) The main Video Diffusion Transformer (DiT) branch is enhanced by the retrieval-based improved Spatial-Stereo Memory (SSM++) for fine-grained consist",
+        "bytes": 648084,
+        "url": "https://arxiv.org/html/2604.14268v1/worldexpand_overview.png"
+      },
+      {
+        "fig": 15,
+        "file": "2604.14268-fig15.webp",
+        "caption": "Figure 12 : Model architecture of WorldMirror 2.0, which is a unified feed-forward model that takes multi-view images with optional geometric priors (camera poses, intrinsics, depth maps) as input, an",
+        "bytes": 352918,
+        "url": "https://arxiv.org/html/2604.14268v1/worldmirror_overview.png"
+      },
+      {
+        "fig": 18,
+        "file": "2604.14268-fig18.webp",
+        "caption": "Figure 14 : The pipeline of depth alignment. We align the WorldMirror depth estimated from generated keyframes with the panoramic point cloud. The point cloud is rendered as geometric guidance, identi",
+        "bytes": 497700,
+        "url": "https://arxiv.org/html/2604.14268v1/depth_alignment.png"
+      }
+    ]
+  },
+  "2512.14614": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2512.14614-fig3.webp",
+        "caption": "Figure 2 : Method overview. Given a single image or text prompt to describe a world, WorldPlay performs a next chunk (16 video frames) prediction task to generate future videos conditioned on action f",
+        "bytes": 239131,
+        "url": "https://arxiv.org/html/2512.14614v2/pipeline.png"
+      },
+      {
+        "fig": 4,
+        "file": "2512.14614-fig4.webp",
+        "caption": "Figure 3 : Detailed architecture of our autoregressive diffusion transformer. The discrete key is incorporated with time embedding, while the continuous camera pose is injected into causal self-attent",
+        "bytes": 119491,
+        "url": "https://arxiv.org/html/2512.14614v2/architecture.png"
+      }
+    ]
+  },
+  "2607.14187": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2607.14187-fig1.webp",
+        "caption": "Figure 1: Capability overview of RxBrain. RxBrain supports multiple embodied tasks within a unified model, including embodied visual question answering, multi-frame visual generation, and joint textua",
+        "bytes": 300002,
+        "url": "https://arxiv.org/html/2607.14187v1/intro.png"
+      },
+      {
+        "fig": 2,
+        "file": "2607.14187-fig2.webp",
+        "caption": "Figure 2: Architecture overview of RxBrain. The model adopts a modality-aware MoT architecture to jointly process visual input tokens, text tokens, and generated vision tokens. Visual tokens are handl",
+        "bytes": 80149,
+        "url": "https://arxiv.org/html/2607.14187v1/arc_brain.png"
+      },
+      {
+        "fig": 4,
+        "file": "2607.14187-fig4.webp",
+        "caption": "Figure 4: Data construction overview and statistics. This figure summarizes the verified post-training corpus by scale, source composition, and scene coverage. Panel A reports total video hours across",
+        "bytes": 411179,
+        "url": "https://arxiv.org/html/2607.14187v1/statistics.png"
+      },
+      {
+        "fig": 5,
+        "file": "2607.14187-fig5.webp",
+        "caption": "Figure 5: Data construction pipeline. Raw embodied task videos are converted into joint text-visual planning samples through three stages: Temporal Segment Annotation, Quality Verification, and Segmen",
+        "bytes": 245129,
+        "url": "https://arxiv.org/html/2607.14187v1/data_construction_pipeline.png"
+      },
+      {
+        "fig": 6,
+        "file": "2607.14187-fig6.webp",
+        "caption": "Figure 6: Hierarchical data construction pipeline. Verified planning segments are organized into four levels of supervision. L0 learns the visual state change inside a single planning step, while L1 l",
+        "bytes": 120573,
+        "url": "https://arxiv.org/html/2607.14187v1/data_pipeline.png"
+      },
+      {
+        "fig": 13,
+        "file": "2607.14187-fig13.webp",
+        "caption": "Figure 9: Action model architecture. A modality-specialized Action MoT branch uses dedicated attention and feed-forward parameters while sharing global self-attention with language, vision, and state ",
+        "bytes": 81554,
+        "url": "https://arxiv.org/html/2607.14187v1/rxbrain_action_new.png"
+      }
+    ]
+  },
+  "2506.12779": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2506.12779-fig1.webp",
+        "caption": "Figure 1 : Overview of the BumbleBee framework. The left section illustrates the data curation stage, which includes motion retargeting and PHC-based filtering. The upper middle part shows the autoenc",
+        "bytes": 448615,
+        "url": "https://arxiv.org/html/2506.12779v3/BumbleBee_Framework.png"
+      }
+    ]
+  },
+  "2511.10647": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2511.10647-fig3.webp",
+        "caption": "Figure 2 : Pipeline of Depth Anything 3. Depth Anything 3 employs a single transformer (vanilla DINOv2 model) without any architectural modifications. To enable cross-view reasoning, an input-adaptive",
+        "bytes": 1407318,
+        "url": "https://arxiv.org/html/2511.10647v1/figs/pdfs/pipeline.png"
+      }
+    ]
+  },
+  "2602.11929": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2602.11929-fig1.webp",
+        "caption": "Figure 1 : An overview of FAST. Our framework consists of three stages. (1) We construct a curated humanoid motion dataset via human-to-humanoid retargeting with auxiliary physical signals. (2) We tra",
+        "bytes": 328079,
+        "url": "https://arxiv.org/html/2602.11929v1/FAST_Framework.png"
+      }
+    ]
+  },
+  "2506.12769": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2506.12769-fig2.webp",
+        "caption": "Figure 2 : Overview of RLPF , which consists of three key components: i) Motion Tracking Policy which is pretrained to establish a motion tracking reward to evaluate generated motions; ii) Alignment V",
+        "bytes": 127916,
+        "url": "https://arxiv.org/html/2506.12769v1/RLPF.png"
+      }
+    ]
+  },
+  "2602.10106": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2602.10106-fig3.webp",
+        "caption": "Fig. 3 : Pipeline of human-to-humanoid alignment. (a) View Alignment : Egocentric images are transformed to approximate robot viewpoints by reprojecting estimated depth points and generative inpaintin",
+        "bytes": 643246,
+        "url": "https://arxiv.org/html/2602.10106v2/alignment.png"
+      }
+    ]
+  },
+  "2607.06678": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2607.06678-fig2.webp",
+        "caption": "Figure 2: Training pipeline of NativeMEM . Stage 1: We freeze the pretrained VLA and learn a native memory tokenizer, initialized from its visual encoder, using the VLA’s original action prediction lo",
+        "bytes": 621382,
+        "url": "https://arxiv.org/html/2607.06678v2/Fig2.png"
+      },
+      {
+        "fig": 11,
+        "file": "2607.06678-fig11.webp",
+        "caption": "Figure 7: Training pipeline of NativeMEM . Stage 1: We freeze the pretrained VLA and learn a native memory tokenizer, initialized from its visual encoder, using the VLA’s original action prediction lo",
+        "bytes": 621382,
+        "url": "https://arxiv.org/html/2607.06678v2/Fig2.png"
+      }
+    ]
+  },
+  "2606.11092": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 6,
+        "file": "2606.11092-fig6.webp",
+        "caption": "Figure 4: Real-robot shooting overview. A: front-goal view shot dispersion; B: free-kick shot trajectories; C: per-region accuracy success rates and speed; D: moving-ball shot trajectories.",
+        "bytes": 435575,
+        "url": "https://arxiv.org/html/2606.11092v3/real_static_kick_panels.png"
+      }
+    ]
+  },
+  "2609.35375": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2609.35375-fig2.webp",
+        "caption": "Fig. 3: Overview of the P2P-T pre-processing pipeline. We first extract the tool from the background environment to create a 2D segmentation mask. The mask and the raw RGB frames are subsequently fed ",
+        "bytes": 260352,
+        "url": "https://arxiv.org/html/2609.35375v1/preprocess_v3.png"
+      },
+      {
+        "fig": 3,
+        "file": "2609.35375-fig3.webp",
+        "caption": "Fig. 4: Overview of P2P-T’s two-stage framework. Stage 1: An autoregressive transformer learns an object-centric world model from human demonstrations by fusing observations encoded with SigLIP [ 20 ]",
+        "bytes": 140869,
+        "url": "https://arxiv.org/html/2609.35375v1/pipeline_v10.png"
+      }
+    ]
+  },
+  "2507.13097": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2507.13097-fig2.webp",
+        "caption": "Figure 2 : Architecture for the diffusion noise prediction network.",
+        "bytes": 502551,
+        "url": "https://arxiv.org/html/2507.13097v1/figures/grasp_gen_architecture.jpg"
+      }
+    ]
+  },
+  "2606.00998": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2606.00998-fig2.webp",
+        "caption": "Figure 2 : Architecture for our GraspGen-X model. The model is developed based on GraspGen Murali et al. (2025) . We additionally condition on the gripper’s representation for both the generator and t",
+        "bytes": 513118,
+        "url": "https://arxiv.org/html/2606.00998v1/figures/xgrasp_arch.png"
+      }
+    ]
+  },
+  "2511.17373": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2511.17373-fig2.webp",
+        "caption": "Fig. 2 : Overview of AMS. (a) The general whole-body tracking pipeline retargets human MoCap data to reference motions and adopts a teacher-student-based strategy for reinforcement learning ( Sec. III",
+        "bytes": 392145,
+        "url": "https://arxiv.org/html/2511.17373v3/pipeline.png"
+      }
+    ]
+  },
+  "2406.00439": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2406.00439-fig2.webp",
+        "caption": "Fig. 2 : The pipeline for pre-training . MPI comprises a multi-modal transformer encoder and a transformer decoder designed for predicting the image of the target interaction state and detecting inter",
+        "bytes": 83683,
+        "url": "https://arxiv.org/html/2406.00439v1/fig2_pipeline_v6.png"
+      }
+    ]
+  },
+  "2305.15021": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2305.15021-fig2.webp",
+        "caption": "Figure 2 : Overall framework of EmbodiedGPT. The black arrow shows the vision-language planning process, while the red arrow represents that we leverage the queried language plans for better policy le",
+        "bytes": 132865,
+        "url": "https://arxiv.org/html/2305.15021v2/embodiedGPT_v4.png"
+      }
+    ]
+  },
+  "2607.00272": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2607.00272-fig1.webp",
+        "caption": "Figure 1 : ASPIRE system overview. A coordinator spawns an actor agent (coding agent) per task, enabling parallel learning across tasks. Each actor refines and validates robot programs through iterati",
+        "bytes": 1033136,
+        "url": "https://arxiv.org/html/2607.00272v2/system_design.png"
+      },
+      {
+        "fig": 33,
+        "file": "2607.00272-fig33.webp",
+        "caption": "Figure 17 : System design for the agentic workflow. The coding agent runs an observe–reason–act–verify loop. It may call observation tools to acquire four-view images or target object pose estimates. ",
+        "bytes": 78385,
+        "url": "https://arxiv.org/html/2607.00272v2/7-system-2-design.png"
+      }
+    ]
+  },
+  "2502.16372": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2502.16372-fig1.webp",
+        "caption": "Figure 1: High-level overview of the COMPASS workflow: (1) Imitation learning produces a base policy and world model using readily available teacher policies on a mobile robot. (2) Residual RL fine-tu",
+        "bytes": 396759,
+        "url": "https://arxiv.org/html/2502.16372v3/figs/compass_hero.jpg"
+      },
+      {
+        "fig": 2,
+        "file": "2502.16372-fig2.webp",
+        "caption": "Figure 2: Residual RL architecture: (a) residual RL loop and (b) world model architecture. The world model processes the same inputs as the IL approach to produce the policy state, while the imitation",
+        "bytes": 252258,
+        "url": "https://arxiv.org/html/2502.16372v3/residual_rl_arch.png"
+      }
+    ]
+  },
+  "2602.05827": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2602.05827-fig2.webp",
+        "caption": "Fig. 2 : Architecture and four-stage training pipeline of SparseVideoNav . (Top) denotes our whole training architecture. Current observation, historical observations, and the language instruction are",
+        "bytes": 187354,
+        "url": "https://arxiv.org/html/2602.05827v1/model_architecture.png"
+      }
+    ]
+  },
+  "2603.16542": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2603.16542-fig1.webp",
+        "caption": "Figure 1 : Overview of PTR. Left: the standard policy stack (backbone + action expert) is augmented with a lightweight scorer and a BeliefTokenizer. Right: for each training chunk, the scorer identifi",
+        "bytes": 137632,
+        "url": "https://arxiv.org/html/2603.16542v1/framework.png"
+      }
+    ]
+  },
+  "2609.36596": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2609.36596-fig1.webp",
+        "caption": "Fig. 2: Overview of HACo. The haptic expert aligns fingertip wrench and deformation features with joint-torque features from the same finger before cross-finger fusion. The Compliance Grounding Module",
+        "bytes": 275332,
+        "url": "https://arxiv.org/html/2609.36596v2/fig02-model.png"
+      }
+    ]
+  },
+  "2409.09016": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2409.09016-fig2.webp",
+        "caption": "Figure 2 : Architecture of our feedback-driven policy. 1) The state encoder takes in both current observation along with the synthesized sub-goal. A shared multimodal encoder generates fused RGB-D fea",
+        "bytes": 107296,
+        "url": "https://arxiv.org/html/2409.09016v3/figure3_policy_arch.png"
+      },
+      {
+        "fig": 18,
+        "file": "2409.09016-fig18.webp",
+        "caption": "Figure 12 : The architecture of our visual planner. We augment the original UNet proposed in Imagen [ 33 ] with casual temporal attention to improve intra-frame consistency and additional cross-attent",
+        "bytes": 136125,
+        "url": "https://arxiv.org/html/2409.09016v3/figure13_unet_arch.png"
+      }
+    ]
+  },
+  "2301.01006": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2301.01006-fig2.webp",
+        "caption": "Figure 2: Overview of PPGeo . (a) We focus on pre-training an effective visual encoder to encode driving policy related information by predicting ego-motion based on single frame input (a.2 Stage Two)",
+        "bytes": 539238,
+        "url": "https://arxiv.org/html/2301.01006v2/pipeline_v3.png"
+      }
+    ]
+  },
+  "2610.10270": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2610.10270-fig2.webp",
+        "caption": "Figure 2: An example of our data processing pipeline. The central objective is to reduce uncertainty in future prediction, thereby encouraging the model to learn a consistent mapping from conditioning",
+        "bytes": 926129,
+        "url": "https://arxiv.org/html/2610.10270v4/fig2_2.png"
+      },
+      {
+        "fig": 4,
+        "file": "2610.10270-fig4.webp",
+        "caption": "Figure 4: The VPP2 training pipeline is designed to maximize generalization. Stage 1 uses large-scale, event-level video pretraining to learn a generalizable video model for manipulation. Stage 2 post",
+        "bytes": 119467,
+        "url": "https://arxiv.org/html/2610.10270v4/fig4_3.png"
+      }
+    ]
+  },
+  "2602.15922": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2602.15922-fig1.webp",
+        "caption": "Figure 1 : Overview . By jointly predicting video and action, World Action Models (WAMs) inherit world physics priors that enable 1) effective learning from diverse, non-repetitive data, 2) open-world",
+        "bytes": 2855526,
+        "url": "https://arxiv.org/html/2602.15922v1/dreamzero-header-v2.png"
+      },
+      {
+        "fig": 4,
+        "file": "2602.15922-fig4.webp",
+        "caption": "Figure 4 : Model Architecture of DreamZero . The model takes three inputs: visual context (encoded via a VAE), language instructions (via a text encoder), and proprioceptive state (via a state encoder",
+        "bytes": 452944,
+        "url": "https://arxiv.org/html/2602.15922v1/dreamzero_model.png"
+      }
+    ]
+  },
+  "2601.18692": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2601.18692-fig1.webp",
+        "caption": "Figure 1 : Overview of LingBot-VLA . We scale dual-arm robot data collected in the real world for pre-training. LingBot-VLA can be easily and efficiently transferred to downstream tasks. Moreover, we ",
+        "bytes": 1702294,
+        "url": "https://arxiv.org/html/2601.18692v4/Teaser.png"
+      }
+    ]
+  },
+  "2601.21998": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2601.21998-fig2.webp",
+        "caption": "Figure 2 : Framework overview : LingBot-VA is conditioned by autoregressive diffusion for unified video-action world modeling . We leverage a dual-stream Mixture-of-Transformers (MoT) architecture tha",
+        "bytes": 256402,
+        "url": "https://arxiv.org/html/2601.21998v2/framework2.png"
+      },
+      {
+        "fig": 5,
+        "file": "2601.21998-fig5.webp",
+        "caption": "Figure 4 : Asynchronous pipeline design overview : The traditional synchronous pipeline (A) suffers from delays caused by blocked computations, while the asynchronous pipeline (B) addresses this issue",
+        "bytes": 174370,
+        "url": "https://arxiv.org/html/2601.21998v2/async.png"
+      }
+    ]
+  },
+  "2601.20540": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 4,
+        "file": "2601.20540-fig4.webp",
+        "caption": "Figure 3 : Overview of data profiling engine. The process bridges the gap between raw video collections and training-ready assets. It integrates physical attribute filtering, semantic profiling, and g",
+        "bytes": 384618,
+        "url": "https://arxiv.org/html/2601.20540v1/data_pipeline.png"
+      },
+      {
+        "fig": 6,
+        "file": "2601.20540-fig6.webp",
+        "caption": "Figure 5 : Pipeline of LingBot-World. The left part shows the pipeline of LingBot-World video generation. LingBot-World uses an image or a video, noisy latents, and user-defined action signals as inpu",
+        "bytes": 851777,
+        "url": "https://arxiv.org/html/2601.20540v1/overview.png"
+      }
+    ]
+  },
+  "2607.07534": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2607.07534-fig3.webp",
+        "caption": "Figure 2 : Overview of the proposed data engine. Heterogeneous raw videos are temporally segmented, filtered, and routed to category-specific annotation pipelines, producing optimized chunk-wise capti",
+        "bytes": 339712,
+        "url": "https://arxiv.org/html/2607.07534v1/data_engine.png"
+      },
+      {
+        "fig": 4,
+        "file": "2607.07534-fig4.webp",
+        "caption": "Figure 3 : Overview of LingBot-World-Infinity Pipeline. An interactive world simulator is implemented as a causal video model. Our Infinity World is initialized from an initial image and its backgroun",
+        "bytes": 280640,
+        "url": "https://arxiv.org/html/2607.07534v1/pretrain.png"
+      },
+      {
+        "fig": 5,
+        "file": "2607.07534-fig5.webp",
+        "caption": "Figure 4 : Overview of LingBot-World-Infinity DiT Block and MoBA Attention Mask. The action comprises camera poses and chunk-wise prompts, injected into the DiT block to enable user interaction. For s",
+        "bytes": 146373,
+        "url": "https://arxiv.org/html/2607.07534v1/pretrain_mask.png"
+      },
+      {
+        "fig": 6,
+        "file": "2607.07534-fig6.webp",
+        "caption": "Figure 5 : Overview of the Agentic Interaction Harness. Users can either interact with the existing world through semantic or object-centric actions, or intervene by introducing high-level textual eve",
+        "bytes": 121730,
+        "url": "https://arxiv.org/html/2607.07534v1/harness.png"
+      }
+    ]
+  },
+  "2607.07675": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2607.07675-fig2.webp",
+        "caption": "Figure 2 : Overview of the task-unified single-stream diffusion transformer. Unified inputs are processed by stacked transformer blocks, where timestep modulation controls the attention and Sparse MoE",
+        "bytes": 87479,
+        "url": "https://arxiv.org/html/2607.07675v1/architecture.png"
+      },
+      {
+        "fig": 12,
+        "file": "2607.07675-fig12.webp",
+        "caption": "Figure 9 : Overview of the Data Profiling Engine. Each image or video sample is annotated across five complementary dimensions (structural, semantic, motion, camera, and quality) into a structured pro",
+        "bytes": 228258,
+        "url": "https://arxiv.org/html/2607.07675v1/data_profiling_engine.png"
+      },
+      {
+        "fig": 17,
+        "file": "2607.07675-fig17.webp",
+        "caption": "Figure 14 : Architecture of LingBot-Video-A2V . Given frame-wise actions for the future 4 ​ T 4T frames, LingBot-Video-A2V first converts the raw commands into relative actions, flattens the action se",
+        "bytes": 44712,
+        "url": "https://arxiv.org/html/2607.07675v1/acwm.png"
+      }
+    ]
+  },
+  "2604.14141": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 4,
+        "file": "2604.14141-fig4.svg",
+        "caption": "Figure 4 : Pipeline of the proposed LingBot-Map . The framework processes the current view T i T_{i} relative to an initialization set [ T 1 , T n ) [T_{1},T_{n}) . A DINO backbone extracts image feat",
+        "bytes": 767
+      }
+    ]
+  },
+  "2611.36099": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2611.36099-fig3.webp",
+        "caption": "Figure 3 : Method overview. Reconsolidation reuses the committed context and recomputes the revisable layers bidirectionally from stored tokens. Shared camera and depth heads update past estimates, an",
+        "bytes": 393853,
+        "url": "https://arxiv.org/html/2611.36099v1/method.png"
+      }
+    ]
+  },
+  "2601.17895": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 4,
+        "file": "2601.17895-fig4.webp",
+        "caption": "Figure 4 : Our data curation pipelines. Samples from a total of 2.1M real-captured samples plus 1.0M simulated captures are gather in the top row. In the bottom row, we show the RGB-D inputs and the G",
+        "bytes": 887222,
+        "url": "https://arxiv.org/html/2601.17895v1/figures/diversity_figure.png"
+      }
+    ]
+  },
+  "2502.13508": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2502.13508-fig2.webp",
+        "caption": "Figure 2: Overall Framework of VLAS. VLAS encodes visual and speech inputs via encoders and MLP layers to obtain respective embeddings. The Voice RAG module retrieves personalized knowledge based on s",
+        "bytes": 262340,
+        "url": "https://arxiv.org/html/2502.13508v2/vlas.png"
+      }
+    ]
+  },
+  "2503.03734": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2503.03734-fig2.webp",
+        "caption": "Figure 2 : OTTER Model architecture. At each timestep t t , text-aware visual features f v ​ l f_{vl} are extracted from a pre-trained CLIP model (see Figure 3 ). Then f v ​ l f_{vl} and the text toke",
+        "bytes": 473425,
+        "url": "https://arxiv.org/html/2503.03734v4/figures/model_arc_vertical.png"
+      }
+    ]
+  },
+  "2504.16693": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2504.16693-fig2.webp",
+        "caption": "Fig. 2: Our Real2Sim2Real framework for learning non-prehensile manipulation policies. (a) The robot in the target domain moves around the object, capturing multi-view observations to estimate the ren",
+        "bytes": 485636,
+        "url": "https://arxiv.org/html/2504.16693v2/PhysWM_pipeline_final_v2_3.png"
+      }
+    ]
+  },
+  "2504.19854": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2504.19854-fig2.webp",
+        "caption": "Figure 1: The overall architecture and inference flow of NORA .",
+        "bytes": 84510,
+        "url": "https://arxiv.org/html/2504.19854v1/NORA.png"
+      }
+    ]
+  },
+  "2504.20995": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2504.20995-fig3.webp",
+        "caption": "Figure 2 : Architecture and Training Overview of TesserAct.",
+        "bytes": 416789,
+        "url": "https://arxiv.org/html/2504.20995v1/arch-new.png"
+      }
+    ]
+  },
+  "2505.03233": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2505.03233-fig2.webp",
+        "caption": "Figure 2: Data generation pipeline: We first curated over 10,680 object meshes from Objaverse [ 63 ] that are suitable for tabletop grasping and randomly selected and placed these objects on the table",
+        "bytes": 943972,
+        "url": "https://arxiv.org/html/2505.03233v3/datagen-v2.png"
+      }
+    ]
+  },
+  "2505.11528": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2505.11528-fig1.webp",
+        "caption": "Figure 1: Our method consists of a latent diffusion-based world model and a corresponding predictive manipulation policy. (a): ① Given an initial action sequence generated by the policy, our world mod",
+        "bytes": 204310,
+        "url": "https://arxiv.org/html/2505.11528v6/teaser3.png"
+      },
+      {
+        "fig": 2,
+        "file": "2505.11528-fig2.webp",
+        "caption": "Figure 2: Overall framework of the proposed method. We first train LaDi-WM on task-agnostic clips, which benefits cross-task generalization. The trained world model is used to generate future imagined",
+        "bytes": 256464,
+        "url": "https://arxiv.org/html/2505.11528v6/Overvall3.png"
+      },
+      {
+        "fig": 11,
+        "file": "2505.11528-fig11.webp",
+        "caption": "Figure 6: Detailed architecture of the world model and policy model.",
+        "bytes": 190140,
+        "url": "https://arxiv.org/html/2505.11528v6/architecture.png"
+      }
+    ]
+  },
+  "2505.09577": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2505.09577-fig1.webp",
+        "caption": "Figure 1: Overview of VTLA. The VTLA model learns a robotic manipulation policy integrated with vision, tactile, and language inputs from domain-randomized simulation data, enabling it to perform a va",
+        "bytes": 244209,
+        "url": "https://arxiv.org/html/2505.09577v1/intro.png"
+      },
+      {
+        "fig": 4,
+        "file": "2505.09577-fig4.webp",
+        "caption": "Figure 3: The pipeline of VTLA. In stage 1, the instruction dataset is created from simulation data using a vision-guided temporal enhancement, and the VTLA model is optimized with NTP loss. In stage ",
+        "bytes": 312236,
+        "url": "https://arxiv.org/html/2505.09577v1/pipeline.png"
+      }
+    ]
+  },
+  "2508.21112": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2508.21112-fig1.webp",
+        "caption": "Figure 1 : EO -1 Model Architecture . EO -1 model is a Vision-Language-Action (VLA) model that adopts a single unified decoder-only transformer, equipping with discrete language-modeling head for mult",
+        "bytes": 465362,
+        "url": "https://arxiv.org/html/2508.21112v5/pipeline.png"
+      }
+    ]
+  },
+  "2509.06932": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2509.06932-fig2.webp",
+        "caption": "Figure 2 : Overview of LLaDA-VLA . (a) Overall architecture. Visual features extracted by the vision encoder are projected into the text space and concatenated with text tokens. Together with masked t",
+        "bytes": 209040,
+        "url": "https://arxiv.org/html/2509.06932v2/method.png"
+      }
+    ]
+  },
+  "2509.21797": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2509.21797-fig1.webp",
+        "caption": "Figure 1: Overall framework of MoWM. In the first stage, we independently train a pixel-space and a latent-space world model driven by text and an initial frame. In the second stage, we freeze the wor",
+        "bytes": 184163,
+        "url": "https://arxiv.org/html/2509.21797v3/framework-mowm.png"
+      }
+    ]
+  },
+  "2509.24524": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2509.24524-fig2.webp",
+        "caption": "Figure 2: The workflow of PhysiAgent for executing a given task. The Planner converts high-level task requests into executable language instructions for the low-level VLA to perform. Simultaneously, t",
+        "bytes": 145421,
+        "url": "https://arxiv.org/html/2509.24524v1/outline.png"
+      }
+    ]
+  },
+  "2510.07313": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2510.07313-fig2.webp",
+        "caption": "Figure 2: Overview of our method. We introduce a two-stage 4D Generative World Model. In the reconstruction stage, VGGT Wang et al. (2025b) is extended with a wrist head to regress wrist pose, guided ",
+        "bytes": 623003,
+        "url": "https://arxiv.org/html/2510.07313v1/main.png"
+      }
+    ]
+  },
+  "2510.19430": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2510.19430-fig2.webp",
+        "caption": "Figure 2 : The framework of GigaBrain-0 . GigaBrain-0 takes RGB-D input to enhance spatial perception and outputs Embodied Chain-of-Thought (Embodied CoT) as an intermediate representation to strength",
+        "bytes": 70708,
+        "url": "https://arxiv.org/html/2510.19430v3/framework.png"
+      }
+    ]
+  },
+  "2512.03044": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2512.03044-fig3.webp",
+        "caption": "Figure 3 : Video2Act Framework. Video2Act employs an asynchronous dual-system framework consisting of a slow perceptual VDM (System 2) and a fast action head (System 1). System 2 extracts refined spat",
+        "bytes": 204221,
+        "url": "https://arxiv.org/html/2512.03044v3/fig_02.png"
+      }
+    ]
+  },
+  "2512.06628": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2512.06628-fig2.svg",
+        "caption": "Figure 2: Overview of MIND-V M I N D - V : a cognitive hierarchical world model for long-horizon robotic manipulation.",
+        "bytes": 2054
+      },
+      {
+        "fig": 3,
+        "file": "2512.06628-fig3.webp",
+        "caption": "Figure 3: Architecture of the Motor Video Generator (MVG) . Serving as the simulation engine, the MVG translates abstract intents (BSB) into concrete visual futures. The process initiates with encodin",
+        "bytes": 209739,
+        "url": "https://arxiv.org/html/2512.06628v4/f2.png"
+      },
+      {
+        "fig": 16,
+        "file": "2512.06628-fig16.webp",
+        "caption": "Figure 9: Overview of our automated BSB annotation pipeline. A VLM first extracts the target object from the language prompt, which is then used by Grounded SAM2 Ren et al. (2024) to generate the (1) ",
+        "bytes": 1899978,
+        "url": "https://arxiv.org/html/2512.06628v4/dataset.png"
+      }
+    ]
+  },
+  "2512.08931": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2512.08931-fig2.webp",
+        "caption": "Figure 2: Overview of the proposed Astra . Our autoregressive denoising world model generates future video chunk by chunk from an initial image, actions, and optional prompts. Chunk-wise causal condit",
+        "bytes": 315875,
+        "url": "https://arxiv.org/html/2512.08931v3/diagram-v4.png"
+      },
+      {
+        "fig": 3,
+        "file": "2512.08931-fig3.webp",
+        "caption": "Figure 3: The overall framework of Astra . The Action-Aware Flow Transformer (AFT) injects action signals into the latent space via an ACT-Adapter (right), which aligns action features through an enco",
+        "bytes": 195866,
+        "url": "https://arxiv.org/html/2512.08931v3/pipeline-v6.png"
+      }
+    ]
+  },
+  "2512.13030": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2512.13030-fig1.webp",
+        "caption": "Figure 1 : Motus Architecture. Here, a t ​ … ​ a t + k a_{t}\\dots a_{t+k} are actions, z t ​ … ​ z t + k z_{t}\\dots z_{t+k} are latent actions, and τ v \\tau_{v} and τ a \\tau_{a} are the rectified flow",
+        "bytes": 352622,
+        "url": "https://arxiv.org/html/2512.13030v2/block.png"
+      }
+    ]
+  },
+  "2512.15411": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2512.15411-fig2.webp",
+        "caption": "Figure 2 : The overview of Proposed MiVLA. A general human-robot action mapping mechanism is introduced to bridge the gap between human-robot action space. Given a simulated robot demonstration, a VLA",
+        "bytes": 123536,
+        "url": "https://arxiv.org/html/2512.15411v2/mivla.png"
+      },
+      {
+        "fig": 3,
+        "file": "2512.15411-fig3.webp",
+        "caption": "Figure 3 : The overview of three designed tasks across three different robots. Red arrows indicate robot actions.",
+        "bytes": 159826,
+        "url": "https://arxiv.org/html/2512.15411v2/tasks.png"
+      }
+    ]
+  },
+  "2512.18619": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2512.18619-fig1.webp",
+        "caption": "Figure 1 : Data pipeline. Cosmos encoder tokenizes RGB and contact frames into 32 × 32 32\\times 32 grids. The dynamics model outputs factorized video/contact logits and joint angles.",
+        "bytes": 452615,
+        "url": "https://arxiv.org/html/2512.18619v1/images/architecture.png"
+      },
+      {
+        "fig": 2,
+        "file": "2512.18619-fig2.webp",
+        "caption": "Figure 2 : ST-Transformer architecture. Control tokens (action + joint embeddings) are concatenated with video tokens and processed by N N axial ST-Blocks. Three output heads: joint regression (MSE), ",
+        "bytes": 254697,
+        "url": "https://arxiv.org/html/2512.18619v1/images/dynamicsmodel.png"
+      }
+    ]
+  },
+  "2512.23541": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2512.23541-fig1.webp",
+        "caption": "Fig. 1: Method Overview. The model receives a visual goal (left), imagines how to achieve it via a goal-conditioned world model (top), and executes the planned actions in the real world (right).",
+        "bytes": 665183,
+        "url": "https://arxiv.org/html/2512.23541v1/teaser.png"
+      },
+      {
+        "fig": 2,
+        "file": "2512.23541-fig2.webp",
+        "caption": "Fig. 2: System Overview. We propose Act2Goal, a goal-conditioned policy that integrates a visual world model with multi-scale temporal control to address long-horizon manipulation. After large-scale o",
+        "bytes": 565030,
+        "url": "https://arxiv.org/html/2512.23541v1/gdp.png"
+      },
+      {
+        "fig": 3,
+        "file": "2512.23541-fig3.webp",
+        "caption": "Fig. 3: Model Architecture. This figure presents the network architecture of Act2Goal model. On the left, multi-view input frames, including current observation and goal, are encoded into latents via ",
+        "bytes": 105778,
+        "url": "https://arxiv.org/html/2512.23541v1/gdp_arch.png"
+      }
+    ]
+  },
+  "2506.07530": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2506.07530-fig2.webp",
+        "caption": "Fig. 2 : Overview of the three-stage training pipeline in BitVLA . We first perform multimodal training with a 1-bit LLM and a full-precision vision encoder, then apply Quantize-then-Distill to compre",
+        "bytes": 144077,
+        "url": "https://arxiv.org/html/2506.07530v2/overview.png"
+      },
+      {
+        "fig": 3,
+        "file": "2506.07530-fig3.webp",
+        "caption": "Fig. 3 : Overview of the forward computation for a linear transformation in BitVLA . After training, weights are offline quantized to ternary values. During inference, we online quantize activations t",
+        "bytes": 30933,
+        "url": "https://arxiv.org/html/2506.07530v2/quant_cropped.png"
+      }
+    ]
+  },
+  "2506.19269": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2506.19269-fig2.webp",
+        "caption": "Figure 2: The overall workflow of AnchorDP3.",
+        "bytes": 311171,
+        "url": "https://arxiv.org/html/2506.19269v2/workflow.png"
+      }
+    ]
+  },
+  "2506.23126": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2506.23126-fig2.webp",
+        "caption": "Figure 2: Overview. ParticleFormer reconstructs particle-level states from stereo image inputs via stereo matching and segmentation. A Transformer encoder models interaction-aware dynamics over partic",
+        "bytes": 189976,
+        "url": "https://arxiv.org/html/2506.23126v4/method.png"
+      }
+    ]
+  },
+  "2507.02747": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 4,
+        "file": "2507.02747-fig4.webp",
+        "caption": "Figure 3 : Grasp pose generation pipeline . Given a watertight colorless mesh of an object, we perform part segmentation with SAMesh [ 47 ] and fit oriented tight bounding boxes for each part. On each",
+        "bytes": 2918761,
+        "url": "https://arxiv.org/html/2507.02747v1/img/datapipe.png"
+      },
+      {
+        "fig": 5,
+        "file": "2507.02747-fig5.webp",
+        "caption": "Figure 4 : Pipeline of our DexVLG model. It first uses Uni3D [ 71 ] to encode the colored point cloud. Then, Florence-2 [ 60 ] is leveraged to reason the projected visual features and the language tok",
+        "bytes": 824522,
+        "url": "https://arxiv.org/html/2507.02747v1/img/model.png"
+      }
+    ]
+  },
+  "2507.04447": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2507.04447-fig2.webp",
+        "caption": "Figure 2 : Framework Overview . Given the current robot state s t s_{t} , observation o t o_{t} , and language instruction, DreamVLA encodes multimodal inputs via frozen text, visual encoders and a tu",
+        "bytes": 195051,
+        "url": "https://arxiv.org/html/2507.04447v3/Pipeline.png"
+      }
+    ]
+  },
+  "2508.02549": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2508.02549-fig1.webp",
+        "caption": "Figure 1: Overview of the MonoDream framework. MonoDream employs a Vision-Language Action (VLA) framework to encode both visual observations and textual instructions into a Unified Navigation Represen",
+        "bytes": 128124,
+        "url": "https://arxiv.org/html/2508.02549v4/pipelinev6.png"
+      }
+    ]
+  },
+  "2511.04555": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2511.04555-fig1.webp",
+        "caption": "Figure 1 : Architecture of Evo-1. The input RGB observations and language instructions are first encoded by a compact vision-language backbone. Their fused representations are aligned with the robot s",
+        "bytes": 424793,
+        "url": "https://arxiv.org/html/2511.04555v2/evo1_architecture_v7.png"
+      }
+    ]
+  },
+  "2511.14148": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2511.14148-fig1.webp",
+        "caption": "Figure 1 : Overview of the AsyncVLA framework that comprises three components: (a) SFM applies a uniform time schedule t t across all action tokens, generating them synchronously from noise ( t = 1 t=",
+        "bytes": 391266,
+        "url": "https://arxiv.org/html/2511.14148v2/asyncvla_large_b.png"
+      }
+    ]
+  },
+  "2511.16166": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2511.16166-fig3.webp",
+        "caption": "Figure 3 : EvoVLA overview. Built on OpenVLA-OFT backbone, EvoVLA integrates three modules: Stage-Aligned Reward (SAR) with hard negatives and temporal smoothing, Pose-Based Object Exploration (POE) v",
+        "bytes": 709847,
+        "url": "https://arxiv.org/html/2511.16166v1/overview-rebulid.png"
+      }
+    ]
+  },
+  "2511.19861": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2511.19861-fig3.webp",
+        "caption": "Figure 2 : The framework of GigaWorld-0-Video-Dreamer .",
+        "bytes": 253262,
+        "url": "https://arxiv.org/html/2511.19861v2/Dreamer_.png"
+      },
+      {
+        "fig": 9,
+        "file": "2511.19861-fig9.webp",
+        "caption": "Figure 8 : Overall pipeline of GigaWorld-0-3D-FG .",
+        "bytes": 112647,
+        "url": "https://arxiv.org/html/2511.19861v2/GigaWorld-0-3d-fg.png"
+      },
+      {
+        "fig": 11,
+        "file": "2511.19861-fig11.webp",
+        "caption": "Figure 10 : The learning pipeline of the differentiable physics network in GigaWorld-0-3D-Phys .",
+        "bytes": 34067,
+        "url": "https://arxiv.org/html/2511.19861v2/phys.png"
+      }
+    ]
+  },
+  "2511.21690": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 4,
+        "file": "2511.21690-fig4.webp",
+        "caption": "Figure 5 : Overview of TraceGen. Given language, RGB, and depth inputs, text is encoded by a frozen T5 encoder, RGB images are processed by DINOv3 and SigLIP, and depth maps are passed through a SigLI",
+        "bytes": 738027,
+        "url": "https://arxiv.org/html/2511.21690v1/overview.png"
+      }
+    ]
+  },
+  "2512.00903": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2512.00903-fig3.webp",
+        "caption": "Figure 3 : The pipeline of the SwiftVLA. We first extract 2D and 4D features from input images. A lightweight VLM [ 44 ] processes 2D and 4D features with Fusion Tokens to achieve cross-modal integrat",
+        "bytes": 72307,
+        "url": "https://arxiv.org/html/2512.00903v1/pipeline16.png"
+      }
+    ]
+  },
+  "2512.02013": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2512.02013-fig1.webp",
+        "caption": "Figure 1 : Overview. (a) Long-horizon tasks with predefined goal states, such as LEGO assembly or object rearrangement, pose a significant challenge for intelligent robots, as they require not only im",
+        "bytes": 206100,
+        "url": "https://arxiv.org/html/2512.02013v1/Intro.png"
+      },
+      {
+        "fig": 2,
+        "file": "2512.02013-fig2.webp",
+        "caption": "Figure 2 : Framework of ManualVLA. (a) To accomplish long-horizon tasks with defined goal states, we propose ManualVLA, a unified VLA model built upon a MoT architecture. The framework consists of two",
+        "bytes": 324573,
+        "url": "https://arxiv.org/html/2512.02013v1/method.png"
+      }
+    ]
+  },
+  "2508.09071": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2508.09071-fig1.webp",
+        "caption": "Figure 1: GeoVLA adopts two parallel architecture shown in (a), which additionally extracts 3D geometric information from the point cloud to guide action generation. In this way, GeoVLA shows robust a",
+        "bytes": 572595,
+        "url": "https://arxiv.org/html/2508.09071v2/01intro.png"
+      },
+      {
+        "fig": 2,
+        "file": "2508.09071-fig2.webp",
+        "caption": "Figure 2: Overview of GeoVLA. RGB images with language instructions are processed by a VLM to produce vision–language features ℱ V ​ L \\mathcal{F}_{VL} , while depth maps are reprojected into point cl",
+        "bytes": 314152,
+        "url": "https://arxiv.org/html/2508.09071v2/03framework.png"
+      }
+    ]
+  },
+  "2508.10333": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2508.10333-fig3.webp",
+        "caption": "Figure 3: Architecture of our ReconVLA . Our model consists of a reconstructive part and an action part. The input includes multi-view images and a text instruction. For the action part, the model out",
+        "bytes": 577888,
+        "url": "https://arxiv.org/html/2508.10333v1/image/arch.jpg"
+      }
+    ]
+  },
+  "2612.05971": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2612.05971-fig3.webp",
+        "caption": "Figure 2 : Overview of Next-WAM. It supports flexible combinations of text, images, videos, and robot states/actions as inputs and outputs. Three experts, i.e. , understanding expert, generation exper",
+        "bytes": 106302,
+        "url": "https://arxiv.org/html/2612.05971v1/method.png"
+      }
+    ]
+  },
+  "2612.06185": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2612.06185-fig2.webp",
+        "caption": "Figure 2 : WAX architecture and visual context packing. (a) The dual-branch model jointly predicts future video frames and actions, using compact visual context and directed video-to-action attention.",
+        "bytes": 104311,
+        "url": "https://arxiv.org/html/2612.06185v1/_method.png"
+      }
+    ]
+  },
+  "2612.01879": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2612.01879-fig2.webp",
+        "caption": "Figure 2: Overview of AsPa. AsPa organizes action tokens over full-horizon control channel trajectories. Training-only IDMs directly predict trajectory DCT coefficients from video features at multiple",
+        "bytes": 89736,
+        "url": "https://arxiv.org/html/2612.01879v1/aspa_overview.png"
+      }
+    ]
+  },
+  "2612.00607": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2612.00607-fig2.webp",
+        "caption": "Figure 2: Overview of the training and deployment pipeline. ( A ) We train a teacher policy with multi-critic reinforcement learning on a curriculum of rough terrains. Encoders compress the exterocept",
+        "bytes": 306667,
+        "url": "https://arxiv.org/html/2612.00607v2/fig_architecture.png"
+      }
+    ]
+  },
+  "2612.01651": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2612.01651-fig1.webp",
+        "caption": "Figure 1 : Architecture of SAM-WM. At timestep t t , given a history of H H recent RGB observations o t − H + 1 : t o_{t-H+1:t} , the frozen SAM3 image encoder enc ϕ \\operatorname{enc}_{\\phi} extracts",
+        "bytes": 82914,
+        "url": "https://arxiv.org/html/2612.01651v1/x1.png"
+      }
+    ]
+  },
+  "2611.41634": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.41634-fig2.webp",
+        "caption": "Fig. 2: SkilledVLA system overview. The VLA backbone consumes camera observations, language instruction, and proprioception; its pooled features feed the flow-matching action head and the auxiliary he",
+        "bytes": 473465,
+        "url": "https://arxiv.org/html/2611.41634v1/figures/system_overview.png"
+      }
+    ]
+  },
+  "2612.04926": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2612.04926-fig2.webp",
+        "caption": "Figure 2: Overview of GRIPWorld. (a) Conditioned on RGB history and robot actions, the Depth DiT produces predictive geometry features in one forward pass at the initial noise level ( σ = 1 \\sigma=1 )",
+        "bytes": 89370,
+        "url": "https://arxiv.org/html/2612.04926v1/model_overview_v4.png"
+      }
+    ]
+  },
+  "2612.03337": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2612.03337-fig2.webp",
+        "caption": "Figure 2: Overview of AeroChrono. The current observation retrieves cached historical features using camera centers and patch rays expressed in the current heading-aligned local frame. The retrieved h",
+        "bytes": 341007,
+        "url": "https://arxiv.org/html/2612.03337v2/method.png"
+      }
+    ]
+  },
+  "2612.03827": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2612.03827-fig2.webp",
+        "caption": "Figure 2 : RefWAM Framework.",
+        "bytes": 461695,
+        "url": "https://arxiv.org/html/2612.03827v1/refWAM_shijie_editted.png"
+      }
+    ]
+  },
+  "2612.03019": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2612.03019-fig2.webp",
+        "caption": "Figure 2 : RobotZero overview. (a) Human-only adaptation uses historical RGB together with historical and future VGA and camera poses. Solid/dashed strokes denote history/future. Future RGB and contac",
+        "bytes": 626225,
+        "url": "https://arxiv.org/html/2612.03019v1/method_overview_image.png"
+      }
+    ]
+  },
+  "2612.02556": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2612.02556-fig1.webp",
+        "caption": "Figure 1: Overview of SageVLA-D0. Top: vision–language, manipulation, and force–torque training data. Center: System 1 plans coordinated arm–hand actions at 10 Hz, and System 0 refines the arm traject",
+        "bytes": 566539,
+        "url": "https://arxiv.org/html/2612.02556v1/d0.png"
+      },
+      {
+        "fig": 2,
+        "file": "2612.02556-fig2.webp",
+        "caption": "Figure 2: Dual-policy architecture. System 1 plans arm and hand actions. System 0 refines the arm plan using cached vision–language context and recent pose and wrist-wrench measurements. Bottom: the 9",
+        "bytes": 198445,
+        "url": "https://arxiv.org/html/2612.02556v1/sagevla_d0_method.png"
+      }
+    ]
+  },
+  "2611.41643": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2611.41643-fig1.webp",
+        "caption": "Figure 1 : HoloMotion-2 framework. (a) A teacher supplies trajectories for behavior cloning and labels for DAgger. A sparse command prior learns from a dense reference posterior, and a latent-routed M",
+        "bytes": 280067,
+        "url": "https://arxiv.org/html/2611.41643v1/HoloMotion_v2_Framework_v1.1.png"
+      }
+    ]
+  },
+  "2611.41600": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2611.41600-fig1.svg",
+        "caption": "Fig. 1 : Overview. Two gait experts, obtained by driving the gait clock of a pretrained G1 locomotion policy at stride periods of 0.6 0.6 s and 1.0 1.0 s, are recorded and pooled into one offline data",
+        "bytes": 25133
+      }
+    ]
+  },
+  "2611.39343": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2611.39343-fig1.webp",
+        "caption": "Figure 2 : Overview of ObjMimic. (1) A contact-patch world model f ω f_{\\omega} is learned from a black-box simulator: the partial point cloud is split into patch tokens h p h_{p} fixed in the object ",
+        "bytes": 163467,
+        "url": "https://arxiv.org/html/2611.39343v1/method.png"
+      }
+    ]
+  },
+  "2611.38696": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2611.38696-fig1.webp",
+        "caption": "Figure 1: Overview of the PAWN framework. The policy head generates candidate action sequences from the shared backbone representation, while the world model head predicts future visual latents and ta",
+        "bytes": 191362,
+        "url": "https://arxiv.org/html/2611.38696v1/PAWN_framework.png"
+      }
+    ]
+  },
+  "2611.15296": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2611.15296-fig3.webp",
+        "caption": "Fig. 3: Overview of the proposed learning framework. At each step, the policy generates a trajectory segment of duration T T , and the rollout advances by Δ ​ T \\Delta T using the proposed state trans",
+        "bytes": 237327,
+        "url": "https://arxiv.org/html/2611.15296v1/framework_long_new.png"
+      }
+    ]
+  },
+  "2611.32665": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2611.32665-fig1.webp",
+        "caption": "Fig. 2: DiffGR00T architecture. The GR00T N1.7 VLA action head is trained; the VLA backbone, the SONIC decoder, the action-conditioned world model, and the training-only critic are frozen. The executi",
+        "bytes": 2492624,
+        "url": "https://arxiv.org/html/2611.32665v2/figures/fig2_architecture.png"
+      }
+    ]
+  },
+  "2611.41771": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 2,
+        "file": "2611.41771-fig2.webp",
+        "caption": "Fig. 2: Overview of TGI. The policy π ϕ \\pi_{\\phi} collects simulator transitions in a replay buffer ℬ \\mathcal{B} (left), on which the world model f θ f_{\\theta} is fit (middle). The policy is improv",
+        "bytes": 251342,
+        "url": "https://arxiv.org/html/2611.41771v1/fig2_method.png"
+      }
+    ]
+  },
+  "2611.41056": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 3,
+        "file": "2611.41056-fig3.webp",
+        "caption": "Figure 2 : Overview. The policy π θ \\pi_{\\theta} is trained through a learned world model f ω f_{\\omega} (the loop of SuperMimic [ 24 ] , drawn unrolled): (1) collect transitions into a replay buffer ",
+        "bytes": 72734,
+        "url": "https://arxiv.org/html/2611.41056v1/overview_v10_blender_mano.png"
+      }
+    ]
+  },
+  "2612.06090": {
+    "source": "arxiv-html",
+    "figures": [
+      {
+        "fig": 1,
+        "file": "2612.06090-fig1.webp",
+        "caption": "Figure 1: Overview of SageVLA-A2. Pre-trained with unified autoregressive reasoning over visual history, structured text and visual reasoning, and actions, one checkpoint supports zero-shot instructio",
+        "bytes": 650064,
+        "url": "https://arxiv.org/html/2612.06090v1/teaser.png"
+      },
+      {
+        "fig": 9,
+        "file": "2612.06090-fig9.webp",
+        "caption": "Figure 7: Automated language annotation pipeline. (a) State-aware hybrid sampling combines stabilized gripper boundary anchors and delayed confirmation frames with uniform context frames. (b) Synchron",
+        "bytes": 680305,
+        "url": "https://arxiv.org/html/2612.06090v1/language_annotation_pipeline.png"
+      }
+    ]
+  }
+}

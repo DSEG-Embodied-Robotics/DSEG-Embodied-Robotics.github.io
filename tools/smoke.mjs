@@ -158,6 +158,11 @@ setTimeout(() => {
   check('更新日志无 tag 云残留', !view().includes('<span class="tag">'))
   click({ 'data-tab': 'overview' })
 
+  // 论文原图：内嵌快照里带图的条目应能在页面渲染出「架构图」区块
+  const withFig = (JSON.parse(fallback[1]).entries || []).find((x) => x.diagrams && x.diagrams.length)
+  check('内嵌快照含论文原图', !!withFig && withFig.diagrams.length > 0)
+  check('页面含架构图渲染逻辑', html.includes('renderDiagrams') && html.includes('figures/'))
+
   // 官方口径冲突：抽屉里要能看见两套数字
   const withConflict = (JSON.parse(fallback[1]).entries || []).find((x) => x.conflicts && x.conflicts.length)
   if (withConflict) {

@@ -3,1332 +3,1332 @@
   "count": 266,
   "entries": {
     "abot-n0": {
-      "sha256": "b9e79245b265a1ff",
+      "sha256": "a12e5c9dfe29b669",
       "evidence": 14,
       "benchmarks": 4
     },
     "abot-physworld": {
-      "sha256": "a436bd620fcb1067",
+      "sha256": "b834420ed6e22669",
       "evidence": 12,
       "benchmarks": 3
     },
     "act2goal": {
-      "sha256": "028e1d2d40ad1ea1",
+      "sha256": "6679ceb1ad8508c2",
       "evidence": 13,
       "benchmarks": 4
     },
     "adlib": {
-      "sha256": "0c4af79db4841cdd",
+      "sha256": "49f244cbd891a75b",
       "evidence": 9,
       "benchmarks": 1
     },
     "aerochrono": {
-      "sha256": "783ef55faed447b9",
+      "sha256": "6485898d397e9b60",
       "evidence": 14,
       "benchmarks": 3
     },
     "agentassemble": {
-      "sha256": "cc90d9112884ac0e",
+      "sha256": "1a2e176412735a8b",
       "evidence": 11,
       "benchmarks": 4
     },
     "ams": {
-      "sha256": "bc042b812e3638d2",
+      "sha256": "fb68b6bbd621ecd3",
       "evidence": 8,
       "benchmarks": 3
     },
     "anchordp3": {
-      "sha256": "c1cee8b93645ca0b",
+      "sha256": "26c194e546bdae24",
       "evidence": 15,
       "benchmarks": 1
     },
     "anyh": {
-      "sha256": "260f51efbc30eb5e",
+      "sha256": "2e3b04530faae50a",
       "evidence": 12,
       "benchmarks": 4
     },
     "apg-planner": {
-      "sha256": "f4a881a75960f033",
+      "sha256": "817b614180413f76",
       "evidence": 16,
       "benchmarks": 3
     },
     "aspa": {
-      "sha256": "11b4afd24a9ae652",
+      "sha256": "355848e8f3a2d844",
       "evidence": 11,
       "benchmarks": 3
     },
     "aspire": {
-      "sha256": "3202c4dabaf54705",
+      "sha256": "ebd9321bf5ff6b38",
       "evidence": 6,
       "benchmarks": 8
     },
     "astra": {
-      "sha256": "47e9bb98f4997bd2",
+      "sha256": "8d42af46e7ef1514",
       "evidence": 11,
       "benchmarks": 3
     },
     "asyncvla": {
-      "sha256": "3fb845ea6616e6de",
+      "sha256": "10ab61886822f007",
       "evidence": 11,
       "benchmarks": 2
     },
     "atlas": {
-      "sha256": "dee73aae9405565f",
+      "sha256": "d860779cce671fb9",
       "evidence": 8,
       "benchmarks": 2
     },
     "awam-0": {
-      "sha256": "10bd3340b8c45d1a",
+      "sha256": "a9986d69ad4ac5ad",
       "evidence": 8,
       "benchmarks": 3
     },
     "being-0": {
-      "sha256": "55e1d52e492913f3",
+      "sha256": "2d0a47538dee1fbc",
       "evidence": 15,
       "benchmarks": 3
     },
     "being-h0": {
-      "sha256": "77e33f4a1645930d",
+      "sha256": "96cdbdffd33b1474",
       "evidence": 10,
       "benchmarks": 4
     },
     "being-h05": {
-      "sha256": "9422883a98ea7aef",
+      "sha256": "57de789e2f24a2c1",
       "evidence": 8,
       "benchmarks": 2
     },
     "being-h07": {
-      "sha256": "fa544c03061a70a3",
+      "sha256": "691ca6f7e20c65d6",
       "evidence": 9,
       "benchmarks": 6
     },
     "being-m07": {
-      "sha256": "dad341946777f0b2",
+      "sha256": "69ea58dc453b298a",
       "evidence": 7,
       "benchmarks": 2
     },
     "bfa-wam": {
-      "sha256": "ee67aa95ae5dafd0",
+      "sha256": "d3458736382e325e",
       "evidence": 7,
       "benchmarks": 3
     },
     "bioavnav": {
-      "sha256": "2283637038ec4d07",
+      "sha256": "ad5db6aac8cd348c",
       "evidence": 8,
       "benchmarks": 3
     },
     "bitvla": {
-      "sha256": "e1f0e0f0c97bf89f",
+      "sha256": "2cdbf7f84c59af82",
       "evidence": 13,
       "benchmarks": 1
     },
     "biwam": {
-      "sha256": "f94d78ae7f51ae8f",
+      "sha256": "fc90726fd87aebe5",
       "evidence": 8,
       "benchmarks": 3
     },
     "bumblebee": {
-      "sha256": "2bad1826daf006c6",
+      "sha256": "d6fb1b8e65934a54",
       "evidence": 8,
       "benchmarks": 3
     },
     "bundled-contact-gradients": {
-      "sha256": "ac071761be5261e7",
+      "sha256": "c89c475ccafa3bf1",
       "evidence": 18,
       "benchmarks": 4
     },
     "chain-of-action": {
-      "sha256": "12a5b40f8dbdff04",
+      "sha256": "30ae8fdb60edaeea",
       "evidence": 13,
       "benchmarks": 3
     },
     "chronodreamer": {
-      "sha256": "bb44cc7af65c7334",
+      "sha256": "732a6b85e9bff831",
       "evidence": 8,
       "benchmarks": 0
     },
     "clover": {
-      "sha256": "23b5883cc66060cd",
+      "sha256": "8765f7ce4462f12e",
       "evidence": 5,
       "benchmarks": 3
     },
     "code-as-policies": {
-      "sha256": "ac705e60a24ff00c",
+      "sha256": "f03508c84c87e0cf",
       "evidence": 9,
       "benchmarks": 2
     },
     "codex": {
-      "sha256": "ab9887aad1207c1f",
+      "sha256": "55e36fc966a285a1",
       "evidence": 5,
       "benchmarks": 1
     },
     "cogact": {
-      "sha256": "f83fbb7ded2bf2fc",
+      "sha256": "0ed7c0cbbbdac362",
       "evidence": 18,
       "benchmarks": 3
     },
     "cogact2": {
-      "sha256": "b66408109baa7a58",
+      "sha256": "fb1c69a259e9bced",
       "evidence": 13,
       "benchmarks": 5
     },
     "compass": {
-      "sha256": "1f7310325ac9eb85",
+      "sha256": "1ce1e5b557fd7a70",
       "evidence": 7,
       "benchmarks": 4
     },
     "compass-1": {
-      "sha256": "e46e84fc70f5e3e3",
+      "sha256": "6fe8f8e3f80789e6",
       "evidence": 6,
       "benchmarks": 4
     },
     "concertina": {
-      "sha256": "820c80851bb655bd",
+      "sha256": "78579d539cfa6f17",
       "evidence": 11,
       "benchmarks": 4
     },
     "contact-wam": {
-      "sha256": "55c6f52d5ab905b7",
+      "sha256": "280736ea26f6625c",
       "evidence": 9,
       "benchmarks": 4
     },
     "cosmos-3": {
-      "sha256": "4821dc09c4809da7",
+      "sha256": "efb9cc24f04f7906",
       "evidence": 12,
       "benchmarks": 2
     },
     "cuebridge-wam": {
-      "sha256": "c55ca721b307f816",
+      "sha256": "50d4f4130e952477",
       "evidence": 11,
       "benchmarks": 2
     },
     "dash": {
-      "sha256": "b54ef3a5dca2801c",
+      "sha256": "088dcac06a550001",
       "evidence": 6,
       "benchmarks": 2
     },
     "demavla": {
-      "sha256": "ced24d2154a5efa2",
+      "sha256": "db2add5ba9f848fc",
       "evidence": 12,
       "benchmarks": 2
     },
     "demo2skill": {
-      "sha256": "f182774786c3fd52",
+      "sha256": "31158725bdd8664c",
       "evidence": 8,
       "benchmarks": 4
     },
     "depth-anything-3": {
-      "sha256": "4838f71dcd4e62b9",
+      "sha256": "4b91202d7498e1ab",
       "evidence": 10,
       "benchmarks": 3
     },
     "dexic": {
-      "sha256": "14aa0649a9f0d609",
+      "sha256": "0b9ea31bce16b20b",
       "evidence": 15,
       "benchmarks": 3
     },
     "dexify": {
-      "sha256": "dcdc2b46fcc05efd",
+      "sha256": "7c97b5fc6c9a5459",
       "evidence": 9,
       "benchmarks": 2
     },
     "dexlawam": {
-      "sha256": "dd3fb2cb0cbec40f",
+      "sha256": "c64f2a5a7eebe79a",
       "evidence": 10,
       "benchmarks": 3
     },
     "dexvla": {
-      "sha256": "5b9a06ad761933ac",
+      "sha256": "0050c7ca21c86ef2",
       "evidence": 13,
       "benchmarks": 2
     },
     "dexvlg": {
-      "sha256": "82ef100b093347d4",
+      "sha256": "f73d80d33a0a45f8",
       "evidence": 13,
       "benchmarks": 3
     },
     "dfm-wam": {
-      "sha256": "635a62acae8ed022",
+      "sha256": "fbf04e63fbe97eca",
       "evidence": 5,
       "benchmarks": 3
     },
     "diffgroot": {
-      "sha256": "69f8d9629810dbba",
+      "sha256": "c7a6789029f1c585",
       "evidence": 13,
       "benchmarks": 1
     },
     "dino-wam": {
-      "sha256": "58d6041d60f7dadc",
+      "sha256": "18441cf72a82b65d",
       "evidence": 9,
       "benchmarks": 3
     },
     "dm0": {
-      "sha256": "25ab9582eca7c6e8",
+      "sha256": "f7a9424c34ac5c7e",
       "evidence": 7,
       "benchmarks": 2
     },
     "dreamdojo": {
-      "sha256": "e6fa7fc22ffeb268",
+      "sha256": "9721b57bcd7bcb83",
       "evidence": 10,
       "benchmarks": 4
     },
     "dreamgen": {
-      "sha256": "b154a9be256ddbac",
+      "sha256": "98fa65437e6ba9c6",
       "evidence": 12,
       "benchmarks": 5
     },
     "dreampulse": {
-      "sha256": "a1bc686130a64356",
+      "sha256": "26cbd1615e050bcb",
       "evidence": 12,
       "benchmarks": 2
     },
     "dreamvla": {
-      "sha256": "fcd8af918fc9cf8e",
+      "sha256": "b4d1965f5f23c589",
       "evidence": 13,
       "benchmarks": 2
     },
     "dreamzero": {
-      "sha256": "7ca4925879d3a292",
+      "sha256": "1835f5f912c6518d",
       "evidence": 19,
       "benchmarks": 4
     },
     "dynamimic": {
-      "sha256": "a6eea759bd32366c",
+      "sha256": "cbf93fba1b27c53f",
       "evidence": 11,
       "benchmarks": 2
     },
     "dywa": {
-      "sha256": "386b640e3ee40df2",
+      "sha256": "6866a4ec56de9fe3",
       "evidence": 13,
       "benchmarks": 2
     },
     "e0.5": {
-      "sha256": "53e4feba40d561ad",
+      "sha256": "6313349b14878c65",
       "evidence": 12,
       "benchmarks": 4
     },
     "egohumanoid": {
-      "sha256": "d93a8251075e419e",
+      "sha256": "252ecde5bed71c97",
       "evidence": 11,
       "benchmarks": 2
     },
     "egohumanoid-v2": {
-      "sha256": "d4cdacaf8fc61552",
+      "sha256": "9f7633d1e547d510",
       "evidence": 12,
       "benchmarks": 5
     },
     "embodied-agent-interface": {
-      "sha256": "ea1ebc8012ff110d",
+      "sha256": "46ae481277288fed",
       "evidence": 7,
       "benchmarks": 2
     },
     "embodiedgpt": {
-      "sha256": "2161fc3810c87a00",
+      "sha256": "2cedb1c9605e7810",
       "evidence": 9,
       "benchmarks": 2
     },
     "eo-1": {
-      "sha256": "0f40724e93cf2e91",
+      "sha256": "a60bc41ca353bd25",
       "evidence": 21,
       "benchmarks": 9
     },
     "evo-1": {
-      "sha256": "61b776b93905115d",
+      "sha256": "778e34696879be71",
       "evidence": 24,
       "benchmarks": 4
     },
     "evovla": {
-      "sha256": "d4d922d65929ee88",
+      "sha256": "61c9a04104ce4213",
       "evidence": 13,
       "benchmarks": 3
     },
     "fast-humanoid-wbc": {
-      "sha256": "da59ac2296fb973b",
+      "sha256": "f67d73edff550b6d",
       "evidence": 9,
       "benchmarks": 3
     },
     "figure-helix": {
-      "sha256": "57d6371ce914d8ba",
+      "sha256": "f72006a6eaa5e14c",
       "evidence": 18,
       "benchmarks": 1
     },
     "flowstride": {
-      "sha256": "26f56127f59a638b",
+      "sha256": "33e00f25adb0d0f7",
       "evidence": 10,
       "benchmarks": 2
     },
     "frontier-as-token": {
-      "sha256": "fd565947f995ba13",
+      "sha256": "d25247fd359ee2ee",
       "evidence": 9,
       "benchmarks": 3
     },
     "g0-7": {
-      "sha256": "dae6abefcf08ad0a",
+      "sha256": "4ebb44a3691c9584",
       "evidence": 18,
       "benchmarks": 10
     },
     "galaxea-g0-5": {
-      "sha256": "c3a9366583664f93",
+      "sha256": "f6a3a9330e550bad",
       "evidence": 10,
       "benchmarks": 6
     },
     "gemini-robotics-1-5": {
-      "sha256": "1dc8ef9ca9e8fa14",
+      "sha256": "0049d5a200c71d89",
       "evidence": 11,
       "benchmarks": 2
     },
     "genie-3": {
-      "sha256": "556e429f45acaf08",
+      "sha256": "d810fa46bb80855d",
       "evidence": 12,
       "benchmarks": 0
     },
     "genie-envisioner": {
-      "sha256": "b0a8df45681d2b41",
+      "sha256": "9b7df65efa83349d",
       "evidence": 10,
       "benchmarks": 1
     },
     "geovla": {
-      "sha256": "b7d54b4764399f3a",
+      "sha256": "7c1b8196795d9b01",
       "evidence": 12,
       "benchmarks": 3
     },
     "gigabrain-0": {
-      "sha256": "a7436ae8ba204f7c",
+      "sha256": "90c475dc9c9808af",
       "evidence": 18,
       "benchmarks": 4
     },
     "gigaevo-robotics": {
-      "sha256": "4e2ee9091d323828",
+      "sha256": "10f92ac67c1b7017",
       "evidence": 10,
       "benchmarks": 5
     },
     "gigaworld-0": {
-      "sha256": "75710c770609ab95",
+      "sha256": "3484d5e9948fd01b",
       "evidence": 12,
       "benchmarks": 2
     },
     "gigaworld-policy-0-6": {
-      "sha256": "9f151c34309108d1",
+      "sha256": "e2f35665612ab56b",
       "evidence": 13,
       "benchmarks": 3
     },
     "gr-2": {
-      "sha256": "ae119d90fb4f3e1f",
+      "sha256": "21148813f807729f",
       "evidence": 13,
       "benchmarks": 3
     },
     "gr-3": {
-      "sha256": "d5549c76b6b2dd1a",
+      "sha256": "b670084a05e7f1ff",
       "evidence": 9,
       "benchmarks": 3
     },
     "gradient-fidelity-wm-bptt": {
-      "sha256": "d7380b801a07fdd0",
+      "sha256": "f44021841d0f46c6",
       "evidence": 12,
       "benchmarks": 2
     },
     "graspgen": {
-      "sha256": "999abe74a708e517",
+      "sha256": "3dd1b6eee126e72a",
       "evidence": 10,
       "benchmarks": 3
     },
     "graspgen-x": {
-      "sha256": "eba0c601c85ee257",
+      "sha256": "a8c8734ab40f9772",
       "evidence": 9,
       "benchmarks": 3
     },
     "graspvla": {
-      "sha256": "7a46f83feb6e4a75",
+      "sha256": "f004c234ebd84308",
       "evidence": 16,
       "benchmarks": 3
     },
     "gravis": {
-      "sha256": "17e77b8d77bda64e",
+      "sha256": "4cd145b8c275a6f5",
       "evidence": 9,
       "benchmarks": 5
     },
     "greenwam": {
-      "sha256": "914ac74ee9fefeef",
+      "sha256": "43bf5c1e77102b2f",
       "evidence": 16,
       "benchmarks": 6
     },
     "gripworld": {
-      "sha256": "4d6c5b8a940f49f9",
+      "sha256": "7dda71a9ff28f57c",
       "evidence": 14,
       "benchmarks": 4
     },
     "groot-n1": {
-      "sha256": "b1d25e93e16157a3",
+      "sha256": "96fdc9095b03bd43",
       "evidence": 18,
       "benchmarks": 5
     },
     "groot-n15": {
-      "sha256": "c7a69a1fd5643f11",
+      "sha256": "4afe255e4bfc55fa",
       "evidence": 34,
       "benchmarks": 6
     },
     "groot-n17": {
-      "sha256": "42e88daa655f423a",
+      "sha256": "cc5f427fb6382c0d",
       "evidence": 17,
       "benchmarks": 3
     },
     "gswam": {
-      "sha256": "1e8feb33219013e0",
+      "sha256": "fb8a6fb601bf5caa",
       "evidence": 7,
       "benchmarks": 3
     },
     "guava": {
-      "sha256": "35cbe1e42bd5d256",
+      "sha256": "f756f0d60c0c135d",
       "evidence": 9,
       "benchmarks": 3
     },
     "haco": {
-      "sha256": "a128be6b403f3b47",
+      "sha256": "a4a3db38e6eca944",
       "evidence": 6,
       "benchmarks": 2
     },
     "haf-vla": {
-      "sha256": "0469a6b98d36f223",
+      "sha256": "6aa8b46e7f64ecf2",
       "evidence": 12,
       "benchmarks": 2
     },
     "holomotion-2": {
-      "sha256": "c81e3b31a06db446",
+      "sha256": "8919117dd5e486fc",
       "evidence": 15,
       "benchmarks": 2
     },
     "hy-embodied-0-5-vla": {
-      "sha256": "ecf1484dbc4a8b4b",
+      "sha256": "d16876a6754af41d",
       "evidence": 13,
       "benchmarks": 3
     },
     "hy-embodied-0.5": {
-      "sha256": "52b6fb42edb70199",
+      "sha256": "0bd87933e94d2e0a",
       "evidence": 14,
       "benchmarks": 3
     },
     "hy-world-2": {
-      "sha256": "ba5d03226450e94e",
+      "sha256": "e3e8079b4725810a",
       "evidence": 9,
       "benchmarks": 4
     },
     "hy-worldplay": {
-      "sha256": "f5eb9a7900f0b3a1",
+      "sha256": "977a1388f4d1a54e",
       "evidence": 10,
       "benchmarks": 3
     },
     "inner-monologue": {
-      "sha256": "c3fa9187d356a6c8",
+      "sha256": "f541700d391b2822",
       "evidence": 8,
       "benchmarks": 3
     },
     "instruct2act": {
-      "sha256": "1a97f0596bc30c90",
+      "sha256": "ffbee9e13362e76b",
       "evidence": 6,
       "benchmarks": 1
     },
     "internvla-a1": {
-      "sha256": "6781d5e82b2d8cc9",
+      "sha256": "ceb9c2c41c29268a",
       "evidence": 12,
       "benchmarks": 2
     },
     "ironmind": {
-      "sha256": "6a319a13a9868e33",
+      "sha256": "0fd5b75ba4214d83",
       "evidence": 10,
       "benchmarks": 1
     },
     "jala": {
-      "sha256": "e9d76b8f6e5f66a7",
+      "sha256": "c21bc1cec9952e24",
       "evidence": 14,
       "benchmarks": 5
     },
     "joyai-ra-0.1": {
-      "sha256": "d6c056eef717903f",
+      "sha256": "a4a444e25cad5f18",
       "evidence": 12,
       "benchmarks": 4
     },
     "kairos": {
-      "sha256": "cbca6b07890d685b",
+      "sha256": "364d9a917da25aae",
       "evidence": 11,
       "benchmarks": 2
     },
     "kard": {
-      "sha256": "303fef8cdc03e821",
+      "sha256": "3e5f4c1613aab416",
       "evidence": 8,
       "benchmarks": 3
     },
     "la-jepa": {
-      "sha256": "522f9ce0ac1f98c1",
+      "sha256": "7583efd54a98c90a",
       "evidence": 8,
       "benchmarks": 3
     },
     "ladi-wm": {
-      "sha256": "1f95ae659aa6b426",
+      "sha256": "572b0e068dea9362",
       "evidence": 12,
       "benchmarks": 3
     },
     "last-0.5": {
-      "sha256": "1cc346be92a5a9b5",
+      "sha256": "e69f3979c2a79290",
       "evidence": 16,
       "benchmarks": 3
     },
     "law": {
-      "sha256": "135e2f8edfda4bb9",
+      "sha256": "242eceba3f45237f",
       "evidence": 12,
       "benchmarks": 2
     },
     "leanwam": {
-      "sha256": "c7c41fb024a17355",
+      "sha256": "5ce38ed467f041d8",
       "evidence": 7,
       "benchmarks": 3
     },
     "lingbot-depth": {
-      "sha256": "9c5cde1083520614",
+      "sha256": "2d3e37283fbd9a60",
       "evidence": 10,
       "benchmarks": 4
     },
     "lingbot-map": {
-      "sha256": "3837a9d261fc35d5",
+      "sha256": "ffb5dfdea5527edb",
       "evidence": 12,
       "benchmarks": 5
     },
     "lingbot-map-2": {
-      "sha256": "39ccfae9158aa209",
+      "sha256": "e625774665b4ff14",
       "evidence": 13,
       "benchmarks": 8
     },
     "lingbot-navi": {
-      "sha256": "344507cb56527d64",
+      "sha256": "fc3a2c62f2432e9d",
       "evidence": 10,
       "benchmarks": 6
     },
     "lingbot-touch": {
-      "sha256": "177650f94d68ce87",
+      "sha256": "c8681016f30e4948",
       "evidence": 14,
       "benchmarks": 3
     },
     "lingbot-va": {
-      "sha256": "113e4dc01cbe75c0",
+      "sha256": "bb9ac38ad87af5f1",
       "evidence": 13,
       "benchmarks": 3
     },
     "lingbot-video": {
-      "sha256": "19d82e900ce3487c",
+      "sha256": "fb6a585adc68b839",
       "evidence": 10,
       "benchmarks": 3
     },
     "lingbot-vision": {
-      "sha256": "4c1f7b353efeae0e",
+      "sha256": "c7efdde8e762683e",
       "evidence": 8,
       "benchmarks": 5
     },
     "lingbot-vla": {
-      "sha256": "9e8edd9b4b9724a4",
+      "sha256": "18a8320cd95707c3",
       "evidence": 14,
       "benchmarks": 3
     },
     "lingbot-vla-2": {
-      "sha256": "bfac8acaded7adc0",
+      "sha256": "90fc2cf0fa6c615b",
       "evidence": 12,
       "benchmarks": 4
     },
     "lingbot-world": {
-      "sha256": "2d39d166744321ce",
+      "sha256": "9098970d51ee358f",
       "evidence": 11,
       "benchmarks": 2
     },
     "lingbot-world-2": {
-      "sha256": "f6826b0941f88ecc",
+      "sha256": "072ad7b0a138567d",
       "evidence": 12,
       "benchmarks": 2
     },
     "llada-vla": {
-      "sha256": "a9280bed10a4ff78",
+      "sha256": "2065d3e12d625afd",
       "evidence": 17,
       "benchmarks": 3
     },
     "long-vla": {
-      "sha256": "ff444534a35689ac",
+      "sha256": "c897043eb0e7d401",
       "evidence": 11,
       "benchmarks": 2
     },
     "longcontextvla": {
-      "sha256": "a320d4a16b125eaa",
+      "sha256": "19cfab45341d6512",
       "evidence": 5,
       "benchmarks": 2
     },
     "m-wam": {
-      "sha256": "b4c1d1f440cf08c9",
+      "sha256": "36e2472de5b59a9d",
       "evidence": 10,
       "benchmarks": 4
     },
     "manualvla": {
-      "sha256": "7301d9925bed193e",
+      "sha256": "3b03813ef44a9edd",
       "evidence": 11,
       "benchmarks": 2
     },
     "meme-wam": {
-      "sha256": "a5730193c91e768f",
+      "sha256": "824066361b23a541",
       "evidence": 6,
       "benchmarks": 3
     },
     "mind-v": {
-      "sha256": "30593ddbe0de4c4b",
+      "sha256": "29bf8f7b2c0a504a",
       "evidence": 12,
       "benchmarks": 2
     },
     "mivla": {
-      "sha256": "bb9b455414c47024",
+      "sha256": "234753a72249f721",
       "evidence": 10,
       "benchmarks": 2
     },
     "mobilecopilot": {
-      "sha256": "728bb188dae0d44f",
+      "sha256": "a74da74000515b85",
       "evidence": 7,
       "benchmarks": 3
     },
     "monodream": {
-      "sha256": "b40ce6313c57ac34",
+      "sha256": "45ad45671582c2ba",
       "evidence": 13,
       "benchmarks": 2
     },
     "motionwam": {
-      "sha256": "03da0d6b629c03fe",
+      "sha256": "235b7fe1b999ef93",
       "evidence": 8,
       "benchmarks": 1
     },
     "motubrain": {
-      "sha256": "ee7ad533d17d4feb",
+      "sha256": "7b08b0700c65f9fe",
       "evidence": 10,
       "benchmarks": 3
     },
     "motus": {
-      "sha256": "d1e8df9fd917cd13",
+      "sha256": "f50a02c87b2312da",
       "evidence": 15,
       "benchmarks": 5
     },
     "motus2": {
-      "sha256": "8724fa33424256d7",
+      "sha256": "51ef8c7e819b4b4f",
       "evidence": 9,
       "benchmarks": 2
     },
     "movens-zero": {
-      "sha256": "eff50c9e42a8c546",
+      "sha256": "7c4e080b89de1df2",
       "evidence": 10,
       "benchmarks": 3
     },
     "mowm": {
-      "sha256": "76183108b51fdee3",
+      "sha256": "f5466502eaf2b141",
       "evidence": 16,
       "benchmarks": 2
     },
     "mpi": {
-      "sha256": "138d234f811d3ed4",
+      "sha256": "39ae3f6f97c4c056",
       "evidence": 13,
       "benchmarks": 3
     },
     "muscle-supermimic": {
-      "sha256": "f12e3b1aa9edb7b0",
+      "sha256": "b21ddd3f162a462a",
       "evidence": 14,
       "benchmarks": 3
     },
     "myodyssey": {
-      "sha256": "a485e453448fee23",
+      "sha256": "53a0fb4ac50a1a5c",
       "evidence": 9,
       "benchmarks": 3
     },
     "nabla-po": {
-      "sha256": "779807b1c55e56f3",
+      "sha256": "e29df8f4849d077d",
       "evidence": 11,
       "benchmarks": 2
     },
     "nativemem": {
-      "sha256": "137793c2d25a551b",
+      "sha256": "fc1a17ab0267a5e9",
       "evidence": 9,
       "benchmarks": 2
     },
     "navid": {
-      "sha256": "1f866f2eac2aa48a",
+      "sha256": "d60edb6655865bcc",
       "evidence": 10,
       "benchmarks": 2
     },
     "nestedvla": {
-      "sha256": "ee4e237079f697be",
+      "sha256": "337ce310b9d22cc4",
       "evidence": 14,
       "benchmarks": 4
     },
     "next-wam": {
-      "sha256": "de9f021e7b8dce26",
+      "sha256": "1d801e6084830fb7",
       "evidence": 8,
       "benchmarks": 2
     },
     "nora": {
-      "sha256": "95e54323827b0028",
+      "sha256": "5bf28c3db9d4ee71",
       "evidence": 13,
       "benchmarks": 2
     },
     "nvidia-cosmos": {
-      "sha256": "f025a1e60e7a2c70",
+      "sha256": "34112a013340eda4",
       "evidence": 15,
       "benchmarks": 1
     },
     "objmimic": {
-      "sha256": "87cdb215470cd1bc",
+      "sha256": "dfcf38cdd1ad7396",
       "evidence": 10,
       "benchmarks": 3
     },
     "octo": {
-      "sha256": "276338e5c8563208",
+      "sha256": "fe8513742c41b8df",
       "evidence": 14,
       "benchmarks": 3
     },
     "ok-robot": {
-      "sha256": "1561450ebb2f6860",
+      "sha256": "2330c9edab244813",
       "evidence": 8,
       "benchmarks": 2
     },
     "onque": {
-      "sha256": "033c26bdcadc64a0",
+      "sha256": "19748949b94e117d",
       "evidence": 8,
       "benchmarks": 4
     },
     "open-x-embodiment": {
-      "sha256": "52f9b05ff416ceab",
+      "sha256": "be467d20a59edac9",
       "evidence": 11,
       "benchmarks": 3
     },
     "openvla": {
-      "sha256": "c702a8134a10380b",
+      "sha256": "8fe3d9650d7f99b6",
       "evidence": 11,
       "benchmarks": 2
     },
     "openvla-oft": {
-      "sha256": "cbebc9d78eab5370",
+      "sha256": "06fcd52e5629b6b7",
       "evidence": 13,
       "benchmarks": 3
     },
     "otter": {
-      "sha256": "68d6c277d9eb4551",
+      "sha256": "ff2f3c3dd880b977",
       "evidence": 13,
       "benchmarks": 2
     },
     "p2p-t": {
-      "sha256": "68258240c82b13f0",
+      "sha256": "56c38aa7124c7d61",
       "evidence": 10,
       "benchmarks": 2
     },
     "paiworld": {
-      "sha256": "d934c35e2aa817ce",
+      "sha256": "1a26839df96697f4",
       "evidence": 8,
       "benchmarks": 2
     },
     "palm-e": {
-      "sha256": "aca07e0eaf4756b2",
+      "sha256": "135792987aa10acb",
       "evidence": 9,
       "benchmarks": 3
     },
     "particleformer": {
-      "sha256": "696b7e4c8fc65e1e",
+      "sha256": "c71ebf96eeb481e2",
       "evidence": 12,
       "benchmarks": 2
     },
     "parvulus": {
-      "sha256": "363e7ca5a5192131",
+      "sha256": "2a15edc53103691f",
       "evidence": 11,
       "benchmarks": 3
     },
     "pat": {
-      "sha256": "4db3e0c23987dd09",
+      "sha256": "5e3945c45c4e4474",
       "evidence": 11,
       "benchmarks": 3
     },
     "pawn-uav-vln": {
-      "sha256": "7686b113ced397da",
+      "sha256": "c491ae7d4e12bec7",
       "evidence": 8,
       "benchmarks": 3
     },
     "perceptive-whole-body-loco-manipulation": {
-      "sha256": "471e5d6c1f010feb",
+      "sha256": "4307854bc4887ccd",
       "evidence": 11,
       "benchmarks": 3
     },
     "physiagent": {
-      "sha256": "9226b37d628378b0",
+      "sha256": "3cc7c6ee7dfc2e43",
       "evidence": 12,
       "benchmarks": 0
     },
     "pi0": {
-      "sha256": "edcc0be2d9c2913f",
+      "sha256": "74ca552b725959be",
       "evidence": 11,
       "benchmarks": 1
     },
     "pi0-fast": {
-      "sha256": "4863e013b680eb3c",
+      "sha256": "dc7bffb366a12acf",
       "evidence": 12,
       "benchmarks": 1
     },
     "pi05": {
-      "sha256": "db4103cd451f38ea",
+      "sha256": "2ec6e2aedc9857f2",
       "evidence": 10,
       "benchmarks": 1
     },
     "pin-wm": {
-      "sha256": "78d30ea8c2d69b20",
+      "sha256": "66c591cf6778d83e",
       "evidence": 13,
       "benchmarks": 3
     },
     "pointworld": {
-      "sha256": "55e6718f91462317",
+      "sha256": "ca93dc8b5dfa85a5",
       "evidence": 11,
       "benchmarks": 1
     },
     "pokevla": {
-      "sha256": "a0e6cc1b3f540081",
+      "sha256": "ef7ba0d0bbd86081",
       "evidence": 9,
       "benchmarks": 2
     },
     "ppgeo": {
-      "sha256": "71f284c95a21f839",
+      "sha256": "aeb469f508214882",
       "evidence": 5,
       "benchmarks": 3
     },
     "praxis-1": {
-      "sha256": "fd63ece87ba2e3e3",
+      "sha256": "186bb94197fdf756",
       "evidence": 9,
       "benchmarks": 3
     },
     "psi-0": {
-      "sha256": "f8bc60f218672eac",
+      "sha256": "ca1bebe1aed85074",
       "evidence": 8,
       "benchmarks": 3
     },
     "ptr": {
-      "sha256": "6fca78ac64c61a6a",
+      "sha256": "c86559ba79248ccf",
       "evidence": 8,
       "benchmarks": 5
     },
     "qwen-vla": {
-      "sha256": "fe4b732e843c14ee",
+      "sha256": "e7aa79fa25482b33",
       "evidence": 7,
       "benchmarks": 7
     },
     "ra-rt": {
-      "sha256": "bc933f2e676715e7",
+      "sha256": "7a225baf6c19e2ba",
       "evidence": 8,
       "benchmarks": 5
     },
     "rdt-1b": {
-      "sha256": "58874352189cc471",
+      "sha256": "0bbfa96fe70e73ff",
       "evidence": 16,
       "benchmarks": 3
     },
     "rdt2": {
-      "sha256": "12a927bdf81278f5",
+      "sha256": "a1dccd275e3bd8ad",
       "evidence": 18,
       "benchmarks": 3
     },
     "reconvla": {
-      "sha256": "89c0e7fe447aa4f7",
+      "sha256": "978c34d34a4af93f",
       "evidence": 13,
       "benchmarks": 3
     },
     "refwam": {
-      "sha256": "8551a146fb76737f",
+      "sha256": "988375e1fdce1751",
       "evidence": 9,
       "benchmarks": 4
     },
     "rho": {
-      "sha256": "86d7dc974e5a13d4",
+      "sha256": "5fde5c00e9cd0ee0",
       "evidence": 14,
       "benchmarks": 2
     },
     "rise": {
-      "sha256": "fe0d6836ddea4cc1",
+      "sha256": "c43e5ff0c81538d0",
       "evidence": 10,
       "benchmarks": 3
     },
     "rlpf": {
-      "sha256": "a174a38e6d7937ba",
+      "sha256": "8ce44269d8cd47dd",
       "evidence": 11,
       "benchmarks": 3
     },
     "robo-naldo": {
-      "sha256": "cd52a39287fa62ae",
+      "sha256": "1258206bec995f1d",
       "evidence": 9,
       "benchmarks": 3
     },
     "robodual": {
-      "sha256": "08fe6f92ed85e16f",
+      "sha256": "08af0cce869473fa",
       "evidence": 16,
       "benchmarks": 3
     },
     "robonoid": {
-      "sha256": "34d40257d2b50791",
+      "sha256": "e692bcd5c2a65d23",
       "evidence": 7,
       "benchmarks": 0
     },
     "robotzero": {
-      "sha256": "0ac020180f29ce56",
+      "sha256": "3b653f019e96efc6",
       "evidence": 9,
       "benchmarks": 2
     },
     "roboverify": {
-      "sha256": "5e497866b16f8241",
+      "sha256": "71e78ac58d5b5817",
       "evidence": 11,
       "benchmarks": 5
     },
     "roma": {
-      "sha256": "0cb40569b4537cae",
+      "sha256": "68a10fd76c27fcf7",
       "evidence": 8,
       "benchmarks": 3
     },
     "rt-2": {
-      "sha256": "e1f15212b2728a58",
+      "sha256": "df703a02d8cd8980",
       "evidence": 10,
       "benchmarks": 3
     },
     "rxbrain": {
-      "sha256": "36fd38262cd75c41",
+      "sha256": "4fdbdb730b7c29ce",
       "evidence": 11,
       "benchmarks": 4
     },
     "rynnbrain": {
-      "sha256": "28fc7f7b19916503",
+      "sha256": "81fdbcb33dce987d",
       "evidence": 11,
       "benchmarks": 4
     },
     "rynnbrain-1-1": {
-      "sha256": "6db20042c95c7f07",
+      "sha256": "8f3a5135c562d13e",
       "evidence": 13,
       "benchmarks": 2
     },
     "rynnvla-latent": {
-      "sha256": "75d15fbf6a944037",
+      "sha256": "c2ff83ce2a243b6c",
       "evidence": 16,
       "benchmarks": 4
     },
     "sagevla-a2": {
-      "sha256": "01a6328852b95fe9",
+      "sha256": "3cea4cf529ee006c",
       "evidence": 24,
       "benchmarks": 8
     },
     "sagevla-d0": {
-      "sha256": "44d6bb7338f45f2b",
+      "sha256": "311e576dab75ffb5",
       "evidence": 12,
       "benchmarks": 4
     },
     "sam-wm": {
-      "sha256": "3394e5657081f174",
+      "sha256": "0e0c7ff2a4751bba",
       "evidence": 13,
       "benchmarks": 4
     },
     "sana-robot": {
-      "sha256": "93568d1314900b01",
+      "sha256": "a8faa8585cd189d6",
       "evidence": 12,
       "benchmarks": 5
     },
     "saycan": {
-      "sha256": "92502e9dfffa8881",
+      "sha256": "7fed7efe0903761d",
       "evidence": 6,
       "benchmarks": 1
     },
     "scalevla": {
-      "sha256": "76097be0e135219b",
+      "sha256": "fb1fdcf0ae040bfd",
       "evidence": 15,
       "benchmarks": 5
     },
     "sid-vln": {
-      "sha256": "3e90f71760153afb",
+      "sha256": "aa8dd0fb1a823828",
       "evidence": 9,
       "benchmarks": 4
     },
     "skilledvla": {
-      "sha256": "e8a480ce9ec891bc",
+      "sha256": "3903a7b69773aef2",
       "evidence": 11,
       "benchmarks": 3
     },
     "smolvla": {
-      "sha256": "4160dad809149bb5",
+      "sha256": "2f3587966655bf3c",
       "evidence": 14,
       "benchmarks": 3
     },
     "smolvla-moe": {
-      "sha256": "5a100c6769b9656c",
+      "sha256": "b31a4df42cc582d4",
       "evidence": 14,
       "benchmarks": 5
     },
     "soma-wam": {
-      "sha256": "cbcf7b0b46a08b60",
+      "sha256": "67bef55f8e17ccdc",
       "evidence": 7,
       "benchmarks": 2
     },
     "sonic": {
-      "sha256": "c08538f5f7d900bf",
+      "sha256": "4dac21675b848505",
       "evidence": 12,
       "benchmarks": 4
     },
     "spark-0": {
-      "sha256": "db8bf4358fa1b063",
+      "sha256": "00635c75e50c188e",
       "evidence": 13,
       "benchmarks": 3
     },
     "sparsevideonav": {
-      "sha256": "b9c3d24eb24c556c",
+      "sha256": "2152754ba195f5f3",
       "evidence": 7,
       "benchmarks": 3
     },
     "spatialvla": {
-      "sha256": "8248512f74f514a3",
+      "sha256": "132a3d17c933ea18",
       "evidence": 11,
       "benchmarks": 3
     },
     "stemvla": {
-      "sha256": "d7c1ed8a323f6543",
+      "sha256": "bcf5c43754a04357",
       "evidence": 5,
       "benchmarks": 2
     },
     "string": {
-      "sha256": "47d139b20502b9ad",
+      "sha256": "64da0b1c9c13ba21",
       "evidence": 8,
       "benchmarks": 3
     },
     "supermimic": {
-      "sha256": "3071a60c520c0f5b",
+      "sha256": "cc7de1e2a150f237",
       "evidence": 11,
       "benchmarks": 2
     },
     "supernav": {
-      "sha256": "cecdadda4c37ad6e",
+      "sha256": "efa6b5ac9ba3b6a0",
       "evidence": 13,
       "benchmarks": 6
     },
     "swiftvla": {
-      "sha256": "d3ef177402516aff",
+      "sha256": "8edc4e10d18b79c5",
       "evidence": 12,
       "benchmarks": 3
     },
     "terrain-grounded-imagination": {
-      "sha256": "f1a1f505117713fe",
+      "sha256": "6932a63f2df2f60b",
       "evidence": 10,
       "benchmarks": 3
     },
     "tesseract": {
-      "sha256": "ef19cac5041699eb",
+      "sha256": "73442544add744f6",
       "evidence": 14,
       "benchmarks": 2
     },
     "tinyvla": {
-      "sha256": "2e3e7251a3121700",
+      "sha256": "67e30229c9fd9034",
       "evidence": 14,
       "benchmarks": 3
     },
     "touchmem": {
-      "sha256": "68c3dcd15fac2e38",
+      "sha256": "42c25b846e0714ef",
       "evidence": 8,
       "benchmarks": 2
     },
     "tracegen": {
-      "sha256": "34c88cbdc83693bb",
+      "sha256": "c926e1253201511a",
       "evidence": 12,
       "benchmarks": 2
     },
     "turbovla": {
-      "sha256": "0297e446196fa8c2",
+      "sha256": "8f417fbc420c357b",
       "evidence": 14,
       "benchmarks": 3
     },
     "turbowam": {
-      "sha256": "ba2762f34a17316e",
+      "sha256": "41a90243cf926fac",
       "evidence": 6,
       "benchmarks": 2
     },
     "ua-wam": {
-      "sha256": "74b4aee744448f48",
+      "sha256": "5bca03c7c9d32a85",
       "evidence": 4,
       "benchmarks": 3
     },
     "unidex-vla": {
-      "sha256": "fb5c4a63753b350b",
+      "sha256": "b84efb64f86c5413",
       "evidence": 12,
       "benchmarks": 1
     },
     "unitachand": {
-      "sha256": "761f0d2882b6d5dd",
+      "sha256": "4794cb87895b2a30",
       "evidence": 11,
       "benchmarks": 4
     },
     "univla": {
-      "sha256": "c116d171b9a8c7dc",
+      "sha256": "e91873b96128f5d0",
       "evidence": 13,
       "benchmarks": 3
     },
     "uniwalm": {
-      "sha256": "3264e21d7c4eabb1",
+      "sha256": "dda989a8d166dcb9",
       "evidence": 11,
       "benchmarks": 3
     },
     "unmake": {
-      "sha256": "fd5b17dce82f60d2",
+      "sha256": "f868ac5017e0a25a",
       "evidence": 9,
       "benchmarks": 3
     },
     "uwm": {
-      "sha256": "48e1556f033a12ae",
+      "sha256": "ce43414c5fad75fb",
       "evidence": 10,
       "benchmarks": 3
     },
     "v-jepa-2": {
-      "sha256": "4fdba8d9ee8a1ea1",
+      "sha256": "a86106fb55c977f8",
       "evidence": 11,
       "benchmarks": 2
     },
     "vamos": {
-      "sha256": "936ead2b5ccf74f1",
+      "sha256": "e56c9279822b92c0",
       "evidence": 21,
       "benchmarks": 2
     },
     "vebrain": {
-      "sha256": "be6a57b4ba2c4877",
+      "sha256": "348e2059e57b072c",
       "evidence": 15,
       "benchmarks": 4
     },
     "veloloop": {
-      "sha256": "3af6e180f112fcfa",
+      "sha256": "30e96b88d350566f",
       "evidence": 8,
       "benchmarks": 2
     },
     "video-policy": {
-      "sha256": "0ab95fd26f2b1055",
+      "sha256": "7c7e96702b2fab99",
       "evidence": 12,
       "benchmarks": 3
     },
     "video2act": {
-      "sha256": "be51d2ecf329c2f6",
+      "sha256": "a1998ad01c6be63e",
       "evidence": 12,
       "benchmarks": 3
     },
     "vimrobo": {
-      "sha256": "f93485514a5f4b46",
+      "sha256": "ae392697dfe6e0e6",
       "evidence": 7,
       "benchmarks": 5
     },
     "vipa-vla": {
-      "sha256": "fa4396db06cb19d4",
+      "sha256": "558003912e7f1692",
       "evidence": 15,
       "benchmarks": 5
     },
     "vla-4d": {
-      "sha256": "1fbabf53c8263bb8",
+      "sha256": "49eb84fbb59d9460",
       "evidence": 7,
       "benchmarks": 1
     },
     "vlas": {
-      "sha256": "49cb770a93938aa8",
+      "sha256": "9ae1980e9113d07b",
       "evidence": 13,
       "benchmarks": 2
     },
     "vlaser": {
-      "sha256": "37f39baafb105334",
+      "sha256": "558ec6c8c2072da7",
       "evidence": 9,
       "benchmarks": 4
     },
     "voxposer": {
-      "sha256": "0f2979a19013d0d0",
+      "sha256": "f9740aa96ce1899d",
       "evidence": 8,
       "benchmarks": 2
     },
     "voyager": {
-      "sha256": "8c7ac7c3e3c72c3d",
+      "sha256": "9e3eb59d5a1ce3f9",
       "evidence": 8,
       "benchmarks": 2
     },
     "vpp": {
-      "sha256": "aba3b3e5a808be1a",
+      "sha256": "ef4c44b4a2f76df6",
       "evidence": 18,
       "benchmarks": 4
     },
     "vpp-2": {
-      "sha256": "c69451305fa24f74",
+      "sha256": "ca8ac4a0aa858f55",
       "evidence": 17,
       "benchmarks": 5
     },
     "vtla": {
-      "sha256": "5356075810d594cc",
+      "sha256": "a39f9344af2d115b",
       "evidence": 11,
       "benchmarks": 3
     },
     "wall-oss": {
-      "sha256": "61aef4f6630861c0",
+      "sha256": "dcc4a9a195ac4796",
       "evidence": 11,
       "benchmarks": 3
     },
     "wax": {
-      "sha256": "126a38017fb61349",
+      "sha256": "d3a56a312c60468d",
       "evidence": 11,
       "benchmarks": 3
     },
     "wevo": {
-      "sha256": "08dec1d6848b8f99",
+      "sha256": "de3540eb5e6f5026",
       "evidence": 8,
       "benchmarks": 1
     },
     "wh0": {
-      "sha256": "c78ac7b4c3c7a52f",
+      "sha256": "94ee0bef0a192020",
       "evidence": 10,
       "benchmarks": 1
     },
     "wholebodyvla": {
-      "sha256": "34f9956128470b1d",
+      "sha256": "cf0d17ac6af2ddc5",
       "evidence": 11,
       "benchmarks": 2
     },
     "worldbagel": {
-      "sha256": "94a7ad967fc51d09",
+      "sha256": "3379a53af4b632b5",
       "evidence": 5,
       "benchmarks": 1
     },
     "worldvla": {
-      "sha256": "9975753bfac666cc",
+      "sha256": "54c25ed9eb27a07f",
       "evidence": 9,
       "benchmarks": 2
     },
     "wristworld": {
-      "sha256": "9740ec36484f007b",
+      "sha256": "dfef79d9daa1d042",
       "evidence": 17,
       "benchmarks": 4
     },
     "x-vla": {
-      "sha256": "f6857bfa40b9b4c5",
+      "sha256": "76858423973edcab",
       "evidence": 11,
       "benchmarks": 3
     },
     "xembodied": {
-      "sha256": "02ce2b9fb51ca21b",
+      "sha256": "da46df1ed96ce3ce",
       "evidence": 17,
       "benchmarks": 5
     },
     "xiaomi-robotics-0": {
-      "sha256": "590ed1df94a8df66",
+      "sha256": "23fef24738276fba",
       "evidence": 11,
       "benchmarks": 5
     },
     "xiaomi-robotics-1": {
-      "sha256": "1c4ff5052dd8e015",
+      "sha256": "879af9388ad684c1",
       "evidence": 15,
       "benchmarks": 5
     },
     "xiaomi-robotics-u0": {
-      "sha256": "1ca377ba0c318059",
+      "sha256": "a5517e265f1ac63a",
       "evidence": 12,
       "benchmarks": 3
     },
     "xmimic-xsoma": {
-      "sha256": "e516f0ed928c14ef",
+      "sha256": "0d339fc142ef0247",
       "evidence": 14,
       "benchmarks": 2
     },
     "zeta0": {
-      "sha256": "f72f965ca52cbec9",
+      "sha256": "690280f5e4bad25f",
       "evidence": 14,
       "benchmarks": 4
     }

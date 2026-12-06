@@ -396,6 +396,17 @@
   .cf-list li b{font-family:var(--mono);color:var(--ink);font-weight:500;flex:0 0 66px;font-variant-numeric:tabular-nums}
   .cf-list li span{color:var(--ink-3);line-height:1.5}
   .cf-dot{display:inline-block;margin-left:4px;font-family:var(--mono);font-size:10.5px;color:var(--warn);cursor:help}
+  /* 论文原图：白底（图是黑字，暗色主题下必须垫白），可折叠 */
+  .figures{margin:0 0 20px}
+  .fig{border:1px solid var(--line);border-radius:var(--r-s);background:var(--panel);overflow:hidden;margin-bottom:8px}
+  .fig summary{cursor:pointer;padding:9px 12px;font-size:12px;color:var(--ink-2);list-style:none;display:flex;gap:8px;align-items:baseline}
+  .fig summary::-webkit-details-marker{display:none}
+  .fig summary::before{content:'▸';color:var(--ink-3);font-size:10px;flex:0 0 auto;transition:transform .18s}
+  .fig[open] summary::before{transform:rotate(90deg)}
+  .fig summary:hover{color:var(--ink);background:var(--panel-2)}
+  .fig-paper{background:#fff;padding:12px;overflow:auto}
+  .fig-paper img{display:block;max-width:100%;height:auto;margin:0 auto}
+  .fig-src{padding:7px 12px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.03em}
   .cov-limits{margin:0;padding-left:18px;display:grid;gap:5px}
   .cov-limits li{color:var(--ink-2);font-size:12.5px;line-height:1.6}
   .cov-limits li::marker{color:var(--ink-3)}
@@ -1038,6 +1049,21 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
     if (typeof v !== 'number' || !max) return 0;
     return Math.max(2, Math.min(100, Math.round(Math.log10(v + 1) / Math.log10(max + 1) * 100)));
   }
+  function renderDiagrams(e) {
+    var ds = e.diagrams || [];
+    if (!ds.length) return '';
+    return '<h4 class="dsec">架构图 <span class="dim" style="font-weight:400;font-size:11px">论文原图</span></h4>' +
+      '<div class="figures">' + ds.map(function (g) {
+        // 文件名来自 manifest（工具生成），白名单校验防目录穿越
+        var safe = /^[0-9]{4}\.[0-9]{4,5}-fig[0-9]+\.(svg|png|jpg|webp)$/.test(g.file || '');
+        if (!safe) return '';
+        var cap = String(g.caption || '').replace(/\\\[[\s\S]*?\\\]/g, '').slice(0, 120);
+        return '<details class="fig"><summary>Fig.' + esc(g.fig) + ' · ' + esc(cap) + '</summary>' +
+          '<div class="fig-paper"><img src="figures/' + esc(g.file) + '" alt="论文原图 Fig.' + esc(g.fig) + '" loading="lazy"></div>' +
+          '<div class="fig-src">论文原图 · Fig.' + esc(g.fig) + ' · ' + esc(g.source || '') + '</div></details>';
+      }).join('') + '</div>';
+  }
+
   function renderDrawer() {
     var list = filtered();
     var idx = -1;
@@ -1186,6 +1212,7 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
       (e.summary ? '<p class="dw-summary">' + esc(e.summary) + '</p>' : '') +
       '<div class="km">' + km + '</div>' +
       (srcBtn(e, 'framework.params') || srcBtn(e, 'perf.controlHz') || srcBtn(e, 'perf.benchmarks') ? '<div class="km-hint"><b>§</b> = 该数字的论文原文出处，点一下跳到对应引文</div>' : '') + hzNote + conflictBlock +
+      renderDiagrams(e) +
       '<h4 class="dsec">框架</h4>' + fw +
       '<h4 class="dsec">训练</h4>' + tr +
       '<h4 class="dsec">' + benchTitle + '</h4>' + benchHtml +

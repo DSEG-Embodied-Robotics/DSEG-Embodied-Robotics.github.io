@@ -36,6 +36,8 @@ jobs:
           rm -rf _site/data/cache
           cp CONTRIBUTING.md _site/ 2>/dev/null || true
           cp -r docs _site/docs 2>/dev/null || true
+          # 论文原图（非 AI 绘制，随 radar.db 一起提交）
+          cp -r figures _site/figures 2>/dev/null || true
           touch _site/.nojekyll
 
       # 产物缺文件时宁可让 job 失败，也不要部署一个 404 的站点

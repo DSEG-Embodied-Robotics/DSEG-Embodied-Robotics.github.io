@@ -81,8 +81,8 @@ if (cmd === 'import') {
     id,name,family,org,released,venue,summary,confidence,
     backbone,action_head,architecture,params,training_data,training_compute,
     control_hz,latency_ms,hz_note,no_benchmark_note,
-    weights,code,data_open,license,paper,github,site,aliases,hf,sources,conflicts
-  ) VALUES(?,?,?,?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?, ?,?,?,?,?,?,?,?,?,?,?)
+    weights,code,data_open,license,paper,github,site,aliases,hf,sources,conflicts,diagrams
+  ) VALUES(?,?,?,?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?, ?,?,?,?,?,?,?,?,?,?,?,?)
   ON CONFLICT(id) DO UPDATE SET
     name=excluded.name, family=excluded.family, org=excluded.org, released=excluded.released,
     venue=excluded.venue, summary=excluded.summary, confidence=excluded.confidence,
@@ -92,10 +92,15 @@ if (cmd === 'import') {
     no_benchmark_note=excluded.no_benchmark_note,
     weights=excluded.weights, code=excluded.code, data_open=excluded.data_open, license=excluded.license,
     paper=excluded.paper, github=excluded.github, site=excluded.site,
-    aliases=excluded.aliases, hf=excluded.hf, sources=excluded.sources, conflicts=excluded.conflicts`)
+    aliases=excluded.aliases, hf=excluded.hf, sources=excluded.sources, conflicts=excluded.conflicts,
+    diagrams=excluded.diagrams`)
   const insBench = db.prepare('INSERT INTO benchmarks(entry_id,ord,name,metric,value,note) VALUES(?,?,?,?,?,?)')
   const insEv = db.prepare('INSERT INTO evidence(entry_id,ord,field,quote,is_note,is_external,from_html) VALUES(?,?,?,?,?,?,?)')
   const setNote = db.prepare('UPDATE entries SET no_benchmark_note=? WHERE id=?')
+
+  // 论文原图清单（tools/fetch-figures.mjs 生成）
+  const figManifestPath = path.join(root, 'figures', 'manifest.json')
+  const figManifest = fs.existsSync(figManifestPath) ? JSON.parse(fs.readFileSync(figManifestPath, 'utf8')) : {}
 
   const incoming = []
   for (const f of files) {
@@ -131,6 +136,12 @@ if (cmd === 'import') {
   try {
     for (const { e, from } of incoming) {
       const arxivId = arxivIdOf(e.links?.paper)
+      // 论文原图：按 arXiv id 关联（从 arxiv HTML / ar5iv 提取，非 AI 绘制）
+      if (arxivId && figManifest[arxivId]?.figures?.length && !e.diagrams?.length) {
+        e.diagrams = figManifest[arxivId].figures.map((g) => ({
+          fig: g.fig, file: g.file, caption: g.caption, source: `arXiv:${arxivId}`,
+        }))
+      }
       // 论文正文入库（引文闸门依赖它）
       if (arxivId && fs.existsSync(cacheDir)) {
         const cands = fs.readdirSync(cacheDir).filter((n) => n.startsWith(arxivId) && n.endsWith('.txt'))
@@ -156,6 +167,7 @@ if (cmd === 'import') {
           arxivId, e.links?.github ?? null, e.links?.site ?? null,
           JSON.stringify(e.aliases ?? []), JSON.stringify(e.links?.hf ?? []), JSON.stringify(e.sources ?? []),
           JSON.stringify(e.conflicts ?? []),
+          JSON.stringify(e.diagrams ?? []),
         )
       } catch (err) {
         blocked.push(`${e.id} :: ${String(err.message).slice(0, 90)}`)
@@ -262,6 +274,7 @@ if (cmd === 'export') {
       } } : {}),
       summary: e.summary, confidence: e.confidence,
       ...(JSON.parse(e.conflicts).length ? { conflicts: JSON.parse(e.conflicts) } : {}),
+      ...(JSON.parse(e.diagrams).length ? { diagrams: JSON.parse(e.diagrams) } : {}),
       // sources 是派生字段（旧 merge 也是这么算的）：paper + github
       sources: [e.paper ? `https://arxiv.org/abs/${e.paper}` : (meta.nonArxivPapers?.[e.id] ?? null), e.github].filter(Boolean),
       evidence: evs,
