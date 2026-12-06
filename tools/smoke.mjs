@@ -152,6 +152,12 @@ setTimeout(() => {
   check('点遮罩本身才关闭', !drawerOpen())
   click({ 'data-open': firstId })
 
+  // 更新日志：每条变更单独一行，不压成 tag 云
+  click({ 'data-tab': 'changelog' })
+  check('更新日志按条渲染', view().includes('log-entries') && view().includes('log-entry'))
+  check('更新日志无 tag 云残留', !view().includes('<span class="tag">'))
+  click({ 'data-tab': 'overview' })
+
   // 官方口径冲突：抽屉里要能看见两套数字
   const withConflict = (JSON.parse(fallback[1]).entries || []).find((x) => x.conflicts && x.conflicts.length)
   if (withConflict) {

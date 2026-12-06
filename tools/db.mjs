@@ -109,6 +109,17 @@ if (cmd === 'import') {
   const blocked = []
   let ok = 0, nBench = 0, nEv = 0, nPaper = 0
 
+  // 更新日志：逐条记录「新增 / 修订」，而不是把所有条目压成一条 note。
+  // 用 id 是否存在区分新增与修订；指纹只用于避免把「完全没变」的重导记成修订。
+  const before = new Map(db.prepare('SELECT id, name, family, summary, confidence FROM entries').all().map((r) => [r.id, r]))
+  const fingerprint = (id) => {
+    const e = db.prepare('SELECT name,family,summary,confidence,backbone,action_head,params,control_hz,weights,code FROM entries WHERE id=?').get(id)
+    const b = db.prepare('SELECT name,metric,value FROM benchmarks WHERE entry_id=? ORDER BY ord').all(id)
+    const v = db.prepare('SELECT field,quote FROM evidence WHERE entry_id=? ORDER BY ord').all(id)
+    return JSON.stringify([e, b, v])
+  }
+  const beforeFp = new Map([...before.keys()].map((id) => [id, fingerprint(id)]))
+
   /** 旧 merge 用 num()：能提出数字就转数字，否则 null（「未公开」这类字符串 → null） */
   const numOrNull = (v) => {
     if (typeof v === 'number' && Number.isFinite(v)) return v
@@ -175,6 +186,37 @@ if (cmd === 'import') {
     db.exec('ROLLBACK')
     console.error('导入中断：', err.message)
     process.exit(1)
+  }
+
+  // 只有真的有变化时写日志（重导相同数据不产生噪音）
+  const added = [], updated = []
+  for (const { e } of incoming) {
+    const existed = before.has(e.id)
+    if (!existed) { added.push(e.id); continue }
+    if (beforeFp.get(e.id) !== fingerprint(e.id)) updated.push(e.id)
+  }
+  if (added.length || updated.length) {
+    const day = new Date().toISOString().slice(0, 10)
+    const prev = JSON.parse(db.prepare("SELECT value FROM meta WHERE key='changelog'").get()?.value ?? '[]')
+    const entry = {
+      date: day,
+      kind: 'import',
+      added,
+      updated,
+      removed: [],
+      sources: [...new Set(incoming.map((x) => x.from))],
+      note: `新增 ${added.length} 条 · 修订 ${updated.length} 条`,
+    }
+    // 同一天同一批来源合并成一条，避免一天多次 import 刷屏
+    const last = prev[prev.length - 1]
+    if (last && last.date === day && JSON.stringify(last.sources) === JSON.stringify(entry.sources)) {
+      last.added = [...new Set([...(last.added ?? []), ...added])]
+      last.updated = [...new Set([...(last.updated ?? []), ...updated])].filter((id) => !last.added.includes(id))
+      last.note = `新增 ${last.added.length} 条 · 修订 ${last.updated.length} 条`
+    } else {
+      prev.push(entry)
+    }
+    db.prepare("INSERT OR REPLACE INTO meta(key,value) VALUES('changelog',?)").run(JSON.stringify(prev.slice(-60)))
   }
   db.close()
 

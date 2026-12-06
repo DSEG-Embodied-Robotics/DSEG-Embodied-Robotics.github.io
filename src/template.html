@@ -233,6 +233,19 @@
   .log-head{display:flex;gap:10px;align-items:baseline;font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-bottom:8px;letter-spacing:.04em}
   .log-date{color:var(--acc);font-weight:500}
   .tag{display:inline-block;margin:0 5px 4px 0;padding:2px 8px;border-radius:5px;font-family:var(--mono);font-size:11px;line-height:17px;background:var(--sunk);color:var(--ink-2);border:1px solid var(--line)}
+  /* 更新日志：每条变更一行，不再堆成 tag 云 */
+  .log-kind{padding:1px 7px;border-radius:4px;background:var(--acc-soft);color:var(--acc);font-size:10.5px}
+  .log-subject{color:var(--ink-2);font-family:var(--font);letter-spacing:0}
+  .log-note{color:var(--ink-2);font-size:12.5px;margin:0 0 12px;line-height:1.6}
+  .log-group{margin-top:12px}
+  .log-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:5px}
+  .log-label b{color:var(--ink-2);font-weight:500;margin-left:3px}
+  .log-entries{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden}
+  .log-entries li + li{border-top:1px solid var(--line)}
+  .log-entry{width:100%;display:flex;align-items:center;gap:9px;padding:8px 11px;border:0;background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;text-align:left;cursor:pointer;transition:background .16s}
+  .log-entry:hover{background:var(--panel-2)}
+  .log-entry .log-name{font-weight:500;flex:0 0 auto;min-width:120px}
+  .log-entry .log-sum{color:var(--ink-3);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 
   /* ---------- 详情抽屉 ---------- */
@@ -938,16 +951,34 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
   function renderChangelog() {
     var log = (DATA && DATA.changelog) || [];
     if (!log.length) return '<div class="empty">还没有更新记录。</div>';
-    var nameOf = function (id) { var e = entries().filter(function (x) { return x.id === id; })[0]; return e ? e.name : id; };
-    return '<div class="log">' + log.slice().reverse().map(function (c) {
-      var tags = function (list, label) {
-        if (!list || !list.length) return '';
-        return '<div><span class="dim">' + label + '：</span>' + list.map(function (id) { return '<span class="tag">' + esc(nameOf(id)) + '</span>'; }).join('') + '</div>';
-      };
-      return '<div class="log-item"><div class="log-head"><span class="log-date">' + esc(c.date) + '</span><span>' + (c.kind === 'seed' ? '首版' : '更新') + '</span>' +
-        (c.scanned ? '<span class="dim">扫描 ' + c.scanned + ' 篇候选</span>' : '') + '</div>' +
-        '<div>' + (c.note ? '<div>' + esc(c.note) + '</div>' : '') +
-        tags(c.added, '新增') + tags(c.updated, '修订') + tags(c.removed, '删除') + '</div></div>';
+    var byId = {}; entries().forEach(function (e) { byId[e.id] = e; });
+    var nameOf = function (id) { var e = byId[id]; return e ? e.name : id; };
+    var famOf = function (id) { var e = byId[id]; return e ? e.family : ''; };
+
+    // 每条变更单独一行：模型名 + 家族徽章 + 一句话定位，可点开详情。
+    // 不再把所有名字压成一层 tag 列表（那是"一团"，看不出每条到底更新了什么）。
+    var list = function (ids, label, cls) {
+      if (!ids || !ids.length) return '';
+      return '<div class="log-group"><div class="log-label">' + label + ' <b>' + ids.length + '</b></div><ul class="log-entries">' +
+        ids.map(function (id) {
+          var f = famOf(id);
+          return '<li><button class="log-entry" data-open="' + esc(id) + '">' +
+            '<span class="log-name">' + esc(nameOf(id)) + '</span>' +
+            (FAM[f] ? '<span class="fam ' + FAM_CLS[f] + '"><i></i>' + esc(FAM[f]) + '</span>' : '') +
+            (byId[id] && byId[id].summary ? '<span class="log-sum">' + esc(byId[id].summary) + '</span>' : '') +
+            '</button></li>';
+        }).join('') + '</ul></div>';
+    };
+
+    return '<h2 class="sec">更新日志</h2><div class="log">' + log.slice().reverse().map(function (c) {
+      var head = '<div class="log-head"><span class="log-date">' + esc(c.date) + '</span>' +
+        '<span class="log-kind">' + (c.kind === 'seed' ? '首版' : '更新') + '</span>' +
+        (c.subject ? '<span class="log-subject">' + esc(c.subject) + '</span>' : '') +
+        (c.scanned ? '<span class="dim">扫描 ' + c.scanned + ' 篇候选</span>' : '') + '</div>';
+      // note 已是「新增 N 条 · 修订 M 条」的概括，与下面的分组标题重复，不渲染
+      return '<div class="log-item">' + head +
+        list(c.added, '新增', 'add') + list(c.updated, '修订', 'upd') + list(c.removed, '删除', 'del') +
+        '</div>';
     }).join('') + '</div>';
   }
 
