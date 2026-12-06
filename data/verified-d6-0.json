@@ -1,0 +1,78 @@
+[
+  {
+    "id": "sagevla-a2",
+    "name": "SageVLA-A2",
+    "aliases": ["SageVLA-A2: Zero-Shot Instruction Following with Unified Autoregressive Reasoning"],
+    "family": "VLA",
+    "org": "Physical Intelligence Team · Shanghai AI Laboratory",
+    "released": "2026-12",
+    "venue": "arXiv 2612.06090",
+    "summary": "统一自回归VLA零样本跟随；与D0同实验室同系列后续",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Qwen3.5-4B 预训练 VLM，单一自回归主干统一建模长视觉历史、文本推理、未来图像与离散动作 token",
+      "actionHead": "轻量流匹配动作专家（825M，MoT），读取 VLM 全注意力 K/V，50 步连续动作 chunk；FAST 离散 action token 为另一路输出",
+      "architecture": "统一 any-to-any 自回归：Memory→Scene→Subtask 文本推理 + IBQ 未来图像 + FAST 动作，IDM/FDM 双向顺序混合训练；部署默认 action-first、文本推理可选",
+      "params": "Qwen3.5-4B 主干 + 825M 动作专家"
+    },
+    "training": {
+      "data": "9 源 2.1M episodes / 约 18,000 小时 / 1.7B 帧机器人数据 + 约 3M 多模态 QA；机器人:多模态 7:1 混采",
+      "compute": "260,000 steps，Muon，全局 batch 1,600；训练硬件未公开，推理 RTX 5090"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文与官方页均未给闭环控制频率，只给每 action chunk 延迟：RTX 5090 上无文本推理 128.6 ms、含文本推理 764.5 ms；项目页 30 Hz 为数据采集帧率，不计入",
+      "benchmarks": [
+        { "name": "X2Real 桌面推理/桌面操作/移动（SR/Score）", "metric": "成功率/DAG 进度分", "value": "68.82 / 77.66；52.33 / 59.16；76.67 / 87.67" },
+        { "name": "RoboDojo Memory", "metric": "成功率/任务分", "value": "58.67 / 58.99" },
+        { "name": "RoboDojo Mean（五维平均）", "metric": "成功率/任务分", "value": "26.52 / 32.31" },
+        { "name": "WET-OP Bench 全部 20 任务", "metric": "成功率/阶段进度", "value": "26.4 / 53.5" },
+        { "name": "WET-OP Bench 零样本 6 任务", "metric": "成功率/阶段进度", "value": "2.5 / 22.8" },
+        { "name": "真机零样本 抓取/叠杯/倒液/三明治（含文本推理）", "metric": "成功率/步骤完成率", "value": "85.7% / 85.0% / 82.2% / 70.0%" },
+        { "name": "真机微调 解绳", "metric": "成功率", "value": "80.0%" },
+        { "name": "真机微调 MOF 反应搭建", "metric": "完成率", "value": "70.0%" }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0（官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.06090",
+      "github": "https://github.com/Sage-PhysicalAI/SageVLA-A-series",
+      "site": "https://sage-physicalai.github.io/sagevla-a2/",
+      "hf": [
+        "https://huggingface.co/collections/InternRobotics/sagevla-a2",
+        "https://huggingface.co/InternRobotics/SageVLA-A2-base"
+      ]
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.06090v1 [cs.RO] 03 Dec 2026" },
+      { "field": "framework.backbone", "quote": "We initialize the backbone from the pretrained Qwen3.5-4B and initialize the action expert at random." },
+      { "field": "framework.actionHead", "quote": "we attach a lightweight flow-matching decoder v_phi following InternVLA-A1.5 ( Ma et al., 2026 ) to output smooth, low-latency continuous actions on real robots" },
+      { "field": "framework.architecture", "quote": "Within one autoregressive vision-language backbone, SageVLA-A2 models long visual history, multimodal embodied reasoning, and discrete actions in a shared token space" },
+      { "field": "framework.architecture", "quote": "By mixing both orders under a single next-token objective, the VLM internalizes both inverse subgoal planning and forward consequence prediction" },
+      { "field": "framework.params", "quote": "We initialize the backbone from the pretrained Qwen3.5-4B and initialize the action expert at random." },
+      { "field": "framework.params", "quote": "Action expert 825M" },
+      { "field": "training.data", "quote": "Across nine sources, the robot corpus contains 2.1M episodes spanning approximately 18,000 hours and 1.7B frames." },
+      { "field": "training.compute", "quote": "Training steps 260,000" },
+      { "field": "perf.controlHz", "quote": "「注」正文与官方仓库/项目页均未给闭环控制频率，仅给每 action chunk 延迟，controlHz 写未公开" },
+      { "field": "hzNote", "quote": "Skipping text generation lets the policy output actions sooner, reducing latency from 764.5 ms to 128.6 ms per chunk." },
+      { "field": "hzNote", "quote": "「注」项目页 30 Hz 是 InternVLA-real 视频采集帧率，不是闭环控制频率" },
+      { "field": "benchmark", "quote": "SageVLA-A2 68.82 / 77.66 52.33 / 59.16 76.67 / 87.67" },
+      { "field": "benchmark", "quote": "SageVLA-A2 20.78 / 27.94 27.42 / 34.27 23.75 / 37.78 58.67 / 58.99 2.00 / 2.57 26.52 / 32.31" },
+      { "field": "benchmark", "quote": "SageVLA-A2 36.6 / 66.6 2.5 / 22.8 26.4 / 53.5" },
+      { "field": "benchmark", "quote": "Removing text reasoning hurts target picking (85.7% to 47.6%), cup stacking (85.0% to 68.3%), and especially sandwich assembly (70.0% to 10.0%)" },
+      { "field": "benchmark", "quote": "Conversely, skipping text generation slightly improves pouring (82.2% to 91.1%)" },
+      { "field": "benchmark", "quote": "The advantage is most evident in cable untangling , where SageVLA-A2 achieves a substantially higher success rate (80.0% vs. 46.7%) while solving the task markedly faster." },
+      { "field": "benchmark", "quote": "On MOF reaction setup , SageVLA-A2 similarly leads in both overall completion (70.0% vs. 60.0%) and stage progress" },
+      { "field": "weights", "quote": "HF 模型页 InternRobotics/SageVLA-A2-base 公开 model.safetensors 权重（cc-by-nc-sa-4.0），官方集合 InternRobotics/sagevla-a2 含各微调 checkpoint（来源：官方仓库，非论文正文）" },
+      { "field": "code", "quote": "官方仓库 Sage-PhysicalAI/SageVLA-A-series 公开预训练、微调、推理与真机部署代码；RoboDojo/X2Real/WET-OP 评测脚本仍标 coming soon，判 open（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "「注」预训练沿用 InternData-A1/AgiBotWorld/DROID 等既有数据集并新增 InternVLA-real，未见发布新数据集，判 unknown" },
+      { "field": "released", "quote": "「注」与库内 sagevla-d0 同为 Shanghai AI Laboratory Physical Intelligence Team 的 SageVLA 系列；D0（2612.02556）是双系统灵巧操作分支，A2 是统一自回归 A 系列后续，本条按新条目入库" },
+      { "field": "released", "quote": "「注」用户给出的题名含 “Action Generation”，论文与官方仓库实际题名为 “Unified Autoregressive Reasoning”" }
+    ]
+  }
+]

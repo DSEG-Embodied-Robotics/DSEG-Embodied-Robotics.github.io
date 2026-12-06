@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-05",
-  "count": 265,
+  "generatedAt": "2026-12-06",
+  "count": 266,
   "entries": {
     "abot-n0": {
       "sha256": "b9e79245b265a1ff",
@@ -1006,6 +1006,11 @@
       "sha256": "75d15fbf6a944037",
       "evidence": 16,
       "benchmarks": 4
+    },
+    "sagevla-a2": {
+      "sha256": "01a6328852b95fe9",
+      "evidence": 24,
+      "benchmarks": 8
     },
     "sagevla-d0": {
       "sha256": "44d6bb7338f45f2b",

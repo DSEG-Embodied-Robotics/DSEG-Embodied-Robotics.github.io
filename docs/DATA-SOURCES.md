@@ -2,9 +2,9 @@
 
 - 数据版本：**2026-12-05**
 - 收录窗口：2022-01-01 ~ 2026-12-04
-- 条目：**265** 条
-- 带正文引用：**265/265**　高可信度：**127**
-- 有参数量：140　有控制频率：86　有 benchmark 成绩：261
+- 条目：**266** 条
+- 带正文引用：**266/266**　高可信度：**127**
+- 有参数量：141　有控制频率：86　有 benchmark 成绩：262
 
 ## 怎么核的
 
@@ -217,6 +217,7 @@
 [RynnBrain](https://arxiv.org/abs/2602.14979) | VLA | 2026-02 | DAMO Academy, Alibaba Group | 2B / 8B / 30B-A3B（MoE） | 未公开 | 真机多物体抓取（RynnBrain-VLA，Table 8，3 任务×10 试次，Overall SR） 77% | open / open | 11 | medium
 [RynnBrain 1.1](https://arxiv.org/abs/2607.17977) | VLA | 2026-07 | DAMO Academy, Alibaba Group | 2B / 9B / 122B-A10B | 30 Hz | 真机长程任务（Table 6，3 任务×20 试次，跨 Astribot/Tianji-Wuji/G1 平均） 86.67% | open / open | 13 | high
 [RynnVLA-Latent](https://arxiv.org/abs/2610.34356) | VLA | 2026-10 | CUHK（Hong Kong Embodied AI Lab）+ Alibaba DAMO Academy | 2.51B / 5.04B（VLM 2.13B / 4.44B + 动作专家 0.38B / 0.60B） | 未公开 | LIBERO 98.8% | open / open | 16 | medium
+[SageVLA-A2](https://arxiv.org/abs/2612.06090) | VLA | 2026-12 | Physical Intelligence Team · Shanghai AI Laboratory | Qwen3.5-4B 主干 + 825M 动作专家 | 未公开 | X2Real 桌面推理/桌面操作/移动（SR/Score） 68.82 / 77.66；52.33 / 59.16；76.67 / 87.67 | open / open | 24 | medium
 [SageVLA-D0](https://arxiv.org/abs/2612.02556) | VLA | 2026-12 | Physical Intelligence Team · Shanghai AI Laboratory | 未公开 | 40 Hz | 真机 6 任务 7 设置（平均） 85.71%（D0-S1 45.71%，π0.5 53.33%） | partial / open | 12 | medium
 [SAM-WM](https://arxiv.org/abs/2612.01651) | WorldModel | 2026-12 | CNR-ISTI / University of Pisa | SAM3 骨干 840.4M；transition Transformer 约 10M（6 层、16 头）；动作注入 AdaLN | 未公开 | Two-Room（长程 100/150 步） 74% ± 2 | 未公开 / open | 13 | high
 [SANA-Robot](https://arxiv.org/abs/2611.28943) | WAM | 2026-11 | NVIDIA | 4.5B（SANA-Robot-AR） | 30 Hz | LIBERO-Plus 94.0% | open / open | 12 | high
@@ -5061,6 +5062,41 @@ arXiv:2601.03782v1 [cs.RO] 07 Jan 2026
 - **org.coAffiliation** — “Affiliation: DAMO Academy, Alibaba Group,”
 - **links.github** — “https://github.com/alibaba-damo-academy/RynnVLA-Latent”
 - **links.hf** — “https://huggingface.co/collections/Alibaba-DAMO-Academy/rynnvla-latent”
+
+### SageVLA-A2（`sagevla-a2`）
+
+- 论文：https://arxiv.org/abs/2612.06090
+- 机构 / 发布：Physical Intelligence Team · Shanghai AI Laboratory · 2026-12
+- 框架：Qwen3.5-4B 预训练 VLM，单一自回归主干统一建模长视觉历史、文本推理、未来图像与离散动作 token + 轻量流匹配动作专家（825M，MoT），读取 VLM 全注意力 K/V，50 步连续动作 chunk；FAST 离散 action token 为另一路输出
+- 参数量：Qwen3.5-4B 主干 + 825M 动作专家　速度：未公开　训练数据：9 源 2.1M episodes / 约 18,000 小时 / 1.7B 帧机器人数据 + 约 3M 多模态 QA；机器人:多模态 7:1 混采
+- 开源：权重 open / 代码 open / 数据 未公开 / 许可 CC BY-NC-SA 4.0（官方仓库）
+- 来源：<https://arxiv.org/abs/2612.06090> · <https://github.com/Sage-PhysicalAI/SageVLA-A-series>
+
+正文核对：
+- **released** — “arXiv:2612.06090v1 [cs.RO] 03 Dec 2026”
+- **framework.backbone** — “We initialize the backbone from the pretrained Qwen3.5-4B and initialize the action expert at random.”
+- **framework.actionHead** — “we attach a lightweight flow-matching decoder v_phi following InternVLA-A1.5 ( Ma et al., 2026 ) to output smooth, low-latency continuous actions on real robots”
+- **framework.architecture** — “Within one autoregressive vision-language backbone, SageVLA-A2 models long visual history, multimodal embodied reasoning, and discrete actions in a shared token space”
+- **framework.architecture** — “By mixing both orders under a single next-token objective, the VLM internalizes both inverse subgoal planning and forward consequence prediction”
+- **framework.params** — “We initialize the backbone from the pretrained Qwen3.5-4B and initialize the action expert at random.”
+- **framework.params** — “Action expert 825M”
+- **training.data** — “Across nine sources, the robot corpus contains 2.1M episodes spanning approximately 18,000 hours and 1.7B frames.”
+- **training.compute** — “Training steps 260,000”
+- **perf.controlHz** — “「注」正文与官方仓库/项目页均未给闭环控制频率，仅给每 action chunk 延迟，controlHz 写未公开”
+- **hzNote** — “Skipping text generation lets the policy output actions sooner, reducing latency from 764.5 ms to 128.6 ms per chunk.”
+- **hzNote** — “「注」项目页 30 Hz 是 InternVLA-real 视频采集帧率，不是闭环控制频率”
+- **benchmark** — “SageVLA-A2 68.82 / 77.66 52.33 / 59.16 76.67 / 87.67”
+- **benchmark** — “SageVLA-A2 20.78 / 27.94 27.42 / 34.27 23.75 / 37.78 58.67 / 58.99 2.00 / 2.57 26.52 / 32.31”
+- **benchmark** — “SageVLA-A2 36.6 / 66.6 2.5 / 22.8 26.4 / 53.5”
+- **benchmark** — “Removing text reasoning hurts target picking (85.7% to 47.6%), cup stacking (85.0% to 68.3%), and especially sandwich assembly (70.0% to 10.0%)”
+- **benchmark** — “Conversely, skipping text generation slightly improves pouring (82.2% to 91.1%)”
+- **benchmark** — “The advantage is most evident in cable untangling , where SageVLA-A2 achieves a substantially higher success rate (80.0% vs. 46.7%) while solving the task markedly faster.”
+- **benchmark** — “On MOF reaction setup , SageVLA-A2 similarly leads in both overall completion (70.0% vs. 60.0%) and stage progress”
+- **weights** — “HF 模型页 InternRobotics/SageVLA-A2-base 公开 model.safetensors 权重（cc-by-nc-sa-4.0），官方集合 InternRobotics/sagevla-a2 含各微调 checkpoint（来源：官方仓库，非论文正文）”
+- **code** — “官方仓库 Sage-PhysicalAI/SageVLA-A-series 公开预训练、微调、推理与真机部署代码；RoboDojo/X2Real/WET-OP 评测脚本仍标 coming soon，判 open（来源：官方仓库，非论文正文）”
+- **data** — “「注」预训练沿用 InternData-A1/AgiBotWorld/DROID 等既有数据集并新增 InternVLA-real，未见发布新数据集，判 unknown”
+- **released** — “「注」与库内 sagevla-d0 同为 Shanghai AI Laboratory Physical Intelligence Team 的 SageVLA 系列；D0（2612.02556）是双系统灵巧操作分支，A2 是统一自回归 A 系列后续，本条按新条目入库”
+- **released** — “「注」用户给出的题名含 “Action Generation”，论文与官方仓库实际题名为 “Unified Autoregressive Reasoning””
 
 ### SageVLA-D0（`sagevla-d0`）
 
