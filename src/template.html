@@ -627,7 +627,8 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
       S.wasOpen = true;
       body.style.overflow = 'hidden';
       var dr = document.querySelector ? document.querySelector('.drawer') : null;
-      if (dr && dr.focus) dr.focus();
+      // preventScroll：抽屉本身的 focus 不应把页面/表格滚动位置拉走
+      if (dr && dr.focus) { try { dr.focus({ preventScroll: true }); } catch (e) { dr.focus(); } }
       setBackgroundInert(true);
     } else if (!open && S.wasOpen) {
       S.wasOpen = false;
@@ -635,7 +636,7 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
       setBackgroundInert(false);
       if (S.returnId && document.querySelector) {
         var back = document.querySelector('[data-open="' + S.returnId + '"]');
-        if (back && back.focus) back.focus();
+        if (back && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) { back.focus(); } }
       }
       S.returnId = null;
     }
@@ -1292,11 +1293,15 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
     var viewEl = document.getElementById('view');
     var oldTbl = viewEl.querySelector ? viewEl.querySelector('.tbl') : null;
     var oldTop = oldTbl ? oldTbl.scrollTop : 0;
+    var oldScrollY = window.scrollY || (document.documentElement && document.documentElement.scrollTop) || 0;
     viewEl.innerHTML = view + renderDrawer() + renderCompare();
-    var newTbl = viewEl.querySelector ? viewEl.querySelector('.tbl') : null;
-    if (newTbl && oldTop) newTbl.scrollTop = oldTop;
     decorate();
     syncModalState();
+    // 必须在 syncModalState 之后恢复：抽屉 focus / body overflow 变化都会触发滚动，
+    // 恢复放前面会被它们再次拉回顶部。
+    var newTbl = viewEl.querySelector ? viewEl.querySelector('.tbl') : null;
+    if (newTbl && oldTop) newTbl.scrollTop = oldTop;
+    if (oldScrollY && window.scrollTo) window.scrollTo(0, oldScrollY);
     document.getElementById('foot').innerHTML =
       '具身雷达 · ' + esc((DATA && DATA.updatedAt) || '—') + ' · ' + entries().length + ' 条 · 每日自动更新' +
       (DATA && DATA.repo ? ' · 仓库 ' + esc(DATA.repo) : '');
