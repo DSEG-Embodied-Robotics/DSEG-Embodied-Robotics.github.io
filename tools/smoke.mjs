@@ -158,6 +158,9 @@ setTimeout(() => {
   check('更新日志无 tag 云残留', !view().includes('<span class="tag">'))
   click({ 'data-tab': 'overview' })
 
+  // 表格滚动位置：点行打开抽屉后不应跳回顶部
+  check('render 保留表格滚动位置', html.includes('oldTbl.scrollTop') && html.includes('newTbl.scrollTop = oldTop'))
+
   // 论文原图：内嵌快照里带图的条目应能在页面渲染出「架构图」区块
   const withFig = (JSON.parse(fallback[1]).entries || []).find((x) => x.diagrams && x.diagrams.length)
   check('内嵌快照含论文原图', !!withFig && withFig.diagrams.length > 0)

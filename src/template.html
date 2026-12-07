@@ -1287,7 +1287,14 @@ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matc
       : S.tab === 'timeline' ? renderTimeline()
       : S.tab === 'changelog' ? renderChangelog()
       : renderCoverage();
-    document.getElementById('view').innerHTML = view + renderDrawer() + renderCompare();
+    // render 会整体替换 view.innerHTML，表格容器（.tbl 是 overflow:auto）的滚动位置会归零。
+    // 打开/关闭抽屉、勾选对比时都要保留用户已经滚到的行，否则一点就跳回顶部。
+    var viewEl = document.getElementById('view');
+    var oldTbl = viewEl.querySelector ? viewEl.querySelector('.tbl') : null;
+    var oldTop = oldTbl ? oldTbl.scrollTop : 0;
+    viewEl.innerHTML = view + renderDrawer() + renderCompare();
+    var newTbl = viewEl.querySelector ? viewEl.querySelector('.tbl') : null;
+    if (newTbl && oldTop) newTbl.scrollTop = oldTop;
     decorate();
     syncModalState();
     document.getElementById('foot').innerHTML =
