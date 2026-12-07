@@ -18,5 +18,20 @@
     "id": "2611.40433",
     "date": "2026-12-05",
     "reason": "给现有 EWAM 加视觉记忆，backbone 不变，纯方法改进"
+  },
+  {
+    "id": "2612.03522",
+    "date": "2026-12-07",
+    "reason": "SnapAct：给现成 SmolVLA 加视觉-动作记忆模块，VLM 冻结，非独立模型"
+  },
+  {
+    "id": "2611.41252",
+    "date": "2026-12-07",
+    "reason": "ReCal-VLA：纯 RL 后训练方法（GRPO），从 OpenVLA-OFT checkpoint 起步，无独立具名模型"
+  },
+  {
+    "id": "2612.03110",
+    "date": "2026-12-07",
+    "reason": "InterTrojan：后门攻击/安全论文"
   }
 ]
