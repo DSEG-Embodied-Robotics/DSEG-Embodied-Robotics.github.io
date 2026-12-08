@@ -33,5 +33,15 @@
     "id": "2612.03110",
     "date": "2026-12-07",
     "reason": "InterTrojan：后门攻击/安全论文"
+  },
+  {
+    "id": "2612.07980",
+    "date": "2026-12-08",
+    "reason": "AOPSI：在已发布 Cosmos Policy checkpoint 上做自改进流水线，无独立具名模型架构"
+  },
+  {
+    "id": "2612.07435",
+    "date": "2026-12-08",
+    "reason": "AgentHOI：自述 agentic framework，BFM 无独立具名，纯框架/技能程序改进"
   }
 ]

@@ -1,0 +1,138 @@
+[
+  {
+    "id": "mad-wam",
+    "name": "MaD-WAM",
+    "aliases": ["MaD-WAM: Unified Masked Discrete World-Action Modeling"],
+    "family": "WAM",
+    "org": "Stanford University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.07090",
+    "summary": "掩码离散补全统一视频动作生成与正逆动力学",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结 Cosmos 视觉 tokenizer + 从 Lumos-1 初始化的单一 Transformer 预测器，共享类别预测头重建离散视频与动作 token",
+      "actionHead": "与视频 token 共用离散 token 空间与共享类别预测器；执行时已提交动作 token 固定，同一 Transformer 迭代补全剩余轨迹",
+      "architecture": "统一掩码离散补全：单一 Transformer 支持联合视频-动作生成(CoGen)、动作条件视频预测(FD)、视频条件动作推理(ID)；前缀提交实现无需 RTC 训练的异步控制",
+      "params": "未公开"
+    },
+    "perf": {
+      "controlHz": 20,
+      "hzNote": "闭环控制 20 Hz（每 16 控制步重规划，32 步动作时域）；出自异步控制实验的控制器设定",
+      "benchmarks": [
+        {
+          "name": "LIBERO Spatial / Object / Goal / Long 成功率(%)",
+          "metric": "任务成功率",
+          "value": "97.8±0.9 / 99.2±0.6 / 98.2±1.2 / 97.0±1.0；平均 98.1±0.5"
+        },
+        {
+          "name": "随机目标 Push-T",
+          "metric": "最大归一化目标覆盖率",
+          "value": "0.846"
+        },
+        {
+          "name": "真机双臂 Cube-in-Cup / Pen-on-Plate",
+          "metric": "任务成功率",
+          "value": "93.3% / 83.3%（每项 30 次试验）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.07090"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.07090v1 [cs.RO] 04 Dec 2026" },
+      { "field": "framework.backbone", "quote": "MaD-WAM uses a frozen Cosmos visual tokenizer and a predictor initialized from Lumos-1." },
+      { "field": "framework.backbone", "quote": "Initialized from Lumos-1 [ 107 ] , one embedding table, Transformer, and output matrix process every completion configuration." },
+      { "field": "framework.architecture", "quote": "A single Transformer learns to reconstruct discrete video and action tokens with a shared categorical predictor." },
+      { "field": "framework.architecture", "quote": "Joint completion permits bidirectional video–action interaction, while modality-conditioned completion supports forward and inverse dynamics." },
+      { "field": "framework.actionHead", "quote": "During execution, committed action tokens remain fixed while the model completes the remaining trajectory, enabling asynchronous control without RTC-specific training." },
+      { "field": "framework.params", "quote": "「注」正文未给出参数量，只说明冻结 Cosmos tokenizer、预测器从 Lumos-1 初始化，params 写未公开" },
+      { "field": "perf.controlHz", "quote": "At 20 Hz, the controller replans every 16 control steps with a 32-step action horizon." },
+      { "field": "benchmark", "quote": "MaD-WAM 97.8scriptstyle+- 0.9 99.2scriptstyle+- 0.6 98.2scriptstyle+- 1.2 97.0scriptstyle+- 1.0 98.1scriptstyle+- 0.5" },
+      { "field": "benchmark", "quote": "MaD-WAM achieves competitive performance across the four LIBERO suites, with a higher average success rate than the discrete-diffusion baselines in Tab. 1 ." },
+      { "field": "benchmark", "quote": "On randomized-goal Push-T, MaD-WAM achieves a coverage score of 0.846, outperforming the strongest baseline in Tab. 2 , UVA fine-tuned on data from this setting" },
+      { "field": "benchmark", "quote": "MaD-WAM achieves higher success than pi_0.5 on both tasks ( Tab. 6 )." },
+      { "field": "benchmark", "quote": "MaD-WAM 93.3 83.3" },
+      { "field": "weights", "quote": "「注」论文正文与 arXiv 页面均未给出官方仓库/HF 权重链接，检索亦未找到官方发布，weights 写 unknown" },
+      { "field": "code", "quote": "「注」论文正文与 arXiv 页面均未给出官方代码仓库，检索亦未找到官方发布，code 写 unknown" },
+      { "field": "data", "quote": "「注」训练用 LIBERO/Push-T/RoboCasa 等既有数据，未见发布新数据集，data 写 unknown" }
+    ]
+  },
+  {
+    "id": "gazewam",
+    "name": "GazeWAM",
+    "aliases": ["GazeWAM: Intent-Aware Egocentric World Action Models"],
+    "family": "WAM",
+    "org": "Meta · Georgia Institute of Technology",
+    "released": "2026-12",
+    "venue": "arXiv 2612.06653",
+    "summary": "凝视读意图的第一人称世界动作模型",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Cosmos3-Nano 双塔：冻结的 Qwen3-VL-8B reasoner（读凝视中心裁剪图与意图问题）+ rectified-flow 生成器，读 reasoner 各层 K/V",
+      "actionHead": "生成器去噪未来视频潜变量与头部/腕部动作；凝视 token 携带历史凝视点并用 3D RoPE 定位所注视视频块",
+      "architecture": "从 0.75 s 过去视频、头腕运动与凝视生成未来 2 s 视频与运动；13 个凝视中心裁剪图进冻结 reasoner，凝视 token 进生成器，共享注意力跨塔交互；不描述未来",
+      "params": "Cosmos3-Nano（Qwen3-VL-8B reasoner + 生成器）；凝视裁剪/token 路径不增加参数，总参数量未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "「注」第一人称人类动作预测模型，无闭环机器人控制频率；数据为 16 fps 视频、10 Hz 凝视（部分录制 30 Hz 凝视降采样至 10 Hz），不计入 controlHz",
+      "benchmarks": [
+        {
+          "name": "Nymeria 未见地点 look-then-touch（≥3 个更近干扰物）",
+          "metric": "正确触达率 R&C@25",
+          "value": "61.9%（BaseWAM 53.9%）"
+        },
+        {
+          "name": "Nymeria 未见地点 look-only 负例",
+          "metric": "错误触达率",
+          "value": "11.1%（BaseWAM 14.7%）"
+        },
+        {
+          "name": "Nymeria 未见地点全部 positives",
+          "metric": "正确触达率 R&C@25",
+          "value": "70.5%（TextWAM 71.3%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "partial",
+      "license": "CC BY-NC（官方仓库；第三方 cosmos-framework 为 OpenMDW-1.1）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.06653",
+      "github": "https://github.com/facebookresearch/GazeWAM",
+      "site": "https://gazewam.github.io/",
+      "hf": ["https://huggingface.co/facebook/GazeWAM"]
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.06653v1 [cs.CV] 04 Dec 2026" },
+      { "field": "framework.architecture", "quote": "We present GazeWAM, to our knowledge the first world action model that reads intent from natural gaze, built on Cosmos 3 [ 56 ] ." },
+      { "field": "framework.architecture", "quote": "From 0.75 s of past video, head and wrist motion, and gaze, it generates the next 2 s of video and motion." },
+      { "field": "framework.backbone", "quote": "Cosmos3-Nano is a mixture of transformers with two equally deep towers: a Qwen3-VL reasoner ( R ) [ 2 ] and a generator ( G ) ." },
+      { "field": "framework.backbone", "quote": "The reasoner is initialized from Qwen3-VL-8B and further trained in Cosmos 3." },
+      { "field": "framework.backbone", "quote": "The frozen Cosmos 3 reasoner reads one image-text prompt: a fixed caption, an image prefix, 13 gaze-centered image crops, and the intent question." },
+      { "field": "framework.actionHead", "quote": "The generator denoises future video latents and head and wrist actions." },
+      { "field": "framework.architecture", "quote": "At every layer, it reads the keys and values of the reasoner ( K_R,V_R ) through a shared attention." },
+      { "field": "framework.actionHead", "quote": "Gaze tokens carry the past gaze samples and take the 3D RoPE position of the gazed video patch." },
+      { "field": "framework.params", "quote": "We initialize from Cosmos3-Nano and follow its official action post-training setup [ 56 ] ." },
+      { "field": "framework.params", "quote": "This pathway adds no parameters." },
+      { "field": "perf.controlHz", "quote": "「注」模型输出未来 2 s 视频/头腕运动，用于人因辅助预测，不是机器人闭环控制器，controlHz 写未公开" },
+      { "field": "hzNote", "quote": "Their gaze was recorded at 30 Hz, so we keep every third sample to match the 10 Hz gaze of the other recordings." },
+      { "field": "benchmark", "quote": "With gaze, correct reaches rise from 53.9% to 61.9% when three or more other objects are closer to the hand than the target, and false reaches drop from 14.7% to 11.1%." },
+      { "field": "benchmark", "quote": "GazeWAM (ours) ✓ 70.5 64.9 61.9 11.1" },
+      { "field": "benchmark", "quote": "GazeWAM sees only the past, yet it picks the right object almost as often: in 70.5% of positives, against 71.3% for TextWAM ( Tab. 2 )" },
+      { "field": "weights", "quote": "官方 README：GazeWAM weights, frozen data, motion encoder — huggingface.co/facebook/GazeWAM (coming soon)；当前 HF 页面不可访问，weights 写 unknown（来源：官方仓库，非论文正文）" },
+      { "field": "code", "quote": "官方仓库 facebookresearch/GazeWAM 于 2026-12-04 发布 GazeWAM code release，含训练/采样/评分/数据构建代码（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "官方 README：NymeriaPlus 原始数据须在项目页接受许可后下载；冻结标签与索引随 HF 发布标为 coming soon，data 判 partial（来源：官方仓库，非论文正文）" },
+      { "field": "license", "quote": "官方仓库：The majority of GazeWAM is licensed under CC-BY-NC, however portions of the project are available under separate license terms（来源：官方仓库，非论文正文）" }
+    ]
+  }
+]

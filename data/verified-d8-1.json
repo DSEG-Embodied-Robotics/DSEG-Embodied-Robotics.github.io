@@ -1,0 +1,89 @@
+[
+  {
+    "id": "far-1",
+    "name": "FAR-1",
+    "aliases": ["FAR-1: a robotics-native omni-model"],
+    "family": "WorldModel",
+    "org": "Amazon FAR (Frontier AI & Robotics)",
+    "released": "2026-12",
+    "venue": "arXiv 2612.06623",
+    "summary": "亚马逊62B全离散全模态基座，主打感知理解与世界生成",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "60B decoder-only MoE 全离散 any-to-any Transformer：文本/RGB/深度/分割掩码/机器人动作同词表自回归；配 1.1B ViT-g 视觉编码器（逐帧+多帧交替注意力）",
+      "actionHead": "无独立动作头：机器人动作作为离散 token 纳入统一 any-to-any 词表，与文本/图像/深度/掩码同序列自回归生成",
+      "architecture": "视觉编码器→离散码本→60B MoE→四个视觉解码器（图像/分割/几何/迷你文本，合计约1B）；三档推理：fast（仅编码器+解码器，约2B）、nothink、thinking（可把自家解码器当工具调用）；5 阶段训练含 GRPO 多任务 RL",
+      "params": "62B 总计 = 60B MoE + 1.1B ViT-g 编码器 + 约 1B 视觉解码器"
+    },
+    "training": {
+      "data": "约 10T 离散 token 预训练（文本/图像/分割/深度/机器人动作），约 100B token 中训教推理开关与工具调用，最后多任务 GRPO RL（规则可验证奖励）",
+      "compute": "B200 集群 + 内部训练框架，FlashAttention-4 / SonicMoE / Liger kernel；专家权重 FP8 或 NVFP4，NVFP4 可单机工作站部署；FAR-1 (thinking) 评测耗 14.2 H200-hours"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "论文与官方页均未给闭环控制频率；官方页『~5 Hz 适合机器人应用』是实时推理预算、『image→34-token 回答 <200 ms』是感知推理延迟、正文『0.8s/frame』是 LV-VIS 推理耗时，均非闭环控制频率，不计入 controlHz",
+      "benchmarks": [
+        { "name": "SA-Co/Gold 开放词汇分割 cgF1（零样本）", "metric": "cgF1", "value": "58.1 (thinking) / 49.4 (fast) / 62.5 (harness)" },
+        { "name": "MMBench 1.1（复核版）", "metric": "准确率%", "value": "94.5 (thinking) / 92.0 (nothink)" },
+        { "name": "MMT-Bench（复核版）", "metric": "准确率%", "value": "95.1 (thinking) / 92.8 (nothink)" },
+        { "name": "ERQA 具身推理（复核版）", "metric": "准确率%", "value": "69.9 (thinking) / 55.1 (nothink)" },
+        { "name": "EgoPlan2（复核版）", "metric": "准确率%", "value": "65.5 (thinking) / 56.3 (nothink)" },
+        { "name": "RefSpatial 视觉定位（复核版）", "metric": "准确率%", "value": "83.5 (thinking) / 69.5 (nothink)" },
+        { "name": "Where2Place 视觉定位（复核版）", "metric": "准确率%", "value": "84.0 (thinking) / 78.2 (nothink)" },
+        { "name": "度量深度 Table 4：单目/矫正立体/多视图/动态/3D重建", "metric": "AbsRel↓ / EPE↓ / AbsRel↓ / AbsRel↓ / F-score↑", "value": "0.099 / 0.77 / 0.020 / 0.105 / 81.5" },
+        { "name": "相机位姿 DA3-static", "metric": "ATE-m↓ / ATE↓ / AUC@3↑ / AUC@30↑", "value": "0.062 / 0.029 / 52.5 / 93.5" },
+        { "name": "视频目标分割 Table 2：SA-V val / LVOS v1 / LVOS v2 / MOSE / MOSE v2", "metric": "J&F", "value": "80.5 / 83.2 / 86.4 / 73.4 / 51.3" },
+        { "name": "视频实例分割 Table 3：LV-VIS test / OVIS val", "metric": "mAP", "value": "36.8 / 48.5" },
+        { "name": "表面法线 Table 6：NYUv2 / ScanNet / Sintel", "metric": "平均角误差°↓ / 中位角误差°↓", "value": "15.3/8.6 / 12.8/6.4 / 27.6/20.6" }
+      ]
+    },
+    "openness": {
+      "weights": "closed",
+      "code": "closed",
+      "data": "unknown",
+      "license": "未公开（模型）；官方复核标签仓库 CC BY-NC 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.06623",
+      "github": "https://github.com/amazon-far/far-1-cleaned-benchmarks",
+      "site": "https://far.amazon/blog/far-1-base/",
+      "hf": []
+    },
+    "evidence": [
+      { "field": "released", "quote": "Date: December 4, 2026" },
+      { "field": "family", "quote": "「注」归 WorldModel 而非 VLA/WAM：本文只评测感知、视觉理解与未来帧生成，无闭环动作成绩；导航/操作原文写明留待后续工作（subsequent work）" },
+      { "field": "family", "quote": "We use this for world modeling in robotics applications; this ability will be further explored in a future release." },
+      { "field": "framework.backbone", "quote": "FAR-1 is an autoregressive any-to-any model with 62B parameters. Besides the core 60B mixture-of-experts (MoE) Transformer, it also includes a 1B-parameter vision encoder" },
+      { "field": "framework.backbone", "quote": "The core of FAR-1 is a 60B MoE multimodal any-to-any Transformer. It autoregressively predicts discrete tokens representing multiple modalities" },
+      { "field": "framework.actionHead", "quote": "FAR-1 explicitly supports several modalities, including text, RGB, depth maps, segmentation masks, and robot actions. Its discrete vocabulary is split among these modalities" },
+      { "field": "framework.actionHead", "quote": "「注」论文未给出独立动作头或动作 tokenizer 细节，机器人动作只是统一离散词表中的一类 token；无闭环动作评测，故不填写动作维度/horizon" },
+      { "field": "framework.architecture", "quote": "FAR-1 can be served in three modes: the vision encoder and decoders alone (fast mode), non-thinking generation (nothink mode), and thinking generation" },
+      { "field": "framework.architecture", "quote": "The model contains four decoders: the image decoder (Section 2.3.1), which renders images and videos from their discrete tokens; the segmentation decoder (Section 2.3.2)" },
+      { "field": "framework.architecture", "quote": "We use Group Relative Policy Optimization (GRPO; [98]) and train in both thinking and nothink modes, so that the final model can run in either." },
+      { "field": "framework.params", "quote": "FAR-1 is an autoregressive any-to-any model with 62B parameters. Besides the core 60B mixture-of-experts (MoE) Transformer, it also includes a 1B-parameter vision encoder" },
+      { "field": "framework.params", "quote": "The encoder is a Vision Transformer (ViT) [33] based on the ViT-g architecture (1.1B parameters total)." },
+      { "field": "training.data", "quote": "we pre-train the MoE Transformer on about 10T discrete tokens of all modalities, spanning text, images, segmentation masks, depth maps, and robot actions." },
+      { "field": "training.data", "quote": "After pre-training, a mid-training stage of around 100B tokens teaches the model to follow instructions and prepares it for reinforcement learning (Stage 5)." },
+      { "field": "training.compute", "quote": "The MoE Transformer of FAR-1 was pre-trained on a cluster of NVIDIA B200 GPUs using an in-house framework for large-scale training." },
+      { "field": "training.compute", "quote": "FAR-1 (thinking) used 14.2 H200-hours and FAR-1 (harness) used about 85 H200-hours." },
+      { "field": "perf.controlHz", "quote": "「注」论文全文未给闭环控制频率；正文只有 0.8s/frame（LV-VIS 推理耗时）与各类感知推理口径，controlHz 写未公开" },
+      { "field": "hzNote", "quote": "SAM 3.1 takes an average of 240s/frame, but FAR-1 only requires 0.8s/frame." },
+      { "field": "hzNote", "quote": "官方页：Under a real-time inference budget (~5 Hz is suitable for many robotics applications), FAR-1 is the only model we evaluated that achieves competitive performance（来源：官方仓库，非论文正文）" },
+      { "field": "hzNote", "quote": "官方页：with our inference optimizations, it closes the loop from a fresh camera image to a 34-token answer in under 200 ms, including image tokenization（来源：官方仓库，非论文正文）" },
+      { "field": "benchmark", "quote": "FAR-1 (fast) 49.4 0.73 67.7 14.2 41.9 FAR-1 (thinking) 58.1 0.88 66.4 78.6 74.9" },
+      { "field": "benchmark", "quote": "FAR-1 (nothink) (forthcoming) 92.0 92.8 55.1 56.3 69.5 78.2 FAR-1 (thinking) (forthcoming) 94.5 95.1 69.9 65.5 83.5 84.0" },
+      { "field": "benchmark", "quote": "FAR-1 0.099 0.77 0.020 0.105 81.5" },
+      { "field": "benchmark", "quote": "FAR-1 0.062 0.029 52.5 93.5" },
+      { "field": "benchmark", "quote": "FAR-1 80.5 83.2 86.4 73.4 51.3" },
+      { "field": "benchmark", "quote": "FAR-1 36.8 48.5" },
+      { "field": "benchmark", "quote": "FAR-1 15.9 12.5 15.3 5.8 15.3 8.6 12.8 6.4 27.6 20.6" },
+      { "field": "weights", "quote": "官方页：In the future, we hope to make our models generally available to power the next generation of robotics developers.（来源：官方仓库，非论文正文）" },
+      { "field": "weights", "quote": "「注」官方页只说未来希望普遍开放，论文与官方仓库均无 FAR-1 权重下载/HF 模型页；FAR-Amazon HF 组织下是 BAR 系列而非 FAR-1，判 closed" },
+      { "field": "code", "quote": "官方仓库：This repository contains no data from the benchmarks themselves: no images, questions, answers or masks.（来源：官方仓库，非论文正文）" },
+      { "field": "code", "quote": "「注」官方仅放 amazon-far/far-1-cleaned-benchmarks（复核标签），无模型/训练/推理代码，判 closed" },
+      { "field": "data", "quote": "「注」约 10T 预训练语料与 100B 中训语料均未发布；官方仅发布基准复核标签，训练数据判 unknown" },
+      { "field": "license", "quote": "官方仓库：All content in this repository (labels, id lists and documentation) is licensed under CC BY-NC 4.0（来源：官方仓库，非论文正文）" },
+      { "field": "confidence", "quote": "「注」参数、架构、成绩均有正文逐字引文；闭环控制频率不适用（非控制器），未公开，故降 medium" }
+    ]
+  }
+]

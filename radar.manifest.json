@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-07",
-  "count": 266,
+  "generatedAt": "2026-12-08",
+  "count": 269,
   "entries": {
     "abot-n0": {
       "sha256": "a12e5c9dfe29b669",
@@ -342,6 +342,11 @@
       "evidence": 13,
       "benchmarks": 3
     },
+    "far-1": {
+      "sha256": "bbaee35348e0a2b6",
+      "evidence": 34,
+      "benchmarks": 12
+    },
     "fast-humanoid-wbc": {
       "sha256": "f67d73edff550b6d",
       "evidence": 9,
@@ -371,6 +376,11 @@
       "sha256": "f6a3a9330e550bad",
       "evidence": 10,
       "benchmarks": 6
+    },
+    "gazewam": {
+      "sha256": "2d053626b0a62874",
+      "evidence": 20,
+      "benchmarks": 3
     },
     "gemini-robotics-1-5": {
       "sha256": "0049d5a200c71d89",
@@ -661,6 +671,11 @@
       "sha256": "36e2472de5b59a9d",
       "evidence": 10,
       "benchmarks": 4
+    },
+    "mad-wam": {
+      "sha256": "1a8658b68df58ef7",
+      "evidence": 16,
+      "benchmarks": 3
     },
     "manualvla": {
       "sha256": "3b03813ef44a9edd",

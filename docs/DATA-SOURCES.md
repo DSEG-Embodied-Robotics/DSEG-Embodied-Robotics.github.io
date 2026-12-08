@@ -2,9 +2,9 @@
 
 - 数据版本：**2026-12-07**
 - 收录窗口：2022-01-01 ~ 2026-12-04
-- 条目：**266** 条
-- 带正文引用：**266/266**　高可信度：**127**
-- 有参数量：141　有控制频率：86　有 benchmark 成绩：262
+- 条目：**269** 条
+- 带正文引用：**269/269**　高可信度：**127**
+- 有参数量：142　有控制频率：87　有 benchmark 成绩：265
 
 ## 怎么核的
 
@@ -84,12 +84,14 @@
 [EO-1](https://arxiv.org/abs/2508.21112) | VLA | 2025-08 | 上海人工智能实验室（Shanghai AI Laboratory）/ 智元机器人 AgiBot | 3B | 未公开 | LIBERO（四个子集平均） 98.2% | open / open | 21 | high
 [Evo-1](https://arxiv.org/abs/2511.04555) | VLA | 2025-11 | 上海交通大学（School of AI, SJTU）/ EvoMind Tech / IAAR-Shanghai | 0.77B | 16.4 Hz | Meta-World（50 任务） 80.6% | open / open | 24 | high
 [EvoVLA](https://arxiv.org/abs/2511.16166) | VLA | 2025-11 | 北京大学（Peking University） | 7B（Llama-2-7B 语言主干；视觉编码器冻结，trainable 约 7B） | 未公开 | Discoverse-L（Bridge / Jujube-Cup / Stack / Avg，3 seeds × 50 episodes） 65.3 / 72.6 / 69.7 / 69.2 | open / open | 13 | medium
+[FAR-1](https://arxiv.org/abs/2612.06623) | WorldModel | 2026-12 | Amazon FAR (Frontier AI & Robotics) | 62B 总计 = 60B MoE + 1.1B ViT-g 编码器 + 约 1B 视觉解码器 | 未公开 | SA-Co/Gold 开放词汇分割 cgF1（零样本） 58.1 (thinking) / 49.4 (fast) / 62.5 (harness) | closed / closed | 34 | medium
 [FAST](https://arxiv.org/abs/2602.11929) | VLA | 2026-02 | BeingBeyond / 北京大学 / 武汉大学 | 未公开 | 50 Hz | AMASS（训练集动作跟踪） 87.14（GMT 77.55 / TWIST2 72.61） | 未公开 / 未公开 | 9 | high
 [Helix](https://www.figure.ai/news/helix) | VLA | 2025-02 | Figure AI | S2 7B + S1 80M | 200 Hz | 零样本拾取家用小物件（官方系统性测试） 数千件（页面未给成功率） | closed / closed | 18 | high
 [FlowStride](https://arxiv.org/abs/2611.41600) | VLA | 2026-11 | University of Twente（特温特大学） | 1.94 M（评测配置 H=1, N=4） | 50 Hz | Unitree G1 多步态离线蒸馏（MuJoCo，50 episodes/条件） 100% / 100% / 100% | 未公开 / 未公开 | 10 | high
 [Frontier-as-Token (FaT)](https://arxiv.org/abs/2611.40343) | VLN | 2026-11 | University of North Carolina at Chapel Hill | 未公开 | 未公开 | HM3Dv2 ObjectNav（零样本） SR 79.1% / SPL 0.401 | 未公开 / partial | 9 | high
 [G0.7](https://arxiv.org/abs/2611.31822) | WAM | 2026-11 | Galaxea AI（Galaxea Team） | 未公开 | 未公开 | 五个仿真套件平均（LIBERO w.OOD / RoboTwin 2.0 / VLABench / RMBench / RoboDojo） 70.8 | 未公开 / 未公开 | 18 | medium
 [Galaxea G0.5](https://arxiv.org/abs/2608.11739) | VLA | 2026-08 | Galaxea | 2B | 未公开 | LIBERO 98.9% | partial / 未公开 | 10 | medium
+[GazeWAM](https://arxiv.org/abs/2612.06653) | WAM | 2026-12 | Meta · Georgia Institute of Technology | 未公开 | 未公开 | Nymeria 未见地点 look-then-touch（≥3 个更近干扰物） 61.9%（BaseWAM 53.9%） | 未公开 / open | 20 | medium
 [Gemini Robotics 1.5](https://arxiv.org/abs/2510.03342) | VLA | 2025-10 | Gemini Robotics Team, Google DeepMind | 未公开 | 未公开 | 长程 agent 评测（ALOHA / 双臂 Franka，GR 1.5 Agent 进度分） 约 80% | closed / closed | 11 | medium
 [Genie 3](https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/) | WorldModel | 2025-08 | Google DeepMind | 未公开 | 未公开 | 未公开 | closed / closed | 12 | high
 [Genie Envisioner](https://arxiv.org/abs/2508.05635) | WAM | 2025-08 | AgiBot Genie Team（智元机器人；另有 LV-NUS Lab、北航合作） | GE-Act 动作解码器 160M；GE-Base 基于 2B 级视频 DiT（LTX-Video 2B 或 COSMOS2 2B） | 30 Hz | AgiBot G1 红柱抓取入纸杯（305 条示教，40k 步，含通用视频预训练） SR 76% / E2E 89% | partial / partial | 10 | high
@@ -148,6 +150,7 @@
 [Long-VLA](https://arxiv.org/abs/2508.19958) | VLA | 2025-08 | Westlake University / Zhejiang University / Xi'an Jiaotong University / UESTC | 未公开 | 未公开 | L-CALVIN D→D（10 任务连续完成率，Table 2） 0.20（基线 0.11） | 未公开 / 未公开 | 11 | medium
 [LongContextVLA](https://arxiv.org/abs/2612.03534) | VLA | 2026-12 | Stanford University | Qwen3.5-4B 骨干（总参数未单列） | 未公开 | 真机 shell-game + drawer put-away（平均） 74.4%（最强基线 44.4%） | 未公开 / 未公开 | 5 | medium
 [M-WAM](https://arxiv.org/abs/2611.37674) | WAM | 2026-11 | 上海交通大学 / 新加坡国立大学 / A*STAR / 上海创智学院 | 未公开 | 未公开 | RoboTwin 2.0（Clean + Randomized 平均，50 任务） 93.10% | 未公开 / open | 10 | medium
+[MaD-WAM](https://arxiv.org/abs/2612.07090) | WAM | 2026-12 | Stanford University | 未公开 | 20 Hz | LIBERO Spatial / Object / Goal / Long 成功率(%) 97.8±0.9 / 99.2±0.6 / 98.2±1.2 / 97.0±1.0；平均 98.1±0.5 | 未公开 / 未公开 | 16 | medium
 [ManualVLA](https://arxiv.org/abs/2512.02013) | VLA | 2025-12 | 北京大学 · 香港中文大学 · 至简动力 | 未公开 | 未公开 | 真机双 Franka（2D LEGO / 3D LEGO / 物体重排，20 个未见目标态，整任务） 0.85 / 0.65 / 0.65（CoT-VLA 0.30 / 0.25 / 0.30，VLM+π0.5 0.60 / 0.35 / 0.50） | 未公开 / 未公开 | 11 | medium
 [MemE-WAM](https://arxiv.org/abs/2612.03426) | WAM | 2026-12 | 清华大学 / Spirit AI | 未公开 | 未公开 | RMBench（9 任务平均） 87.0% | 未公开 / 未公开 | 6 | medium
 [MIND-V](https://arxiv.org/abs/2512.06628) | WorldModel | 2025-12 | 清华大学 · 中国地质大学 · 中山大学 · X Square Robot · 港科大 · 中南大学 | MVG 约 5.9B（CogVideoX-5B 微调）；SRH 用闭源 Gemini-2.5-Pro | 未公开 | 长程操作视频生成（自建评测，PFC Score / Task Success Rate / User Pref.） 0.462 / 0.613 / 49%（WoW-1-Wan-14B 0.420 / 0.347 / 14%） | open / open | 12 | high
@@ -1879,6 +1882,51 @@ arXiv:2611.39553v1 [cs.RO] 29 Nov 2026
 - **openness.data** — “[![Data](https://img.shields.io/badge/HuggingFace-Data-blue)](https://huggingface.co/datasets/AIGeeksGroup/Discoverse-L)（来源：官方仓库，非论文正文）”
 - **license** — “[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)（来源：官方仓库，非论文正文）”
 
+### FAR-1（`far-1`）
+
+- 论文：https://arxiv.org/abs/2612.06623
+- 机构 / 发布：Amazon FAR (Frontier AI & Robotics) · 2026-12
+- 框架：60B decoder-only MoE 全离散 any-to-any Transformer：文本/RGB/深度/分割掩码/机器人动作同词表自回归；配 1.1B ViT-g 视觉编码器（逐帧+多帧交替注意力） + 无独立动作头：机器人动作作为离散 token 纳入统一 any-to-any 词表，与文本/图像/深度/掩码同序列自回归生成
+- 参数量：62B 总计 = 60B MoE + 1.1B ViT-g 编码器 + 约 1B 视觉解码器　速度：未公开　训练数据：约 10T 离散 token 预训练（文本/图像/分割/深度/机器人动作），约 100B token 中训教推理开关与工具调用，最后多任务 GRPO RL（规则可验证奖励）
+- 开源：权重 closed / 代码 closed / 数据 未公开 / 许可 未公开
+- 来源：<https://arxiv.org/abs/2612.06623> · <https://github.com/amazon-far/far-1-cleaned-benchmarks>
+
+正文核对：
+- **released** — “Date: December 4, 2026”
+- **family** — “「注」归 WorldModel 而非 VLA/WAM：本文只评测感知、视觉理解与未来帧生成，无闭环动作成绩；导航/操作原文写明留待后续工作（subsequent work）”
+- **family** — “We use this for world modeling in robotics applications; this ability will be further explored in a future release.”
+- **framework.backbone** — “FAR-1 is an autoregressive any-to-any model with 62B parameters. Besides the core 60B mixture-of-experts (MoE) Transformer, it also includes a 1B-parameter vision encoder”
+- **framework.backbone** — “The core of FAR-1 is a 60B MoE multimodal any-to-any Transformer. It autoregressively predicts discrete tokens representing multiple modalities”
+- **framework.actionHead** — “FAR-1 explicitly supports several modalities, including text, RGB, depth maps, segmentation masks, and robot actions. Its discrete vocabulary is split among these modalities”
+- **framework.actionHead** — “「注」论文未给出独立动作头或动作 tokenizer 细节，机器人动作只是统一离散词表中的一类 token；无闭环动作评测，故不填写动作维度/horizon”
+- **framework.architecture** — “FAR-1 can be served in three modes: the vision encoder and decoders alone (fast mode), non-thinking generation (nothink mode), and thinking generation”
+- **framework.architecture** — “The model contains four decoders: the image decoder (Section 2.3.1), which renders images and videos from their discrete tokens; the segmentation decoder (Section 2.3.2)”
+- **framework.architecture** — “We use Group Relative Policy Optimization (GRPO; [98]) and train in both thinking and nothink modes, so that the final model can run in either.”
+- **framework.params** — “FAR-1 is an autoregressive any-to-any model with 62B parameters. Besides the core 60B mixture-of-experts (MoE) Transformer, it also includes a 1B-parameter vision encoder”
+- **framework.params** — “The encoder is a Vision Transformer (ViT) [33] based on the ViT-g architecture (1.1B parameters total).”
+- **training.data** — “we pre-train the MoE Transformer on about 10T discrete tokens of all modalities, spanning text, images, segmentation masks, depth maps, and robot actions.”
+- **training.data** — “After pre-training, a mid-training stage of around 100B tokens teaches the model to follow instructions and prepares it for reinforcement learning (Stage 5).”
+- **training.compute** — “The MoE Transformer of FAR-1 was pre-trained on a cluster of NVIDIA B200 GPUs using an in-house framework for large-scale training.”
+- **training.compute** — “FAR-1 (thinking) used 14.2 H200-hours and FAR-1 (harness) used about 85 H200-hours.”
+- **perf.controlHz** — “「注」论文全文未给闭环控制频率；正文只有 0.8s/frame（LV-VIS 推理耗时）与各类感知推理口径，controlHz 写未公开”
+- **hzNote** — “SAM 3.1 takes an average of 240s/frame, but FAR-1 only requires 0.8s/frame.”
+- **hzNote** — “官方页：Under a real-time inference budget (~5 Hz is suitable for many robotics applications), FAR-1 is the only model we evaluated that achieves competitive performance（来源：官方仓库，非论文正文）”
+- **hzNote** — “官方页：with our inference optimizations, it closes the loop from a fresh camera image to a 34-token answer in under 200 ms, including image tokenization（来源：官方仓库，非论文正文）”
+- **benchmark** — “FAR-1 (fast) 49.4 0.73 67.7 14.2 41.9 FAR-1 (thinking) 58.1 0.88 66.4 78.6 74.9”
+- **benchmark** — “FAR-1 (nothink) (forthcoming) 92.0 92.8 55.1 56.3 69.5 78.2 FAR-1 (thinking) (forthcoming) 94.5 95.1 69.9 65.5 83.5 84.0”
+- **benchmark** — “FAR-1 0.099 0.77 0.020 0.105 81.5”
+- **benchmark** — “FAR-1 0.062 0.029 52.5 93.5”
+- **benchmark** — “FAR-1 80.5 83.2 86.4 73.4 51.3”
+- **benchmark** — “FAR-1 36.8 48.5”
+- **benchmark** — “FAR-1 15.9 12.5 15.3 5.8 15.3 8.6 12.8 6.4 27.6 20.6”
+- **weights** — “官方页：In the future, we hope to make our models generally available to power the next generation of robotics developers.（来源：官方仓库，非论文正文）”
+- **weights** — “「注」官方页只说未来希望普遍开放，论文与官方仓库均无 FAR-1 权重下载/HF 模型页；FAR-Amazon HF 组织下是 BAR 系列而非 FAR-1，判 closed”
+- **code** — “官方仓库：This repository contains no data from the benchmarks themselves: no images, questions, answers or masks.（来源：官方仓库，非论文正文）”
+- **code** — “「注」官方仅放 amazon-far/far-1-cleaned-benchmarks（复核标签），无模型/训练/推理代码，判 closed”
+- **data** — “「注」约 10T 预训练语料与 100B 中训语料均未发布；官方仅发布基准复核标签，训练数据判 unknown”
+- **license** — “官方仓库：All content in this repository (labels, id lists and documentation) is licensed under CC BY-NC 4.0（来源：官方仓库，非论文正文）”
+- **confidence** — “「注」参数、架构、成绩均有正文逐字引文；闭环控制频率不适用（非控制器），未公开，故降 medium”
+
 ### FAST（`fast-humanoid-wbc`）
 
 - 论文：https://arxiv.org/abs/2602.11929
@@ -2018,6 +2066,37 @@ arXiv:2611.39553v1 [cs.RO] 29 Nov 2026
 - **openness** — “the pretrained backbone we release provides a useful starting point for future work”
 - **license** — “License: CC BY-NC-SA 4.0”
 - **site** — “https://opengalaxea.github.io/G05/”
+
+### GazeWAM（`gazewam`）
+
+- 论文：https://arxiv.org/abs/2612.06653
+- 机构 / 发布：Meta · Georgia Institute of Technology · 2026-12
+- 框架：Cosmos3-Nano 双塔：冻结的 Qwen3-VL-8B reasoner（读凝视中心裁剪图与意图问题）+ rectified-flow 生成器，读 reasoner 各层 K/V + 生成器去噪未来视频潜变量与头部/腕部动作；凝视 token 携带历史凝视点并用 3D RoPE 定位所注视视频块
+- 参数量：未公开　速度：未公开　训练数据：未公开
+- 开源：权重 未公开 / 代码 open / 数据 partial / 许可 CC BY-NC（官方仓库；第三方 cosmos-framework 为 OpenMDW-1.1）
+- 来源：<https://arxiv.org/abs/2612.06653> · <https://github.com/facebookresearch/GazeWAM>
+
+正文核对：
+- **released** — “arXiv:2612.06653v1 [cs.CV] 04 Dec 2026”
+- **framework.architecture** — “We present GazeWAM, to our knowledge the first world action model that reads intent from natural gaze, built on Cosmos 3 [ 56 ] .”
+- **framework.architecture** — “From 0.75 s of past video, head and wrist motion, and gaze, it generates the next 2 s of video and motion.”
+- **framework.backbone** — “Cosmos3-Nano is a mixture of transformers with two equally deep towers: a Qwen3-VL reasoner ( R ) [ 2 ] and a generator ( G ) .”
+- **framework.backbone** — “The reasoner is initialized from Qwen3-VL-8B and further trained in Cosmos 3.”
+- **framework.backbone** — “The frozen Cosmos 3 reasoner reads one image-text prompt: a fixed caption, an image prefix, 13 gaze-centered image crops, and the intent question.”
+- **framework.actionHead** — “The generator denoises future video latents and head and wrist actions.”
+- **framework.architecture** — “At every layer, it reads the keys and values of the reasoner ( K_R,V_R ) through a shared attention.”
+- **framework.actionHead** — “Gaze tokens carry the past gaze samples and take the 3D RoPE position of the gazed video patch.”
+- **framework.params** — “We initialize from Cosmos3-Nano and follow its official action post-training setup [ 56 ] .”
+- **framework.params** — “This pathway adds no parameters.”
+- **perf.controlHz** — “「注」模型输出未来 2 s 视频/头腕运动，用于人因辅助预测，不是机器人闭环控制器，controlHz 写未公开”
+- **hzNote** — “Their gaze was recorded at 30 Hz, so we keep every third sample to match the 10 Hz gaze of the other recordings.”
+- **benchmark** — “With gaze, correct reaches rise from 53.9% to 61.9% when three or more other objects are closer to the hand than the target, and false reaches drop from 14.7% to 11.1%.”
+- **benchmark** — “GazeWAM (ours) ✓ 70.5 64.9 61.9 11.1”
+- **benchmark** — “GazeWAM sees only the past, yet it picks the right object almost as often: in 70.5% of positives, against 71.3% for TextWAM ( Tab. 2 )”
+- **weights** — “官方 README：GazeWAM weights, frozen data, motion encoder — huggingface.co/facebook/GazeWAM (coming soon)；当前 HF 页面不可访问，weights 写 unknown（来源：官方仓库，非论文正文）”
+- **code** — “官方仓库 facebookresearch/GazeWAM 于 2026-12-04 发布 GazeWAM code release，含训练/采样/评分/数据构建代码（来源：官方仓库，非论文正文）”
+- **data** — “官方 README：NymeriaPlus 原始数据须在项目页接受许可后下载；冻结标签与索引随 HF 发布标为 coming soon，data 判 partial（来源：官方仓库，非论文正文）”
+- **license** — “官方仓库：The majority of GazeWAM is licensed under CC-BY-NC, however portions of the project are available under separate license terms（来源：官方仓库，非论文正文）”
 
 ### Gemini Robotics 1.5（`gemini-robotics-1-5`）
 
@@ -3437,6 +3516,33 @@ arXiv:2609.39403v1 [cs.RO] 30 Sep 2026
 - **trainingData** — “RoboTwin training uses 20,000 demonstrations across 50 tasks”
 - **code** — “All code and data will be publicly released.”
 - **github** — “「注」https://github.com/WHUZhaoDingyi/M-WAM（来源：官方仓库，非论文正文）”
+
+### MaD-WAM（`mad-wam`）
+
+- 论文：https://arxiv.org/abs/2612.07090
+- 机构 / 发布：Stanford University · 2026-12
+- 框架：冻结 Cosmos 视觉 tokenizer + 从 Lumos-1 初始化的单一 Transformer 预测器，共享类别预测头重建离散视频与动作 token + 与视频 token 共用离散 token 空间与共享类别预测器；执行时已提交动作 token 固定，同一 Transformer 迭代补全剩余轨迹
+- 参数量：未公开　速度：20 Hz　训练数据：未公开
+- 开源：权重 未公开 / 代码 未公开 / 数据 未公开 / 许可 未公开
+- 来源：<https://arxiv.org/abs/2612.07090>
+
+正文核对：
+- **released** — “arXiv:2612.07090v1 [cs.RO] 04 Dec 2026”
+- **framework.backbone** — “MaD-WAM uses a frozen Cosmos visual tokenizer and a predictor initialized from Lumos-1.”
+- **framework.backbone** — “Initialized from Lumos-1 [ 107 ] , one embedding table, Transformer, and output matrix process every completion configuration.”
+- **framework.architecture** — “A single Transformer learns to reconstruct discrete video and action tokens with a shared categorical predictor.”
+- **framework.architecture** — “Joint completion permits bidirectional video–action interaction, while modality-conditioned completion supports forward and inverse dynamics.”
+- **framework.actionHead** — “During execution, committed action tokens remain fixed while the model completes the remaining trajectory, enabling asynchronous control without RTC-specific training.”
+- **framework.params** — “「注」正文未给出参数量，只说明冻结 Cosmos tokenizer、预测器从 Lumos-1 初始化，params 写未公开”
+- **perf.controlHz** — “At 20 Hz, the controller replans every 16 control steps with a 32-step action horizon.”
+- **benchmark** — “MaD-WAM 97.8scriptstyle+- 0.9 99.2scriptstyle+- 0.6 98.2scriptstyle+- 1.2 97.0scriptstyle+- 1.0 98.1scriptstyle+- 0.5”
+- **benchmark** — “MaD-WAM achieves competitive performance across the four LIBERO suites, with a higher average success rate than the discrete-diffusion baselines in Tab. 1 .”
+- **benchmark** — “On randomized-goal Push-T, MaD-WAM achieves a coverage score of 0.846, outperforming the strongest baseline in Tab. 2 , UVA fine-tuned on data from this setting”
+- **benchmark** — “MaD-WAM achieves higher success than pi_0.5 on both tasks ( Tab. 6 ).”
+- **benchmark** — “MaD-WAM 93.3 83.3”
+- **weights** — “「注」论文正文与 arXiv 页面均未给出官方仓库/HF 权重链接，检索亦未找到官方发布，weights 写 unknown”
+- **code** — “「注」论文正文与 arXiv 页面均未给出官方代码仓库，检索亦未找到官方发布，code 写 unknown”
+- **data** — “「注」训练用 LIBERO/Push-T/RoboCasa 等既有数据，未见发布新数据集，data 写 unknown”
 
 ### ManualVLA（`manualvla`）
 
