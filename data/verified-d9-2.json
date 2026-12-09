@@ -1,0 +1,125 @@
+{
+  "verified": [
+    {
+      "id": "evotac-vla",
+      "name": "EvoTac-VLA",
+      "aliases": ["Unifying Interaction Foresight and Contact Dynamics Awareness for Visuotactile Manipulation"],
+      "family": "VLA",
+      "org": "北京理工大学 / 汕头大学 / USTC / Dexmal",
+      "released": "2026-12",
+      "venue": "arXiv 2612.09116",
+      "summary": "视触觉 VLA，UniVTAC 83.5%，真机 77.3%",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "从预训练 FTP-1 视触觉策略初始化；Vision-Language Expert + Tactile Expert + TDUE + PAE 四专家；V-JEPA2 / AnyTouch2 冻结编码器提供训练监督目标",
+        "actionHead": "Predictive Action Expert（PAE）在 Action Expert 内嵌可学习视觉/触觉 foresight token，非对称注意力掩码让去噪动作 token 单向读取，flow matching 出动作",
+        "architecture": "统一 Interaction Evolution Space（IES）：PAE 内嵌未来视觉/触觉foresight + TDUE 用 3D 力与力变化监督建模触觉历史；未来观测仅作训练监督，推理不需要",
+        "params": "未公开（正文未报参数量；仅称从 FTP-1 初始化）"
+      },
+      "training": {
+        "data": "UniVTAC / OpenViTac 官方训练集（仿真 GelSight Mini），单任务训练协议；真机 5 任务，6-DoF RealMan RM65-B + Xense G1-WS，每任务 50 条演示",
+        "compute": "未公开（正文未报训练 GPU 型号与卡时）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "正文未报闭环控制频率或单次推理延迟",
+        "benchmarks": [
+          {
+            "name": "UniVTAC（6 任务平均，仿真 GelSight Mini）",
+            "metric": "成功率",
+            "value": "83.50%"
+          },
+          {
+            "name": "OpenViTac（8 任务平均，仿真）",
+            "metric": "成功率",
+            "value": "70.16%"
+          },
+          {
+            "name": "真机 5 任务平均（RealMan RM65-B + Xense G1-WS）",
+            "metric": "成功率",
+            "value": "77.3%"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv 永久非独占许可（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.09116",
+        "github": null,
+        "hf": [],
+        "site": "https://diopwang.github.io/EvoTac-VLA/"
+      },
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.09116v1 [cs.RO] 05 Dec 2026"
+        },
+        {
+          "field": "backbone",
+          "quote": "EvoTac-VLA is initialized from the pretrained FTP-1 model."
+        },
+        {
+          "field": "architecture",
+          "quote": "We propose EvoTac-VLA , a visuotactile VLA framework that models action generation within a unified Interaction Evolution Space."
+        },
+        {
+          "field": "actionHead",
+          "quote": "Specifically, we propose the Predictive Action Expert (PAE) , shown in Fig. 1 (b), to explicitly model future visual and tactile evolution within the IES inside the Action Expert."
+        },
+        {
+          "field": "actionHead",
+          "quote": "PAE employs an asymmetric attention mask that allows denoising action tokens to directly and unidirectionally read these tactile and visual foresight representations"
+        },
+        {
+          "field": "architecture",
+          "quote": "we propose a dedicated Tac-Dynamics Understanding Expert (TDUE) , which leverages auxiliary supervision from 3D contact forces and their variations (F,Delta F)"
+        },
+        {
+          "field": "benchmark",
+          "quote": "achieves average success rates of 83.50% on UniVTAC, 70.16% on OpenViTac, and 77.3% across five real-world manipulation tasks"
+        },
+        {
+          "field": "benchmark",
+          "quote": "As shown in Table 1 , EvoTac-VLA achieves an average success rate of 83.50% across all six tasks and 83.00% on the non-lifting subset"
+        },
+        {
+          "field": "benchmark",
+          "quote": "As shown in Table 3 , EvoTac-VLA achieves an average success rate of 77.3% across all five real-world tasks, outperforming the base policy FTP-1 by 25.3 percentage points"
+        },
+        {
+          "field": "trainingData",
+          "quote": "For simulation evaluation, we follow the setup of FTP-1 on the UniVTAC [ 3 ] and OpenViTac [ 33 ] benchmarks using simulated GelSight Mini sensors."
+        },
+        {
+          "field": "trainingData",
+          "quote": "For real-world evaluation, we conduct five manipulation tasks on a 6-DoF RealMan RM65-B manipulator equipped with Xense G1-WS sensors"
+        },
+        {
+          "field": "trainingData",
+          "quote": "using 50 demonstration episodes per task for training"
+        },
+        {
+          "field": "openness",
+          "quote": "Code Coming soon（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "params",
+          "quote": "「注」论文正文只写从 FTP-1 初始化，未报参数量；params 记未公开，不估算。"
+        },
+        {
+          "field": "hz",
+          "quote": "「注」论文正文未报闭环控制频率或单次推理延迟，controlHz / latencyMs 记 null。"
+        },
+        {
+          "field": "openness",
+          "quote": "「注」2026-12-09 实测官方项目页 diopwang.github.io/EvoTac-VLA/ 的 Code 标为 Coming soon，Hugging Face 搜索 EvoTac 返回空；论文与官方入口均未见权重/代码/数据下载，三项记 unknown（未见公开）。"
+        }
+      ]
+    }
+  ]
+}

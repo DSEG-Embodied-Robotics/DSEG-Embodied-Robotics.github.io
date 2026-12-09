@@ -122,7 +122,11 @@ setTimeout(() => {
   click({ 'data-tab': 'table' })
 
   click({ 'data-family': 'WAM' })
-  check('家族筛选生效', (view().match(/<tr/g) || []).length < 60)
+  var wamRows = (view().match(/<tr/g) || []).length
+  click({ 'data-family': 'all' })
+  var allRows = (view().match(/<tr/g) || []).length
+  check('家族筛选生效', wamRows > 0 && wamRows < allRows)
+  click({ 'data-family': 'WAM' })
   click({ 'data-family': 'all' })
   click({ 'data-classic': '1' })
   check('经典筛选生效', view().includes('data-classic="1"'))

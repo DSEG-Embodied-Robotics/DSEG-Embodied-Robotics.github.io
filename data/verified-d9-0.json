@@ -1,0 +1,129 @@
+[
+  {
+    "id": "anywm",
+    "name": "AnyWM",
+    "aliases": ["AnyWM: One World Model Reads Any VLA's Trajectory to Anticipate Hidden Motion"],
+    "family": "WAM",
+    "org": "清华大学 THUAI",
+    "released": "2026-12",
+    "venue": "arXiv 2612.11135",
+    "summary": "读任意VLA轨迹、预判遮挡运动的独立世界模型",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "共享 V-JEPA 2.1 视频编码器编码多视角历史 + flow-matching DiT 生成器；指令用词/短语哈希签名注入，不经过语言模型",
+      "actionHead": "flow-matching DiT 从高斯噪声生成重规划动作轨迹，条件为 TID 意图 token、视觉 token、机器人状态与指令签名",
+      "architecture": "隐式世界模型：三分支（TID 短运动段+运动专家路由 / V-JEPA 2.1 多视角历史 / 指令哈希签名）条件化 DiT 重生成动作；不输出未来帧或状态，预判体现在所出动作中",
+      "params": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "「注」正文只给每次查询约 70 ms 延迟（单卡 RTX PRO 6000），仿真在推理时持续推进，未给闭环控制频率，controlHz 写未公开",
+      "benchmarks": [
+        {
+          "name": "Peekaboo 33 任务 · 全微调 VLA 平均",
+          "metric": "任务成功率",
+          "value": "78.2%（单独 VLA 52.9%）"
+        },
+        {
+          "name": "Peekaboo 33 任务 · 少微调 VLA 平均",
+          "metric": "任务成功率",
+          "value": "72.0%（单独 VLA 11.8%）"
+        },
+        {
+          "name": "Peekaboo · GR00T N1.7 零样本（训练未见 VLA）",
+          "metric": "任务成功率",
+          "value": "78.0%（单独 69.8%）"
+        },
+        {
+          "name": "真机传送带包裹分拣（大盒/小盒/软包平均）",
+          "metric": "任务成功率",
+          "value": "76.7%（SmolVLA 单独 23.3%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.11135"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.11135v1 [cs.RO] 07 Dec 2026" },
+      { "field": "framework.architecture", "quote": "We present AnyWM, a standalone world model that enables any VLA to manipulate such objects without modifying the VLA." },
+      { "field": "framework.backbone", "quote": "For each camera view we encode the most recent frames with a shared V-JEPA 2.1 encoder" },
+      { "field": "framework.actionHead", "quote": "A flow-matching diffusion transformer (DiT) [ 20 , 13 ] generates hatA_t from Gaussian noise, conditioned on intent tokens from the VLA trajectory" },
+      { "field": "framework.architecture", "quote": "We call AnyWM an implicit world model. It does not output future frames or states, and its anticipation is expressed through the actions it generates" },
+      { "field": "framework.architecture", "quote": "TID therefore reads a trajectory as a sequence of short motion segments, the words, rather than as a whole." },
+      { "field": "framework.params", "quote": "「注」正文未给参数量，只说明共享 V-JEPA 2.1 编码器与 flow-matching DiT 生成器，params 写未公开" },
+      { "field": "perf.controlHz", "quote": "「注」正文未给闭环控制频率，只有单次查询约 70 ms 延迟（RTX PRO 6000），controlHz 写未公开，延迟写入 hzNote" },
+      { "field": "hzNote", "quote": "AnyWM adds about 70 ms per query on one RTX PRO 6000 GPU." },
+      { "field": "benchmark", "quote": "Average success rises from 52.9% to 78.2% for fully fine-tuned VLAs, and from 11.8% to 72.0% for VLAs that have barely been fine-tuned." },
+      { "field": "benchmark", "quote": "AnyWM also generalizes zero-shot to GR00T N1.7, a VLA absent from its training, raising its success rate from 69.8% to 78.0%." },
+      { "field": "benchmark", "quote": "With AnyWM, a real robot sorts parcels on a conveyor with an average success rate of 76.7%." },
+      { "field": "weights", "quote": "「注」论文正文与 arXiv 页面均无官方仓库/HF 权重链接，外部检索亦未找到官方发布，weights 写 unknown" },
+      { "field": "code", "quote": "「注」论文正文与 arXiv 页面均无官方代码仓库链接，外部检索亦未找到官方发布，code 写 unknown" },
+      { "field": "data", "quote": "「注」正文称 Peekaboo 数据 We will release them，但未给出仓库/HF 入口，检索亦未找到实际发布，data 写 unknown" }
+    ]
+  },
+  {
+    "id": "worldbind",
+    "name": "WorldBind",
+    "aliases": ["WorldBind: Binding Intent and Consequence for Vision-Language-Action Policies"],
+    "family": "VLA",
+    "org": "南京农业大学 · Johns Hopkins University · MBZUAI",
+    "released": "2026-12",
+    "venue": "arXiv 2612.10297",
+    "summary": "绑定意图与物理后果的0.5B具身VLA策略",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "SmolVLM-500M-Instruct VLM 规划器（0.5B，前 1000 步冻结后解冻）+ 冻结 V-JEPA2.1 ViT-B/16 世界编码器（80M）",
+      "actionHead": "随机初始化的 BindFlow 生成器（12 blocks / hidden 512 / 8 heads / 111M 头）：三流联合注意力出动作 chunk，RAMP 用可靠性过滤的动作记忆+高斯噪声初始化 Action 流，6 步生成",
+      "architecture": "Action = Intent + Consequence：Semantic Plan / Consequence / Action 三流，因果掩码阻止未来位置泄漏；双流目标让动作流去噪演示动作、后果流去噪未来世界潜变量，推理不渲染未来图",
+      "params": "0.5B 规划器 + 111M BindFlow 动作头 + 80M 冻结世界编码器；动作/后果时域各 10 步"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "「注」正文只说预测 10 步 action chunk、执行 5 步后重规划，并自述未报告 wall-clock latency，无闭环控制频率，controlHz 写未公开",
+      "benchmarks": [
+        {
+          "name": "LIBERO Spatial / Object / Goal / Long",
+          "metric": "任务成功率",
+          "value": "97.4% / 98.8% / 96.6% / 92.4%；平均 96.3%"
+        },
+        {
+          "name": "UR5e 真机绘制（圆/方/心，10 rollouts/任务）",
+          "metric": "N-DTW ↓ / Mean Drift ↓",
+          "value": "0.037 / 0.85 cm（SmolVLA-0.5B: 0.055 / 1.15 cm）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.10297"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.10297v1 [cs.RO] 07 Dec 2026" },
+      { "field": "framework.architecture", "quote": "We present WorldBind, a VLA control framework that binds intent and consequence inside the action generation process." },
+      { "field": "framework.backbone", "quote": "We initialize the planner from SmolVLM-500M-Instruct and randomly initialize the WorldBind head." },
+      { "field": "framework.backbone", "quote": "We use a frozen V-JEPA2.1 ViT-B/16 world encoder with 80M parameters and 384x 384 input resolution." },
+      { "field": "framework.actionHead", "quote": "BindFlow has 12 blocks, hidden size 512, and 8 attention heads." },
+      { "field": "framework.architecture", "quote": "WorldBind trains BindFlow with a dual-flow objective. The Action flow transports the RAMP source toward the demonstration action chunk" },
+      { "field": "framework.actionHead", "quote": "WorldBind therefore introduces RAMP (Reliability-Aware Motion Prior), an observation-conditioned source that keeps the reliable part of motion memory" },
+      { "field": "framework.params", "quote": "With a compact 0.5B-scale planner, WorldBind achieves 96.3 Avg" },
+      { "field": "framework.params", "quote": "WorldBind reaches 96.3 with a 111M head" },
+      { "field": "perf.controlHz", "quote": "「注」正文未给闭环控制频率，只说执行 5 步后重规划，且自述未报告 wall-clock latency，controlHz 写未公开，细节写入 hzNote" },
+      { "field": "hzNote", "quote": "At inference, each policy predicts a 10-step action chunk and executes 5 steps before replanning." },
+      { "field": "benchmark", "quote": "WorldBind 0.5 97.4 98.8 96.6 92.4 96.3" },
+      { "field": "benchmark", "quote": "WorldBind achieves the lowest trace error, with 0.037 N-DTW and 0.85 cm Mean Drift." },
+      { "field": "weights", "quote": "「注」论文正文与 arXiv 页面均无官方仓库/HF 权重链接，外部检索亦未找到官方发布，weights 写 unknown" },
+      { "field": "code", "quote": "「注」论文正文与 arXiv 页面均无官方代码仓库链接，外部检索亦未找到官方发布，code 写 unknown" },
+      { "field": "data", "quote": "「注」训练使用 LIBERO 与自建 UR5e 绘制演示，未见数据集发布入口，data 写 unknown" }
+    ]
+  }
+]

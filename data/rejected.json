@@ -43,5 +43,25 @@
     "id": "2612.07435",
     "date": "2026-12-08",
     "reason": "AgentHOI：自述 agentic framework，BFM 无独立具名，纯框架/技能程序改进"
+  },
+  {
+    "id": "2612.10381",
+    "date": "2026-12-09",
+    "reason": "VM-VLA：在现成 VLA-Adapter/OpenVLA 上加多视角增强与跨视图重建头，推理时移除，纯训练框架改进"
+  },
+  {
+    "id": "2612.07033",
+    "date": "2026-12-09",
+    "reason": "Sight-RLT：从冻结 VLA 特征抽 readout 的 RL-token 框架，非具名模型"
+  },
+  {
+    "id": "2612.06850",
+    "date": "2026-12-09",
+    "reason": "CoRGI：在 pi_0.5 上叠加 collision guidance 的 replanning 方法，非具名模型"
+  },
+  {
+    "id": "2612.08956",
+    "date": "2026-12-09",
+    "reason": "LoopVLN：dual-brain agentic VLN harness，冻结 VLM + LoRA VLA 的框架耦合，无独立具名模型"
   }
 ]

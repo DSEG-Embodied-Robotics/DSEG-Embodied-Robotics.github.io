@@ -1,0 +1,167 @@
+[
+  {
+    "id": "we-dream",
+    "name": "WE-Dream",
+    "aliases": ["WE-Dream: Generalizable Humanoid World-Action Models with Latent-Action Pretraining and Routed Attention"],
+    "family": "WAM",
+    "org": "WorldEngine AI / University of Southern California",
+    "released": "2026-12",
+    "venue": "arXiv 2612.10741",
+    "summary": "16B人形世界动作模型，隐动作预训练+路由注意力，G1全身控制",
+    "confidence": "high",
+    "framework": {
+      "backbone": "从 Wan2.1-I2V-14B 初始化的共享世界-动作骨干：冻结 VAE 把视频帧编成 token，动作/状态用独立可训练编码器映射同一隐维；UMT5-XXL 与 CLIP 分别编码指令与参考图做交叉注意力条件；共享 DiT 后接视频头与动作解码器预测各自流速度",
+      "actionHead": "流匹配动作解码器：每个 temporal block 预测动作流速度，输出全身动作块 a_t:t+H；训练走共享 DiT 的 joint/action-only 混合路由，部署走 action-only 路径只出动作不生成未来视频；RTC 下 H=24、每 S=12 步重规划",
+      "architecture": "共享 DiT 世界-动作主干 + 路由注意力（训练混 joint/action-only，部署仅 action-only）+ 潜在动作预训练（冻结 latent-action 模型提供监督）；两阶段：最高 10k 小时人类第一视角视频预训练 → 9 类家务任务 Unitree G1 多任务后训练，得单一通用策略",
+      "params": "16B"
+    },
+    "training": {
+      "data": "人类第一视角视频：原始 829.4 小时、处理后 latent 821.6 小时（EgoDex / EgoVerse / EgoWE），预训练规模扩到 2k/5k/10k 小时；机器人演示 5.07 小时、9 个任务族、53 个指令定义子任务",
+      "compute": "单卡 RTX 5090 部署：FP8 量化（DiT 线性层权重/激活、KV cache 等）+ 分块加载 + 实时分块；UniPC 16 步去噪；~260 ms 推理延迟，2.9x 加速于 joint 模式"
+    },
+    "perf": {
+      "controlHz": 30,
+      "hzNote": "全身动作命令流 30 Hz（实时分块 RTC：生成 H=24 动作、每 S=12 步重规划），FP8 单卡 RTX 5090 下 ~260 ms 推理延迟。正文另提 SONIC 50 Hz 底层 50 Hz 反馈环，属底层控制器而非本模型闭环频率，不计入 controlHz。",
+      "benchmarks": [
+        {
+          "name": "自建房间级真机基准 ID（Unitree G1，9 长时程家务任务）平均成功率",
+          "metric": "任务成功率 SR",
+          "value": "90.0%（WE-Dream-10k，Avg. Progress 96.0%；2k/5k/10k 预训练分别 81.1%/86.7%/90.0%）"
+        },
+        {
+          "name": "L1 泛化（新位置/物体/背景，6 条件）平均成功率",
+          "metric": "任务成功率 SR",
+          "value": "86.7%（Task Progress 93.9%，超最强外部基线 Cosmos3 51.7 个百分点）"
+        },
+        {
+          "name": "L2 组合泛化（4 个未见技能组合）平均成功率",
+          "metric": "任务成功率 SR",
+          "value": "72.5%（Task Progress 84.6%，最强外部基线 DreamZero 为 7.5%/34.6%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "代码仓库 MIT；论文 CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.10741",
+      "github": "https://github.com/YueWangWE/WE-Dream",
+      "site": "https://yuewangwe.github.io/WE-Dream/",
+      "hf": [
+        "https://huggingface.co/collections/we-dream/we-dream-models-6aefa87e77183066b341aabe",
+        "https://huggingface.co/collections/we-dream/we-dream-datasets-6aefa87f87f725ebce22448b"
+      ]
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.10741v1 [cs.RO] 07 Dec 2026" },
+      { "field": "family", "quote": "「注」判 WAM：具名世界-动作基础模型，联合预测未来并输出全身动作，有真机闭环成绩；非 harness/框架/加模块/训练技巧。" },
+      { "field": "family", "quote": "We introduce WE-Dream , a 16B-parameter humanoid world-action foundation model that transfers experience from up to 10k hours of human egocentric video to whole-body control" },
+      { "field": "framework.backbone", "quote": "Initialized from Wan2.1-I2V-14B [ 21 ] , the model shares a world–action backbone across both stages." },
+      { "field": "framework.backbone", "quote": "video frames are encoded by a frozen VAE [ 21 ] and embedded into tokens, while action and state vectors use separate trainable input encoders" },
+      { "field": "framework.backbone", "quote": "Frozen UMT5-XXL [ 22 ] and CLIP [ 23 ] encode the instruction ell and reference image I_ref , respectively, for cross-attention conditioning." },
+      { "field": "framework.actionHead", "quote": "After the shared blocks, a video head and an action decoder predict the respective flow velocities." },
+      { "field": "framework.actionHead", "quote": "We use flow matching for video and action prediction in both training stages [ 24 ] ." },
+      { "field": "framework.actionHead", "quote": "We use real-time chunking (RTC) [ 17 ] to overlap prediction and execution, generating H=24 actions and replanning every S=12 actions." },
+      { "field": "framework.architecture", "quote": "We equip WE-Dream with routed attention to enable efficient action-only inference without generating future video." },
+      { "field": "framework.architecture", "quote": "Our routed attention mixes joint and action-only routes during training, with action-only inference used for deployment." },
+      { "field": "framework.architecture", "quote": "Given a language instruction ell , an observation history o_leq t comprising the current and retained past head-camera observations, and proprioceptive state s_t" },
+      { "field": "framework.params", "quote": "We introduce WE-Dream , a 16B-parameter humanoid world-action foundation model" },
+      { "field": "training.data", "quote": "Raw – 338,234 89,580,126 829.4 Processed Hand pose 325,778 89,062,283 824.7 Processed Latent 325,778 88,736,505 821.6" },
+      { "field": "training.data", "quote": "Scaling latent-action pretraining from 2k to 10k hours improves downstream performance." },
+      { "field": "training.compute", "quote": "With FP8 quantization and real-time chunking, action-only inference enables the 16B-parameter policy to run on a single RTX 5090 with ~ 260 ms latency" },
+      { "field": "perf.controlHz", "quote": "with otherwise identical settings, while maintaining a continuous 30 Hz whole-body action stream." },
+      { "field": "hzNote", "quote": "We use real-time chunking (RTC) [ 17 ] to overlap prediction and execution, generating H=24 actions and replanning every S=12 actions." },
+      { "field": "hzNote", "quote": "「注」正文 SONIC 50 Hz 是底层反馈环频率，本模型的闭环频率是 30 Hz 全身动作命令流；260 ms 为单卡推理延迟，均按原口径记录。" },
+      { "field": "benchmark", "quote": "Scaling latent-action pretraining to 2k, 5k, and 10k hours yields ID success rates of 81.1%, 86.7%, and 90.0%, respectively." },
+      { "field": "benchmark", "quote": "WE-Dream -10k achieves the highest SR on all nine tasks" },
+      { "field": "benchmark", "quote": "Ours WE-Dream -10k 100 90 90 90 100 90 80 90 80 90.0 96.0" },
+      { "field": "benchmark", "quote": "WE-Dream -10k achieves the highest overall L1 SR and task progress among the evaluated models, at 86.7% and 93.9%, respectively" },
+      { "field": "benchmark", "quote": "WE-Dream -10k achieves the highest L2 SR and task progress, at 72.5%" },
+      { "field": "weights", "quote": "Code, model weights, pretraining data, and real-robot data are available for research purposes at https://yuewangwe.github.io/WE-Dream/ ." },
+      { "field": "weights", "quote": "官方 HF 集合：Pretraining and G1 post-training checkpoints for WE-Dream.（来源：官方仓库，非论文正文）" },
+      { "field": "weights", "quote": "官方 HF 集合 WE-Dream Post-training Models 含 we-dream/posttrain-g1-latent-10kh（来源：官方仓库，非论文正文）" },
+      { "field": "code", "quote": "官方仓库：https://github.com/YueWangWE/WE-Dream，README 含 Installation / Inference / Pretraining / Post-training（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "官方 HF 集合 WE-Dream Datasets（来源：官方仓库，非论文正文）" },
+      { "field": "license", "quote": "官方仓库 license: MIT（来源：官方仓库，非论文正文）" },
+      { "field": "confidence", "quote": "「注」参数、闭环频率、三项成绩均有正文逐字引文；权重/代码/数据均查到官方 HF 与 GitHub 入口，confidence=high。" }
+    ]
+  },
+  {
+    "id": "spikewam",
+    "name": "SpikeWAM",
+    "aliases": ["SpikeWAM: Spike-Based World Action Model"],
+    "family": "WAM",
+    "org": "University of Electronic Science and Technology of China (UESTC)",
+    "released": "2026-12",
+    "venue": "arXiv 2612.09558",
+    "summary": "首个脉冲世界动作模型，SpikingDiT联合出动作与未来预测，0.32B",
+    "confidence": "high",
+    "framework": {
+      "backbone": "共享脉冲主干 SpikingDiT：冻结视觉（DINOv3 ViT-B/16 等）与文本编码器提特征，Spiking Visual Adapter 做多层特征融合/压缩/脉冲适配，与本体感觉、指令、register token 拼成 context；主干 L 个 block、每次速度场评估跑 T 个脉冲时间步，FP-LIF 神经元按 flow-time 调制膜保持与发放阈值",
+      "actionHead": "流匹配动作头：噪声动作块投影为 action token，SpikingDiT 经双向脉冲自注意力做 action↔context 交互；连续 readout 按 K 个脉冲步归一化加权聚合再与末步平均，拆成 action/context 表示，h_a 预测动作速度场、D_f 用独立未来 query 预测视觉 latents；每步生成 8 步动作块，执行前几步后重规划",
+      "architecture": "用共享脉冲表示联合动作生成与未来视觉预测：双向脉冲自注意力（BSSA）+ 流参数化 LIF（FP-LIF）+ 连续 readout 集成于统一 SpikingDiT；未来视觉监督经共享 context 反传回主干。以脉冲稀疏计算替代稠密 MAC，面向边缘部署",
+      "params": "0.32B 总参数（其中 0.2B 可训练）"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "人形机器人仿真闭环控制间隔 20 ms（50 Hz）：MuJoCo-Warp 物理步 5 ms（200 Hz），每 4 步更新一次控制。操作基准（LIBERO/RoboTwin2.0/Meta-World）的闭环控制频率正文未单独给出；每次推理生成 8 步动作块。",
+      "benchmarks": [
+        {
+          "name": "LIBERO 四套件 Spatial / Object / Goal / Long 成功率",
+          "metric": "任务成功率",
+          "value": "97.5% / 96.4% / 96.8% / 85.7%；平均 94.1%（每任务 50 rollouts）"
+        },
+        {
+          "name": "RoboTwin 2.0 双臂操作 Clean / Random 成功率",
+          "metric": "任务成功率",
+          "value": "79.68% / 78.94%；平均 79.31%（50 任务）"
+        },
+        {
+          "name": "Meta-World 50 任务 Easy / Medium 成功率",
+          "metric": "任务成功率",
+          "value": "93.7% / 80.6%；总体平均 82.8%（每任务 50 episodes）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.09558"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.09558v1 [cs.NE] 06 Dec 2026" },
+      { "field": "family", "quote": "「注」判 WAM：具名模型，联合生成动作与预测未来视觉潜变量，有 LIBERO/RoboTwin2.0/Meta-World 闭环成绩；非纯方法改进。" },
+      { "field": "family", "quote": "we propose SpikeWAM , the first SNN-based WAM, to our knowledge." },
+      { "field": "framework.backbone", "quote": "SpikeWAM jointly learns action generation and future visual prediction through a shared spiking backbone" },
+      { "field": "framework.backbone", "quote": "Frozen visual and text encoders extract perceptual and semantic features. Multi-layer visual features are fused and processed by a Spiking Visual Adapter" },
+      { "field": "framework.backbone", "quote": "SpikingDiT consists of L blocks and executes T spiking time-steps per velocity-field evaluation." },
+      { "field": "framework.actionHead", "quote": "Its continuous readouts are split into action and context representations, H^A_t,s and H^C_t,s , yielding" },
+      { "field": "framework.actionHead", "quote": "where h_a predicts the action velocity field, while D_f uses independent learnable queries Q_f to predict future visual latents from the updated context" },
+      { "field": "framework.actionHead", "quote": "During closed-loop execution, SpikeWAM generates an eight-step action chunk at each inference." },
+      { "field": "framework.architecture", "quote": "Its shared Spiking Diffusion Transformer (SpikingDiT) combines bidirectional spiking attention and continuous readouts to jointly generate continuous actions" },
+      { "field": "framework.architecture", "quote": "We introduce Flow-Parametric LIF (FP-LIF) neurons that adapt membrane retention and firing thresholds to flow time." },
+      { "field": "framework.params", "quote": "0.32B denotes the total number of parameters, of which 0.2B are trainable." },
+      { "field": "framework.params", "quote": "SpikeWAM has 0.32B parameters, only 41.6% of the reported parameter count of Evo-1." },
+      { "field": "perf.controlHz", "quote": "Control actions are updated every four simulation steps, giving a control period of 0.02 s, or 50 Hz." },
+      { "field": "hzNote", "quote": "The simulation time step is 0.005 s, corresponding to 200 Hz." },
+      { "field": "hzNote", "quote": "「注」50 Hz 是人形仿真的闭环控制间隔（20 ms）；操作基准控制频率未公开，不混用。能耗/OPs 为理论估算，不作速度成绩。" },
+      { "field": "benchmark", "quote": "SpikeWAM achieves an average success rate of 94.1% on LIBERO." },
+      { "field": "benchmark", "quote": "Its success rates on Spatial, Object, Goal, and Long are 97.5%, 96.4%, 96.8%, and 85.7%, respectively." },
+      { "field": "benchmark", "quote": "SpikeWAM achieves success rates of 79.68% and 78.94% under the Clean and Random settings of RoboTwin 2.0, respectively." },
+      { "field": "benchmark", "quote": "SpikeWAM achieves the highest average success rate of 82.8% among the compared methods." },
+      { "field": "benchmark", "quote": "SpikeWAM also leads on the Easy and Medium groups, reaching 93.7% and 80.6%, respectively." },
+      { "field": "weights", "quote": "「注」论文 OPEN 段落只出现参考文献与第三方模型（all-MiniLM-L6-v2），无本项目仓库；GitHub 搜 SpikeWAM 为 0 结果、HF 搜 SpikeWAM 为 0 模型、arXiv 页无项目/代码链接，weights/code/data 均判 unknown（未见公开）。" },
+      { "field": "code", "quote": "「注」无官方代码仓库链接，code 判 unknown（未见公开），不编造。" },
+      { "field": "data", "quote": "「注」训练数据未见发布入口，data 判 unknown（未见公开），不编造。" },
+      { "field": "license", "quote": "「注」论文只写 arXiv.org perpetual non-exclusive license，无代码/权重许可证，license 写未公开。" },
+      { "field": "confidence", "quote": "「注」参数、闭环频率、三项成绩均有正文逐字引文；开源情况为未见公开（unknown），confidence=high。" }
+    ]
+  }
+]
