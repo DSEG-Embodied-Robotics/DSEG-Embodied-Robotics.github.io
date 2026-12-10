@@ -1,0 +1,68 @@
+[
+  {
+    "id": "aerowam",
+    "name": "AeroWAM",
+    "aliases": ["AeroWAM: Progress-Aware World Action Model for Long-Horizon Aerial Vision-Language Navigation"],
+    "family": "WAM",
+    "org": "National University of Singapore（新加坡国立大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.12981",
+    "summary": "带进度感知、可机载全栈推理的无人机世界动作模型",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Cosmos-Predict2 2B DiT 骨干，适配单目 RGB 与语言指令的 3D UAV 导航；观测历史以冻结 DINOv2 编码，文本/视觉编码器冻结；视觉编码器为 Wan2.1（学生压至 13.5M）",
+      "actionHead": "共享 DiT 联合去噪 K=4 的 body-frame 动作块（含终止信号 b_t）、未来观测与位姿；语言与 256 视觉记忆 token 经两条独立 cross-attention 分支注入；终止分数 ≥0.8 切换子指令",
+      "architecture": "进度感知世界动作模型：紧凑时序视觉记忆（每子指令均匀采 8 帧×32 token=256）+ 动作/终止/未来状态联合去噪，按预测终止概率推进子指令；激活引导结构化剪枝 + 潜引导蒸馏压缩为学生，推理与动作执行异步流式重叠，实现全机载闭环飞行",
+      "params": "教师 DiT 约 2.19B → 蒸馏学生 0.66B；视觉编码器 Wan2.1 约 53.6M → 13.5M"
+    },
+    "perf": {
+      "controlHz": 1.3,
+      "hzNote": "1.3 Hz 为 Jetson Orin NX 上全机载闭环推理频率（TensorRT BF16，755 ms 延迟）；教师 PyTorch 2958 ms、学生 PyTorch 1322 ms。姿态 100 Hz、RGB 30 Hz 仅为传感器帧率，未计入控制频率",
+      "benchmarks": [
+        {
+          "name": "IndoorUAV-VLA 全测试集（SR）",
+          "metric": "成功率（SR）",
+          "value": "64.15%（AeroWAM 教师）；机载学生 AeroWAM-S 62.30%；WorldVLN 41.76%"
+        },
+        {
+          "name": "IndoorUAV-VLN Test Seen（SR）",
+          "metric": "成功率（SR）",
+          "value": "36.03%（AeroWAM 教师）；机载学生 31.79%"
+        },
+        {
+          "name": "IndoorUAV-VLN Test Unseen（SR）",
+          "metric": "成功率（SR）",
+          "value": "31.33%（AeroWAM 教师）；机载学生 30.58%；IndoorUAV-Agent 5.06%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.12981"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.12981v1 [cs.RO] 08 Dec 2026" },
+      { "field": "framework.architecture", "quote": "We propose AeroWAM, a world action model for aerial navigation that incorporates progress awareness to achieve long-horizon instruction following." },
+      { "field": "framework.backbone", "quote": "AeroWAM is built on the Cosmos-Predict2 2B DiT backbone [ 7 , 10 ] , which we adapt to 3D UAV navigation from monocular RGB observations and language instructions." },
+      { "field": "framework.backbone", "quote": "we encode each sampled frame with a frozen DINOv2 encoder phi [ 11 ] , discard its classification token, and adaptively pool the spatial patch features into P tokens." },
+      { "field": "framework.actionHead", "quote": "Together with the current instruction, these tokens condition a diffusion transformer through cross-attention to generate history-aware actions." },
+      { "field": "framework.architecture", "quote": "and jointly denoise flight actions, a sub-instruction termination signal, and future observations and poses" },
+      { "field": "framework.actionHead", "quote": "When the predicted termination score for the current action reaches the threshold ( b_tgeq 0.8 ) , we end the current sub-instruction and advance to the next." },
+      { "field": "framework.architecture", "quote": "we run policy inference asynchronously and concurrently with the execution of planned actions. The UAV continues its current motion during inference" },
+      { "field": "framework.params", "quote": "The student inherits the retained teacher weights, reducing the DiT from approximately 2.19B to 0.66B parameters before latent-guided distillation." },
+      { "field": "framework.params", "quote": "This preserves the latent interface to the DiT while reducing encoder parameters from approximately 53.6M to 13.5M." },
+      { "field": "perf.controlHz", "quote": "We enable fully onboard inference at 1.3 Hz on a Jetson Orin NX in a 3.5-inch UAV, in contrast to the offboard inference of prior world action models" },
+      { "field": "hzNote", "quote": "TensorRT further reduces student latency to 755 ms and memory to 4.5 GB ." },
+      { "field": "hzNote", "quote": "An Insight9 camera provides UAV pose estimates at 100 Hz and RGB images at 30 Hz ." },
+      { "field": "benchmark", "quote": "AeroWAM achieves an overall success rate of 64.15% , outperforming WorldVLN by 22.39 percentage points." },
+      { "field": "benchmark", "quote": "AeroWAM achieves success rates of 36.03% on Test Seen and 31.33% on Test Unseen, exceeding IndoorUAV-Agent by 28.74 and 26.27 percentage points, respectively." },
+      { "field": "weights", "quote": "「注」论文正文与 arXiv 页面均未给出官方仓库/HF 权重链接，外部检索亦未见官方发布入口，weights 判 unknown" },
+      { "field": "code", "quote": "「注」论文正文与 arXiv 页面均未给出官方代码仓库链接，外部检索亦未见官方发布入口，code 判 unknown" },
+      { "field": "data", "quote": "「注」正文称使用 IndoorUAV 数据集训练评测，但未给出本项目数据发布入口，外部检索亦未见官方发布，data 判 unknown" }
+    ]
+  }
+]

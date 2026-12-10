@@ -1,0 +1,142 @@
+{
+  "verified": [
+    {
+      "id": "teamegowam",
+      "name": "TeamEgoWAM",
+      "aliases": ["TeamEgoWAM: A Joint World-Action Model for Egocentric Teams"],
+      "family": "WAM",
+      "org": "Peking University / University of Cambridge / Carnegie Mellon University / Joy Future Academy, JD.com / Zhejiang University / University College London",
+      "released": "2026-12",
+      "venue": "arXiv 2612.08637",
+      "summary": "多人第一视角世界动作模型，联合预测群体3D动作与未来视角",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "冻结 V-JEPA 2.1-L 编码器 + 官方 V-JEPA 2.1-L ViT 预测器（所有视角共享权重）；场景参考由 Depth Anything 3 + SAM 3 构建",
+        "actionHead": "共享 Transformer 残差动作头：siMLPe 式 DCT–MLP 给初始估计，flow matching 预测 DCT 残差；逐人 path + 跨人 interaction block，并读取共享预测器的视觉特征",
+        "architecture": "每轮分动作步与世界状态步：先预测所有成员的 3D 关节与相机位姿，再在冻结视频编码器特征空间预测每人未来状态；无人物槽位，单一模型适配任意队伍规模；Wan2.1-VACE-1.3B + LoRA(rank 64) 解码第一视角视频",
+        "params": "未公开（正文只给出 V-JEPA 2.1-L 预测器与 Wan2.1-VACE-1.3B 视频解码骨干，未报整体参数量）"
+      },
+      "training": {
+        "data": "EgoHumans + Harmony4D：13 类活动、2–4 人同步第一视角，共 220 段录制，按录制划分保留官方测试集；重采样 20 fps，384×384",
+        "compute": "未公开（正文仅述消融微调为 2 A100-hours，未报完整训练算力）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "正文未报闭环控制频率；20 fps 是序列与视频预测帧率（预测 15–20 帧），非闭环控制频率。",
+        "benchmarks": [
+          { "name": "EgoHumans + Harmony4D 原生 2–4 人组 3D 动作预测（5 帧观测→15 帧）", "metric": "JPE (mm)", "value": "135.4" },
+          { "name": "EgoHumans + Harmony4D 原生 2–4 人组 3D 动作预测（5 帧观测→15 帧）", "metric": "APE (mm)", "value": "87.3" },
+          { "name": "EgoHumans + Harmony4D 原生 2–4 人组 3D 动作预测（5 帧观测→15 帧）", "metric": "IPE (mm)", "value": "159.6" },
+          { "name": "EgoHumans + Harmony4D 世界状态特征检索（12 段交互测试）", "metric": "Top-1 (%)", "value": "89.91" },
+          { "name": "EgoHumans + Harmony4D 世界状态特征检索（12 段交互测试）", "metric": "mAP (%)", "value": "93.48" },
+          { "name": "动作条件第一视角视频生成（EgoHumans+Harmony4D，365 窗口/1047 视角）", "metric": "LPIPS", "value": "0.175" },
+          { "name": "动作条件第一视角视频生成（EgoHumans+Harmony4D，365 窗口/1047 视角）", "metric": "FVD", "value": "51.7" },
+          { "name": "动作条件第一视角视频生成（EgoHumans+Harmony4D，365 窗口/1047 视角）", "metric": "PSNR", "value": "21.39" },
+          { "name": "RoboFactory 多机器人操作视频生成（MultiWorld 协议）", "metric": "Action-Follow (IoU, %)", "value": "83.8" },
+          { "name": "RoboFactory 多机器人操作视频生成（MultiWorld 协议）", "metric": "LPIPS", "value": "0.050" }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv 永久非独占许可（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.08637",
+        "github": null,
+        "hf": [],
+        "site": null
+      },
+      "evidence": [
+        { "field": "released", "quote": "arXiv:2612.08637v1 [cs.CV] 05 Dec 2026" },
+        { "field": "architecture", "quote": "we propose TeamEgoWAM, a multi-agent egocentric world action model which jointly forecasts the 3D action of a variable number of people" },
+        { "field": "backbone", "quote": "A single predictor, initialized from V-JEPA 2.1 [ 34 ] , reads the agent’s own egocentric history together with the past actions of all agents" },
+        { "field": "backbone", "quote": "Both steps share one transformer: the ViT predictor of V-JEPA 2.1, initialized from its official weights." },
+        { "field": "actionHead", "quote": "The head does not forecast from scratch. It predicts a correction to the initial estimate, the residual, in the DCT domain [ 33 ] :" },
+        { "field": "actionHead", "quote": "The head is a transformer with one path per person and shared weights." },
+        { "field": "architecture", "quote": "The result is one shared representation with three readouts: the group’s 3D actions, future world states and future egocentric videos" },
+        { "field": "benchmark", "quote": "TeamEgoWAM 135.4 87.3 159.6" },
+        { "field": "benchmark", "quote": "TeamEgoWAM 89.91 93.48" },
+        { "field": "benchmark", "quote": "TeamEgoWAM Wan2.1-1.3B 21.39 0.175 51.7 0.740 50.0" },
+        { "field": "benchmark", "quote": "TeamEgoWAM 58.6 0.050 0.872 26.11 83.8" },
+        { "field": "trainingData", "quote": "We train TeamEgoWAM on all recordings of EgoHumans [ 24 ] and Harmony4D [ 25 ] that provide synchronized egocentric videos of every participant" },
+        { "field": "params", "quote": "「注」正文只给出 V-JEPA 2.1-L 预测器与 Wan2.1-VACE-1.3B 视频解码骨干，未报整体参数量；params 记未公开。" },
+        { "field": "hz", "quote": "「注」正文未报闭环控制频率；20 fps 为序列/视频预测帧率（预测 15–20 帧），不是闭环控制频率，controlHz 记 null。" },
+        { "field": "openness", "quote": "Code will be released upon publication." },
+        { "field": "openness", "quote": "「注」2026-12-10 检索未见 TeamEgoWAM 官方 GitHub / Hugging Face 入口；论文写明代码待发表后放出，权重/代码/数据三项记 unknown（未见公开）。" },
+        { "field": "family", "quote": "「注」TeamEgoWAM 自述为 world action model，联合预测群体 3D 动作与未来世界状态，故归 WAM；其动作是人/多机器人 3D 关节，非单一机器人 VLA 策略。" },
+        { "field": "decision", "quote": "「注」收录：具名模型 TeamEgoWAM，有完整架构（共享预测器+动作头+状态读出+视频解码）与 Harmony4D/EgoHumans/RoboFactory 成绩，非纯方法改进。" }
+      ]
+    },
+    {
+      "id": "jam-joint-embedding-predictive-action-model",
+      "name": "JAM",
+      "aliases": ["JAM: A Joint-Embedding Predictive Action Model for Visual Robot Control"],
+      "family": "WAM",
+      "org": "Shanghai Jiao Tong University, School of Artificial Intelligence",
+      "released": "2026-12",
+      "venue": "arXiv 2612.10944",
+      "summary": "轻量 WAM：LIBERO 98.4%、RoboTwin 84.64%",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "DINOv3-initialized ViT（LIBERO 用 ViT-S/16，先冻结 1000 步后微调末 8 块）+ MLP Aggregator；多视角 CLS/register token 融合为单个 384 维 scene token；冻结 SigLIP 文本编码器",
+        "actionHead": "Transformer decoder 动作头，时间条件 query 并行解码 action chunk；LIBERO 输出 8×7 OSC 控制，RoboTwin 输出 24×16 双臂位姿/夹爪目标",
+        "architecture": "共享因果 Transformer（causal self-attention + cross-attention + FFN）双分支：world 分支以示范动作预测下一观测潜状态转移，policy 分支以语言指令同时预测动作 chunk 与状态转移；联合 transition/action 损失 + 分布正则 + motion alignment",
+        "params": "0.09B（LIBERO Small）/ 0.37B（RoboTwin Base），均不含冻结 SigLIP 文本编码器"
+      },
+      "training": {
+        "data": "LIBERO（Fast-WAM 预处理 4×10 任务，external+wrist RGB 224×224，OSC 动作）；RoboTwin 2.0（50 双臂任务，每任务 Clean50 + Randomized500 演示）",
+        "compute": "LIBERO 16,000 步约 2.0 小时 / 4×A100；RoboTwin 200,000 步，BF16 + 全局 batch 64，正文未报 RoboTwin 卡时"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": 25.7,
+        "hzNote": "正文未报闭环控制频率；仅给采样/执行口径（LIBERO RGB 10 Hz、action 20 Hz，整段 8 步 chunk 执行后才重查询；RoboTwin 视觉 8.33 Hz、50 Hz 目标），25.7 ms 为 A100 单次模型查询延迟，controlHz 记 null。",
+        "benchmarks": [
+          { "name": "LIBERO（40 任务，50 初始状态/任务，共 2000 trials）", "metric": "成功率", "value": "98.4%" },
+          { "name": "RoboTwin 2.0（50 双臂任务，Clean+Random 各 100 trials/task）", "metric": "成功率（Clean+Random 平均）", "value": "84.64%" },
+          { "name": "RoboTwin 2.0（50 双臂任务，Clean+Random 各 100 trials/task）", "metric": "成功率（Clean）", "value": "85.44%" },
+          { "name": "RoboTwin 2.0（50 双臂任务，Clean+Random 各 100 trials/task）", "metric": "成功率（Random）", "value": "83.84%" }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "unknown",
+        "license": "MIT license for JAM（GitHub README）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.10944",
+        "github": "https://github.com/Mengmouxu/JAM",
+        "hf": [
+          "https://huggingface.co/Mengmouxu/JAM-LIBERO-Small",
+          "https://huggingface.co/Mengmouxu/JAM-RoboTwin-Base"
+        ],
+        "site": "https://mengmouxu.github.io/Jam/"
+      },
+      "evidence": [
+        { "field": "released", "quote": "arXiv:2612.10944v1 [cs.RO] 04 Dec 2026" },
+        { "field": "architecture", "quote": "We introduce JAM , a Joint-Embedding Predictive Action Model that uses one learned scene token per multi-view observation as the common interface for dynamics and control" },
+        { "field": "architecture", "quote": "Within this embedding space, the shared causal predictor serves as both a world model and a control policy." },
+        { "field": "backbone", "quote": "The visual encoder consists of a DINOv3-initialized ViT backbone [ 43 ] and an MLP Aggregator." },
+        { "field": "actionHead", "quote": "The action head A uses a transformer decoder with time-conditioned queries for the action steps [ 68 ] ." },
+        { "field": "params", "quote": "At deployment, our 0.09B policy generates action chunks in closed loop from a history of multi-view RGB observations and language instructions, without proprioceptive input." },
+        { "field": "params", "quote": "The 0.09B Small and 0.37B Base RoboTwin models also adapt the final eight visual blocks." },
+        { "field": "benchmark", "quote": "On the 40 LIBERO tasks, JAM achieves 98.4% average success with a 0.09B policy, excluding its frozen text encoder, and a model-query latency of 25.7 ms." },
+        { "field": "benchmark", "quote": "The 0.37B Base model achieves 85.44% success on Clean and 83.84% on Random, averaging 84.64% ( Tab. 2 )." },
+        { "field": "latency", "quote": "taking an average of 25.7 ms on an A100." },
+        { "field": "hz", "quote": "「注」正文未报闭环控制频率；仅给采样/执行口径（LIBERO RGB 10 Hz、action 20 Hz，整段 8 步 chunk 执行后才重查询；RoboTwin 视觉 8.33 Hz、50 Hz 目标），25.7 ms 为 A100 单次模型查询延迟，controlHz 记 null。" },
+        { "field": "trainingData", "quote": "We use Fast-WAM’s preprocessed LIBERO demonstrations [ 63 ] , with external and wrist RGB at 224x 224 and operational space control (OSC) actions" },
+        { "field": "openness", "quote": "The code and model checkpoints will be publicly available at https://mengmouxu.github.io/Jam/ ." },
+        { "field": "openness", "quote": "This repository contains the official PyTorch implementation of JAM.（来源：官方仓库，非论文正文）" },
+        { "field": "openness", "quote": "hf download Mengmouxu/JAM-LIBERO-Small --local-dir checkpoints/libero（来源：官方仓库，非论文正文）" },
+        { "field": "openness", "quote": "hf download Mengmouxu/JAM-RoboTwin-Base --local-dir checkpoints/robotwin（来源：官方仓库，非论文正文）" },
+        { "field": "openness", "quote": "「注」2026-12-10 实测 GitHub 官方仓库有实现/推理/评测，HF 上 Mengmouxu/JAM-LIBERO-Small 与 JAM-RoboTwin-Base 模型页可访问（private=false）；代码与权重 open，data 未见 JAM 自有数据集记 unknown。" },
+        { "field": "family", "quote": "「注」JAM 自述为 WAM：共享因果预测器同时充当世界模型与控制策略，动作头直接出 chunk；虽为语言引导控制，归 WAM 而非纯 VLA。" },
+        { "field": "decision", "quote": "「注」收录：具名模型 JAM，有 DINOv3 ViT + MLP Aggregator + 因果 Transformer + 动作头架构，LIBERO 98.4% / RoboTwin 2.0 84.64% 成绩，非纯训练方法。" }
+      ]
+    }
+  ]
+}

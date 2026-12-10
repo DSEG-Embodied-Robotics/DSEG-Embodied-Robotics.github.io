@@ -63,5 +63,20 @@
     "id": "2612.08956",
     "date": "2026-12-09",
     "reason": "LoopVLN：dual-brain agentic VLN harness，冻结 VLM + LoRA VLA 的框架耦合，无独立具名模型"
+  },
+  {
+    "id": "2612.13239",
+    "date": "2026-12-10",
+    "reason": "PhysGuide：steering/guidance agent harness，无独立具名模型架构"
+  },
+  {
+    "id": "2612.12633",
+    "date": "2026-12-10",
+    "reason": "Observation-Guided Coordination：基于 HexaShell 的协调 harness，无新 VLA backbone"
+  },
+  {
+    "id": "2612.10550",
+    "date": "2026-12-10",
+    "reason": "Dex-DAgger：纯 DAgger 遥操作纠正系统/主动手套采集方法，无独立具名模型架构"
   }
 ]

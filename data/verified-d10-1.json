@@ -1,0 +1,155 @@
+[
+  {
+    "id": "wrenchvla",
+    "name": "WrenchVLA",
+    "aliases": ["WrenchVLA: Learning Direct Wrench Control from Motion Demonstrations"],
+    "family": "VLA",
+    "org": "University of Technology Nuremberg",
+    "released": "2026-12",
+    "venue": "arXiv 2612.12116",
+    "summary": "首个以末端wrench为唯一动作空间的多任务VLA，两种架构",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "两种变体：Adapter 以预训练位置动作 VLA（SmolVLA / pi_0.5）为位姿规划器；Wrench-native 冻结 VLA 视觉语言骨干、复用其 action expert，仅微调 transformer 层与对视觉语言 token 的注意力。",
+      "actionHead": "Adapter：wrench head 三层 256 单元隐层，输出 K×6 力矩块，输入参考位姿、速度、F/T 历史、任务空间惯量 Λ(q) 与 12 维语言向量 z（两层 512 宽 MLP 从指令映射）；Native：机器人 token 编码速度/F-T 历史/Λ(q)，加 K 个可学习 query token 经专家输出每步 wrench 与夹爪命令，单次前向回归、默认不用 flow matching。",
+      "architecture": "可微机器人动力学 rollout 的动力学损失（比对预测位姿/速度与演示）驱动两种架构：adapter 把位姿计划转成 wrench 块，native 直接预测 wrench 块；夹爪用二元交叉熵。",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "LIBERO（40 任务）、自建 Press Plate（30/15/5 N）、Faucet Turn（ForceBench）、真机 Gear Insertion（200 条演示，Franka FR3）",
+      "compute": "Adapter：基座 10k–25k 步 + 每 benchmark 一个 head 20k 步（batch 1024）；Native：LIBERO 50k 步后各任务续训 10k–25k 步（batch 64）；H100 上单次前向回归 52 ms、flow matching 215 ms。"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "正文未给闭环控制频率：仅有单次前向推理延迟（回归 52 ms、flow matching 215 ms，NVIDIA H100），以及 adapter 每 4 个控制步重锚定一次参考位姿；不把 1/52ms 反推成闭环频率。",
+      "benchmarks": [
+        {
+          "name": "LIBERO（position-dominant，pi_0.5 骨干）平均成功率",
+          "metric": "任务成功率 SR",
+          "value": "WrenchVLA-N 90.5%、WrenchVLA-A 90.8%（pi_0.5 原版 97.0%；每套件 500 rollouts）"
+        },
+        {
+          "name": "Press Plate（力敏感，自建）成功率",
+          "metric": "任务成功率 SR",
+          "value": "WrenchVLA-N 99.2%（SmolVLA 骨干）/ 96.7%（pi_0.5 骨干）；原版基线 62.5% / 34.2%（120 rollouts）"
+        },
+        {
+          "name": "Faucet Turn（ForceBench，力敏感）成功率",
+          "metric": "任务成功率 SR",
+          "value": "WrenchVLA-N 62.5%（SmolVLA）/ 22.0%（pi_0.5）；原版基线 37.0% / 9.5%（200 rollouts）"
+        },
+        {
+          "name": "真机 Gear Insertion（Franka FR3）成功率",
+          "metric": "任务成功率 SR",
+          "value": "WrenchVLA-N 100%（SmolVLA）/ 90.0%（pi_0.5）；原版基线 90.0% / 85.0%（每条件 20 次）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "论文 CC BY 4.0；论文称录用后开源实现"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.12116"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.12116v1 [cs.RO] 07 Dec 2026" },
+      { "field": "family", "quote": "「注」判 VLA：具名多任务 VLA，末端 wrench 为唯一动作空间，有架构与仿真/真机成绩；训练方案服务于 WrenchVLA 本体，非纯方法论文。" },
+      { "field": "family", "quote": "we present WrenchVLA, the first multi-task VLA that uses an end-effector wrench as its sole action space" },
+      { "field": "framework.backbone", "quote": "We propose two WrenchVLA architectures: an adapter that converts the plan of a pretrained position-action VLA into wrench commands" },
+      { "field": "framework.backbone", "quote": "The wrench-native architecture keeps the VLA’s vision-language backbone frozen and repurposes its action expert." },
+      { "field": "framework.actionHead", "quote": "The expert’s transformer layers and their attention to the vision-language tokens are fine-tuned" },
+      { "field": "framework.actionHead", "quote": "The expert processes all tokens and outputs a wrench and gripper command at each query token." },
+      { "field": "framework.actionHead", "quote": "The robot token encodes the end-effector velocity, force/torque histories and Lambda(q) ." },
+      { "field": "framework.actionHead", "quote": "The head uses z to adapt its commands to the instruction, for example to distinguish a gentle press from a hard one." },
+      { "field": "framework.architecture", "quote": "WrenchVLA predicts chunks of end-effector wrench commands." },
+      { "field": "framework.params", "quote": "「注」未公开总参数量：正文只给出 wrench head 三层 256 单元与语言 MLP 两层 512 宽，未报模型总参数。" },
+      { "field": "perf.controlHz", "quote": "「注」正文未给闭环控制频率，controlHz 置 null；只给出单次前向推理延迟与每 4 控制步重规划，不换算成 Hz。" },
+      { "field": "hzNote", "quote": "Regression ( 52 ms ) Flow matching ( 215 ms )" },
+      { "field": "hzNote", "quote": "It predicts 50 relative world-frame pose transformations and gripper commands every four control steps." },
+      { "field": "benchmark", "quote": "WrenchVLA-N 90.5 96.7 22.0 90.0" },
+      { "field": "benchmark", "quote": "WrenchVLA-N 64.1 99.2 62.5 100" },
+      { "field": "benchmark", "quote": "WrenchVLA-N performs on par with position-action baselines, achieving 100% and 90.0% with SmolVLA and pi_0.5 , respectively, versus 90.0% and 85.0% for the baselines." },
+      { "field": "weights", "quote": "We will open-source our implementation upon acceptance of our work." },
+      { "field": "weights", "quote": "「注」未找到官方仓库或 HF 模型卡；论文仅称录用后开源，三项 openness 均记 unknown（未见公开）。" },
+      { "field": "confidence", "quote": "「注」成绩有正文表格逐字引文；参数未公开、无闭环频率、未找到官方开源入口，confidence=medium。" }
+    ]
+  },
+  {
+    "id": "statewam",
+    "name": "StateWAM",
+    "aliases": ["StateWAM: Persistent World State for World Action Models"],
+    "family": "WAM",
+    "org": "Institute of Automation, Chinese Academy of Sciences / University of Chinese Academy of Sciences",
+    "released": "2026-12",
+    "venue": "arXiv 2612.11841",
+    "summary": "持久世界状态WAM：3D体素状态更新加记忆快照，真机68.5%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "基于 X-WAM 世界-动作骨干，由 Wan2.2-TI2V-5B 初始化；30 层 joint-attention DiT（hidden 3072、24 头、FFN 14336）；冻结 UMT5-XXL 文本编码器经交叉注意力注入指令，视频 VAE 全程冻结。",
+      "actionHead": "条件流匹配：未来视觉 latent、本体感觉与动作在共享 transformer 中联合去噪；动作编码器/解码器为两层 GELU MLP（14 维双臂动作 ↔ 3072 维），每步生成 H=32 动作块。",
+      "architecture": "持久世界状态：Geometry-Grounded State Updating（视觉特征提升到共享 3D 体素网格、跨视图/时间融合、可见性引导修订）与 Local–Global State Recalling（本体感觉条件的近/key 历史快照）产生空间/时间 state token，经结构化注意力掩码注入 joint video-action DiT；训练期 State-to-World Prediction 辅助解码器做多视图 latent 对齐，推理时移除。",
+      "params": "未公开（骨干由 Wan2.2-TI2V-5B 初始化，论文称 builds on Wan2.2-5B）"
+    },
+    "training": {
+      "data": "RoboTwin 2.0 共 50 任务 27,500 条演示（40k 步）；真机每任务 30 条演示；深度由微调 Depth Anything 3 估计",
+      "compute": "8× A800、BF16、AdamW 40k 步、峰值 lr 1e-5、全局 batch 128；512 world tokens 下端到端每决策 1305.4 ms（含 428.1 ms 记忆更新），峰值显存 23.65 GB。"
+    },
+    "perf": {
+      "controlHz": 24.52,
+      "hzNote": "512 world tokens 下正文报告有效控制频率 24.52 Hz（每决策 1305.4 ms，含 428.1 ms 持久记忆更新、DiT 前向 749.0 ms）；1024 tokens 下仍维持 20.73 Hz。硬件为论文 Table 11 口径。",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0（50 任务）Clean / Random 平均成功率",
+          "metric": "任务成功率 SR",
+          "value": "93.62% / 93.12%（每任务 100 rollouts）"
+        },
+        {
+          "name": "真机长时程（4 任务）平均成功率",
+          "metric": "任务成功率 SR",
+          "value": "68.5%（每任务 50 次试验，超 X-WAM 42.5 个百分点）"
+        },
+        {
+          "name": "RMBench（memory-dependent）成功率",
+          "metric": "任务成功率 SR",
+          "value": "74.1%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv perpetual non-exclusive license（论文）；论文列出代码链接但仓库当前不可访问"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.11841",
+      "github": "https://github.com/guiyuzhao/StateWAM"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.11841v1 [cs.RO] 06 Dec 2026" },
+      { "field": "family", "quote": "「注」判 WAM：具名世界-动作模型，联合预测未来并输出动作，有架构和三项 benchmark；骨干承接 X-WAM 但为端到端训练的独立具名模型，非纯加模块方法。" },
+      { "field": "family", "quote": "We introduce StateWAM, a framework for world-state-action modeling through complementary state evolution and state retention" },
+      { "field": "framework.backbone", "quote": "StateWAM builds upon the X-WAM [ 18 ] world–action backbone initialized from Wan2.2-TI2V-5B." },
+      { "field": "framework.backbone", "quote": "Language instructions ell are encoded by a frozen UMT5-XXL text encoder and injected via cross-attention, while the video VAE ( E_VAE,D_VAE ) remains frozen throughout training." },
+      { "field": "framework.actionHead", "quote": "The action encoder E_act independently projects each step within the H=32 action chunk into the backbone dimension via a two-layer MLP with a GELU activation" },
+      { "field": "framework.actionHead", "quote": "future visual latents, proprioceptive states, and actions follow the conditional flow-matching formulation." },
+      { "field": "framework.architecture", "quote": "Both state token streams condition joint video–action generation," },
+      { "field": "framework.architecture", "quote": "We develop a unified world-state-action architecture with a state-to-world prediction module that enforces foresight-guided multi-view latent alignment" },
+      { "field": "framework.params", "quote": "StateWAM builds on Wan2.2-5B" },
+      { "field": "framework.params", "quote": "「注」未公开独立总参数量：正文只说由 Wan2.2-TI2V-5B 初始化 / builds on Wan2.2-5B，不据此写成 StateWAM 自身参数。" },
+      { "field": "perf.controlHz", "quote": "sustaining real-time execution at 24.52 Hz (vs. 27.37 Hz)." },
+      { "field": "hzNote", "quote": "end-to-end per-decision latency increases by only 11.7% ( 1305.4 ms vs. 1169.1 ms )" },
+      { "field": "hzNote", "quote": "still maintaining 20.73 Hz control" },
+      { "field": "benchmark", "quote": "Overall, StateWAM achieves the highest average success rate under both protocols, reaching 93.62% ( Clean ) and 93.12% ( Random )." },
+      { "field": "benchmark", "quote": "On real-world long-horizon tasks, it achieves 68.5% average success, surpassing X-WAM by 42.5 percentage points." },
+      { "field": "benchmark", "quote": "It also achieves 74.1% success on the memory-dependent RMBench [ 11 ] , demonstrating effectiveness on tasks requiring historical context." },
+      { "field": "benchmark", "quote": "StateWAM attains 93.6% / 93.1% success under the Clean / Random settings of RoboTwin 2.0" },
+      { "field": "weights", "quote": "https://github.com/guiyuzhao/StateWAM" },
+      { "field": "weights", "quote": "「注」论文列出代码链接，但实测该 GitHub 仓库返回 404，未找到权重或 HF 模型卡；三项 openness 记 unknown（未见公开）。" },
+      { "field": "confidence", "quote": "「注」闭环频率与三项成绩均有正文逐字引文；自身参数未公开、官方仓库不可访问，confidence=medium。" }
+    ]
+  }
+]
