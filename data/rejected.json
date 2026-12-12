@@ -78,5 +78,50 @@
     "id": "2612.10550",
     "date": "2026-12-10",
     "reason": "Dex-DAgger：纯 DAgger 遥操作纠正系统/主动手套采集方法，无独立具名模型架构"
+  },
+  {
+    "id": "2612.17132",
+    "date": "2026-12-12",
+    "reason": "WM4VLA：实时推理 foresight 框架，跨 backbone 通用，无独立具名模型"
+  },
+  {
+    "id": "2612.14830",
+    "date": "2026-12-12",
+    "reason": "CoMo-WM：conservation-structured 混合世界模型，纯守恒结构方法"
+  },
+  {
+    "id": "2612.13192",
+    "date": "2026-12-12",
+    "reason": "GraphGit：场景图记忆操作系统，基于 LLaDA/pi0.5，纯记忆系统"
+  },
+  {
+    "id": "2612.13002",
+    "date": "2026-12-12",
+    "reason": "PIVOT：TRFO 强化学习后训练优化算法，无具名模型"
+  },
+  {
+    "id": "2612.12289",
+    "date": "2026-12-12",
+    "reason": "AgentMimic：用 LLM agent 编辑 SONIC/SuperMimic 权重的迁移方法"
+  },
+  {
+    "id": "2612.12251",
+    "date": "2026-12-12",
+    "reason": "SuperDynamics：hypernetwork+ODE 训练隐式策略的算法，无独立权重"
+  },
+  {
+    "id": "2612.11927",
+    "date": "2026-12-12",
+    "reason": "CoWorld：数据集 + 冻结 MiniMax-H3 的 LoRA 适配，无独立新模型"
+  },
+  {
+    "id": "2612.14717",
+    "date": "2026-12-12",
+    "reason": "FlashVLA：Wiener 门控+去混淆训练技巧，纯方法改进"
+  },
+  {
+    "id": "2612.14139",
+    "date": "2026-12-12",
+    "reason": "Gaia-VLA：层级 VLA 加 TGA 几何注意力模块，复用预训练骨干，无独立权重"
   }
 ]

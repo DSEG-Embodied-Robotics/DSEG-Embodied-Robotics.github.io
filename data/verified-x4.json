@@ -1,0 +1,120 @@
+{
+  "verified": [
+    {
+      "id": "linearewm",
+      "name": "LinearEWM",
+      "aliases": ["LinearEWM: Linear-Time Action-Conditioned Embodied World Model as Robot Simulator"],
+      "family": "WorldModel",
+      "org": "Peking University / Shanghai Jiao Tong University / Xiaomi Corporation",
+      "released": "2026-12",
+      "venue": "arXiv 2612.10559",
+      "summary": "线性时间动作条件世界模型，三视角闭环仿真器，RoboTwin 98.0%",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "混合线性注意力视频 Transformer：主用 Sana Video 2.0 5B（线性块+周期 softmax 块），另有 Wan2.2-TI2V-5B 与 MiniMax H3 33B 变体；八帧上下文锚定首帧预测未来 40 帧",
+        "actionHead": "URAE 统一动作编码：RPE（按 token 射线坐标变换编码双腕位姿，线性复杂度）+ Multiview Plücker（稠密射线场作 per-token 残差）+ 夹爪/机器人状态；轻量适配器约主干 0.2x 参数，四步 DMD 蒸馏做闭环生成",
+        "architecture": "以末端位姿与夹爪状态为条件预测头部+双腕三视角未来视频，作为闭环机器人仿真器把生成观测回灌策略；URAE 注入冻结预训练视频 Transformer，不改主干",
+        "params": "动作控制模块约 0.85B（Sana）/ 1.16B（Wan）/ 2.97B（H3）；URAE 适配器约主干 0.2x；主干 Sana 5B / Wan 5B / H3 33B"
+      },
+      "training": {
+        "data": "官方 TriWorldBench（RoboTwin 情节，头+双腕同步视频）；下游用其生成轨迹做策略 SFT/DAgger 后训练；物理机器人三项任务（refill printer 等）",
+        "compute": "四步 DMD 学生匹配冻结教师；480p 40 帧片段在单张 RTX 4090 上约 1s；736x1280 下四步 Sana 18.3 FPS"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "正文未报闭环控制频率；给的 18.3 FPS（736x1280 四步 Sana）/ 72.7 FPS（256x256）是视频生成吞吐，非闭环控制频率。生成 40 帧 480p 片段约 1s（RTX 4090）。controlHz 记 null。",
+        "benchmarks": [
+          { "name": "TriWorldBench 官方 test set（500 集）视频质量 TWB-Score", "metric": "TWB-Score", "value": "67.63" },
+          { "name": "RoboTwin 下游策略（LinearEWM 生成数据后训练）", "metric": "成功率", "value": "98.0%" },
+          { "name": "LIBERO 下游策略（LinearEWM 生成数据后训练）", "metric": "成功率", "value": "96.8%" }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv 永久非独占许可（论文）；TriWorldBench 基准另有独立 GitHub"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.10559",
+        "github": null,
+        "hf": [],
+        "site": null
+      },
+      "evidence": [
+        { "field": "released", "quote": "arXiv:2612.10559v1 [cs.RO] 07 Dec 2026" },
+        { "field": "architecture", "quote": "we introduce LinearEWM, a video world model that acts as a fast, closed-loop simulator for robot manipulation" },
+        { "field": "architecture", "quote": "it predicts what the head camera and the two wrist cameras will see next" },
+        { "field": "backbone", "quote": "Our primary model uses the hybrid linear-attention backbone of Sana Video 2.0" },
+        { "field": "architecture", "quote": "With four-step distillation, LinearEWM generates a 40-frame 480p clip in about 1 s on a single RTX 4090." },
+        { "field": "actionHead", "quote": "Together, these encodings form Unified Robot Action Encoding (URAE), a lightweight adapter ( ~ 0.2 x the backbone parameters)" },
+        { "field": "actionHead", "quote": "Multiview Plücker encodes robot actions as dense ray fields aligned with the head" },
+        { "field": "params", "quote": "Their action-control modules contain approximately 0.85B, 1.16B, and 2.97B parameters." },
+        { "field": "benchmark", "quote": "state-of-the-art TWB-Score among robot simulators built for policy interaction (67.63, versus 65.54 for BWM and 65.39 for WoVR+)" },
+        { "field": "benchmark", "quote": "mean success rises from 71.5% to 98.0% on RoboTwin (Table 1 ) and from 88.1% to 96.8% on LIBERO (Table 4 )" },
+        { "field": "hz", "quote": "「注」正文未报闭环控制频率；18.3 FPS（736x1280 四步 Sana）与 72.7 FPS（256x256）为视频生成吞吐，非闭环控制频率；生成 40 帧 480p 片段约 1s。controlHz 记 null。" },
+        { "field": "openness", "quote": "「注」2026-12-12 检索论文正文与 arXiv 页未见 LinearEWM 官方 GitHub / Hugging Face 入口；正文仅引用 TriWorldBench 基准仓库与开源世界模型相关工作，未声明放出自身代码/权重，权重/代码/数据三项记 unknown（未见公开）。" },
+        { "field": "family", "quote": "「注」LinearEWM 自述为 video world model / closed-loop robot simulator：以动作与观测为条件预测三视角未来视频，不直接输出动作，属于只预测未来的世界模型；虽用于下游策略数据引擎，仍归 WorldModel 而非 WAM/VLA。" },
+        { "field": "decision", "quote": "「注」收录：具名模型 LinearEWM，有独立架构（URAE 动作编码 + 混合线性注意力主干 + 四步蒸馏）与 TriWorldBench 67.63 / RoboTwin 98.0% / LIBERO 96.8% 成绩，非纯方法改进。" }
+      ]
+    },
+    {
+      "id": "soundmimic",
+      "name": "SoundMimic",
+      "aliases": ["SoundMimic: Tracking Hand Motion and Contact Sound through a Differentiable Acoustic World Model"],
+      "family": "MotionControl",
+      "org": "RoMeLa, University of California, Los Angeles (UCLA)",
+      "released": "2026-12",
+      "venue": "arXiv 2612.09444",
+      "summary": "可微声学世界模型+反馈策略追踪手部动作与接触声，真机48/48点击",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "可微声学世界模型：每指共享权重的循环网络读取最近 8 帧接触描述 x_f,t + 物体频段签名嵌入，输出接触 embedding 与非负噪声谱；模态分解预测 40 频段对数功率；0.6M 权重，ObjectFolder 2.0 模拟敲击预训练后在 31min 真实录音上回归",
+        "actionHead": "反馈策略 π_θ 为三层 512 单元网络，读关节角/速度、上次命令、指尖符号距离与 0.2s 参考预览（关节角/录音/敲击表）及到下次敲击的时间，输出加到腕与手指参考命令上的修正；输出关节位置目标 c_t∈R^24；输出层零初始化，未训练时回放参考",
+        "architecture": "端到端可微链：关节命令→学习动力学（ MuJoCo 1024 并行机器人滚训，预测关节角/速度修正与接触概率）→可微正向运动学/接触几何→冻结声学世界模型→声音；BPTT 32 步，损失=运动+声音+敲击+机器人项；每 100 更新闭环重训动力学（Liao et al. 式）",
+        "params": "声学世界模型 0.6M 权重；策略网络三层 x 512 单元；其余网络规模未公开"
+      },
+      "training": {
+        "data": "Set A：8 物体、52min 可用录音、4577 声音，116 段 20s 演示（81 训练/35 留一）；Set B：6 个未见物体仅测声学模型；声学模型另在 ObjectFolder 2.0 约 2700 模拟物体预训练",
+        "compute": "GPU 上一次训练 100 分钟；策略单控制步中位 3.5ms / 最大 10ms（单核笔记本 CPU），控制周期 33ms；物理仿真 500 Hz"
+      },
+      "perf": {
+        "controlHz": 30,
+        "latencyMs": 3.5,
+        "hzNote": "闭环控制频率 30 Hz（策略按视频速率运行，输出 24 维关节位置目标），控制周期 33ms；单控制步中位 3.5ms/最大 10ms（单核笔记本 CPU）。物理仿真 500 Hz、录音 48 kHz 非控制频率。",
+        "benchmarks": [
+          { "name": "留一演示点击与轻叩（25 段/583 次敲击，物理仿真）", "metric": "接触成功率", "value": "83%" },
+          { "name": "真机三物体 48 次点击序列", "metric": "完成数", "value": "48/48" }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv 永久非独占许可（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.09444",
+        "github": null,
+        "hf": [],
+        "site": null
+      },
+      "evidence": [
+        { "field": "released", "quote": "arXiv:2612.09444v1 [cs.RO] 06 Dec 2026" },
+        { "field": "architecture", "quote": "We propose SoundMimic, one feedback policy that tracks two references of a human demonstration it has never seen" },
+        { "field": "backbone", "quote": "The model has 0.6 million weights." },
+        { "field": "actionHead", "quote": "The policy pi_theta is a network of three layers of 512 units." },
+        { "field": "hz", "quote": "The policy runs at the video rate of 30 Hz and commands joint position targets" },
+        { "field": "hz", "quote": "One control step takes 3.5 ms in the median and 10 ms at most on one core of a laptop CPU, against a control period of 33 ms." },
+        { "field": "hz", "quote": "the physics runs at 500 Hz" },
+        { "field": "benchmark", "quote": "the policy makes 83% of the demonstrated clicks and taps where open-loop replay makes 67% and a motion-only policy 55%" },
+        { "field": "benchmark", "quote": "replaying the gradient-based plan without feedback makes 40 of the 48 clicks; SoundMimic makes 48" },
+        { "field": "params", "quote": "「注」正文明确声学世界模型 0.6M 权重、策略网络三层 x 512 单元，未给策略与动力学网络的参数量；其余记未公开。" },
+        { "field": "openness", "quote": "「注」2026-12-12 检索论文正文与 arXiv 页未见 SoundMimic 官方 GitHub / Hugging Face 入口；正文未声明放出代码/权重/数据，三项记 unknown（未见公开）。" },
+        { "field": "family", "quote": "「注」SoundMimic 是可微声学世界模型驱动的反馈运动控制：靠解析梯度经可微链 BPTT 优化策略、按 30 Hz 出关节位置目标，区别于自回归出动作的 WAM 与纯策略 VLA，归 MotionControl。" },
+        { "field": "decision", "quote": "「注」收录：具名系统 SoundMimic，有独立可微声学世界模型 + 反馈策略架构与仿真 83% / 真机 48/48 成绩，非纯方法改进、非分析论文；属 preliminary results，confidence 记 medium。" }
+      ]
+    }
+  ]
+}

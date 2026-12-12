@@ -1,0 +1,170 @@
+[
+  {
+    "id": "mobridge",
+    "name": "MoBridge",
+    "aliases": [
+      "MoBridge: Learning Transferable Latent Actions for Cross-Embodiment World Modeling"
+    ],
+    "family": "WorldModel",
+    "org": "中国科学院计算技术研究所 / 中国科学院大学 / Cardiff University / KlingAI Research",
+    "released": "2026-12",
+    "venue": "arXiv 2612.13011",
+    "summary": "端到端潜在动作世界模型，跨具身迁移人手与机器人运动，输出未来视频帧",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Wan2.1-I2V-14B-480P 预训练视频解码器（DiT/CLIP/VAE/UMT5-XXL）；三专家 Mixture-of-Transformers 中 latent 与 action 专家各 512 隐宽、约 1.01B 参数",
+      "actionHead": "潜在动作/相机 flow matching 头：联合重建视频、body action（共享 TCP 运动）与相机轨迹；MoBridge-13-AC 用 Wan2.1-T2V-1.3B 初始化的 latent predictor 从显式控制预测潜在量，驱动同一冻结解码器",
+      "architecture": "Body–Camera 解耦的端到端潜在动作世界模型：dual-mask latent motion encoder + Restricted Information Flow + target-conditioned latent expert 组成三专家 MoT；训练用 joint visual–kinematic flow matching 与 TCP-consistent cross-pair action supervision",
+      "params": "4.639B 总参数（2.214B 可训练，含共享冻结视觉编码器与视频编解码器）；AdaLN 变体 4.350B（1.925B 可训练）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "世界模型按设计不输出机器人动作，无闭环控制频率，controlHz 置 null；仅报视频生成延迟：单卡 A800 上 MoBridge-13 每 13 帧片段 18.87 s，MoBridge-13-AC 在机器人动作上全流程 19.17 s，计时从输入进内存到解码 RGB 出主机，不含模型加载、线下控制准备与视频 I/O。",
+      "benchmarks": [
+        {
+          "name": "LARYBench probes（潜在动作表征，Table 1）",
+          "metric": "action regression normalized MSE（越低越好）/ classification accuracy（越高越好）",
+          "value": "MoBridge-13：MSE Avg 0.20（CALVIN 0.23、VLAB 0.06、RoboCOIN 0.26、AgiBot 0.26）；accuracy Avg 77.86%（Atomic 80.73%、Human 80.54%、Robot 72.31%）"
+        },
+        {
+          "name": "MotionPairBench-Sim（零样本 13 帧迁移，Table 5）",
+          "metric": "PSNR / SSIM / LPIPS",
+          "value": "PSNR 23.428 dB、SSIM 0.8856、LPIPS 0.0832；clean-only 微调后 PSNR 25.423 dB"
+        },
+        {
+          "name": "MotionPairBench（视频驱动跨具身迁移）",
+          "metric": "对齐手部 MPJPE/MPVPE（mm，越低越好）/ gripper ADE（px，越低越好）",
+          "value": "人手目标 MPJPE/MPVPE 3.36/3.24 mm；AgiBot body-motion gripper ADE 1.52 px（GT actions 下 1.25 px）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "代码 Apache-2.0（sagileo/MoBridge），论文 CC BY-NC-ND 4.0；权重在 HF sagileo/MoBridge 开放下载"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.13011",
+      "github": "https://github.com/sagileo/MoBridge",
+      "hf": [
+        "https://huggingface.co/sagileo/MoBridge"
+      ],
+      "site": "https://sagileo.github.io/MoBridge"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.13011v1 [cs.CV] 08 Dec 2026"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WorldModel：MoBridge 输出为未来视频帧，不产出可执行的机器人动作；正文称把潜在接口用到策略模型、闭环执行是否成功仍属未来工作/开放问题，故不归 WAM。"
+      },
+      {
+        "field": "family",
+        "quote": "We introduce MoBridge , an end-to-end latent-action world model that learns transferable motion representations from egocentric human and robot videos."
+      },
+      {
+        "field": "family",
+        "quote": "Whether the transferred motion succeeds in closed-loop execution, or whether training a policy on the generated demonstrations improves task success, remains open."
+      },
+      {
+        "field": "family",
+        "quote": "Future work will apply this latent interface to policy models and explore real-time interactive world modeling."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We initialize the latent backbone from Wan2.1-I2V-14B [ 57 ] , linearly interpolating pretrained weight tensors along dimensions that differ in size."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Joint visual–kinematic flow matching trains video, body-action, and camera-trajectory generation with a pretrained video decoder."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A latent expert contextualizes source motion with the target’s first frame, initial state, and embodiment; the pretrained backbone synthesizes video."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "For downstream action-driven world modeling, MoBridge-13-AC predicts latents from explicit controls to drive the same frozen decoder, demonstrating the interface’s predictability."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Our dual-mask latent motion encoder uses grouped queries to extract complementary evidence, while Restricted Information Flow separates the pathways"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Body–Camera-Disentangled Latent World Model : an end-to-end architecture combining dual feature masks, Restricted Information Flow, and a target-conditioned latent expert"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The latent and action experts each have a hidden width of 512 and about 1.01B parameters."
+      },
+      {
+        "field": "framework.params",
+        "quote": "AdaLN has 4.350B parameters (1.925B trainable); all other settings have 4.639B (2.214B trainable)."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」世界模型无闭环控制，controlHz 置 null；正文只有视频生成延迟（MoBridge-13 每 13 帧 18.87 s，A800），不反推为控制频率。"
+      },
+      {
+        "field": "hzNote",
+        "quote": "MoBridge-13 takes 18.87 s per clip"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Timing starts with inputs in memory and ends with decoded RGB frames on the host."
+      },
+      {
+        "field": "benchmark",
+        "quote": "MoBridge-13 0.23 0.06 0.26 0.26 0.20 80.73 80.54 72.31 77.86"
+      },
+      {
+        "field": "benchmark",
+        "quote": "MoBridge-13 23.428 0.8856 0.0832"
+      },
+      {
+        "field": "benchmark",
+        "quote": "After one epoch on clean data, it reaches 25.423 dB on mixed clean/random targets, exceeding BWM [ 7 ] by 5.20 dB."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Aligned hand MPJPE/MPVPE, following JointControlVideo [ 75 ] , are 3.36/3.24 mm, approximately 7% below FlexAM [ 53 ] ."
+      },
+      {
+        "field": "benchmark",
+        "quote": "MoBridge-13 reduces body-motion ADE from 2.14 to 1.52 pixels over the best video-driven baseline; MoBridge-13-AC reaches 1.25 with GT actions."
+      },
+      {
+        "field": "weights",
+        "quote": "hf download sagileo/MoBridge mobridge.pt（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "weights",
+        "quote": "https://huggingface.co/sagileo/MoBridge"
+      },
+      {
+        "field": "code",
+        "quote": "Code: https://github.com/sagileo/MoBridge"
+      },
+      {
+        "field": "code",
+        "quote": "This project is released under the Apache License 2.0.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "data",
+        "quote": "「注」训练用 400 h 公开操作视频（AgiBot World、RealSource、Galaxea R1 Lite 各约 100 h，Ego4D、EgoDex 各约 50 h）；仓库给出统一数据格式与训练配置，但未放整理好的训练包，data=partial。"
+      },
+      {
+        "field": "data",
+        "quote": "MoBridge is trained in two stages on a unified five-source dataset（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "confidence",
+        "quote": "「注」backbone/架构/参数/成绩均有正文逐字引文；闭环频率为世界模型按设计不适用；权重 HF 与代码 GitHub 已实测可达，confidence=high。"
+      }
+    ]
+  }
+]

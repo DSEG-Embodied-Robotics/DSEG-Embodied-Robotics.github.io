@@ -1,0 +1,170 @@
+[
+  {
+    "id": "steer-s1",
+    "name": "Steer-S1",
+    "family": "WAM",
+    "org": "香港科技大学 / 腾讯 Robotics X / 吉林大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.15277",
+    "framework": {
+      "backbone": "沿用 OpenWAM 的 Mixture-of-Transformers（MoT）架构，Wan2.2-TI2V-5B 视频骨干 + 专用动作专家，两分支参数分离、通过 mixed attention 交换信息",
+      "actionHead": "专用动作专家分支：视频分支在 latent 空间建模未来视觉状态，动作分支建模连续机器人动作，联合去噪输出 32 步 action chunk",
+      "architecture": "Steerability Pretraining（6,500 小时 SteerData）+ Guidance Progress Modeling（联合预测动作与未来帧、框追踪目标、轨迹显示剩余运动）+ 两系统推理（外部 VLM 给子任务/目标框/2D 轨迹，S1 出细粒度动作）",
+      "params": "视频骨干 Wan2.2-TI2V-5B（5B）；动作专家参数量未公开"
+    },
+    "training": {
+      "data": "SteerData 6,500 小时异构机器人示教，对齐子任务指令、目标框与 2D 末端执行器轨迹；后训练数据（RoboTwin 2.0 + RoboDojo guidance）在 ModelScope 公开",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 10,
+      "latencyMs": 150,
+      "hzNote": "10 Hz 为真机每段内的动作执行频率（示教采样亦为 10 Hz），段间另有 VLM 规划间隔；Steer-S1 预测一个 32 步 chunk 约 150 ms，System 2 的 VLM 调用约 4 s，闭环重规划频率未单独给出。",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0（50 任务，S2+S1，Overall）",
+          "metric": "成功率",
+          "value": "80.1%"
+        },
+        {
+          "name": "RoboTwin 2.0（50 任务，S1 standalone，Clean）",
+          "metric": "成功率",
+          "value": "90.4%"
+        },
+        {
+          "name": "RoboDojo（S2+S1，Success Rate / Avg. Progress）",
+          "metric": "成功率 / 任务进度分",
+          "value": "34.24% / 41.67"
+        },
+        {
+          "name": "真机 XTrainer2 Stack Bowls（S1，Clean / Perturbed）",
+          "metric": "成功率",
+          "value": "100.0% / 77.5%"
+        },
+        {
+          "name": "真机 XTrainer2 推理与上下文学习（S2+S1）",
+          "metric": "成功率",
+          "value": ">85%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.15277",
+      "github": "https://github.com/hanyangyu1021/Steer-S1",
+      "hf": [
+        "https://huggingface.co/Hanyangyu/Steer-S1-ckpt"
+      ],
+      "site": "https://hanyangyu1021.github.io/Steer-S1/"
+    },
+    "summary": "港科大腾讯开源可引导WAM，5B视频骨干，RoboTwin 80.1%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "coupling a Wan2.2-TI2V-5B video backbone ( Wan-AI, 2025 ) with a dedicated action expert."
+      },
+      {
+        "field": "architecture",
+        "quote": "Steer-S1 adopts the Mixture-of-Transformers (MoT) architecture of OpenWAM ( Wang et al., 2026 )"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The video branch models future visual states in latent space, while the action branch models continuous robot actions."
+      },
+      {
+        "field": "params",
+        "quote": "Steer-S1 adopts the Mixture-of-Transformers (MoT) architecture of OpenWAM ( Wang et al., 2026 ) , coupling a Wan2.2-TI2V-5B video backbone"
+      },
+      {
+        "field": "architecture",
+        "quote": "Guidance Progress Modeling (GPM) , which jointly predicts actions and future visual states to capture scene dynamics and progress toward the guided objective"
+      },
+      {
+        "field": "architecture",
+        "quote": "We develop a two-system framework in which a frontier VLM specifies the next subtask, target, or motion and Steer-S1 generates the corresponding robot actions."
+      },
+      {
+        "field": "trainingData",
+        "quote": "on our 6,500-hour SteerData corpus, which aligns heterogeneous robot demonstrations with subtask instructions, target boxes, and 2D end-effector trajectories"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Steer-S1 achieves 80.1% overall success on RoboTwin 2.0"
+      },
+      {
+        "field": "benchmark",
+        "quote": "standalone Steer-S1 achieves 90.4% success in clean scenes, and adding VLM guidance raises success from 55.6% to 69.4% in randomized scenes"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Steer-S1 achieves the highest average task-progress score (41.67) and success rate (34.24%) among the methods in Table 2"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On Stack Bowls , it succeeds in all 20 clean trials and retains a success rate of 77.5% (31 of 40 trials) under perturbation"
+      },
+      {
+        "field": "benchmark",
+        "quote": "achieves over 85% success on complex reasoning and in-context learning tasks with VLM guidance"
+      },
+      {
+        "field": "controlHz",
+        "quote": "Actions within each segment are executed at 10 Hz, with a separate planning interval between segments."
+      },
+      {
+        "field": "latency",
+        "quote": "a VLM call takes about 4 s, while Steer-S1 predicts an action chunk in about 150 ms"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.15277v1 [cs.RO] 09 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "1]The Hong Kong University of Science and Technology 2]Tencent Robotics X 3]Jilin University"
+      },
+      {
+        "field": "links.github",
+        "quote": "[Code Page] https://github.com/hanyangyu1021/Steer-S1.git"
+      },
+      {
+        "field": "links.site",
+        "quote": "[Project Page] https://hanyangyu1021.github.io/Steer-S1/"
+      },
+      {
+        "field": "weights",
+        "quote": "all three checkpoints (Steer-S1-Pretrain, Steer-S1-RoboTwin-2.0, Steer-S1-RoboDojo) on Hugging Face (Hanyangyu/Steer-S1-ckpt)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "code",
+        "quote": "[2026.12.08] Steer-S1 Initial Release! Code, Project Page, YouTube Demo（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "data",
+        "quote": "the RoboTwin 2.0 + RoboDojo spatial guidance datasets at hanyangyu1021/Steer-S1-data are now publicly available（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "MIT License Copyright (c) 2026 Hanyang Yu（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "params",
+        "quote": "「注」正文只给出视频骨干 Wan2.2-TI2V-5B（5B），未报动作专家参数量"
+      },
+      {
+        "field": "compute",
+        "quote": "「注」正文未报训练 GPU 型号、卡数或卡时"
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」10 Hz 为真机每段内的动作执行频率，段间另有 VLM 规划间隔；闭环重规划频率未单独给出"
+      }
+    ]
+  }
+]

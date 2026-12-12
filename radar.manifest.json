@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-11",
-  "count": 279,
+  "generatedAt": "2026-12-12",
+  "count": 285,
   "entries": {
     "abot-n0": {
       "sha256": "a12e5c9dfe29b669",
@@ -412,6 +412,11 @@
       "evidence": 10,
       "benchmarks": 1
     },
+    "geoalign-wam": {
+      "sha256": "5e6cb49eafbd37fd",
+      "evidence": 16,
+      "benchmarks": 4
+    },
     "geovla": {
       "sha256": "7c1b8196795d9b01",
       "evidence": 12,
@@ -612,6 +617,11 @@
       "evidence": 7,
       "benchmarks": 3
     },
+    "linearewm": {
+      "sha256": "e7c7b37e16bc5b51",
+      "evidence": 14,
+      "benchmarks": 3
+    },
     "lingbot-depth": {
       "sha256": "2d3e37283fbd9a60",
       "evidence": 10,
@@ -720,6 +730,11 @@
     "mobilecopilot": {
       "sha256": "a74da74000515b85",
       "evidence": 7,
+      "benchmarks": 3
+    },
+    "mobridge": {
+      "sha256": "92d084afd181db29",
+      "evidence": 28,
       "benchmarks": 3
     },
     "monodream": {
@@ -1102,6 +1117,11 @@
       "evidence": 12,
       "benchmarks": 4
     },
+    "soundmimic": {
+      "sha256": "e2b672cc747e09f1",
+      "evidence": 13,
+      "benchmarks": 2
+    },
     "spark-0": {
       "sha256": "00635c75e50c188e",
       "evidence": 13,
@@ -1126,6 +1146,11 @@
       "sha256": "e5c1ba8a7d25031d",
       "evidence": 21,
       "benchmarks": 3
+    },
+    "steer-s1": {
+      "sha256": "e6282572d6e5a126",
+      "evidence": 25,
+      "benchmarks": 5
     },
     "stemvla": {
       "sha256": "bcf5c43754a04357",
@@ -1246,6 +1271,11 @@
       "sha256": "30e96b88d350566f",
       "evidence": 8,
       "benchmarks": 2
+    },
+    "vfly": {
+      "sha256": "2844734ec8196696",
+      "evidence": 15,
+      "benchmarks": 1
     },
     "video-policy": {
       "sha256": "7c7e96702b2fab99",

@@ -1,0 +1,100 @@
+[
+  {
+    "id": "vfly",
+    "name": "Vfly",
+    "aliases": ["Vfly: Learning Visual Dynamics for Drone Flight"],
+    "family": "WorldModel",
+    "org": "Tianjin University（天津大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.16377",
+    "summary": "以飞行指令为条件递归预测未来视觉特征网格的无人机世界模型",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结 LeVJEPA 视频编码器（FPV 帧→14×14=196 个 patch、每点 1024 维特征）；循环 world–action backbone 用历史 16 帧图像与已执行指令初始化 slot 预测状态",
+      "actionHead": "无动作头：未来飞行摇杆指令是条件输入，输出为稠密特征网格；由 recurrent command encoder、action-conditioned slot-dynamics network、query-based readout 与 temporal correction 组成",
+      "architecture": "历史状态初始化→指令驱动的 slot 状态传播→查询式特征读出→时序校正；状态传播/读出/校正共用 1/60 s 预测间隔，H=240 步、4.0 s rollout；rollout 中不编码预测 RGB、不读未来真值帧",
+      "params": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "无闭环控制频率（未公开）：60 Hz 是 Unity 仿真中图像与指令的同步采集帧率（420 步/7 s），1/60 s 是预测步间隔，均非闭环控制频率；模型本身不产出动作",
+      "benchmarks": [
+        {
+          "name": "自采仿真验证集（300 条 trajectory–forecast-time 记录，4.0 s 预测）",
+          "metric": "feature MSE（越低越好）",
+          "value": "0.04672（Vfly+记录指令）；persistence 0.13030；错配指令 0.11829"
+        }
+      ],
+      "noBenchmarkNote": "非公开 benchmark：论文仅在自采 Unity 仿真验证集（7,776 训练 / 300 验证轨迹段）上报告 feature MSE，无标准公开基准"
+    },
+    "openness": { "weights": "unknown", "code": "unknown", "data": "unknown" },
+    "links": { "paper": "https://arxiv.org/abs/2612.16377" },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.16377v1 [cs.RO] 10 Dec 2026" },
+      { "field": "framework.architecture", "quote": "We propose Vfly, a visual world-action model that couples control-driven latent dynamics with spatial visual prediction." },
+      { "field": "framework.actionHead", "quote": "Vfly treats future flight controls as conditioning inputs and dense spatial visual features as the prediction target." },
+      { "field": "framework.backbone", "quote": "Vfly implements this formulation through a frozen video encoder and a recurrent world–action backbone." },
+      { "field": "framework.backbone", "quote": "A frozen LeVJEPA encoder [ 5 ] produces contextual patch features" },
+      { "field": "framework.backbone", "quote": "Each X_j is a 14x 14 spatial grid with 1024 feature channels per location." },
+      { "field": "framework.architecture", "quote": "We use a common prediction interval delta t=1/60 s for state propagation, feature readout, and temporal correction." },
+      { "field": "hzNote", "quote": "Images and applied commands are recorded synchronously at 60 Hz over 420 control steps, corresponding to 7 s." },
+      { "field": "hzNote", "quote": "The subsequent H=240 commands drive a 4.0 s rollout." },
+      { "field": "benchmark", "quote": "The dataset comprises 7,776 trajectory segments for training and 300 for validation." },
+      { "field": "benchmark", "quote": "The resulting feature MSEs are 0.13030 for persistence, 0.11829 for mismatched commands, and 0.04672 for Vfly with the recorded commands." },
+      { "field": "params", "quote": "「注」论文只给出特征维度 14×14×1024 与 16 帧历史，未给出 Vfly 参数量，params 写未公开" },
+      { "field": "weights", "quote": "「注」论文正文未给出官方仓库/HF 权重链接，外部检索亦未见 Vfly 官方发布入口，weights 判 unknown" },
+      { "field": "code", "quote": "「注」论文正文未给出官方代码仓库，外部检索亦未见 Vfly 官方发布入口，code 判 unknown" },
+      { "field": "data", "quote": "「注」论文称数据由 Unity 仿真手动摇杆采集，未给出数据发布入口，data 判 unknown" }
+    ]
+  },
+  {
+    "id": "geoalign-wam",
+    "name": "GeoAlign-WAM",
+    "aliases": ["GeoAlign-WAM: A 4D World Action Model for Generalizable and Robust Robot Manipulation Using Video Foundation Prior"],
+    "family": "WAM",
+    "org": "Nanyang Technological University（南洋理工大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.16256",
+    "summary": "用机器人基座坐标点图对齐几何与动作的 4D 世界动作模型",
+    "confidence": "high",
+    "framework": {
+      "backbone": "沿用 Fast WAM 的 Wan2.2-5B 视频扩散 Transformer 世界主干；冻结视频 VAE 分别编码 RGB 与机器人基座坐标 XYZ 点图；主视角+腕部两个 RGB-D，4 个 224×224 panel 拼成 224×896 输入；文本条件 T5 宽 4096",
+      "actionHead": "较小 action expert 经共享注意力由当前 clean context 预测 7 维 delta 末端执行器动作块（32 步）；推理做 K=10 次 flow 更新、执行前 10 步后 replan；训练期轻量 CNN 辅助头从未来 latent 预测动作，对称几何-动作对齐损失，部署时移除未来生成分支与辅助头",
+      "architecture": "RGB/XYZ 沿空间宽度拼接的 4D 表征；世界主干联合去噪未来 RGB/XYZ latent，结构化注意力使动作分支读不到未来 token；几何-动作对齐仅用于训练，部署只保留当前上下文动作通路并缓存 context KV",
+      "params": "6.3B"
+    },
+    "perf": {
+      "controlHz": 20,
+      "hzNote": "20 Hz 为 LIBERO 闭环控制频率（执行前 10 个动作后 replan，32 步动作块）；真机 RGB-D 相机 15 Hz 仅为传感帧率，未计入控制频率",
+      "benchmarks": [
+        { "name": "LIBERO（4 suites 平均）", "metric": "成功率（SR）", "value": "97.4%（Fast WAM 97.6%）" },
+        { "name": "LIBERO-Plus（4 suites × 7 扰动平均）", "metric": "成功率（SR）", "value": "81.0%" },
+        { "name": "LIBERO-Occ", "metric": "成功率（SR）", "value": "83.1%（Fast WAM 71.2%）" },
+        { "name": "真机 3 任务（Pick Cup / Stack the Cup / Color Match，各 25 次）", "metric": "成功率（SR）", "value": "84.0% 平均（80% / 84% / 88%）；RGB-only Fast WAM 70.7%，pi_0.5 62.7%" }
+      ]
+    },
+    "openness": { "weights": "unknown", "code": "closed", "data": "unknown" },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.16256",
+      "site": "https://lzrbit.github.io/GeoAlign-WAM/"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.16256v1 [cs.RO] 10 Dec 2026" },
+      { "field": "framework.architecture", "quote": "We present GeoAlign-WAM, a geometry-aware world action model that combines a pretrained video prior with pixel-aligned pointmaps in the robot base frame." },
+      { "field": "framework.backbone", "quote": "GeoAlign-WAM builds on Fast WAM [ 31 ] , coupling the Wan2.2-5B video diffusion transformer [ 28 ] to a smaller action expert through shared attention." },
+      { "field": "framework.params", "quote": "Model size 6.3B parameters" },
+      { "field": "perf.controlHz", "quote": "Actions follow the seven-dimensional delta end-effector interface of Eq. ( 2 ) at 20 Hz." },
+      { "field": "framework.actionHead", "quote": "At inference, the expert performs K=10 flow updates, executes the first ten actions, and replans." },
+      { "field": "framework.architecture", "quote": "Structured attention prevents the action branch from accessing future tokens, allowing the future-generation branch and auxiliary head to be removed at deployment." },
+      { "field": "hzNote", "quote": "Both provide 640x 480 color and depth images at 15 Hz." },
+      { "field": "benchmark", "quote": "GeoAlign-WAM achieves 97.4% success on LIBERO, 81.0% on LIBERO-Plus, 83.1% on LIBERO-Occ, and 84.0% across three real-robot tasks." },
+      { "field": "benchmark", "quote": "On LIBERO-Occ (Table 4 ), GeoAlign-WAM achieves 83.1% mean success, compared with 71.2% for Fast WAM, a gain of 11.9 percentage points." },
+      { "field": "benchmark", "quote": "Table 6 reports success rates of 80%, 84%, and 88% for GeoAlign-WAM on Pick Cup, Stack the Cup, and Color Match, respectively" },
+      { "field": "benchmark", "quote": "Mean success is 84.0%, compared with 70.7% for RGB-only Fast WAM and 62.7% for pi_0.5 , giving gains of 13.3 and 21.3 percentage points." },
+      { "field": "site", "quote": "Project page: https://lzrbit.github.io/GeoAlign-WAM/ ." },
+      { "field": "code", "quote": "The code repository is not publicly accessible（来源：官方仓库，非论文正文）" },
+      { "field": "weights", "quote": "「注」论文正文与官方项目页均未提供 HF 模型页或 checkpoint 下载，外部检索未见官方权重发布，weights 判 unknown" },
+      { "field": "data", "quote": "「注」论文使用公开 LIBERO 系列基准与自采真机数据，未给出本项目数据发布入口，data 判 unknown" }
+    ]
+  }
+]
