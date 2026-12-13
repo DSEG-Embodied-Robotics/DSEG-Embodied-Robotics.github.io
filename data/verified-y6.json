@@ -1,0 +1,131 @@
+[
+  {
+    "id": "uniwave",
+    "name": "UniWAVE",
+    "family": "WAM",
+    "org": "香港科技大学（HKUST）/ KlingAI Research",
+    "released": "2026-12",
+    "venue": "arXiv 2612.11656",
+    "framework": {
+      "backbone": "Wan2.2-TI2V-5B 视频主干（冻结视频 VAE + diffusion transformer），从官方 Wan2.2-TI2V-5B checkpoint 初始化",
+      "actionHead": "无独立动作专家：末端位姿投影到固定正交平面编码为 Action Image 视频流，轻量 CNN 解码器恢复动作；10 步 flow matching 去噪，每个 32 步动作块执行前 24 步再重规划",
+      "architecture": "video-only 统一架构：RGB 观测 / 动作 / point map 统一编码为视频流并交错为 latent，共享视频 transformer + 结构化注意力；同一架构支持 policy generation、action-conditioned world modeling、inverse dynamics modeling",
+      "params": "主干 Wan2.2-TI2V-5B（5B）；CNN 动作解码器等新增模块参数量未公开"
+    },
+    "training": {
+      "data": "RoboDojo 官方 3,500 条 / 35 任务；RoboTwin 2.0 clean-only 2,500 条、full 27,500 条；真机数据未公开",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "latencyMs": 803,
+      "hzNote": "未公开闭环控制频率；A800 上 32 步动作块端到端延迟 803 ms（10 去噪步 + CNN 解码 + 视觉记忆），每块先执行 24 步再重规划",
+      "benchmarks": [
+        { "name": "RoboDojo（无具身预训练，+Point Map）", "metric": "成功率", "value": "21.11%" },
+        { "name": "RoboDojo（无具身预训练，+Point Map）", "metric": "score", "value": "27.29" },
+        { "name": "RoboTwin 2.0（clean-only 训练，Clean，+Point Map）", "metric": "成功率", "value": "91.32%" },
+        { "name": "RoboTwin 2.0（full 训练，无 Point Map，平均）", "metric": "成功率", "value": "95.23%" }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "Apache 2.0（官方仓库；论文正文标 CC BY 4.0）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.11656",
+      "github": "https://github.com/joshmiao/UniWAVE",
+      "hf": ["https://huggingface.co/joshmiao/UniWAVE"],
+      "site": "https://joshmiao.github.io/UniWAVE"
+    },
+    "summary": "港科大/可灵视频WAM：动作编码成视频，RoboDojo 21.11%",
+    "confidence": "medium",
+    "evidence": [
+      { "field": "architecture", "quote": "UniWAVE unifies robot observations and actions within a single video backbone without separate action experts, enabling efficient closed-loop control." },
+      { "field": "backbone", "quote": "UniWAVE builds on Wan2.2-TI2V-5B [ 38 ] and retains its pretrained video VAE and diffusion transformer backbone." },
+      { "field": "params", "quote": "UniWAVE builds on Wan2.2-TI2V-5B [ 38 ] and retains its pretrained video VAE and diffusion transformer backbone." },
+      { "field": "actionHead", "quote": "we employ a lightweight CNN [ 20 ] to assist action decoding with minimal computational overhead" },
+      { "field": "benchmark", "quote": "Without specialized pretraining, UniWAVE achieves a success rate of 21.11% and a score of 27.29 on the RoboDojo benchmark." },
+      { "field": "benchmark", "quote": "With clean-only training, UniWAVE achieves the highest Clean success rate of 91.32% from 2,500" },
+      { "field": "benchmark", "quote": "With full training, UniWAVE achieves 94.28% average success, and its no-PM variant reaches the best reported average of 95.23%" },
+      { "field": "latency", "quote": "UniWAVE with visual memory and CNN decoding achieves an average latency of 803 ms, compared with 840 ms for FastWAM" },
+      { "field": "trainingData", "quote": "On RoboDojo , we use the official 3,500 training demonstrations across 35 tasks." },
+      { "field": "released", "quote": "arXiv:2612.11656v1 [cs.RO] 07 Dec 2026" },
+      { "field": "org", "quote": "The Hong Kong University of Science and Technology (HKUST)" },
+      { "field": "org", "quote": "KlingAI Research" },
+      { "field": "weights", "quote": "We release the paper, code and pretrained models.（来源：官方仓库，非论文正文）" },
+      { "field": "weights", "quote": "Release the pretrained Policy, ACWM and IDM checkpoints.（来源：官方仓库，非论文正文）" },
+      { "field": "code", "quote": "Release the inference code and evaluation adapters for RoboDojo and RoboTwin 2.0.（来源：官方仓库，非论文正文）" },
+      { "field": "license", "quote": "UniWAVE code and checkpoints are released under Apache 2.0.（来源：官方仓库，非论文正文）" },
+      { "field": "hzNote", "quote": "「注」正文未给闭环控制频率；只给 A800 上每 32 步动作块的端到端延迟 803 ms（10 去噪步）" },
+      { "field": "params", "quote": "「注」主干 5B 来自 Wan2.2-TI2V-5B 名称；CNN 解码器等新增模块参数量正文未报" },
+      { "field": "data", "quote": "「注」用公开 RoboDojo / RoboTwin 2.0 基准数据，真机数据未发布，无独立数据集" },
+      { "field": "compute", "quote": "「注」正文未报训练 GPU 型号、卡数或卡时" }
+    ]
+  },
+  {
+    "id": "spavla",
+    "name": "SpaVLA",
+    "family": "VLA",
+    "org": "上海人工智能实验室 / 复旦大学 / 上海交通大学 / 浙江大学 / 东南大学 / 香港科技大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.11628",
+    "framework": {
+      "backbone": "Qwen3-VL-4B VLM（36 层、宽 2,560）+ 冻结 VGGT-1B 提取多级 3D 几何先验 + DINOv2-L-reg",
+      "actionHead": "基于 conditional flow（从高斯噪声出发）的流匹配动作专家；VLM 先产出目标 / 目的地级空间答案再条件化动作专家，逐层共享注意力融合 VLM 表征；10 flow steps 输出 16×7 动作块",
+      "architecture": "几何增强 VLM 表征（语义-几何特征融合 + Visual/geometry DeepStack）+ 空间条件动作生成 + 三阶段渐进空间到动作训练；ManiSpatial-565K 轨迹对齐 3D 空间 QA 监督；SimplerEnv-Spatial 20 任务基准",
+      "params": "主干 Qwen3-VL-4B（4B）+ VGGT-1B + DINOv2-L-reg；新增几何融合与动作模块参数量未公开"
+    },
+    "training": {
+      "data": "ManiSpatial-565K：来自 54K 机器人示教的 565K 条细粒度空间 QA；配合通用视觉理解联合训练",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "latencyMs": 96.8,
+      "hzNote": "未公开闭环控制频率；A100-80GB、bf16、bs=1、10 flow steps 下 image-to-action 延迟：首次含答案生成 211.0 ms（p95 280.0），后续复用答案 96.8 ms（p95 98.9），直接指令到动作 96.2 ms",
+      "benchmarks": [
+        { "name": "MMSI-Bench", "metric": "准确率", "value": "48.6%" },
+        { "name": "MindCube", "metric": "准确率", "value": "95.1%" },
+        { "name": "SimplerEnv Google Robot（Visual Matching）", "metric": "成功率", "value": "83.1%" },
+        { "name": "SimplerEnv-Spatial（20 任务）", "metric": "成功率", "value": "65.6%" },
+        { "name": "多步操作（SpaVLA System 1 + System 2 规划，macro）", "metric": "成功率", "value": "69.0%" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0（论文正文）；HF 页面标 cc-by-nc-4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.11628",
+      "github": "https://github.com/blinleaf/SpaVLA",
+      "hf": ["https://huggingface.co/binwang02/SpaVLA-6B"],
+      "site": "https://blinleaf.github.io/spavla/"
+    },
+    "summary": "上海AI Lab空间VLA：3D几何+空间QA，SimplerEnv 83.1%",
+    "confidence": "medium",
+    "evidence": [
+      { "field": "architecture", "quote": "SpaVLA fuses multi-level 3D geometric priors from RGB views into both its VLM backbone and action expert" },
+      { "field": "architecture", "quote": "the VLM resolves spatial instructions into explicit target- or destination-level answers that directly condition the action expert" },
+      { "field": "params", "quote": "SpaVLA uses Qwen3-VL-4B, VGGT-1B, and DINOv2-L-reg." },
+      { "field": "backbone", "quote": "SpaVLA uses Qwen3-VL-4B, VGGT-1B, and DINOv2-L-reg." },
+      { "field": "actionHead", "quote": "The action expert generates chunks through a conditional flow" },
+      { "field": "benchmark", "quote": "A single SpaVLA checkpoint achieves 48.6% on MMSI-Bench and 95.1% on MindCube" },
+      { "field": "benchmark", "quote": "manipulation success rates of 83.1% on Google Robot under SimplerEnv’s Visual Matching and 65.6% on SimplerEnv-Spatial" },
+      { "field": "benchmark", "quote": "pairing SpaVLA as a System 1 executor with a System 2 planner reaches 69.0% success on multi-step manipulation" },
+      { "field": "latency", "quote": "Reuse the first-frame answer; no further language decoding 96.8" },
+      { "field": "trainingData", "quote": "565K fine-grained spatial QA pairs from 54K robot demonstrations" },
+      { "field": "released", "quote": "arXiv:2612.11628v2 [cs.RO] 10 Dec 2026" },
+      { "field": "org", "quote": "Affiliation: Shanghai Artificial Intelligence Laboratory" },
+      { "field": "weights", "quote": "SpaVLA-6B Checkpoints & ManiSpatial-565K Dataset: Uploading to Hugging Face (SpaVLA-6B, ManiSpatial-565K) — coming soon.（来源：官方仓库，非论文正文）" },
+      { "field": "code", "quote": "Training & Inference Code: Final code cleanup and documentation in progress — coming soon.（来源：官方仓库，非论文正文）" },
+      { "field": "hzNote", "quote": "「注」正文未给闭环控制频率；只给 A100-80GB 上 image-to-action 延迟 211.0 / 96.8 / 96.2 ms（10 flow steps，16×7 动作块）" },
+      { "field": "params", "quote": "「注」主干 Qwen3-VL-4B、VGGT-1B；新增几何融合与动作模块参数量正文未报" },
+      { "field": "data", "quote": "「注」官方 HF 数据集页 binwang02/ManiSpatial-565K 已建但截至 2026-12-13 无数据文件，仅 README" },
+      { "field": "compute", "quote": "「注」正文未报训练 GPU 型号、卡数或卡时" }
+    ]
+  }
+]

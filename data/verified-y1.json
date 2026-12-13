@@ -1,0 +1,371 @@
+[
+  {
+    "id": "long-humanoid",
+    "name": "LoNG",
+    "org": "ETH Zurich Robotic Systems Lab / Flexion Robotics AG",
+    "released": "2026-12",
+    "venue": "arXiv 2612.15247",
+    "family": "MotionControl",
+    "summary": "ETH单策略统一人形运控/导航/注视，仿真80.9%到点",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "卷积高度网格编码器 + 单个空间增强循环单元（SRU，width 512）作为策略主干，无预训练模块",
+      "actionHead": "MLP 输出高斯动作均值，设定全身关节位置目标，由 PD 控制器在 200 Hz 跟踪；头部注视也是动作一部分",
+      "architecture": "单一循环策略从零单阶段训练；目标函数中稳定通道与导航通道各有独立 critic 与 horizon（γ_stab=0.95 / γ_nav=0.997）；深度帧显式重投影为机体中心高度网格，配自监督 hindsight 注视先验与训练期地形解码器",
+      "params": "SRU 宽度 512；网络总参数量未公开"
+    },
+    "training": {
+      "data": "未公开（正文描述程序化地形与目标分布，未报数据集规模）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "50 Hz 为机载 Jetson Thor 上策略+重投影的闭环频率；PD 200 Hz 只是底层关节位置跟踪，不计入闭环。",
+      "benchmarks": [
+        {
+          "name": "地形套件（含障碍/迷宫，simulation，goal success rate）",
+          "metric": "目标到达成功率",
+          "value": "80.9%"
+        },
+        {
+          "name": "同奖励共享 horizon 的单 critic PPO 基线（simulation）",
+          "metric": "目标到达成功率",
+          "value": "20.2%"
+        },
+        {
+          "name": "迷宫套件（mazes，simulation）",
+          "metric": "目标到达成功率",
+          "value": "64.6%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.15247",
+      "github": null,
+      "hf": [],
+      "site": "https://long-humanoid.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "We present LoNG, which learns locomotion, navigation, and gaze in one policy and one training stage, without human motion references, a teacher policy, or pretrained modules."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "LoNG separates these time scales in the objective: a dense stability channel and a sparse navigation channel each have their own critic and horizon."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we reproject each depth frame explicitly into a robot-centric height grid"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The encoded observation z_t=[x^prop_t;x^goal_t;e_t] is integrated by one spatially-enhanced recurrent unit (SRU) [ 26 ] of width 512"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action sets the position targets of the joints, which PD controllers track at 200 Hz ."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "With separate horizons, the same reward, actor network, and sample budget yield 80.9 % on the terrain suite, including 77 % of its goals beyond 6 m , and 64.6 % in the mazes."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "single-critic PPO succeeds on 20.2 % of the walking goals of the terrain suite"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "the policy and the reprojection of Section IV-C run at 50 Hz on an onboard Jetson Thor computer"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.15247v1 [cs.RO] 09 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "F. Yang, C. Cadena, and M. Hutter are with the Robotic Systems Lab, ETH Zurich, 8092 Zurich, Switzerland"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文只给出 SRU 宽度 512，未报网络总参数量"
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」50 Hz 为机载策略闭环频率；PD 200 Hz 为底层关节位置跟踪，不计入闭环"
+      },
+      {
+        "field": "training.data",
+        "quote": "「注」正文只描述程序化地形/目标分布，未报训练数据规模"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报训练 GPU 型号、卡数或卡时"
+      },
+      {
+        "field": "family",
+        "quote": "「注」单策略全身运控+导航+注视，无语言输入，非 VLA/VLN；按人形运动控制归入 MotionControl（该家族字面强调可微WM，此处为 RL 策略，供复核）"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」官方项目页 long-humanoid.github.io 只有论文、演示视频与第三方 InteriorAgent 数据集链接，未见代码/权重/自采数据 release（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "solo-latent-controller",
+    "name": "SoLO",
+    "org": "University of Waterloo / Independent Researcher",
+    "released": "2026-12",
+    "venue": "arXiv 2612.14127 · AAAI 2027",
+    "family": "MotionControl",
+    "summary": "滑铁卢中层人形控制器，单lookahead目标，30Hz，90.6%完成率",
+    "confidence": "high",
+    "framework": {
+      "backbone": "冻结的 PULSE latent skill prior（VAE 低频解码器 ~9.7M 参数，在大规模 mocap 上预训练一次且保持不变）",
+      "actionHead": "可训练中层 MLP 策略输出 32 维 latent 残差，叠加到冻结 prior 均值后由冻结 PULSE VAE 解码为 69 维 PD 关节目标；中层策略 ~3.4M 参数",
+      "architecture": "三层结构：高层规划器放置单个 lookahead 目标 → 中层策略（本体状态 + 4 维目标）→ 冻结 latent 先验出动作；稀疏到达奖励 + 自生成参考状态库注入鲁棒性；速度由标定多项式映射为视距，无需重训即可变速；下游接 pure pursuit / Stanley / MPPI",
+      "params": "中层控制器 ~3.4M；冻结解码器 ~9.7M；critic ~3.37M（仅训练）"
+    },
+    "training": {
+      "data": "自生成运动状态参考库（非 mocap 帧）+ SMPL 人形在 IsaacGym 中 PPO 训练；未报数据小时数",
+      "compute": "单卡 RTX 6000 Ada；训练卡时未公开"
+    },
+    "perf": {
+      "controlHz": 30,
+      "latencyMs": 0.17,
+      "hzNote": "闭环 30 Hz（33.3 ms 预算）；RTX 6000 Ada 上单次控制步推理 actor ~0.08 ms + 冻结解码器 ~0.09 ms ≈ 0.17 ms，占预算不到 1%；规划器另有少量 CPU 开销。",
+      "benchmarks": [
+        {
+          "name": "50-course path-following benchmark（2–5 m/s）",
+          "metric": "平均横向误差 / 完成率",
+          "value": "0.20 m / 90.6%"
+        },
+        {
+          "name": "50-course baseline PACER（dense-window，2–5 m/s）",
+          "metric": "平均横向误差 / 完成率",
+          "value": "0.46 m / 78.9%"
+        },
+        {
+          "name": "1,300 条真人篮球轨迹（0.5–7 m/s，1 m 走廊内）",
+          "metric": "干净复现率",
+          "value": "96.1%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.14127",
+      "github": null,
+      "hf": [],
+      "site": "https://yhc-1.github.io/SoLO/"
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "We propose SoLO, a mid-level controller over a frozen latent skill prior whose entire command is a single lookahead target: one position state expressed relative to the humanoid."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "inserts a mid-level controller between a high-level planner and a frozen latent skill prior"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The trainable mid-level policy pi_SoLO takes proprioception O_t and P_goal and predicts a residual Delta z_t over the frozen PULSE latent mean"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We build on a frozen latent skill prior ( Luo et al. 2024b ) , trained once on a large motion corpus ( Mahmood et al. 2019 ) and held fixed."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "decoded by the frozen PULSE VAE ( Luo et al. 2024b ) into PD targets"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The learned controller is thus ~ 3.4 M parameters; the low-level decoder ( ~ 9.7 M parameters) is frozen and shared, never updated."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The control loop runs at 30 Hz ( 33.3 ms budget)"
+      },
+      {
+        "field": "perf.latencyMs",
+        "quote": "the actor takes ~ 0.08 ms and the decoder ~ 0.09 ms, for ~ 0.17 ms per control step"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "SoLO achieves a mean CTE of 0.20m and a 90.6% completion rate, compared with 0.46m and 78.9%"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Over all 1,300 trajectories SoLO is 96.1% clean, versus 60.0% and 19.3%"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.14127v1 [cs.RO] 09 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "1 University of Waterloo"
+      },
+      {
+        "field": "family",
+        "quote": "「注」核心贡献是单目标接口，但 SoLO 是具名且新训练的中层控制器（~3.4M 独立权重），非纯接口/加模块；无语言输入，按人形运控归 MotionControl"
+      },
+      {
+        "field": "training.data",
+        "quote": "「注」正文只报自生成参考状态库与 PPO 设置，未报数据小时数"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文只提 RTX 6000 Ada 与单 agent 推理，未报训练卡时"
+      },
+      {
+        "field": "openness",
+        "quote": "Code &amp; Weights<span class=\"soon\">soon</span>（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文正文与 arxiv 注释只给出项目页；官方项目页 Code & Weights 按钮仍为 soon，未见代码/权重实际发布"
+      }
+    ]
+  },
+  {
+    "id": "atom-05",
+    "name": "Atom-0.5",
+    "org": "The University of Hong Kong / INFIFORCE / Huazhong University of Science and Technology",
+    "released": "2026-12",
+    "venue": "arXiv 2612.15177",
+    "family": "WAM",
+    "summary": "港大WAM两阶段持续预训练，6.1kh数据，LIBERO-PLUS 82.6%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Wan2.2-TI2V-5B 作为视频生成模型（VGM）骨干；冻结 VAE 编码视频、冻结文本编码器出指令 embedding",
+      "actionHead": "专用 action diffusion transformer；与视频专家在 MoT 中通过 masked joint attention 交换信息，flow matching 预测连续动作速度场；动作统一为 80 维共享表示",
+      "architecture": "视频与动作双专家、参数分离、共享注意力空间的 Mixture-of-Transformers；Atom-Cur 数据筛选流水线 + 两阶段持续预训练（历史数据各阶段占 15%）；事件记忆模块配 Qwen3-VL-8B-Instruct 规划器做子任务规划；辅助 Progress Head + temporal rewind augmentation",
+      "params": "视频骨干 5B；动作专家参数量未公开"
+    },
+    "training": {
+      "data": "两阶段约 6,100 小时、14 个数据集（人类 ego 视频 / 真机 / 仿真），历史数据每阶段占 15%；Atom-Cur 筛视觉质量、跨模态运动一致性与视频-指令对齐",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开：正文未报闭环控制频率或单步推理延迟",
+      "benchmarks": [
+        {
+          "name": "LIBERO-PLUS（SR）",
+          "metric": "成功率",
+          "value": "82.6%"
+        },
+        {
+          "name": "LIBERO-PLUS baseline OpenWAM-alpha（SR）",
+          "metric": "成功率",
+          "value": "69.2%"
+        },
+        {
+          "name": "真机 OOD 任务（SR）",
+          "metric": "成功率",
+          "value": "53.1%"
+        },
+        {
+          "name": "RoboDojo 4 任务 agent eval（gpt6.2-Astra-Max 作规划器，average SR）",
+          "metric": "成功率",
+          "value": "76.25%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.15177",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "We present Atom-0.5 , a world action model developed through two stages of continual pretraining on human and robot data."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We adopt Wan2.2-TI2V-5B [ 35 ] as Video Generation Model (VGM) backbone and couple it with a dedicated action diffusion transformer."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The video and action branches maintain separate parameters and exchange information through joint self-attention within a Mixture-of-Transformers (MoT) architecture."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We train both experts using flow matching, with their prediction heads estimating velocity fields for future video latents and continuous actions"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We map native joint-space or end-effector actions and proprioceptive states into a shared 80-dimensional representation"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A planner P_psi based on Qwen3-VL-8B-Instruct [ 2 ] takes the global task instruction g"
+      },
+      {
+        "field": "training.data",
+        "quote": "The two stages use approximately 6,100 hours of data in total from 14 datasets spanning human egocentric videos, real robot data, and simulation data"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On LIBERO-PLUS, Atom-0.5 achieves 82.6% SR , compared with 69.2% for OpenWAM- alpha [ 38 ] and 73.6% for pi_0.5 [ 4 ] ."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On real-world tasks under the OOD setting, Atom-0.5 achieves 53.1% SR , compared with 47.5%"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Across four RoboDojo tasks, gpt6.2-Astra-Max achieved its highest average success rate (76.25%) when paired with Atom-0.5"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.15177v1 [cs.RO] 09 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "1 The University of Hong Kong"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文只给出 Wan2.2-TI2V-5B（5B）视频骨干，未报动作专家参数量"
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」正文未报闭环控制频率或单步推理延迟"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报训练 GPU 型号、卡数或卡时"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文未给代码/权重链接，arxiv 注释与检索均未找到官方仓库或 HF 模型页；训练数据仅引用开源数据集，Atom-Cur 清洗结果未公开"
+      }
+    ]
+  }
+]

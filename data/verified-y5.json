@@ -1,0 +1,64 @@
+[
+  {
+    "id": "muscleman",
+    "name": "MuscleMan",
+    "aliases": ["MuscleMan: Safe Humanoid Whole-Body Dexterous Loco-Manipulation of Heavy Objects"],
+    "family": "VLA",
+    "org": "FieldAI / Carnegie Mellon University / Simon Fraser University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.10181",
+    "summary": "双流融合全身与灵巧手先验、带力矩/热约束的重物操作策略",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "身体流 warm-start 自 SONIC（大规模动捕训练的全身跟踪器）；手部流预训练为两只力受限腕部的悬浮 Dex3 手，与全身平衡解耦后单独学习抓取",
+      "actionHead": "两个编码器 E_B/E_H 出 token；残差自注意力块融合后由 D_B/D_H 解码为身体与手指关节目标；共享头输出 log-stiffness 调整各关节 PD 增益以权衡力矩与发热；动作是关节位置目标+刚度，由 PD 控制器转为力矩",
+      "architecture": "三阶段：约束感知参考动作精修（归一化峰值力矩与电机温度降至限内）→身体/手部先验分别预训练并用零初始化输出投影的注意力块融合→约束感知 RL 微调；力矩与温度写成 CMDP 约束，用 CBF 温度滤波或 Lagrangian PPO 求解",
+      "params": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未公开：论文正文未给出闭环控制频率（无 Hz/控制周期数值），不拿仿真步长或电机采样周期冒充",
+      "benchmarks": [
+        {
+          "name": "仿真 4 项重物任务（Isaac Lab，3 seeds，Table I）",
+          "metric": "任务成功率 | 约束满足率（%）",
+          "value": "杠铃 20.4kg 93.2|99、6.8kg 87|100、0.5kg 65.6|100；梯子 14.2/6.8/0.5kg 均 98.6|100；手推车 19.5kg 91.1|99、10.5kg 59.9|100、25.0kg 17.7|100；托盘车 130.2kg 83.3|100、62.1kg 18.3|100、243.6kg 0|100"
+        },
+        {
+          "name": "真机 Unitree G1 + Dex3-1（Table I，各 5 次试验）",
+          "metric": "任务成功率 | 约束满足率（%）",
+          "value": "杠铃 15.9kg 60|80、梯子 14.2kg 100|100、手推车 19.5kg 80|100、托盘车 186.5kg 80|100；最大成功负载：杠铃 20.4kg、梯子 14.2kg、手推车 19.5kg、托盘车 315kg"
+        }
+      ]
+    },
+    "openness": { "weights": "unknown", "code": "unknown", "data": "unknown" },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.10181",
+      "site": "https://muscleman-robot.github.io"
+    },
+    "evidence": [
+      { "field": "family", "quote": "「注」收录判定：MuscleMan 有具名双流策略架构（零初始化注意力块融合身体/手部先验）并输出关节目标与刚度，属具名控制器/策略发布；参考动作精修与 CMDP 约束训练是配套方法，不单独构成收录理由" },
+      { "field": "released", "quote": "arXiv:2612.10181v1 [cs.RO] 07 Dec 2026" },
+      { "field": "framework.architecture", "quote": "MuscleMan fuses separately pretrained whole-body and dexterous-hand priors in a dual-stream policy architecture." },
+      { "field": "framework.backbone", "quote": "Pretrained priors. We warm-start the body stream from SONIC [ 9 ] , a whole-body tracker trained on large-scale motion capture." },
+      { "field": "framework.backbone", "quote": "We pretrain the hand stream as two floating Dex3 hands with force-limited wrists." },
+      { "field": "framework.actionHead", "quote": "The action consists of joint pose targets and joint stiffness for variable impedance control [ 3 ] , which a PD controller converts into motor torques tau_t ." },
+      { "field": "framework.architecture", "quote": "Encoders E_B and E_H map the body reference and the hand and object reference to tokens z_B and z_H , and one residual self-attention block mathcalA fuses the two streams." },
+      { "field": "framework.architecture", "quote": "Its output projection is zero-initialized so that fine-tuning starts exactly from the two priors." },
+      { "field": "framework.actionHead", "quote": "Decoders D_B and D_H turn the fused tokens into body and finger joint targets." },
+      { "field": "benchmark", "quote": "TABLE I: Simulation comparison with baselines and hardware results. Entries are task success | constraint satisfaction (%)." },
+      { "field": "benchmark", "quote": "MuscleMan 93.2 99 87 100 65.6 100 98.6 100 98.6 100 98.6 100 91.1 99 59.9 100 17.7 100 83.3 100 18.3 100 0 100" },
+      { "field": "benchmark", "quote": "Hardware, % of five trials" },
+      { "field": "benchmark", "quote": "Max. MuscleMan success 20.4 kg 14.2 kg 19.5 kg 315 kg" },
+      { "field": "benchmark", "quote": "MuscleMan performs a clean and jerk with a 20.4 kg barbell, carries a 14.2 kg ladder, transports a 19.5 kg dolly" },
+      { "field": "benchmark", "quote": "and pushes a 315 kg pallet truck." },
+      { "field": "benchmark", "quote": "To our knowledge, these results are best in class for an unmodified Unitree G1 with Dex3-1 hands, far exceeding its rated payloads of 3 kg per arm and 0.5 kg per hand [ 16 ] ." },
+      { "field": "params", "quote": "「注」论文未给出 MuscleMan 参数量，只描述双流先验融合与零初始化注意力块（SONIC 身体先验 + 预训练手部流），params 写未公开" },
+      { "field": "hzNote", "quote": "「注」论文正文无 Hz/闭环控制频率数值，controlHz 写 null（未公开），不拿仿真步长或电机采样周期冒充" },
+      { "field": "site", "quote": "Project website: https://muscleman-robot.github.io" },
+      { "field": "weights", "quote": "「注」论文正文只给项目主页，未见 HF 模型页或 checkpoint 下载；外部检索亦未见官方权重发布，weights 判 unknown" },
+      { "field": "code", "quote": "「注」论文正文与项目主页均未给出官方代码仓库，外部检索未见官方代码发布，code 判 unknown" },
+      { "field": "data", "quote": "「注」论文用自采参考动作与仿真数据训练，未给出数据发布入口，data 判 unknown" }
+    ]
+  }
+]

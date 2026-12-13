@@ -1,0 +1,83 @@
+[
+  {
+    "id": "upmimic",
+    "name": "UpMimic",
+    "aliases": [
+      "UpMimic: Unified Physical Grounding of Heterogeneous Motion and Diverse Shapes in Human–Object Interaction"
+    ],
+    "family": "VLA",
+    "org": "Max Planck Institute for Informatics / University of Illinois Urbana-Champaign / Impossible Inc. / University of Tübingen",
+    "released": "2026-12",
+    "venue": "arXiv 2612.17239",
+    "summary": "单一形状条件策略执行异质HOI参考并修复接触，Succ@8 90.1%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "预训练形状条件身体控制器（PHC，AMASS 预训练），经交互特征注入与有界参考修正微调",
+      "actionHead": "动作指定身体与手指的关节 PD 目标；独立手部头从融合特征预测手指目标",
+      "architecture": "统一物理 HOI 策略：参考经前向运动学回放，交互编码器+零初始化 adapter 注入控制器末层+有界参考修正头；物体相对抓取种子与接触区引导手指；pretrack 预备相位建立初始接触后转入跟踪；单策略跨体形/跨数据源",
+      "params": "交互编码器隐层 body [512,512,256]、object/hand [256,256,128]，fusion trunk [512,512,256]；策略输入 5,112 维；总参数量未公开"
+    },
+    "training": {
+      "data": "InterAct 整合的 OMOMO/GRAB/BEHAVE/InterCap/NeuralDome/IMHD 加 HiPHI 共 13,549 训练、418 测试动作、157 物体；504 训练体形；另评 3,120 条 LIGHT 文本生成与 1,485 条 FORM-HOI 视频重建动作（零样本）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 30,
+      "hzNote": "Isaac Sim 中 30 Hz 闭环控制（仿真步 120 Hz）；论文为仿真评测，另训的 Unitree G1 策略亦未报告真机闭环频率",
+      "benchmarks": [
+        {
+          "name": "held-out captured interactions（5 个未见体形，Succ@8）",
+          "metric": "成功率 Succ@8（8 次尝试内至少一次成功）",
+          "value": "90.1%"
+        },
+        {
+          "name": "text-generated motions / LIGHT（零样本，Succ@8）",
+          "metric": "成功率 Succ@8",
+          "value": "89.7%"
+        },
+        {
+          "name": "video-reconstructed interactions / FORM-HOI（未见物体，Succ@8）",
+          "metric": "成功率 Succ@8",
+          "value": "70.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.17239",
+      "site": "https://yuxuan-xue.com/upmimic/"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.17239v1 [cs.CV] 10 Dec 2026" },
+      { "field": "family", "quote": "「注」收录判定：摘要「We present UpMimic, a unified physics-based framework that learns a single shape-conditioned policy」，正文给出策略架构与 90.1% 等成绩，为具名策略发布；虽适配预训练控制器但有独立架构/权重，非纯 reuse，按站点惯例归 VLA" },
+      { "field": "framework.architecture", "quote": "a unified physics-based framework that learns a single shape-conditioned policy to execute heterogeneous interaction references while repairing these errors during simulation" },
+      { "field": "framework.architecture", "quote": "UpMimic adapts a pretrained body controller through interaction features and bounded reference corrections" },
+      { "field": "framework.backbone", "quote": "We therefore initialize a body controller [ 21 ] from a shape-conditioned motion imitator pretrained on AMASS [ 27 ]" },
+      { "field": "framework.backbone", "quote": "During interaction training, we fine-tune its weights and adapt it through interaction-feature injection and bounded reference corrections." },
+      { "field": "framework.architecture", "quote": "Encoders process body/reference, object, and left- and right-hand observations. Their fused feature z_t conditions two adaptation paths." },
+      { "field": "framework.architecture", "quote": "For references that begin in contact, a learned pretrack phase prepares the interaction before tracking advances." },
+      { "field": "framework.actionHead", "quote": "Actions specify body and finger targets for joint PD controllers." },
+      { "field": "framework.actionHead", "quote": "Separate hand heads predict finger targets from z_t and their hand observations." },
+      { "field": "framework.params", "quote": "The interaction encoders have hidden sizes [512,512,256] for the body group and [256,256,128] for the object and hand groups; the fusion trunk has sizes [512,512,256]" },
+      { "field": "framework.params", "quote": "Policy inputs (5,112 values)." },
+      { "field": "framework.params", "quote": "「注」正文未给出策略总参数量（仅列编码器隐层与输入维度），params 中的总参数量记为未公开" },
+      { "field": "training.data", "quote": "yielding 13,549 training and 418 held-out test motions over 157 objects." },
+      { "field": "training.data", "quote": "Training uses 504 adult body shapes from AMASS and the interaction datasets." },
+      { "field": "training.data", "quote": "3,120 text-generated LIGHT [ 46 ] motions using OMOMO objects, and 1,485 video-reconstructed FORM-HOI [ 28 ] motions involving unseen objects" },
+      { "field": "perf.controlHz", "quote": "Policies run in Isaac Sim at 120 Hz simulation and 30 Hz control." },
+      { "field": "hzNote", "quote": "「注」论文仅在 Isaac Sim 报告 30 Hz 控制频率，无真机闭环频率；G1 实验为仿真，故 controlHz 取仿真闭环 30 Hz 并注明口径" },
+      { "field": "benchmark", "quote": "one policy achieves success rates of 90.1% on held-out captured interactions" },
+      { "field": "benchmark", "quote": "with strong zero-shot generalization at 89.7% on novel text-generated motions" },
+      { "field": "benchmark", "quote": "and 70.0% on video-reconstructed interactions with unseen objects" },
+      { "field": "benchmark", "quote": "Evaluated on five unseen body shapes, the policy achieves success rates of 90.1% on held-out captured interactions" },
+      { "field": "benchmark", "quote": "70.0% on video-reconstructed interactions with unseen objects [ 28 ] , and 89.7% on text-generated motions [ 46 ]" },
+      { "field": "weights", "quote": "「注」官方项目页 https://yuxuan-xue.com/upmimic/ 仅列方法/结果，未给代码或权重下载入口；arXiv 正文与外部检索亦未见官方仓库/HF 模型页，weights 判 unknown" },
+      { "field": "code", "quote": "「注」论文正文与项目页均未给出代码仓库链接，外部检索亦未见官方发布，code 判 unknown" },
+      { "field": "data", "quote": "「注」训练用 InterAct 整合的公开数据集及 FORM-HOI/LIGHT，但未见本项目数据发布入口，data 判 unknown" }
+    ]
+  }
+]

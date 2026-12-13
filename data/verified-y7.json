@@ -1,0 +1,78 @@
+[
+  {
+    "id": "discoflow",
+    "name": "DiscoFlow",
+    "aliases": [
+      "DiscoFlow: Disentangled Component Flow Matching with Relational Flow Alignment for Bimanual Manipulation"
+    ],
+    "family": "VLA",
+    "org": "KAIST（韩国科学技术院）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.10500",
+    "summary": "KAIST 27.1M 组件解耦流匹配双臂策略，真机85%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "ResNet-18 视觉编码器构建源潜变量 z0；流网络为 Transformer（dim 512、4 层、4 头），对 C 个组件 token 加 1 个全局 token 做联合注意力；流匹配器用 OT-CFM，conditioning-free，无 VLM 主干与语言条件",
+      "actionHead": "动作编码器-解码器（dim 512、2 层、4 头）：action encoder E 把各组件低维动作块编码成目标潜变量 z1，共享解码器 D 把预测的 ẑ1 解码为动作块；训练期另有私有解码器 Dc 保证单组件动作可恢复，推理时不用；无 AdaLN/FiLM/cross-attention",
+      "architecture": "逐组件源-目标流解耦（每个组件 token 只编码自身本体状态与视角，全局 token 提供共享上下文）；关系流速对齐 RVA 匹配组件对的速度差，单阶段端到端训练、推理无需额外协调模块；ξ 步 Euler 积分，每次观测只出一个动作块",
+      "params": "27.14 M（论文 Table II，AV-ALOHA）"
+    },
+    "perf": {
+      "controlHz": 20,
+      "latencyMs": 0.319,
+      "hzNote": "20 Hz 为真机每步动作块执行频率（示教流降采样到 20 Hz 匹配控制率）；3 个 RGB 相机 30 Hz 仅为传感帧率。推理延迟 0.3190 ms/action chunk（单卡 RTX 4090），是每 chunk 延迟而非闭环控制频率；论文未单独给闭环重规划频率",
+      "benchmarks": [
+        {
+          "name": "AV-ALOHA（5 任务，Easy+Hard）",
+          "metric": "成功率（SR）",
+          "value": "92.8%（±0.7）"
+        },
+        {
+          "name": "Tabletop-Sim（4 任务，Easy+Hard）",
+          "metric": "成功率（SR）",
+          "value": "73.6%（最强 VLA 基线 TwinVLA 59.4%）"
+        },
+        {
+          "name": "BiGym（25 任务）",
+          "metric": "成功率（SR）",
+          "value": "73.3%"
+        },
+        {
+          "name": "真机异构双臂（3 任务 × 20 trials，AgileX PIPER + Fetch）",
+          "metric": "成功率（SR）",
+          "value": "85.0%（π0 81.7%、VITA 75.0%、FM 68.3%）"
+        }
+      ]
+    },
+    "openness": { "weights": "unknown", "code": "unknown", "data": "unknown" },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.10500",
+      "site": "https://cosdeneb.github.io/discoflow/"
+    },
+    "evidence": [
+      { "field": "released", "quote": "[Submitted on 7 Dec 2026]" },
+      { "field": "released", "quote": "arXiv:2612.10500v1 [cs.RO] for this version" },
+      { "field": "org", "quote": "KAIST" },
+      { "field": "framework.architecture", "quote": "we introduce DiscoFlow, a disentangled component flow matching framework with relational flow alignment for bimanual manipulation." },
+      { "field": "framework.architecture", "quote": "which penalizes disagreement between the component flows during transport, with no additional coordination module or extra training stage." },
+      { "field": "framework.backbone", "quote": "For visual encoding, we extract features with ResNet-18 [45] to construct the source latent z0." },
+      { "field": "framework.backbone", "quote": "Flow network (512, 4, 4)" },
+      { "field": "framework.actionHead", "quote": "Action encoder-decoder (512, 2, 4)" },
+      { "field": "framework.actionHead", "quote": "decoded into action predictions via a shared decoder" },
+      { "field": "framework.architecture", "quote": "DiscoFlow therefore produces one prediction per observation" },
+      { "field": "framework.params", "quote": "DiscoFlow attains both the fewest parameters (27.14 M)" },
+      { "field": "perf.controlHz", "quote": "each predicted chunk is executed at 20 Hz." },
+      { "field": "hzNote", "quote": "The recorded streams are downsampled to 20 Hz for training to match the control rate." },
+      { "field": "hzNote", "quote": "DiscoFlow runs at 0.3190 ms per action chunk" },
+      { "field": "benchmark", "quote": "reaching 92.8% on AV-ALOHA, 73.6% on Tabletop-Sim, 73.3% on BiGym" },
+      { "field": "benchmark", "quote": "73.3% on BiGym, and 85.0% on" },
+      { "field": "benchmark", "quote": "It outperforms the strongest VLA baseline (TwinVLA, 59.4% success rate) by 14.2 pp." },
+      { "field": "links.site", "quote": "https://cosdeneb.github.io/discoflow/" },
+      { "field": "code", "quote": "Code coming soon（来源：官方仓库，非论文正文）" },
+      { "field": "weights", "quote": "「注」论文正文与官方项目页均未见 HF 模型页或 checkpoint 下载入口，外部检索亦未见官方权重发布，weights 判 unknown" },
+      { "field": "data", "quote": "「注」仿真用公开 AV-ALOHA / Tabletop-Sim / BiGym 基准，真机每任务 50 条遥操作示教未见发布入口，data 判 unknown" },
+      { "field": "family", "quote": "「注」DiscoFlow 是无 VLM 主干、无语言条件的纯视-动流匹配策略；按站内先例（chain-of-action）归入 VLA 动作策略箱，而非 WAM（不预测未来视觉状态）" },
+      { "field": "evidence", "quote": "「注」arXiv HTML/ar5iv 均只返回摘要页，extract.mjs 仅得摘要；正文引文取自 arXiv PDF 逐字原文并回灌 data/cache/2612.10500.full.txt，参数/延迟/成绩均在 PDF 正文 Table I-II 可复核" }
+    ]
+  }
+]

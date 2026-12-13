@@ -1,0 +1,156 @@
+{
+  "verified": [
+    {
+      "id": "forget-me-not",
+      "name": "Forget-Me-Not",
+      "aliases": ["Long-horizon Visual Memory for Humanoid Control with Large-Scale Reinforcement Learning"],
+      "family": "MotionControl",
+      "org": "Technical University of Darmstadt / Amazon FAR（达姆施塔特工业大学 / Amazon FAR）",
+      "released": "2026-12",
+      "venue": "arXiv 2612.12774",
+      "framework": {
+        "backbone": "Transformer-XL（6 层、dim 256、8 heads，相对位置编码）作为 10 Hz 记忆主干；CNN 抽深度特征，记忆编码器融合本体感受与任务指令成一个 256 维观测 latent；注意力分数驱动的长时条目选择（非 FIFO），条目带 age / 位姿 / 注意力 tag；另有独立学习的 odometer GRU 与辅助预测头",
+        "actionHead": "50 Hz 残差编码器每步处理本体感受、指令和最新深度特征成 z_t 绕过记忆主干；动作头读记忆读数 h_k 与 z_t 预测关节目标均值，按高斯采样；关节目标由 PD 控制器跟踪",
+        "architecture": "具名策略架构：10 Hz 记忆主干 + 50 Hz 残差动作头，长时视觉记忆由注意力分数选条目、odometer 位姿 tag、特权信息辅助损失与带独立记忆的非对称 critic 组成；端到端 PPO 从深度图训练全身行为",
+        "params": "6.72 M（正文 Table IV：6 层 Transformer-XL、dim 256、8 heads，总策略参数 6.72 M）"
+      },
+      "training": {
+        "data": "LAFAN1/AMASS/BONES-SEED 参考动作（tracking 任务）；踏脚石与搬运任务靠课程 RL，无需外部动捕；深度图 72×42、0.2–4.0 m",
+        "compute": "每任务 25.2 billion 环境步，8×L40S，50–65 小时；8192 并行环境、512 步 rollout（10.24 s）"
+      },
+      "perf": {
+        "controlHz": 50,
+        "latencyMs": null,
+        "hzNote": "闭环控制 50 Hz（策略输出关节目标）；深度图编码与 Transformer-XL 记忆主干 10 Hz，h_k 在两帧间保持 5 个控制步，残差路径保证 50 Hz 响应。正文未报单步推理延迟。",
+        "benchmarks": [
+          {
+            "name": "真机 Unitree G1 踏脚石往返（无箱，10/30/60 s 等待）",
+            "metric": "完成 trials",
+            "value": "5/5、5/5、5/5"
+          },
+          {
+            "name": "真机 Unitree G1 踏脚石搬运（小箱 / 高箱）",
+            "metric": "完成 round trips",
+            "value": "6/6、6/6"
+          },
+          {
+            "name": "真机 Unitree G1 10 分钟运动跟踪链（杂乱房间）",
+            "metric": "完成 trials / 末端漂移",
+            "value": "3/3（无跌倒或安全停机）；22±2 cm"
+          },
+          {
+            "name": "仿真踏脚石容量（2–10 石训练范围，10 s 等待）",
+            "metric": "成功率",
+            "value": "2–18 石近 100%（匹配特权 oracle）；20 石 >85%"
+          },
+          {
+            "name": "仿真踏脚石搬运（小箱 / 高箱，遮挡视野）",
+            "metric": "成功率",
+            "value": "85%–95%（训练范围内，匹配 oracle）"
+          },
+          {
+            "name": "真机障碍物持久性测试（记忆中已见障碍）",
+            "metric": "完成 trials",
+            "value": "5/5"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "open",
+        "data": "unknown",
+        "license": "Apache-2.0（代码）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.12774",
+        "github": "https://github.com/amazon-far/forget-me-not",
+        "hf": [],
+        "site": "https://forget-me-not-rl.github.io/"
+      },
+      "summary": "Transformer-XL长时视觉记忆人形运控策略，真机踏脚石5/5",
+      "confidence": "high",
+      "evidence": [
+        {
+          "field": "framework.architecture",
+          "quote": "We propose Forget-Me-Not , an architecture that keeps a long-horizon visual memory for RL policies in three ways."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "Forget-Me-Not splits the policy into a memory backbone running at 10 Hz and an action head running at 50 Hz"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "As the memory backbone, we use a Transformer-XL [ 14 ] with relative position encodings."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "Then the action head combines h_k and z_t to predict the mean target joint positions, from which the action is sampled as"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "a residual encoder processes p_t , c_t , and the latest depth features at every time step into a feature vector z_t that bypasses the memory backbone."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "We therefore introduce a learned odometer, a small GRU network separate from the Transformer-XL of the policy."
+        },
+        {
+          "field": "framework.params",
+          "quote": "Forget-Me-Not 6 layers, dim. 256, 8 heads 6.72 M"
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "In sync with p_t and c_t , the policy outputs actions at 50 Hz, while we encode a new depth image only at 10 Hz."
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "The Transformer-XL attends over a memory of recent and long-term entries at 10 Hz, while a residual path handles the current observations at 50 Hz."
+        },
+        {
+          "field": "perf.benchmarks[0]",
+          "quote": "Without a box, Forget-Me-Not completes 5 of 5 trials at 10 s and 30 s waits and generalizes to 5 of 5 trials at 60 s with low timing errors"
+        },
+        {
+          "field": "perf.benchmarks[1]",
+          "quote": "With a box, Forget-Me-Not completes 6 of 6 round trips with the small box and 6 of 6 with the tall box."
+        },
+        {
+          "field": "perf.benchmarks[2]",
+          "quote": "Forget-Me-Not continuously tracks chains of unseen reference motions for 10 min in 3 of 3 trials (no falls or safety stops) with an average final drift of 22+- 2 cm."
+        },
+        {
+          "field": "perf.benchmarks[3]",
+          "quote": "Forget-Me-Not matches the oracle at nearly 100% success across the 2 to 10 stone training range and out to 18 stones"
+        },
+        {
+          "field": "perf.benchmarks[4]",
+          "quote": "Forget-Me-Not matches the oracle across all corridor lengths for both boxes, achieving 85% to 95% success inside the training range and generalizing well to up to 18 stones."
+        },
+        {
+          "field": "perf.benchmarks[5]",
+          "quote": "Finally, we repeat the persistence test from Figure 5 (g) in the real world, where Forget-Me-Not passes 5 of 5 trials"
+        },
+        {
+          "field": "training.compute",
+          "quote": "In each of the three tasks, every policy is trained for 25.2 billion environment steps on 8 L40S GPUs, which takes 50 to 65 hours for Forget-Me-Not ."
+        },
+        {
+          "field": "openness.code",
+          "quote": "This code is released under the Apache-2.0 license. See LICENSE for details.（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "「注」官方仓库 amazon-far/forget-me-not 提供 JAX 训练/评测代码，但只把 checkpoint 存到 logs/train/ 本地路径，未提供公开权重下载；HF 未见作者发布的模型页。"
+        },
+        {
+          "field": "openness.data",
+          "quote": "「注」训练参考动作来自 LAFAN1/AMASS/BONES-SEED 公开 mocap；官方仓库 README 明确 Bones-SEED 未随仓库提供，需按各自许可另行获取，未见作者整理的数据包。"
+        },
+        {
+          "field": "released",
+          "quote": "「注」arXiv v1 提交于 2026-12-08，released 取 2026-12。"
+        }
+      ]
+    }
+  ]
+}

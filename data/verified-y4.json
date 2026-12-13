@@ -1,0 +1,103 @@
+{
+  "verified": [
+    {
+      "id": "hy-embodied-apexio-1-0",
+      "name": "Hy-Embodied-Apexio-1.0",
+      "family": "EmbodiedAgent",
+      "org": "Tencent Robotics X · Futian Laboratory · Tencent Hy Team",
+      "released": "2026-12",
+      "venue": "arXiv 2612.13810",
+      "summary": "腾讯开源具身 X-agent：分层认知+PerAction MoT 三档",
+      "confidence": "high",
+      "framework": {
+        "backbone": "按需认知层规划内核：Cognition-Sys2（GPT-6 Astra，reasoning effort low；生成式设置用 gemini-nano-banana-2.1）；Cognition-Sys1 用 HY-Embodied-0.5（4B 总参/2.2B 激活）作具身 VLM，把子目标编码成 32 个缓存 goal token",
+        "actionHead": "PerAction 的 goal-conditioned Action Expert 出 15 步 action chunk（H=15，1.0 s），经 ≥100 Hz 全身柔顺执行层 / Reflex Trigger 下发；标准化 100-D whole-body 状态-动作槽",
+        "architecture": "三层分层架构：按需认知层（Router + Cognition-Sys2/Sys1）、常驻 ≥15 Hz PerAction 核心（单一 MoT，Perception/Action/Prediction 三专家，目标 token 缓存于控制环外）、≥100 Hz 反射执行层；自上而下委派 + 自下而上升级",
+        "params": "PerAction 三档 nano 0.47B / s 1.46B / m 3.26B（控制环参数，含冻结 DINOv3）；Cognition-Sys1 为 HY-Embodied-0.5"
+      },
+      "training": {
+        "data": "30.6k 有效小时跨本体机器人与人类数据（17 个数据源、2,934,783 episodes；人类 UMI + 真机轨迹 + 仿真），按 √hours 加权采样",
+        "compute": "未公开 GPU 卡数；PerAction 与 Query Decoder 从零训练 1 epoch（bf16 ZeRO-2，AdamW，峰值 LR 2.8e-4）；延迟在单张 RTX 5090 D v2 上测"
+      },
+      "perf": {
+        "controlHz": "15",
+        "hzNote": "PerAction 常驻 ≥15 Hz（H=15 步 = 1.0 s）；模型纯前向 4 步去噪出动作 7.8–28.1 ms、全环 9.7–34.9 ms（RTX 5090 D v2）；另有 ≥100 Hz 反射执行层做底层全身柔顺控制，属本体低层控制器，非模型出动作频率",
+        "benchmarks": [
+          {
+            "name": "RoboTwin 2.0（50 双人手任务 clean-only，旗舰 m 3.26B + 生成式 Cognition-Sys2，Table 6）",
+            "metric": "平均成功率",
+            "value": "79.4%（C2R 71.3%）"
+          },
+          {
+            "name": "RoboTwin 2.0（m tier 3.26B，无 Cognition-Sys2，Table 6）",
+            "metric": "平均成功率",
+            "value": "72.6%（C2C 87.4% / C2R 57.8%）"
+          },
+          {
+            "name": "真机双臂操作（AgiBot G2，fine-tuned Apexio-1.0）",
+            "metric": "成功率",
+            "value": "83.3%"
+          },
+          {
+            "name": "真机连续运行（4 轮试验 / 30 分钟无重置会话）",
+            "metric": "成功率",
+            "value": "95%"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "unknown",
+        "license": "Apache-2.0（代码与 PerAction 权重；*-hy05 检查点的 Cognition-Sys1 另受 Tencent HY Community License 约束；arXiv 论文 CC BY 4.0）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.13810",
+        "github": "https://github.com/Tencent-Hunyuan/Hy-Embodied-Apexio-1.0",
+        "hf": [
+          "https://huggingface.co/collections/tencent/hy-embodied-apexio-10"
+        ],
+        "site": "https://tairos.tencent.com/openSourceModels/hy-embodied-apexio-1.0"
+      },
+      "aliases": [
+        "Apexio",
+        "Apexio-1.0",
+        "Hy-Embodied-Apexio-1.0"
+      ],
+      "evidence": [
+        { "field": "released", "quote": "arXiv:2612.13810v1 [cs.RO] 08 Dec 2026" },
+        { "field": "family", "quote": "「注」具名 X-agent，含按需认知层（Sys2 规划 / Sys1 grounding）+ 常驻 PerAction + 反射执行层，按 EmbodiedAgent 归档；PerAction 本体为 VLA/WAM 混合 MoT" },
+        { "field": "architecture", "quote": "a stratified embodied architecture decoupling an on-demand cognition tier from an always-on perception–action (PerAction) core via top-down delegation and bottom-up escalation." },
+        { "field": "architecture", "quote": "an always-on geq 15 Hz perception–action (PerAction) core, and a reflexive geq 100 Hz execution tier." },
+        { "field": "backbone", "quote": "using the same Cognition-Sys2 VLM (GPT-6 Astra at reasoning effort low )" },
+        { "field": "backbone", "quote": "we additionally instantiate Cognition-Sys2 with the image-generation model gemini-nano-banana-2.1 ." },
+        { "field": "backbone", "quote": "the released Apexio-1.0 family ( nano , s , and m paired with HY-Embodied-0.5 as Cognition-Sys1)" },
+        { "field": "actionHead", "quote": "a goal-conditioned Action Expert generating action chunks and estimating subgoal progress" },
+        { "field": "actionHead", "quote": "mapped into a standardized 100-D whole-body state–action vector" },
+        { "field": "architecture", "quote": "We therefore adopt a single MoT backbone partitioned not by data modality, but by causal role : Perception, Action, and Prediction." },
+        { "field": "params", "quote": "three PerAction tiers, nano (0.47B), s (1.46B), and m (3.26B), counting all control-loop parameters executed per step (including frozen DINOv3)." },
+        { "field": "controlHz", "quote": "An always-on ≥ 15 Hz perception–action (PerAction) core unifies Perception, Action, and Prediction" },
+        { "field": "controlHz", "quote": "A reflexive ≥ 100 Hz execution tier handles low-level control and physical feedback through a Reflex Trigger." },
+        { "field": "latency", "quote": "pure model-forward medians span 7.8–28.1 ms for 4-step action generation and 9.7–34.9 ms for the full perception–action–prediction loop" },
+        { "field": "benchmark", "quote": "our flagship model reaches 79.4% average success (71.3% Clean-to-Random) on RoboTwin 2.0 [ 30 ] with Cognition-Sys2 guidance, leading all compared baselines" },
+        { "field": "benchmark", "quote": "the flagship model reaches 79.4% average success on RoboTwin 2.0 with high-level guidance from a generative Cognition-Sys2 (72.6% standalone)" },
+        { "field": "benchmark", "quote": "fine-tuned Apexio-1.0 achieves 83.3% real-robot manipulation success, outperforming pi_0.5 [ 17 ] by 16.6 pp." },
+        { "field": "benchmark", "quote": "on-demand escalation matches periodic polling at 95% success while cutting the Cognition-Sys2 input-token rate by 74%" },
+        { "field": "trainingData", "quote": "We pre-train this model family on up to 30.6k effective hours of cross-embodiment robot and human data." },
+        { "field": "trainingData", "quote": "we curate a cross-embodiment pre-training corpus spanning 17 data sources and 2,934,783 episodes" },
+        { "field": "license", "quote": "License: CC BY 4.0" },
+        { "field": "github", "quote": "GitHub: https://github.com/Tencent-Hunyuan/Hy-Embodied-Apexio-1.0" },
+        { "field": "hf", "quote": "Hugging Face: https://huggingface.co/collections/tencent/hy-embodied-apexio-10" },
+        { "field": "site", "quote": "Project Page: https://tairos.tencent.com/openSourceModels/hy-embodied-apexio-1.0" },
+        { "field": "weights", "quote": "2026-12-03 : code and pretrained checkpoints released.（来源：官方仓库，非论文正文）" },
+        { "field": "weights", "quote": "The checkpoints download from Hugging Face, and the DINOv3 vision encoder they rebuild is a gated repository（来源：官方仓库，非论文正文）" },
+        { "field": "license", "quote": "Apache-2.0: LICENSE, for the code and the released PerAction weights（来源：官方仓库，非论文正文）" }
+      ]
+    }
+  ],
+  "notes": [
+    "注：2612.12375 ProxyPilot 拒收 —— 物理对抗补丁/攻击方法（a render-aware physical patch approach against VLA/WAMs），非具名模型发布。",
+    "注：2612.13438 LeapBot-CE 拒收 —— 云端边缘接口（a training and deployment interface，冻结 backbone 只优化 adapters），纯方法改进。",
+    "注：2612.12064 RoboCommons 拒收 —— 开放评测 harness/benchmark（language-driven multi-framework harness），非模型发布。"
+  ]
+}
