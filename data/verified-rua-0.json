@@ -1,0 +1,551 @@
+[
+  {
+    "id": "apxinf-race",
+    "name": "APXInf-RACE（RACE）",
+    "family": "EmbodiedAgent",
+    "org": "上海交通大学 / 浙江大学 / Infinigence-AI / 清华大学 / 上海创智学院（Shanghai Innovation Institute）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.20788",
+    "framework": {
+      "backbone": "双规划器：本地 Qwen3.8-27B（NVFP4；快模式 Qwen3.6-35B-A3B-NVFP4）+ 云端 GPT-6 Astra（low/high effort，API）；底层 VLA 策略冻结：π0.5（Libero-Pro）/ RLDX-1（RoboCasa365）/ LingBot-VLA（RoboTwin）",
+      "actionHead": "规划器以工具调用决策（感知模块、解析运动原语、VLA 策略）；冻结 VLA 执行动作，不训练新策略；路由规则 (P,K,N) 决定每轮用本地还是云端模型",
+      "architecture": "RACE 云边协同 RUA 系统（基于 Harness-VLA harness）：①重要性引导路由搜索——把规划/周期调用/工具错误恢复组织成剪枝配置树，离线按任务搜规则配置 (P,K,N)，部署时查表+规则判定；②模型共享并发搜索——多 worker 共享每 GPU 一个常驻 VLA 实例，FIFO 队列重叠推理与 API/工具等待；③运行时辅助工具接口压缩——短引用替代绝对路径、运行时绑定参数、过滤冗余响应",
+      "params": "本地 Qwen3.8-27B（NVFP4）/ 快模式 Qwen3.6-35B-A3B-NVFP4；云端 GPT-6 Astra（API）；VLA 策略参数量未公开"
+    },
+    "training": {
+      "data": "不训练新模型，VLA 策略全程冻结；离线按任务搜索路由配置，平均 1.50–3.18 个 episode（最多 6 个配置），搜索 seed 与评测 seed 分离；评测 240/200/200 episodes（Libero-Pro / RoboCasa365 / RoboTwin）",
+      "compute": "搜索在 Jetson Thor / H100 / RTX 4090 上运行；未给 GPU 小时数（RoboCasa365 两次配置搜索共 165/220 episodes，顺序执行需 104/122 小时）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未报闭环控制频率；决策按轮调用规划器：真机 APXInf 本地规划器 3.0 s/决策、云端 16.7 s/决策；本地 Qwen3.8-27B 在 Jetson Thor 上 >15 s/决策，快模式/真机另用 Qwen3.6-35B-A3B",
+      "benchmarks": [
+        {
+          "name": "Libero-Pro（240 集，SR）",
+          "metric": "成功率（SR）",
+          "value": "86.8%（快模式 85.8%；GPT-6 Astra 云-only 88.3%；small-only 61.7%）",
+          "note": "云调用 3.73 次/成功 episode（云-only 18.35）；API 成本 $1.76/成功 episode"
+        },
+        {
+          "name": "RoboCasa365（200 集，SR）",
+          "metric": "成功率（SR）",
+          "value": "47.0%（快模式 47.0%；云-only 48.0%；small-only 30.0%）",
+          "note": "云调用 1.26 次/成功 episode（云-only 12.27）；API 成本 $0.27"
+        },
+        {
+          "name": "RoboTwin（200 集，SR）",
+          "metric": "成功率（SR）",
+          "value": "57.0%（快模式 54.0%；云-only 57.5%；small-only 51.0%）",
+          "note": "云调用 0.68 次/成功 episode（云-only 9.51）；API 成本 $0.25"
+        },
+        {
+          "name": "真机 Franka FR3 两项任务（两方块上盘 / 拼写 DAI）",
+          "metric": "成功率",
+          "value": "2/2 成功（357 s / 275 s；云-only 437 s / 540 s）",
+          "note": "云调用 5 / 3 次（云-only 30 / 21）；API 成本 $0.78 / $0.09（云-only $2.92 / $2.15）"
+        },
+        {
+          "name": "白板绘图 4 任务（MuJoCo FR3，盲评视觉相似度 0–100）",
+          "metric": "视觉相似度",
+          "value": "71.75/100（云-only 74.50；small-only 35.25）",
+          "note": "快模式（Qwen3.6-35B-A3B + GPT-6 Astra）；云调用 2.25 vs 6.00，E2E 137.7 s vs 177.0 s"
+        },
+        {
+          "name": "双机械臂化学实验 3 任务（MuJoCo FR3×2，通过率）",
+          "metric": "通过率",
+          "value": "3/3（100.0/100；云-only 3/3，small-only 0/3）",
+          "note": "快模式；云调用 3.67 vs 17.00，E2E 143.8 s vs 230.5 s"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "Apache-2.0（官方仓库 APXinf-robo）；论文 CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.20788",
+      "github": "https://github.com/RLinf/APXinf-robo",
+      "hf": [],
+      "site": null
+    },
+    "summary": "云边协同 RUA 系统：路由搜索+共享 VLA 推理+接口压缩",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "org",
+        "quote": "「注」作者单位（arXiv 首页）：1 上海交通大学、2 浙江大学、3 Infinigence-AI、4 清华大学、5 上海创智学院（Shanghai Innovation Institute）"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.20788v1 [cs.RO] 13 Dec 2026"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use Qwen3.8-27B as the local small model and GPT-6 Astra as the cloud large model. The underlying VLA policies remain frozen throughout policy search and evaluation."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "VLA policy pi_0.5 [ 27 ] RLDX-1 [ 24 ] LingBot-VLA [ 28 ]"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At each step, the model takes the task instruction, current observation, and interaction history as input and selects a tool with the required arguments."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Tools include perception modules, analytic motion primitives, and vision-language-action (VLA) policies."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we introduced RACE, a low‑overhead edge‑cloud collaborative inference framework for robot‑use agents (RUA)"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We organize planning, periodic invocation, and tool-error recovery into an importance-pruned configuration tree."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Concurrent search workers share a resident VLA instance through a request queue, overlapping inference with API and tool waits."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The service extends the session-aware RPC server of the underlying harness [ 2 ] , which keeps each worker’s episode state, such as action history, under its own session."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We remove redundant tool arguments and response fields through runtime binding and filtering, reducing output tokens by 27.1% and input tokens by 10.8%."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "the onboard APXInf planner takes 3.0 s per decision and the cloud planner 16.7 s"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "On Jetson Thor, Qwen3.8-27B deployed with TensorRT-Edge-LLM [ 15 ] still takes over 15 seconds per decision."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "RACE (Ours) 86.8 3.73 1.76 416 47.0 1.26 0.27 241 57.0 0.68 0.25 382"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "RACE completes the task in 357 s with 34 decisions, of which only 5 are made by the cloud model."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "RACE completes the task in 275 s with 21 decisions, 3 of them by the cloud model, whereas Cloud only needs 540 s with 21 cloud decisions."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "collaborative edge-cloud execution raises mean visual fidelity by +36.5 points to 71.75/100"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "RACE achieves 3/3 pass ( 100.0/100 ), matching Cloud-Only’s full protocol fidelity"
+      },
+      {
+        "field": "training.data",
+        "quote": "Offline search requires an average of 1.50-3.18 episodes per task, while deployment uses rule lookup with near-zero routing overhead."
+      },
+      {
+        "field": "openness.code",
+        "quote": "The source codes are available at https://github.com/RLinf/APXinf-robo ."
+      },
+      {
+        "field": "openness.code",
+        "quote": "ApxInf is a reimagined edge inference engine born of the agentic coding era（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 https://github.com/RLinf/APXinf-robo 可访问（Apache-2.0）；截至 2026-12-15 核对，README 与文件树为 APXInf 边缘推理引擎及 APXinf-robo 集成，未见 RACE 路由搜索/并发搜索/工具接口压缩代码，故 code 记 partial。"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」未发布模型权重：使用现成 Qwen3.8-27B/Qwen3.6-35B-A3B 与 GPT-6 Astra API，底层 VLA 策略（π0.5/RLDX-1/LingBot-VLA）冻结，weights 记 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文与官方仓库未提供训练/评测数据集下载；评测使用 Libero-Pro、RoboCasa365、RoboTwin 与自建 MuJoCo 任务，data 记 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判定：具名 RUA 系统发布（APXInf-RACE：云边协同路由搜索 + 共享 VLA 并发搜索 + 运行时工具接口压缩），有三基准与真机成绩，按 agent 系统收录，归入 EmbodiedAgent"
+      }
+    ]
+  },
+  {
+    "id": "nav-rua",
+    "name": "Nav-RUA",
+    "family": "EmbodiedAgent",
+    "org": "未公开（独立作者 Lei Zhang；邮箱 leizhangbuaa@163.com）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.20497",
+    "framework": {
+      "backbone": "单一冻结 VLM：DeepSeek-V4.1-Flash（经 ProviderGateway 解耦）；同一模型也用于异步关键帧语义标注（非阻塞 FIFO VLM worker）",
+      "actionHead": "VLM 经统一 MCP 工具服务器 mcp_vlnce 输出工具调用（归一化图像点导航、A* 路径跟随、前沿探索、关键帧 POI 检索与 3D 反投影等），由确定性占用栅格/GVD/A* 与 Habitat-Sim 离散动作（前进 0.25 m、转向 ±15°、Stop）落地",
+      "architecture": "training-free 四层解耦 agent harness：①决策与意图路由层（薄系统提示 + 模块化 SKILL.md 技能）②统一 Agent Harness（episodic 上下文 + 持久 Scene Atlas，隔离评测真值）③统一 MCP 能力层（Sense & Act / Online Map & Plan / Exploration & Scan / Keyframe Memory Recall）④仿真本体层；四个可组合技能（vln-instruction-nav、autonomous-mapping、object-goal-mapped、object-goal-unmapped）共享 per-scene SQLite Persistent Scene Atlas（log-odds 占用+GVD 拓扑层 + 4D 空间哈希 RGB-D 关键帧语义层）",
+      "params": "未公开（冻结 DeepSeek-V4.1-Flash，参数规模未报）"
+    },
+    "training": {
+      "data": "不训练（training-free，零样本）；评测 R2R-CE OpenNav-100（100 集，10 个 MP3D 场景）与 MP3D ObjectNav-100（100 个单层 episode，seed 42，11 场景，自定义子集协议）；另做保留 atlas 的顺序 ObjectNav 观察性分析",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未报决策频率或单步延迟；仿真动作离散（前进 0.25 m、转向 ±15°），9/100 VLN 触到 per-episode 执行超时（未给秒数）；高频 locomotion 在确定性控制器内，VLM 在闭环中逐步决策",
+      "benchmarks": [
+        {
+          "name": "R2R-CE OpenNav-100（100 集，cleared map，零样本）",
+          "metric": "成功率（SR）/ SPL / NE",
+          "value": "63.0% SR / 40.2 SPL / 3.84 m NE（OSR 69.0%）",
+          "note": "自定义 100 集子集；Navigent（GPT-6）82.0% SR / 72.3 SPL 仅作参考，协议不同"
+        },
+        {
+          "name": "MP3D ObjectNav-100（100 集，自定义单层子集，cleared map，零样本）",
+          "metric": "成功率（SR）/ SPL / NE",
+          "value": "58.0% SR / 24.8 SPL / 2.73 m NE（OSR 60.0%）",
+          "note": "自定义协议，非官方完整 split；consistent all-goal OSR 61.0%、NE 2.57 m；500 步截断后 47.0% SR"
+        },
+        {
+          "name": "顺序 ObjectNav 保留 atlas（100 集，其中 89 集有既有地图）",
+          "metric": "成功率（SR）/ SPL",
+          "value": "62.0% SR / 35.65 SPL（cleared 58.0% / 24.77）",
+          "note": "描述性对比，超时/端点/提示/步长设置与 cleared 运行不同，非受控对照"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "partial",
+      "license": "未公开（论文 arXiv perpetual non-exclusive license；官方仓库无 LICENSE 文件）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.20497",
+      "github": "https://github.com/leilegelei1/nav-rua",
+      "hf": [],
+      "site": null
+    },
+    "summary": "冻结 VLM+MCP 工具+持久场景图谱的统一导航 RUA",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "org",
+        "quote": "Lei Zhang ( leizhangbuaa@163.com )"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.20497v1 [cs.RO] 13 Dec 2026"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We present Nav-RUA , a training-free Robot-Use Agent harness that unifies all four navigation behaviors on a single frozen vision-language model ( DeepSeek-V4.1-Flash )"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A single streamable-HTTP MCP server exposes four invariant capability groups—Sense & Act, Online Map & Plan, Exploration & Scan, and Keyframe Memory Recall"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "four discrete primitives ( Stop , MOVE_FORWARD 0.25 m , TURN_LEFT +15^circ , TURN_RIGHT -15^circ )"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We decouple decision making, declarative task skills, deterministic spatial tools, and simulation into a four-layer harness"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Nav-RUA treats spatial memory as cross-task knowledge constructed in two parallel layers inside one canonical-frame SQLite database"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Four declarative skills compose this invariant tool surface without modifying server signatures"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Even with a lightweight flash model ( DeepSeek-V4.1-Flash ), 9 of 100 VLN episodes hit the per-episode execution timeout"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "keeping high-frequency locomotion strictly inside deterministic controllers"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On OpenNav-100 (Table 2 ), Nav-RUA succeeds on 63 of 100 episodes ( 63.0% SR ), with 69.0% OSR , mean geodesic NE of 3.84 m (exact 3.841 m ), and 40.2 SPL (exact 40.22 )."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Nav-RUA succeeds on 58 of 100 episodes ( 58.0% SR ) with 24.8 SPL (exact 24.77 ), 60.0% logged OSR ( 61.0% consistent all-goal OSR)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Cleared Atlas ( unmapped ) 100 58.0 24.77 291.23 16.72"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Retained Atlas (dual-skill) 100 62.0 35.65 200.23 17.12"
+      },
+      {
+        "field": "training.data",
+        "quote": "Both zero-shot batches evaluate 100-episode subsets rather than full R2R-CE val-unseen (1,839 episodes) or full MP3D ObjectNav (2,195 episodes, including multi-floor trajectories)"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code and declarative skill specifications are publicly available at https://github.com/leilegelei1/nav-rua ."
+      },
+      {
+        "field": "openness.code",
+        "quote": "An indoor navigation research stack built on a Codex Agent , MCP , and vision-language models（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 https://github.com/leilegelei1/nav-rua 可访问，含 nav_robot_agent/mcps/vlnce 完整栈与两个 100 集 episode JSON；无 LICENSE 文件；README 称基于 Codex Agent/MCP，与论文 DeepSeek-V4.1-Flash 表述不完全一致。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "data/opennav_r2r_ce_100.json OpenNav-100: 100 language-navigation episodes from R2R / VLN-CE val_unseen（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」未发布模型权重：使用冻结 DeepSeek-V4.1-Flash API，weights 记 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判定：具名 RUA 系统发布（Nav-RUA：四层解耦 harness + 四技能 + 持久场景图谱，有 R2R-CE/ObjectNav 成绩与官方代码），按 agent 系统收录，归入 EmbodiedAgent"
+      }
+    ]
+  },
+  {
+    "id": "lento-1-0",
+    "name": "Lento 1.0",
+    "family": "EmbodiedAgent",
+    "org": "清华大学 / Striding AI / Infinigence / 中关村学院（Zhongguancun Academy）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.18627",
+    "framework": {
+      "backbone": "Qwen3.8-27B（CoT-free VLM 策略；冻结 ViT + rank-64 LoRA 微调，合并为 BF16）；Observer 复用同一 27B 权重；语义定位用冻结 MolmoPoint（Molmo2-8B），感知用 FastSAM-x + SigLIP2（或 SAM 3）",
+      "actionHead": "VLM 每轮输出一个短 canonical Python cell（无显式 CoT），只调用 Min ARI 五原语 ground / move_pose / move_delta / set_gripper / finish（双臂/移动底盘扩展 arm、navigate_to、move_base、move_torso）；自然语言目标经 MolmoPoint 解析为 3D 坐标，执行返回结构化 receipt，支持轮内分支与下一轮闭环自纠错",
+      "architecture": "Lento 1.0（Min ARI 策略）+ RUAInfer 服务运行时：每轮输入=指令 + 历史 Python cell/receipt + 本体感觉与紧凑语义图 + 当前多视角 RGB；RUAInfer 协同 Policy、共享权重的 Observer（运动中扰动监测与 mid-motion stop）与感知 Tools，通过 prefix context 管理、多模型共加速、云边 pre-settling overlap 降低回合间延迟；底层为 RPent 的 Min ARI 执行 harness",
+      "params": "27B（Qwen3.8-27B，64 层；LoRA r=64 合并）；辅助模型 Molmo2-8B、FastSAM-x、SigLIP2/SAM 3"
+    },
+    "training": {
+      "data": "纯仿真闭环轨迹 SFT：约 6.6k（6,584）条 curated 闭环交互轨迹 / 108,251 个监督 Python cell，来自 4 个已见仿真来源（LIBERO-130、RoboTwin、RoboCasa-Seen、RoboPainter-Seen），由 GPT-6 Astra、Claude Opus 5.5 等专有多轮仿真交互规范化；无 RL、无真机数据",
+      "compute": "未公开（多节点 GPU 集群，Ray + PyTorch FSDP2，5 epochs、最长 262k token 上下文；未给 GPU 数与时长）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未报底层闭环控制频率；策略按 canonical Python cell 逐轮决策：真机稳态 0.89 s/动作（均值，约 1.1 Hz；中位 0.97 s）、仿真 inter-action 中位 0.57 s（1×B300）；Observer 检查 172.4 ms（仿真）/416.8 ms（Franka），云边 overlap 把观测到策略等待降到 97 ms",
+      "benchmarks": [
+        {
+          "name": "LIBERO（已见，SR）",
+          "metric": "成功率（SR）",
+          "value": "84.87%（GPT-6 Astra 80.00%；Base Qwen 5.38%；先前开源最佳 74.4% PEAR）"
+        },
+        {
+          "name": "RoboTwin（已见，SR）",
+          "metric": "成功率（SR）",
+          "value": "64.00%（GPT-6 Astra 54.00%；Base Qwen 1.33%；先前开源最佳 22.6% CaPtain）"
+        },
+        {
+          "name": "RoboCasa-Seen（已见，SR）",
+          "metric": "成功率（SR）",
+          "value": "39.21%（GPT-6 Astra 55.88%；Base Qwen 0.00%）"
+        },
+        {
+          "name": "RoboPainter-Seen（已见，Mean IoU）",
+          "metric": "Mean IoU",
+          "value": "39.50（GPT-6 Astra 25.25；Base Qwen 0.00）"
+        },
+        {
+          "name": "LIBERO-Pro（零样本未见，SR）",
+          "metric": "成功率（SR）",
+          "value": "76.67%（GPT-6 Astra 84.00%；Base Qwen 6.41%；先前开源最佳 68.6% CaPtain）"
+        },
+        {
+          "name": "VLABench（零样本未见，SR）",
+          "metric": "成功率（SR）",
+          "value": "65.50%（GPT-6 Astra 79.80%；Base Qwen 14.00%）"
+        },
+        {
+          "name": "RoboLab（零样本未见，SR）",
+          "metric": "成功率（SR）",
+          "value": "55.50%（GPT-6 Astra 63.89%；Base Qwen 10.56%；先前开源最佳 39.3% RoMA）"
+        },
+        {
+          "name": "RoboColiseum（零样本未见，Score）",
+          "metric": "Score（0–100）",
+          "value": "59.00（GPT-6 Astra 76.10；Base Qwen 32.75）"
+        },
+        {
+          "name": "8 个仿真基准 × 10 split 平均（统一 %）",
+          "metric": "统一平均分",
+          "value": "52.44%（GPT-6 Astra 54.40%；Base Qwen 7.04%）"
+        },
+        {
+          "name": "真机 Franka 四套件（40 集，零样本）",
+          "metric": "成功率 / 动作延迟 / episode 时长",
+          "value": "82.5%（33/40；GPT-6 Astra 97.5%；Base Qwen 30.0%）；0.89 s/动作、70.8 s/episode",
+          "note": "四套件：Multi-Object、Lighting Perturbation、Tablecloth Perturbation、Instruction Following"
+        },
+        {
+          "name": "LIBERO-Dynamic（40 任务，0.03 m/s 物体漂移）",
+          "metric": "成功率（SR）",
+          "value": "49.2%（Lento+RUAInfer 含 Observer；无 Observer 44.2%；GPT-6 Astra 41.3%；PEAR-27B 36.7%）",
+          "note": "闭环实时漂移评测；Observer 带来 +5.0 个百分点"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0（HF 权重与 RPent 仓库）；论文 CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.18627",
+      "github": "https://github.com/RLinf/RPent",
+      "hf": [
+        "https://huggingface.co/RLinf/Lento-1.0"
+      ],
+      "site": "https://lento-1.github.io"
+    },
+    "summary": "开源 27B 实时 RUA，Min ARI 五原语+纯仿真闭环 SFT",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "org",
+        "quote": "1 Tsinghua University 2 Striding AI 3 Infinigence 4 Zhongguancun Academy"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.18627v1 [cs.RO] 11 Dec 2026"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Guided by these findings, we introduce Lento 1.0 , an open-weight RUA built on Qwen3.8-27B at a concrete Min ARI via pure-simulation closed-loop trajectory SFT."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Qwen3.8-27B (64 decoder layers, enable_thinking=False )"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "MolmoPoint ( Molmo2-8B [ 25 ] , frozen)"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "On the output side, without explicit CoT, Lento emits only short, canonical Python cells, while remaining compatible with future RL and adaptive reasoning."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "visual localization ( ground ), grounded reaching ( move_pose ), 3D relative motion ( move_delta ), gripper actuation ( set_gripper ), and task termination ( finish )"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We therefore introduce RUAInfer , an open-source embodied serving and execution system that addresses both demands across two coordinated layers."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we pair Lento with RUAInfer , combining multi-model cloud acceleration and collaborative cloud-edge acceleration to minimize turn-to-turn latency."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Lento 1.0, a real-time generalist open-weight Robot-Use Agent (merged BF16 dense checkpoint and quantized serving builds)"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Frozen pretrained ViT + rank-64 LoRA"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Lento averages 0.89 s per steady-state action with a 0.97 s median"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "RUAInfer reaches sub-second inter-action latency at 0.93 s on 8xH100 and 0.57 s on 1xB300"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Active checks finish in 172.4 ms in simulation and 416.8 ms on physical Franka hardware"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Across all ten splits, Lento lifts Base Qwen from 7.04% to 52.44% on average, closely approaching unconstrained GPT-6 Astra at 54.40%."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "it surpasses unconstrained GPT-6 Astra on LIBERO [ 34 ] at 84.87% versus 80.00%, bimanual RoboTwin [ 35 ] at 64.00% versus 54.00%, and RoboPainter-Seen [ 36 ] at 39.50 versus 25.25"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "It achieves 76.67% on LIBERO-Pro, 65.50% on VLABench [ 38 ] , 55.50% on RoboLab [ 39 ] , and 59.00% on RoboColiseum [ 40 , 41 ] ."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "RoboCasa-Seen Wheeled mobile kitchen SR (%) / 0.00 55.88 39.21"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Across the four suites, simulation-only closed-loop SFT raises real-world success from 30.0% for zero-shot Base Qwen to 82.5% for Lento, a gain of 52.5 percentage points."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Enabling the Observer adds another 5.0 percentage points to reach 49.2% overall"
+      },
+      {
+        "field": "training.data",
+        "quote": "we curate our training dataset mathcalD of roughly 6.6k simulator-verified closed-loop interaction trajectories in mathcalI^star across the four seen benchmark sources"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Distributed training runs across multi-node GPU clusters orchestrated with Ray and PyTorch FSDP2"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We open-source our RUAInfer multi-model inference serving infrastructure"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Released Lento 1.0, our first open-source System 2 embodied brain built on RPent with the Minimal-Complete Agent-Robot Interface（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Lento 1.0 is an open-weight, real-time generalist Robot-Use Agent (RUA) built on Qwen/Qwen3.8-27B at a Minimal-Complete Agent-Robot Interface（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方 HF 模型卡 https://huggingface.co/RLinf/Lento-1.0 公开可下载（Apache-2.0，created 2026-12-13），weights 记 open"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方代码：RPent https://github.com/RLinf/RPent（Apache-2.0，dev/rpent-lento 分支）+ RUAInfer（RLinf/RUAInfer）+ RLark（RLinf/RLark）；项目页 https://lento-1.github.io 可访问"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文与官方仓库/HF 未提供 6,584 条训练轨迹数据集下载，data 记 unknown；评测基准为公开 LIBERO/RoboTwin/RoboCasa 等"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: Apache-2.0（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判定：具名开源权重 RUA 模型与系统发布（Lento 1.0 27B 策略 + Min ARI + RUAInfer 运行时，有八基准/真机成绩与 HF 权重），按模型/系统收录，归入 EmbodiedAgent"
+      }
+    ]
+  }
+]

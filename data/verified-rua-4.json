@@ -1,0 +1,308 @@
+[
+  {
+    "id": "uni-robot-agent",
+    "name": "uni-robot-agent",
+    "family": "EmbodiedAgent",
+    "org": "Tsinghua University / UC Berkeley",
+    "released": "2026-11",
+    "framework": {
+      "backbone": "模型无关 harness：主结果用 Qwen3.8-Flash-Next（125B）与 GPT-6 Astra，另测 DeepSeek-V4.1-Flash 等开源权重模型",
+      "actionHead": "agent 通过共享工具集（motion / perception / skills / episode control）经环境 adapter 落地动作；支持 background 工具调用与资源感知调度，推理与执行两阶段流水线",
+      "architecture": "五层模块化架构（agent / orchestration / tool / service / backend），统一工具接口与反馈格式；仅用 RGB + 相机标定 + 本体感知（无特权输入），跨环境 adapter 与技能库可替换",
+      "params": "未公开（harness 不绑定模型；主结果 Qwen3.8-Flash-Next 125B、GPT-6 Astra；另有 DeepSeek-V4.1-Flash 等）"
+    },
+    "training": {
+      "data": "无训练：零样本直接使用现成模型；在 RoboDojo 42 任务（3 seeds × 2 layouts，252 episodes）与自建 19 项真机任务上评测；交互记录可留存用于后续训练",
+      "compute": "未公开（仅报推理 API 成本：Qwen 每 episode $1.09，Astra $21.29）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "无闭环控制频率；决策按模型调用与工具调用异步流水线执行，正文只报 episode 时长与重叠率（物理执行与模型请求重叠 84.5–93.8%，pipelined 比 serial 缩短 4.8–73.7%），单步延迟未报",
+      "benchmarks": [
+        {
+          "name": "RoboDojo 42 任务（3 seeds × 2 layouts，252 episodes，无特权输入）",
+          "metric": "成功率 SR / Score",
+          "value": "Qwen3.8-Flash-Next：SR 25.00%、Score 31.39（GPT-6 Astra + RoboProbe 22.48% / 28.97）"
+        },
+        {
+          "name": "RoboDojo 42 任务（GPT-6 Astra + uni-robot-agent，无特权输入）",
+          "metric": "成功率 SR / Score",
+          "value": "SR 46.67%、Score 51.90（开启 depth：SR 52.36%、Score 56.76）",
+          "note": "Table 1 的 Avg. 列，五维能力均值；无 depth 为主结果"
+        },
+        {
+          "name": "自建真机 19 项桌面操作任务（5 维度，满分 100）",
+          "metric": "综合得分",
+          "value": "Qwen3.8-Flash-Next 53.50；GPT-6 Astra 80.50（pi_0.5 47.75、Dream-1 43.50）",
+          "note": "Table 2 Total 列；agent 额外用 RealSense D405 深度，pi_0.5 / Dream-1 仅 RGB"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "MIT（GitHub 仓库，非论文正文）；论文 CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2611.01560",
+      "github": "https://github.com/Open-RUA/uni-robot-agent",
+      "hf": [],
+      "site": "https://openrua.ai/uni-robot-agent"
+    },
+    "summary": "统一 RUA harness，让开源权重模型零样本操控机器人",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "org",
+        "quote": "Affiliation: Tsinghua University UC Berkeley"
+      },
+      {
+        "field": "backbone",
+        "quote": "an out-of-the-box Qwen3.8-Flash-Next achieves a RoboDojo Score of 31.39, surpassing the published GPT-6 Astra–RoboProbe result of 28.97"
+      },
+      {
+        "field": "backbone",
+        "quote": "The proposed uni-robot-agent enables competitive manipulation performance with open-weight models, including Qwen and DeepSeek, in both simulation and physical environments."
+      },
+      {
+        "field": "params",
+        "quote": "Within Qwen3.8, Flash-Next (125B) achieves higher SR and Score than the 27B model."
+      },
+      {
+        "field": "actionHead",
+        "quote": "We give agents a shared set of tools for motion, perception, skills, and episode control, with common arguments, units, and feedback formats."
+      },
+      {
+        "field": "architecture",
+        "quote": "A tool call passes through five layers with explicit interfaces (Figure 2)."
+      },
+      {
+        "field": "architecture",
+        "quote": "We combine background tool calls with resource-aware scheduling to satisfy both requirements, forming a pipeline between agent reasoning and tool execution."
+      },
+      {
+        "field": "architecture",
+        "quote": "Our simulation uses the inputs of realistic robotics applications, providing only RGB images and camera calibration, robot proprioception and descriptions, and task instructions."
+      },
+      {
+        "field": "trainingData",
+        "quote": "We evaluate 42 RoboDojo ( Chen et al., 2026a ) tasks spanning generalization, memory, precision, long-horizon execution, and open-vocabulary instruction following."
+      },
+      {
+        "field": "trainingData",
+        "quote": "The resulting interaction records can also be combined for subsequent training."
+      },
+      {
+        "field": "compute",
+        "quote": "Qwen offers a favorable trade-off between the performance and the cost, reaching 31.39 score at $1.09 per episode."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Qwen3.8-Flash-Next with uni-robot-agent achieves 25.00% SR and 31.39 Score"
+      },
+      {
+        "field": "benchmark",
+        "quote": "GPT-6 Astra uni-robot-agent 31.94/37.15 20.83/28.75 39.58/50.31 80.56/80.56 60.42/62.71 46.67/51.90"
+      },
+      {
+        "field": "benchmark",
+        "quote": "GPT-6 Astra uni-robot-agent + depth 43.06/47.85 29.17/36.04 52.08/60.31 75.00/75.42 62.50/64.17 52.36/56.76"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Qwen3.8-Flash-Next with uni-robot-agent achieves a Score of 53.50"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Total uparrow 47.75 43.50 80.50 53.50"
+      },
+      {
+        "field": "hzNote",
+        "quote": "it ranges from 84.5% to 93.8% in the pipelined episodes and is zero in all five serial episodes"
+      },
+      {
+        "field": "hzNote",
+        "quote": "the pipelined runs have shorter episode durations on all five tasks, with observed reductions ranging from 4.8% to 73.7% relative to serial execution"
+      },
+      {
+        "field": "openness.code",
+        "quote": "This project is licensed under the MIT License.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "A Unified Robot-Use Agent Harness Across Environments（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/Open-RUA/uni-robot-agent（可访问，MIT 许可；不在论文正文中，来自官方项目页）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://openrua.ai/uni-robot-agent（官方项目页，可访问；不在论文正文中）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库仅含 harness 代码与文档（PyPI 包 uni-robot-agent），未发布自有权重/checkpoint；主结果使用外部开源权重 Qwen3.8-Flash-Next、DeepSeek-V4.1-Flash"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库与 README 未提供数据集下载，仅提供 RoboDojo 等环境集成；data 记 unknown"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "family",
+        "quote": "「注」按任务性质归类：robot-use agent harness（工具调用型具身智能体系统），归入 EmbodiedAgent"
+      }
+    ]
+  },
+  {
+    "id": "cleo",
+    "name": "Cléo",
+    "family": "EmbodiedAgent",
+    "org": "UC Berkeley / Carnegie Mellon University / Magenta Labs, Impossible Inc.",
+    "released": "2026-12",
+    "framework": {
+      "backbone": "前沿编程智能体（GPT-6 Astra 或 Claude Opus 5.5）负责全栈开发；部署时由后训练 pi_0.5 与 Qwen3.6-35B-A3B 作策略，微调 Qwen3.8-27B 作异步决策模型",
+      "actionHead": "学生策略从相机图像与机器人状态输出关节动作（后训练 pi_0.5），或输出 NAT 风格动作 token（Qwen3.6-35B-A3B，约 83 ms/action chunk）；决策模型用语言选技能并下发文本指令",
+      "architecture": "robot-dev agent：从真实场景单次观测重建仿真（agentic real2sim）→ 生成教师示范 → 训练学生策略 → 真机部署；agent 在开发阶段推理、部署时退出控制回路；含 DAgger 数据回路与仿真精化回路，多轮迭代",
+      "params": "Qwen3.6-35B-A3B（NAT 动作 token 策略）；Qwen3.8-27B（决策模型）；pi_0.5 后训练策略（参数量正文未报）"
+    },
+    "training": {
+      "data": "零任务特定人类示范：在仿真中用教师生成 BC 数据，学生只看机器人观测；DAgger 回路补失败状态，真机 rollout 用于精化仿真",
+      "compute": "未公开（只报推理时延：RTX 5090 上策略约 45 ms/次、Qwen3.6-35B-A3B 约 83 ms/action chunk、异步决策约 140 ms/次）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "正文未报 Hz；真机策略约 45 ms/次推理（RTX 5090），Qwen3.6-35B-A3B + NAT 约 83 ms/action chunk；异步决策模型约 140 ms/次决策（另占一张 RTX 5090）；Astra 在仿真中完成一次成功抓取平均需 74 s 推理",
+      "benchmarks": [
+        {
+          "name": "真机抓取（VLA 策略 V1–V6 checkpoint，60 trials/checkpoint）",
+          "metric": "成功率",
+          "value": "V6 88.3%（53/60；V1 18.3%；仿真 V6 94.3%）",
+          "note": "V1–V6 为 VLA 策略（正文 post-train pi_0.5）的迭代 checkpoint；V6 数值与区间来自官方项目页 cleo.blog"
+        },
+        {
+          "name": "仿真抓取（Qwen3.6-35B-A3B + NAT，70 trials/版本）",
+          "metric": "成功率",
+          "value": "V4 84.3%（59/70；Astra 直接操控 65.7%，Astra 用特权状态 100%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.07934",
+      "github": null,
+      "hf": [],
+      "site": "https://cleo.blog"
+    },
+    "summary": "让编程智能体全栈造机器人策略，真机跑实时快策略",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "org",
+        "quote": "1 UC Berkeley 2 Carnegie Mellon University 3 Magenta Labs, Impossible Inc."
+      },
+      {
+        "field": "backbone",
+        "quote": "A frontier coding agent, such as GPT-6 Astra [ 5 ] or Claude Opus 5.5 [ 6 ] , carries out this process."
+      },
+      {
+        "field": "backbone",
+        "quote": "Clé o also supports decision-making: a fine-tuned Qwen3.8-27B [ 10 ] chooses the next skill."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The student learns from robot observations alone. We post-train pi_0.5 [ 7 ] to map camera images and robot state to joint actions."
+      },
+      {
+        "field": "actionHead",
+        "quote": "We also train Qwen3.6-35B-A3B [ 8 ] as a policy that outputs NAT-style [ 9 ] action tokens, at about 83 ms per action chunk on an RTX 5090."
+      },
+      {
+        "field": "architecture",
+        "quote": "A robot-dev agent builds the dev stack, from the simulation environment to the policy that operates the robot. The agent stays out of the control loop when that policy runs."
+      },
+      {
+        "field": "architecture",
+        "quote": "Given a real-world task, Clé o builds a simulation, develops a teacher in it, trains a student policy on the teacher’s demonstrations, and deploys the student on the real robot"
+      },
+      {
+        "field": "architecture",
+        "quote": "Clé o finds where the policy fails, makes a fix, and retrains."
+      },
+      {
+        "field": "params",
+        "quote": "「注」pi_0.5 后训练策略的参数量正文未报；Qwen3.6-35B-A3B 与 Qwen3.8-27B 按正文模型名记录"
+      },
+      {
+        "field": "trainingData",
+        "quote": "Clé o uses these advantages to generate training data with zero task-specific human demos"
+      },
+      {
+        "field": "benchmark",
+        "quote": "By V4 it succeeds 84.3% of the time, above Astra controlling the robot directly (65.7%)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Astra, controlling the robot directly in simulation, succeeds 65.7% of the time, and 100% when given privileged simulator state."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Success of each policy version in simulation (70 trials) and on the real robot (60 trials, with different objects)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across V1 to V6, performance improves from 14.3% to 94.3% in simulation and from 18.3% to 88.3% on the real robot.（来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "hzNote",
+        "quote": "It takes about 45 ms per inference on our RTX 5090. The decision model runs asynchronously on a separate RTX 5090, at about 140 ms per decision."
+      },
+      {
+        "field": "hzNote",
+        "quote": "We also train Qwen3.6-35B-A3B [ 8 ] as a policy that outputs NAT-style [ 9 ] action tokens, at about 83 ms per action chunk on an RTX 5090."
+      },
+      {
+        "field": "hzNote",
+        "quote": "The VLA needs about 0.3 s (25 ms per call); Astra needs 74 s on average."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方项目页 cleo.blog 与 arXiv 正文均未提供权重/checkpoint 下载入口；仅引用 Qwen 模型卡与 pi_0.5 论文，故记 unknown"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方项目页 cleo.blog 与 arXiv 正文均未提供代码仓库链接；故记 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方项目页 cleo.blog 与 arXiv 正文均未提供数据集发布入口；故记 unknown"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://cleo.blog（官方项目页，可访问；论文正文写明 every video is at cleo.blog）"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "family",
+        "quote": "「注」按任务性质归类：robot-dev agent（自主搭仿真/造数据/训策略的具身智能体系统），归入 EmbodiedAgent"
+      },
+      {
+        "field": "name",
+        "quote": "「注」arXiv HTML 将 Cléo 渲染为「Clé o」，正文引文按原样保留空格"
+      }
+    ]
+  }
+]

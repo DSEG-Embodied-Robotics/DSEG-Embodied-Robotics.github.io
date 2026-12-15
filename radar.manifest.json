@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-15",
-  "count": 301,
+  "count": 314,
   "entries": {
     "abot-n0": {
       "sha256": "a12e5c9dfe29b669",
@@ -61,6 +61,11 @@
       "sha256": "817b614180413f76",
       "evidence": 16,
       "benchmarks": 3
+    },
+    "apxinf-race": {
+      "sha256": "6af58f5d8fa74c46",
+      "evidence": 26,
+      "benchmarks": 6
     },
     "archeone-3d": {
       "sha256": "43b874e84c560950",
@@ -166,6 +171,11 @@
       "sha256": "732a6b85e9bff831",
       "evidence": 8,
       "benchmarks": 0
+    },
+    "cleo": {
+      "sha256": "94db88c57dcc1015",
+      "evidence": 24,
+      "benchmarks": 2
     },
     "clover": {
       "sha256": "8765f7ce4462f12e",
@@ -382,10 +392,20 @@
       "evidence": 9,
       "benchmarks": 3
     },
+    "fast-rua": {
+      "sha256": "ba468670ddc47a57",
+      "evidence": 30,
+      "benchmarks": 4
+    },
     "figure-helix": {
       "sha256": "f72006a6eaa5e14c",
       "evidence": 18,
       "benchmarks": 1
+    },
+    "flashrua": {
+      "sha256": "95504727028016d9",
+      "evidence": 28,
+      "benchmarks": 5
     },
     "flowstride": {
       "sha256": "33e00f25adb0d0f7",
@@ -657,6 +677,11 @@
       "evidence": 7,
       "benchmarks": 3
     },
+    "lento-1-0": {
+      "sha256": "86958bb4f2d5b5ef",
+      "evidence": 31,
+      "benchmarks": 11
+    },
     "linearewm": {
       "sha256": "e7c7b37e16bc5b51",
       "evidence": 14,
@@ -777,6 +802,11 @@
       "evidence": 7,
       "benchmarks": 3
     },
+    "mobilerua": {
+      "sha256": "fbc6892cecc14f94",
+      "evidence": 23,
+      "benchmarks": 3
+    },
     "mobridge": {
       "sha256": "92d084afd181db29",
       "evidence": 28,
@@ -847,10 +877,20 @@
       "evidence": 9,
       "benchmarks": 2
     },
+    "nav-rua": {
+      "sha256": "b3637d932584d41d",
+      "evidence": 22,
+      "benchmarks": 3
+    },
     "navid": {
       "sha256": "d60edb6655865bcc",
       "evidence": 10,
       "benchmarks": 2
+    },
+    "neso": {
+      "sha256": "5f14096c7a5705dd",
+      "evidence": 36,
+      "benchmarks": 6
     },
     "nestedvla": {
       "sha256": "337ce310b9d22cc4",
@@ -957,6 +997,11 @@
       "evidence": 11,
       "benchmarks": 3
     },
+    "phycoder": {
+      "sha256": "f4ecd65ea8195ecc",
+      "evidence": 27,
+      "benchmarks": 3
+    },
     "physiagent": {
       "sha256": "3cc7c6ee7dfc2e43",
       "evidence": 12,
@@ -1011,6 +1056,11 @@
       "sha256": "c86559ba79248ccf",
       "evidence": 8,
       "benchmarks": 5
+    },
+    "pyrua-coder-1-0": {
+      "sha256": "dabfb8e66b672f2b",
+      "evidence": 30,
+      "benchmarks": 7
     },
     "qwen-vla": {
       "sha256": "e7aa79fa25482b33",
@@ -1071,6 +1121,11 @@
       "sha256": "e692bcd5c2a65d23",
       "evidence": 7,
       "benchmarks": 0
+    },
+    "robota-rsi": {
+      "sha256": "51f78820ccc1ad28",
+      "evidence": 30,
+      "benchmarks": 4
     },
     "robotzero": {
       "sha256": "3b653f019e96efc6",
@@ -1287,10 +1342,20 @@
       "evidence": 4,
       "benchmarks": 3
     },
+    "uni-robot-agent": {
+      "sha256": "fdc298bc865c4441",
+      "evidence": 26,
+      "benchmarks": 3
+    },
     "unidex-vla": {
       "sha256": "b84efb64f86c5413",
       "evidence": 12,
       "benchmarks": 1
+    },
+    "unified-rua": {
+      "sha256": "ae011386627ad3fe",
+      "evidence": 25,
+      "benchmarks": 4
     },
     "unitachand": {
       "sha256": "4794cb87895b2a30",

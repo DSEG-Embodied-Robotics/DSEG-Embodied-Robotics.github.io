@@ -1,0 +1,328 @@
+[
+  {
+    "id": "mobilerua",
+    "name": "MobileRUA",
+    "family": "EmbodiedAgent",
+    "org": "北京大学 / 清华大学 / 香港大学 / 香港科技大学（广州）/ 中国科学院 / 浙江大学 / 中山大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.14377",
+    "framework": {
+      "backbone": "GPT-6.2-sol（M-LLM，medium 推理档）；对照 GPT-6.1-sol；单模型配置零样本，无任务微调或 task-ID 路由",
+      "actionHead": "不训练动作头：M-LLM 输出参数化原语调用（goal-level 导航/抓取目标与 motion-level 航点、基座速度、EEF 位姿、躯干/夹爪/关节命令），由 onboard 导航与操作控制器转成连续电机指令",
+      "architecture": "分层闭环 RUA：多尺度空间提示（ORB-SLAM3 在线 TSDF 俯视图 + 姿态条件化的双臂 FK 可达性掩膜投影到头图 + 接触点抓取预览）与离线语言任务先验；goal-level / motion-level 两级可切换原语；事件驱动决策循环 + 高频底层控制循环",
+      "params": "未公开（调用闭源 GPT-6.2-sol API）"
+    },
+    "training": {
+      "data": "不训练策略；离线用 M-LLM 从训练演示抽取静态自然语言任务先验（空间布局/物体位置/任务注意事项），评测时只用文本先验、无演示访问；B1K 100 任务 + RAB 37 任务",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "底层 onboard 控制器以 30 Hz 读本体状态做连续控制与到达/接触/停滞监测；M-LLM 决策为事件驱动低频（B1K 平均 276.5 决策/集、170.7 min/集，其中 128.2 min 等 M-LLM 推理，推理等待约 27.8 s/决策），未报决策 Hz",
+      "benchmarks": [
+        {
+          "name": "BEHAVIOR-1K（全部 100 任务 T00–T99）",
+          "metric": "Q-score",
+          "value": "0.5485（RoboHarness V2 0.4572）"
+        },
+        {
+          "name": "BEHAVIOR-1K（全部 100 任务 T00–T99）",
+          "metric": "成功率",
+          "value": "42.00%（RoboHarness V2 26.00%）"
+        },
+        {
+          "name": "RobotAgentBench（全部 37 任务，五维等权平均）",
+          "metric": "五维平均分（0–100）",
+          "value": "70.5（Codex / Astra 6.2 62.3）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "open",
+      "license": "MIT（代码与数据集，官方仓库）；论文 CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.14377",
+      "github": "https://github.com/kaname-madoka18/MobileRUA",
+      "hf": [
+        "MobileRUA/MobileRUA-Dataset"
+      ],
+      "site": "https://kaname-madoka18.github.io/mobilerua-page/"
+    },
+    "summary": "空间提示+两级原语，单 M-LLM 零样本做家庭移动操作",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "Our primary configuration uses GPT-6.2-sol and is compared against GPT-6.1-sol (both configured with medium reasoning effort)"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the M-LLM policy decides what to do and where to act from, onboard navigation and manipulation controllers translate a_k into continuous motor commands"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "MobileRUA exposes both goal-level and motion-level primitives directly to the policy"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "MobileRUA organizes multimodal spatial observations, hierarchical action primitives, and measured execution feedback into a single closed-loop control architecture."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "onboard controllers read proprioceptive states at high control frequency (e.g., 30 Hz) to update motor commands and monitor target arrival, physical contact, or stagnation"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "averages 276.5 decision turns and 101.51M total tokens per episode"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "spending 128.2 minutes waiting on M-LLM inference out of a 170.7-minute average wall-clock episode duration"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "128.2 minutes per episode (75.1% of wall-clock time, or 27.8 s/decision)"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Inference cost constraints also confine model querying to low-frequency decisions rather than continuous real-time servoing"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "MobileRUA (GPT-6.2-sol) achieves a 0.5485 Q-score and 42.00% success rate on 100 BEHAVIOR-1K tasks"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Compared with RoboHarness V2 (0.4572 Q-score, 26.00% SR)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "it attains a five-dimension average of 70.5 across all 37 tasks"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "outperforming the top official generalist RUA, Codex / Astra 6.2 (62.3)"
+      },
+      {
+        "field": "training.data",
+        "quote": "MobileRUA uses an M-LLM offline, once per task, to extract lightweight natural-language task priors from training demonstrations"
+      },
+      {
+        "field": "training.data",
+        "quote": "At evaluation time, the policy has no access to demonstrations and receives only this static text summary."
+      },
+      {
+        "field": "openness.code",
+        "quote": "2026-11 MobileRUA Codebase : Core MobileRUA framework and unified BEHAVIOR-1K / RobotAgentBench evaluation runners open-sourced on GitHub（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "2026-11 MobileRUA-Dataset : Evaluation trajectories, 500 BEHAVIOR-1K multi-view videos, and redistributable R1 Pro assets released on Hugging Face（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: MIT（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」M-LLM 为闭源 GPT-6.2-sol API，未发布策略权重；框架代码与评测轨迹/数据集已开源（GitHub + Hugging Face）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判定：具名 RUA 框架发布（MobileRUA，含多尺度空间提示/两级原语架构与 B1K、RAB 成绩），按 agent 系统收录，归入 EmbodiedAgent"
+      },
+      {
+        "field": "org",
+        "quote": "1]Peking University 2]Tsinghua University 3]The University of Hong Kong 4]HKUST (GZ)"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.14377v2 [cs.RO] 12 Dec 2026"
+      }
+    ]
+  },
+  {
+    "id": "flashrua",
+    "name": "FlashRUA",
+    "family": "EmbodiedAgent",
+    "org": "上海交通大学 / 中关村学院（Shanghai Jiao Tong University / Zhongguancun Academy）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.13580",
+    "framework": {
+      "backbone": "Slow Planner 用前沿模型（Gemini-4-Argon、gpt-6.2-astra）；本地 7B 规划器/Spotter 用 RoboBrain2.0-7B；Spotter 也可换云端 gpt-6.2-sol",
+      "actionHead": "不训练连续动作头：Slow Planner 输出 JSON Action Queue（从 AST 参数提升的盲操 Action Library 选原语），底层以 20–50 Hz OSC_POSE 速度增量执行；1-token 三元 Quick Spotter 给 GO/PASS/ABORT，0 ms 本体反射急停",
+      "architecture": "Slow-Early, Fast-Late RUA：可抢占执行 harness（前置空间标定 landmarks.json + AST 参数提升 Action Library + 多阶段 Action Queue + 4 帧三元视觉 Spotter + 0 ms 接触反射 + 异步轮询）叠加本地 7B 的 Joint Visual-Spatial SFT 与队列级 RL（PAP-GRPO + HQS）",
+      "params": "7B（RoboBrain2.0-7B 本地 Slow Planner/Spotter）；前沿 Slow Planner（Gemini-4-Argon、gpt-6.2-astra）参数未公开"
+    },
+    "training": {
+      "data": "免训练 harness 不训参数；7B 后训练用 20.9k 条 Spatial-CoT + 3D grounding 记录（1,086 个随机种子）做 Joint Visual-Spatial SFT（解冻 visual.merger，ViT/LLM LoRA r=64），再在线 PAP-GRPO + HQS；未见测试布局 seed=1..12",
+      "compute": "4-GPU DDP（7B SFT/RL，G=8 rollouts/step，1400 步 episode）；前沿模型 API 成本未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "底层桌面操作控制 f_ctrl=20–50 Hz；Slow Planner 按 wakeup 触发（物理 Hanoi 82→5，libero_10/RoboSuite 平均 36.0→13.0 wakeups），本地 Spotter 0.70 s/call（云端 7.42 s/call）；未报固定决策 Hz",
+      "benchmarks": [
+        {
+          "name": "libero_spatial（全部 10 任务，单动作二元停止，本地 RoboBrain2.0-7B Spotter）",
+          "metric": "成功率",
+          "value": "60.0%（6/10；3.0× Step-Wise RUA）"
+        },
+        {
+          "name": "物理 3 盘汉诺塔（MuJoCo Franka，训练免费，Gemini-4-Argon Slow Planner）",
+          "metric": "Slow Planner wakeups / 总墙钟时间",
+          "value": "5 wakeups（82→5，16.4×）；304.9 s（5.60×）"
+        },
+        {
+          "name": "libero_10 + RoboSuite 1.4.1（5 个代表性任务，零样本，Gemini-4-Argon）",
+          "metric": "平均 wakeups / 平均墙钟时间",
+          "value": "13.0 wakeups（36.0→13.0，2.77×）；375.5 s（800.4→375.5 s，2.13×）；4/5 解出"
+        },
+        {
+          "name": "随机化 3 盘汉诺塔（未见布局 seed=1..12，本地 RoboBrain2.0-7B）",
+          "metric": "严格零违规成功率",
+          "value": "50.0%（6/12，贪心）/ 66.7%（8/12，采样）"
+        },
+        {
+          "name": "随机化 3 盘汉诺塔在线 RL（PAP-GRPO + HQS）",
+          "metric": "在线 rollout 10 步滚动严格成功率",
+          "value": "23.8%→51.2%（8 rollouts/step）；获胜 wakeups 7→4"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.13580",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "动作队列+三元 Spotter+队列级 RL，慢早快晚 RUA 框架",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "All matched methods use the exact same Slow Planner (gpt-6.2-astra at medium reasoning effort via Codex)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "evaluating Joint Visual-Spatial SFT and online PAP-GRPO + HQS (Unpruned vs. Intra-Pruned) on a local 7B planner (RoboBrain2.0-7B)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Gemini-4-Argon Slow Planner + local RoboBrain2.0-7B Spotter"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Externalizing stopping to a 1-token ternary Quick Spotter (GO / PASS / ABORT) and 0 ms contact reflexes strips perception out of skills into blindfolded micro-actions"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "enabling automatic AST Parameter Lifting into a compact Action Library and amortized multi-stage Action Queues."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a slow-early, fast-late framework uniting a preemptible execution harness with queue-level post-training and reinforcement learning."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "pairing front-loaded spatial calibration and an AST-lifted Action Library with multi-step Action Queues, ternary (GO / PASS / ABORT) local visual monitoring"
+      },
+      {
+        "field": "framework.params",
+        "quote": "on a local 7B planner (RoboBrain2.0-7B)"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "We consider tabletop manipulation controlled at frequency f_ctrl=20--50 Hz over discrete control steps indexed by t"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Serving RoboBrain2.0-7B locally cuts mean decision latency by 10.6 x (to 0.70 s/call)"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "cloud gpt-6.2-sol averages 7.42 s per recorded decision"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Across all five tasks, FlashRUA reduces mean wakeups by 2.77 x (36.0 to 13.0) and mean wall time by 2.13 x (800.4 s to 375.5 s)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "single-action binary stopping with local RoboBrain2.0-7B achieves the highest observed success rate (60.0%, 6/10), tripling Step-Wise RUA B1"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "reaches 60.0% (3.0 x Step-Wise RUA) on libero_spatial"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "compresses wakeups to 5 (16.4 x vs. Single-Action) and wall time to 304.9 s (5.60 x speedup)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Training-free, FlashRUA compresses physical Tower of Hanoi from 82 to 5 wakeups (5.60 x faster)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Mean across All 5 Tasks (4/5 Solved Both)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "strict 0-violation success jumps to 50.0% (6/12) under greedy decoding (100.0% format valid"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "66.7% (8/12) under matched sampling"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Online strict success 23.8% to 51.2% (8 rollouts/step); aborts 3.08 to 1.50; winning wakeups 7 to 4; winning steps 1070 to 984"
+      },
+      {
+        "field": "training.data",
+        "quote": "After Joint Visual-Spatial SFT on 20.9k pure Spatial-CoT + 3D grounding records across 1,086 randomized seeds (unfreezing visual.merger with ViT/LLM LoRA r=64)"
+      },
+      {
+        "field": "training.compute",
+        "quote": "under a clean 4-GPU DDP protocol (G=8 rollouts/step, 1400-step episode budget)"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文正文未给出代码、权重或数据集发布链接，GitHub/HF 检索未见官方仓库，openness 三项均记 unknown"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判定：具名 RUA agent 系统发布（FlashRUA 架构：Action Library + Action Queue + 三元 Spotter + 队列级 RL），有架构图与多基准成绩，按 agent 系统收录，归入 EmbodiedAgent"
+      },
+      {
+        "field": "org",
+        "quote": "School of Computer Science, Shanghai Jiao Tong University, Shanghai, China"
+      },
+      {
+        "field": "org",
+        "quote": "Zhongguancun Academy, Beijing, China"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.13580v3 [cs.RO] 10 Dec 2026"
+      }
+    ]
+  }
+]

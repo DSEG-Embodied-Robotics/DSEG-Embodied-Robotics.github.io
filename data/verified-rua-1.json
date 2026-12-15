@@ -1,0 +1,522 @@
+[
+  {
+    "id": "pyrua-coder-1-0",
+    "name": "PyRUA-Coder 1.0",
+    "family": "EmbodiedAgent",
+    "org": "DAGroup, Peking University（合作：NVIDIA / Magenta Labs, Impossible Inc.）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.17172",
+    "framework": {
+      "backbone": "Qwen3.8-27B（27B VLM；视觉编码器全程冻结；另蒸馏原生 MTP 草稿头 + FP8 本地服务）",
+      "actionHead": "Code as Action：每轮写可执行 Python 调用统一 Robot API（12 个函数：EEF 目标/夹爪/相机/感知），单代码块可链多个动作（action chunk）；代码与打印结果留在同一会话中，执行后按轮重规划，无独立动作头、无脚本技能",
+      "architecture": "统一 robot-use harness（同一系统提示 + 同一 12 函数 Robot API + 可替换 Embodiment Card，覆盖 4 个仿真器与真机双臂 Franka）；用 Residual Contextual Reasoning（RCR，行级语义标注）替代长 chain-of-thought；两阶段后训练：残差上下文蒸馏 SFT（GPT-6 Astra 轨迹）+ 多仿真二值奖励 RL（GRPO + Score Centering）",
+      "params": "27B（Qwen3.8-27B）"
+    },
+    "training": {
+      "data": "2,048 条 GPT-6 Astra 成功轨迹做残差上下文蒸馏冷启动（LIBERO 与 RoboDojo 各半）；随后在 40 个 LIBERO 任务 + 21 个 RoboDojo 任务上联合在线 RL；仅仿真、零真机数据、无人工演示",
+      "compute": "约 12,000 H100-equivalent GPU-hours"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "按轮决策：LIBERO 单轮 0.91 s（单张 48 GB RTX 4090，与 SAM 3 / ZED-M 共享），约 154 tokens/轮；正文未报闭环控制频率，执行按轮重规划",
+      "benchmarks": [
+        {
+          "name": "LIBERO（40 任务 / 200 集）",
+          "metric": "成功率",
+          "value": "88.5%（GPT-6 Astra 77.5%，PEAR 协议）"
+        },
+        {
+          "name": "LIBERO-PRO（160 任务 / 800 集）",
+          "metric": "成功率",
+          "value": "80.6%（GPT-6 Astra 73.1%，PEAR 协议）"
+        },
+        {
+          "name": "RoboDojo（54 任务 / 270 集）",
+          "metric": "成功率",
+          "value": "34.1%（公开榜 GPT-6 Astra 22.48%，协议不同）"
+        },
+        {
+          "name": "RoboTwin 2.0（零样本，50 任务 / 245 有效集）",
+          "metric": "成功率",
+          "value": "57.1%（PEAR 12.2%；最佳 VLA/WAM 15.0%）"
+        },
+        {
+          "name": "RoboLab-120（零样本，120 任务 / 240 集）",
+          "metric": "成功率",
+          "value": "61.2%（base 20.0%；SFT 52.5%）"
+        },
+        {
+          "name": "真机双臂 Franka Research 3 · Goal-Image Stacking（10 次连续试验）",
+          "metric": "成功率",
+          "value": "70%（7/10）"
+        },
+        {
+          "name": "真机双臂 Franka Research 3 · Clutter Search（10 次连续试验）",
+          "metric": "成功率",
+          "value": "80%（8/10）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "closed",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache 2.0（官方仓库代码）；论文 arXiv perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.17172",
+      "github": "https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Coder",
+      "hf": [],
+      "site": "https://dagroup-pku.github.io/PyRUA-Lean/coder/"
+    },
+    "summary": "27B 代码动作 RUA，RCR 替代长 CoT，单轮约 1 s",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "We post-train Qwen3.8-27B [ 44 ] in only two simulators, LIBERO [ 30 ] and RoboDojo [ 6 ] , keeping the vision encoder frozen throughout"
+      },
+      {
+        "field": "framework.params",
+        "quote": "introduce PyRUA-Coder 1.0 , an open 27B robot-use agent trained exclusively in simulation through Residual Context Distillation and reinforcement learning"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "robo.move_to takes a Cartesian end-effector target in a canonical table frame, robo.set_gripper sets the parallel-jaw opening, and robo.home returns the arm"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Because every cell runs in one persistent Python session and earlier cells stay in the model’s context, variables such as measured positions"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We unify four simulation suites and a physical dual-arm Franka Research 3 under one shared system prompt, one low-level Robot API of twelve Python functions"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Residual Contextual Reasoning (RCR) , which replaces standalone reasoning with line-level semantic annotations that preserve task-relevant context"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We post-train Qwen3.8-27B purely in simulation with Residual Context Distillation, a form of context distillation, followed by binary-reward RL with GRPO and Score Centering."
+      },
+      {
+        "field": "training.data",
+        "quote": "we collect a balanced cold-start corpus of 2,048 successful trajectories split evenly between LIBERO and RoboDojo"
+      },
+      {
+        "field": "training.data",
+        "quote": "we run online multi-simulation RL jointly on all 40 LIBERO tasks and on the 21 RoboDojo tasks in the 5%–85% SFT success band"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training took about 12,000 H100-equivalent GPU-hours."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "A PyRUA-Coder 1.0 turn on LIBERO takes 0.91 s on the RTX 4090 GPU shared with SAM 3 segmentation and ZED-M stereo depth"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "a PyRUA-Coder 1.0 turn on LIBERO generates 154 tokens on average, against 2,850 for a PEAR turn"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "PyRUA-Coder 1.0 reaches 88.5% on LIBERO and 80.6% on LIBERO-PRO"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "the frontier GPT-6 Astra, controlling the end effector directly at maximum reasoning effort, scores 77.5% and 73.1% in our runs with PEAR’s protocol"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On RoboDojo our policy scores 34.1% on our 270-episode set"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "PyRUA-Coder 1.0 reaches 57.1%, about 3.8 times the best of them, while PEAR, which reasons at length before every end-effector target, reaches 12.2%."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "success rises from 20.0% for the base model to 52.5% after SFT and 61.2% after multi-simulation RL."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Goal-Image Stacking 70% (7/10)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Clutter Search 80% (8/10)"
+      },
+      {
+        "field": "links.github",
+        "quote": "GitHub Repo] https://github.com/DAGroup-PKU/PyRUA-Lean/tree/Coder"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project Page] https://dagroup-pku.github.io/PyRUA-Lean/coder/"
+      },
+      {
+        "field": "openness.code",
+        "quote": "This branch releases its harness. The model is served through the PyRUA-Coder API.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The model is served through the PyRUA-Coder API.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: Apache 2.0（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文称其为 open 27B，但官方仓库 Coder 分支 README 明确写只发布 harness、模型经 PyRUA-Coder API 提供；HF 组织下仅有前代 PyRUA-Lean-Coder-v0.1-4B，未见 PyRUA-Coder 1.0 27B 权重，故 weights 记 closed（API-only）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」正文与官方仓库均未提供训练数据/轨迹下载；仓库只含 harness、评测协议与参考结果，data 记 unknown"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判定：具名 RUA agent 系统发布（PyRUA-Coder 1.0，27B，Code-as-Action + RCR 架构，五仿真基准 + 真机成绩），按 agent 系统收录，归入 EmbodiedAgent"
+      },
+      {
+        "field": "org",
+        "quote": "DAGroup, Peking University"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.17172v1 [cs.RO] 10 Dec 2026"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "unified-rua",
+    "name": "Unified-RUA（Unified-RUA-4B）",
+    "family": "EmbodiedAgent",
+    "org": "South China University of Technology / The Chinese University of Hong Kong / Wuhan University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.16356",
+    "framework": {
+      "backbone": "RoboBrain2.5-4B（4B VLM；LM head 与输入嵌入 100% 冻结，LoRA 训练后合并；预留 256 个动作子词表 token）",
+      "actionHead": "无独立动作头：在冻结 LM head 上经互补 logit mask + 并行动作查询（每臂 K=25，双臂 2K=50）单次前向解码 6-DoF 非周期 Legendre 轨迹块（0.40 s / 8 步 @20 Hz）；文本/工具调用时屏蔽动作 token（0.000% 泄漏）",
+      "architecture": "单一 VLM 内的统一输出接口 + 统一生成流：首 token 贪心路由在零文本 20 Hz 连续轨迹解码与 <think>/工具调用（子目标状态 M_t + prefix KV 缓存复用）间自主切换，支持在线自纠错；单阶段离线 SFT（机器人轨迹 83.5% + 多模态 VQA 11.5% + 工具 schema 5.0%）",
+      "params": "4B（RoboBrain2.5-4B）"
+    },
+    "training": {
+      "data": "单阶段离线 SFT：LIBERO、RoboDojo、RoboTwin 2.0（干净 + 域随机化）、6 个真机 OXE 数据集、空间 VQA、通用 VQA、28 个函数调用 schema；混合比例为机器人轨迹 83.5% / 多模态 VQA 11.5% / 通用工具 schema 5.0%",
+      "compute": "4×NVIDIA B200，bfloat16，global batch 168；20,000 base steps（约 11.4 h）+ 1,200 subgoal-alignment steps（0.73 h）；LoRA r=32（语言/merger）与 r=16（视觉）"
+    },
+    "perf": {
+      "controlHz": 20,
+      "hzNote": "20 Hz 为轨迹块执行/闭环时钟（每块 0.40 s / 8 步）；单张 RTX PRO 6000、batch=1 平均 204.2 ms/chunk（平滑巡航 p50 95.0 ms），低于 400 ms/块的实时预算；推理内嵌 <think> 与子目标工具更新，决策按 chunk 路由",
+      "benchmarks": [
+        {
+          "name": "LIBERO（2,000 集，Spatial/Object/Goal/LIBERO-10）",
+          "metric": "成功率",
+          "value": "95.4%（Spatial 97.8%、Object 97.4%、Goal 94.8%、LIBERO-10 91.6%；GPT-6 Astra 80.6%、PEAR-27B 74.4%）"
+        },
+        {
+          "name": "RoboTwin 2.0 双臂（50 任务 / 5 个双臂本体 + 100 异常试验）",
+          "metric": "TCP MAE / 旋转 MAE / 夹爪准确率 / 阶段异常回滚",
+          "value": "6.71 mm / 1.80° / 98.7% / 100.0%（100/100）"
+        },
+        {
+          "name": "零样本未见桌面（62 集，MuJoCo，≤15 s 时限）",
+          "metric": "成功率",
+          "value": "Counterfactual Sensor-Tool Sorting 85.0%（p50 10.5 s）；Unseen-Scene Dialogue + Pick-and-Place 85.7%（p50 10.2 s）"
+        },
+        {
+          "name": "通用 VQA / 工具（4,933 项，7 个基准）",
+          "metric": "准确率 / 动作 token 泄漏率",
+          "value": "Tool-Eval-30 96.7%、Spatial-VQA 92.0%、CV-Bench 87.3%、RealWorldQA 69.9%、Where2Place 66.0%、MMMU 49.7%、ERQA 44.0%；泄漏 0.000%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.16356",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "4B RUA 在冻结 LM head 内原生解码 20 Hz 连续轨迹",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "We instantiate Unified-RUA on RoboBrain2.5-4B ( Tan et al., 2026 ) with the LM head 100% frozen"
+      },
+      {
+        "field": "framework.params",
+        "quote": "A single 4B Unified-RUA model outperforms prior RUAs"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Its unified output interface decodes a trajectory chunk in one forward pass through a dedicated sub-vocabulary of the frozen language head."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Unified-RUA keeps the tied input-embedding and LM head weights 100% frozen and reserves an ordered action sub-vocabulary"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "combines multimodal reasoning, tool use, and continuous trajectory generation without a separate action head or an external 3D perception or inverse kinematics pipeline"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "In the unified generation stream , greedy decoding of the first token determines whether the model acts immediately or deliberates."
+      },
+      {
+        "field": "training.data",
+        "quote": "single-stage offline SFT ( 20,000 base steps plus 1,200 subgoal-alignment steps) on robot trajectories ( 83.5% ), multimodal VQA ( 11.5% ), and general tool schemas ( 5.0% )"
+      },
+      {
+        "field": "training.data",
+        "quote": "combines LIBERO ( Liu et al., 2023a ) , RoboDojo ( Chen et al., 2026a ) , RoboTwin 2.0 ( Chen et al., 2026b ) (clean and domain-randomized), six real-robot OXE datasets"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training runs on 4xNVIDIA B200 GPUs in bfloat16 (global batch size 168 )"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Base co-training executes 20,000 steps ( ~11.4 wall-clock hours)"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Each action chunk spans T_w=0.40 s ( H=8 steps at 20 Hz) using K=25 parallel action queries per arm"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Unified-RUA averages 204.2 ms/chunk across full episodes—with the 88.3% smooth cruising chunks executing at a median of just 95.0 ms/chunk"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "zero-pause real-time threshold <400 ms per 0.40 s chunk at 20 Hz"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "reaching 95.4% across 2,000 LIBERO episodes ( Spatial 97.8%, Object 97.4%, Goal 94.8%, LIBERO-10 91.6%)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "single-pass 14-DoF bimanual control with 6.71 mm TCP MAE ( 1.80^circ rotation MAE, 98.7% gripper accuracy)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "100.0% ( 100/100 ) stage-anomaly rollback across five dual-arm bodies in RoboTwin 2.0"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Unified-RUA -4B pairs zero-leakage replies ( 0 leaked tokens) with 20 Hz trajectories to achieve 85.0% ( p_50=10.5 s) and 85.7% ( p_50=10.2 s) within 15 s"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Unified-RUA -4B attains 96.7% ( 29/30 ) on unseen Tool-Eval-30 (base 93.3% ) and 92.0% ( +24.0 pp) on Spatial-VQA"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "preserving CV-Bench (87.3%), RealWorldQA (69.9%), Where2Place (66.0%), MMMU (49.7%), and ERQA (44.0%)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "reduces action-token leakage to strictly zero ( 0 leaked tokens, 0.000% )"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文正文与 arXiv 摘要页均未给出代码、权重或数据集发布入口；GitHub / Hugging Face 检索未见官方仓库或模型页，openness 三项均记 unknown（2026-12-15 核查）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判定：具名 RUA 模型/系统发布（Unified-RUA-4B，冻结 LM head 内原生连续轨迹解码 + 首 token 路由的 agent 架构，LIBERO/RoboTwin/零样本桌面/通用能力成绩），按 agent 系统收录，归入 EmbodiedAgent"
+      },
+      {
+        "field": "org",
+        "quote": "South China University of Technology, Guangzhou, China"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.16356v1 [cs.RO] 10 Dec 2026"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "phycoder",
+    "name": "Phycoder",
+    "family": "EmbodiedAgent",
+    "org": "Tsinghua University / Manifold AI / Zhongguancun Academy / Xi’an Jiaotong University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.15470",
+    "framework": {
+      "backbone": "Qwen3.8-27B（Base VLM，保留原生 <think> 推理；从 Base 直接做在线 RL，不换动作头）",
+      "actionHead": "Physical Coding：每轮在 <think> 后输出可执行的 6-DoF 多路点动作块（机器人原生 URDF 基座坐标系，经 IK 执行）；执行后回传测量位移/夹爪/接触/RGB 作为 physical receipts",
+      "architecture": "O(1) 马尔可夫闭环 agent：仅保留当前主/腕 RGB、本体感受 q_t 与已验证执行 receipts ρ_t（<14k token，0.0% 溢出），丢弃陈旧帧与旧思考；SPARK 端到端 RL 框架（SA-HDPO 共享起点信用分配、50/50 思考-动作梯度、饱和前沿采样、派发队列、同状态自回放）",
+      "params": "27B（Qwen3.8-27B）"
+    },
+    "training": {
+      "data": "零演示、零课程、零外部 3D 工具：在 LIBERO 全部 40 个任务（Spatial/Object/Goal/Long）上从 Step 0 用二值仿真成功奖励联合训练，纯 URDF 运动学、raw RGB",
+      "compute": "3.1k H100 GPU-hours（wall-clock 按 dense BF16 吞吐折算为 H100 等效；PEAR 33k）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "按轮决策并输出 6-DoF 路点动作块；成功集平均 2.89 轮/集（PEAR 19.7 轮），较 PEAR 快 6.8×；正文未报闭环控制频率或单轮延迟",
+      "benchmarks": [
+        {
+          "name": "LIBERO（40 任务，等权宏平均）",
+          "metric": "成功率",
+          "value": "75.0%（Spatial 87.5%、Object 95.0%、Goal 70.0%、Long 47.5%；PEAR 74.4%）"
+        },
+        {
+          "name": "LIBERO-Pro（零样本 OOD）",
+          "metric": "成功率（宏平均）",
+          "value": "62.4%（PEAR 62.1%）"
+        },
+        {
+          "name": "LIBERO-Plus（零样本 OOD）",
+          "metric": "成功率",
+          "value": "72.5%（PEAR 62.2%）；Initial-State 扰动 80.0%（PEAR 37.9%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.15470",
+      "github": null,
+      "hf": [
+        "manifoldai-research/phycoder"
+      ],
+      "site": "https://manifoldai-research.github.io/phycoder/"
+    },
+    "summary": "Qwen3.8-27B 物理编码模型，零演示 RL 达 LIBERO 75%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "Trained from the Qwen3.8-27B base model across all 40 LIBERO tasks from Step 0"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Trained from the Qwen3.8-27B base model"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "synthesize structured, executable multi-waypoint 6-DoF motion chunks directly in the robot’s native URDF base frame"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "a general VLM observes raw RGB frames and emits physical robot control directly in its language interface, acting as a physical coding model"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Inside a constant Markov state of live RGB views and verified physical receipts, Phycoder compiles scene understanding into executable 6-DoF motion chunks"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Every Phycoder completion follows a strict causal physical-coding layout: native <think> reasoning, a compact memory slot restricted solely to summarize already-executed receipts"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "SPARK’s state-aligned horizon-decoupled policy optimization (SA-HDPO) enforces variance-normalized zero-sum contrast at shared t=0"
+      },
+      {
+        "field": "training.data",
+        "quote": "SPARK trains Phycoder across all four LIBERO suites, namely Spatial, Object, Goal, and Long comprising 40 tasks in total, jointly from Step 0"
+      },
+      {
+        "field": "training.data",
+        "quote": "zero demonstrations, zero external 3D tools, and zero manual task curriculum across all 40 LIBERO tasks from Step 0"
+      },
+      {
+        "field": "training.compute",
+        "quote": "climbing steeply from 8.1% to 75.0% in 3.1k H100 GPU-hours and surpassing PEAR’s 74.4% at 33k H100 GPU-hours with > 10x less LIBERO compute"
+      },
+      {
+        "field": "training.compute",
+        "quote": "wall-clock training compute is normalized to H100 GPU-hours by dense BF16 throughput."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Continuous multi-waypoint physical coding collapses Phycoder’s mean successful episode length from PEAR’s 19.7 turns to 2.89 rounds per win"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Starting from 8.1%, SPARK trains Phycoder to 75.0% in 3.1k H100 GPU-hours"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Phycoder leads PEAR by 8.6 percentage points on Goal at 70.0% versus 61.4% and by 1.7 percentage points on Spatial at 87.5% versus 85.8%. It also achieves 95.0% on Object."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Phycoder reaches 62.4% macro success versus 62.1% for PEAR in 3.08 mean rounds per win"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On LIBERO-Plus , Phycoder achieves 72.5% overall versus 62.2% for PEAR, a margin of 10.3 percentage points"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "under Robot Initial-State perturbations, where PEAR drops to 37.9%, Phycoder doubles robustness to 80.0%"
+      },
+      {
+        "field": "links.site",
+        "quote": "Webpage: https://manifoldai-research.github.io/phycoder/"
+      },
+      {
+        "field": "links.hf",
+        "quote": "Model: https://huggingface.co/manifoldai-research/phycoder"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code · Coming soon（来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文给出 Model 地址 https://huggingface.co/manifoldai-research/phycoder，但 2026-12-15 实测返回 401，且不在 manifoldai-research 公开模型列表；项目页标注 Code · Coming soon，权重暂不可公开获取"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」项目页 Code 链接标注 Coming soon；GitHub 上 manifoldai-research/phycoder 仅托管项目网页（index.html/assets/paper.pdf），无训练或推理代码"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」正文、项目页与官方 GitHub 组织均未提供训练数据/轨迹发布入口，data 记 unknown"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判定：具名模型发布（Phycoder，基于 Qwen3.8-27B 的物理编码模型，O(1) 马尔可夫记忆 + 6-DoF 动作块 + SPARK RL 架构，LIBERO 75.0% / LIBERO-Plus 72.5% 成绩），按 agent 系统收录，归入 EmbodiedAgent"
+      },
+      {
+        "field": "org",
+        "quote": "Tsinghua University 2 Manifold AI 3 Zhongguancun Academy 4 Xi’an Jiaotong University"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.15470v1 [cs.RO] 09 Dec 2026"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  }
+]

@@ -1,0 +1,583 @@
+[
+  {
+    "id": "robota-rsi",
+    "name": "Robota-RSI（Robota-Harness）",
+    "family": "EmbodiedAgent",
+    "org": "NVIDIA",
+    "released": "2026-12",
+    "framework": {
+      "backbone": "模型无关 harness：主结果用 Claude Opus 5.5 与 GPT-6.2 Astra；另直接迁移到 PEAR（Qwen3.8-27B-PEAR）、Kimi K3.1 Pro，并在 LIBERO 上测基座 Qwen3.8-27B；控制器权重全程冻结",
+      "actionHead": "不生成连续动作：控制器输出原生工具调用（JSON schema，如 carry/stand_up/locate/press 等），由 harness 在仿真/真机执行感知、运动、检查与恢复；也可调用 run_program 跑程序",
+      "architecture": "Robota-Harness = 共享策略 P + 可执行工具库 L：预训练在一套策略/库上跨 27 个 RoboDojo 任务做执行反馈驱动的 RSI 修订；整合阶段把重复工具组合封装成带检查与有界恢复的原生技能；工具层由感知（RGB + Depth Anything 3 + RoMa 点云）与运动（IK + 碰撞检查 + 笛卡尔执行）两服务经平台 adapter/profile 落地；后训练为每个目标任务复制独立策略、冻结继承技能库",
+      "params": "未公开（harness 不绑定模型；主结果 Claude Opus 5.5、GPT-6.2 Astra，开源侧 Qwen3.8-27B/PEAR）"
+    },
+    "training": {
+      "data": "27 个 RoboDojo 任务（34 个配置、6 类，340 episodes/系统）做共享预训练与整合；10 个 RoboWild 任务（每任务 30 次 RSI 更新；每个初始化共 40 个最终测试 episode）做后训练；LIBERO-Long 10 任务×5 未见初始状态（50 episodes）做跨 benchmark 迁移；真机为双臂 YAM 单元 real-to-sim 重建",
+      "compute": "未公开（正文只报每 episode 模型成本 USD 1.266→0.690 与端到端时长 10.12→6.81 min；未报 GPU 小时或总 API 花费）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "无闭环控制频率；以控制器决策计数（联合成功布局每 episode 6.35→17.99 次），端到端时长 10.12→6.81 min（1.49× 加速），原生控制步 503.25→374.19；未报单步 Hz",
+      "benchmarks": [
+        {
+          "name": "RoboDojo 34 配置（6 类，340 episodes/系统；Opus 5.5）",
+          "metric": "成功率",
+          "value": "49.4%（无 harness 9.1%；预训练 harness 38.5%）；任务分 0.549"
+        },
+        {
+          "name": "RoboDojo 跨模型直接迁移（340 episodes/系统）",
+          "metric": "成功率",
+          "value": "GPT-6.2 Astra 65.3%（无 harness 40.0%）；PEAR/Qwen3.8-27B 24.4%（2.1%）；Kimi K3.1 Pro 25.3%（5.6%）"
+        },
+        {
+          "name": "LIBERO-Long 迁移（Opus 5.5，10 任务×5 未见初始状态）",
+          "metric": "成功率",
+          "value": "80%（40/50；无 harness 56%）；Qwen3.8-27B 38%（18/48；无 harness 2%）"
+        },
+        {
+          "name": "RoboWild 10 任务后训练（30 次更新/任务，40 测试 episodes/初始化）",
+          "metric": "平均最终任务进度 / 原生成功率",
+          "value": "进度 0.488（从零 0.293、预训练 0.392）；原生成功率 15.0%（6/40；从零 2.5%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开（仓库暂无 LICENSE）；论文 arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.13193",
+      "github": "https://github.com/robota-ai/robota",
+      "hf": [],
+      "site": "https://robota-ai.github.io/robota-rsi/"
+    },
+    "summary": "RSI 演化统一 RUA harness，RoboDojo 49.4%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "family",
+        "quote": "「注」按任务性质归类：robot-use agent harness（工具调用型具身智能体系统），归入 EmbodiedAgent"
+      },
+      {
+        "field": "family",
+        "quote": "「注」收录判定：发布具名 agent 系统 Robota-Harness（共享策略 + 原生技能库 + 平台 adapter），有完整架构与多 benchmark/真机成绩，非纯方法或纯 benchmark"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.13193v1 [cs.RO] 08 Dec 2026"
+      },
+      {
+        "field": "backbone",
+        "quote": "We evaluate the proprietary models Claude Opus 5.5 and GPT-6.2 Astra and the open-weight Qwen3.8-27B-PEAR (PEAR) [11], keeping model weights fixed."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The controller now invokes native tools instead of generating programs, cutting output per decision from about 2,840 to 325 tokens."
+      },
+      {
+        "field": "architecture",
+        "quote": "Robota-Harness connects a controller with fixed weights to shared tools and platform adapters."
+      },
+      {
+        "field": "architecture",
+        "quote": "Pre-training learns one shared strategy and executable library across source tasks."
+      },
+      {
+        "field": "architecture",
+        "quote": "Consolidation packages recurring subgoals into skills exposed as native tools."
+      },
+      {
+        "field": "architecture",
+        "quote": "A new adapter and profile connect the same strategy and tools to a new platform."
+      },
+      {
+        "field": "trainingData",
+        "quote": "We retain 27 of 42 RoboDojo tasks [12] after reviewing mass, dimensions, friction, collision geometry, and joints."
+      },
+      {
+        "field": "trainingData",
+        "quote": "For each of ten Mobile ALOHA tasks, we compare three initializations"
+      },
+      {
+        "field": "compute",
+        "quote": "「注」正文未报训练算力/GPU 小时或总 API 花费；只报每 episode 模型成本（USD 1.266→0.690）与评测规模（340 episodes/系统）"
+      },
+      {
+        "field": "hzNote",
+        "quote": "consolidation reduces mean completion time from 10.12 to 6.81 minutes (1.49x faster) and estimated model cost from USD 1.266 to USD 0.690"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Although decisions increase from 6.35 to 17.99 per matched episode, output tokens fall from 18,046 to 5,846."
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」项目页另报相对无 harness 的 2.44× 加速、$0.52/episode（12.65→5.19 min）；与论文 1.49×（相对预训练 harness、101 个联合成功布局）对照基线不同，不构成冲突"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On 34 RoboDojo configurations, Robota-Harness raises Opus 5.5 success from 9.1% to 49.4%."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Consolidating the pretrained harness raises success from 38.5% to 49.4% and task score from 0.485 to 0.549 across 340 matched development episodes"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Direct transfer of the Opus-consolidated Robota-Harness raises PEAR success from 16.8% to 24.4% and GPT-6.2 Astra success from 48.5% to 65.3%."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Direct deployment with Kimi K3.1 Pro raises success from 19/340 (5.6%) without harness to 86/340 (25.3%)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "For Opus 5.5 on LIBERO-Long, success on unseen initial states rises from 56% to 80%, median model calls fall from 33 to 5, and model cost from USD 1.19 to 0.29 per episode."
+      },
+      {
+        "field": "benchmark",
+        "quote": "The base Qwen3.8-27B, without PEAR’s robot training, rises from 1/48 to 18/48."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Post-training from Robota-Harness reaches mean final task progress of 0.488, compared with 0.392 from the pretrained harness and 0.293 from scratch."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Native success is 6/40 (15.0%), 2/40 (5.0%), and 1/40 (2.5%), respectively"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库与项目页未发布 Robota-Harness 权重/checkpoint；方法保持模型权重固定，控制器用外部 Claude Opus 5.5 / GPT-6.2 Astra / Qwen3.8-27B；weights 记 unknown"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 https://github.com/robota-ai/robota 仅含 README/assets/CITATION，README 写 “Full code release: coming in two weeks”，代码尚未发布；code 记 partial"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」未发布训练/评测数据或可执行技能库文件；data 记 unknown"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "license",
+        "quote": "「注」仓库暂无 LICENSE 文件；论文为 arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/robota-ai/robota（官方仓库，可访问；代码 release 标注 coming in two weeks）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://robota-ai.github.io/robota-rsi/（官方项目页，可访问）"
+      }
+    ]
+  },
+  {
+    "id": "fast-rua",
+    "name": "Fast-RUA",
+    "family": "EmbodiedAgent",
+    "org": "RobotEra / 清华大学 / 香港科技大学（广州）/ 北京大学 / 上海交通大学",
+    "released": "2026-12",
+    "framework": {
+      "backbone": "Qwen3.8-27B（SFT+RL 主模型）；另训 Qwen3.5-4B/9B 规模消融（仅 SFT）",
+      "actionHead": "不另训动作头：VLM 在持久化 Python 会话中输出可执行 Python 工具调用（goto/look/find/measure 等 3D 感知 + 运动/夹爪命令），由 harness 顺序执行并回传观测/报错",
+      "architecture": "3D 感知工具 harness + 非思考模式简洁推理 SFT（GPT-6 Astra 专家轨迹 + 50:50 VQA 共训）+ LIBERO 在线 GRPO RL；推理时关闭 thinking，仿真训练零样本迁移真机",
+      "params": "27B（Qwen3.8-27B）；消融 9B/4B（Qwen3.5）"
+    },
+    "training": {
+      "data": "四个仿真器（RoboDojo、LIBERO-PRO、RoboTwin 2.0、RoboCasa）采集 2,793 条 GPT-6 Astra 专家轨迹、306 个任务设置、33,932 个监督决策步；VQA 来自 FineVision 与 LLaVA-OneVision-1.5；LIBERO 四套件做在线 GRPO",
+      "compute": "30 次 RL 更新约 650 GPU-hours（比 PEAR 少 30×）；SFT/总训练算力未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "无闭环控制频率；报每轮决策延迟：从提交当前观测到收到完整工具调用 <1 秒（非思考模式，sub-second per-turn）；真机 Tower of Hanoi 任务 3.5 分钟；任务级时长未系统报",
+      "benchmarks": [
+        {
+          "name": "LIBERO 四套件（30 次 RL 更新）",
+          "metric": "成功率",
+          "value": "88.76%（GPT-6 Astra 参考 80.6%；PEAR 74.4%）",
+          "note": "论文 v3 报 30 次 RL 更新；官方 27B-RL 模型卡标注 44 updates（发布版 checkpoint）"
+        },
+        {
+          "name": "RoboDojo General Pickup（50 layouts）",
+          "metric": "成功率",
+          "value": "90.0%（45/50；未见布局 36/40；PEAR 71.2%）"
+        },
+        {
+          "name": "RoboLab-120（未见仿真 benchmark，zero-shot）",
+          "metric": "成功率",
+          "value": "50.8%（SFT 42.1%；基座 20.0%；SFT 4B 18.3%、9B 30.8%）"
+        },
+        {
+          "name": "真机 Franka Research 3（5 任务×10 trials）",
+          "metric": "成功率",
+          "value": "70%（35/50；带 harness 基座 18%）",
+          "note": "零样本真机；该 checkpoint 在 SFT 阶段额外用了 RoboLab（DROID 设置）仿真轨迹，但无真机训练数据"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "Apache-2.0（GitHub 仓库与 HF 模型卡）；论文 arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.06021",
+      "github": "https://github.com/roboterax/Fast-RUA",
+      "hf": [
+        "https://huggingface.co/collections/Haodong082399/fast-rua-6b13c0b0edd1cd05b2ad2935",
+        "Haodong082399/Fast-RUA-27B-RL"
+      ],
+      "site": "https://roboterax.github.io/Fast-RUA/"
+    },
+    "summary": "Qwen3.8-27B 实时 RUA：3D 感知 harness+GRPO",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "family",
+        "quote": "「注」按任务性质归类：robot-use agent（工具调用型具身智能体），归入 EmbodiedAgent"
+      },
+      {
+        "field": "family",
+        "quote": "「注」收录判定：发布具名 agent 系统 Fast-RUA（3D 感知工具 harness + 非思考简洁推理 SFT + 仿真 RL），有架构、benchmark 与真机成绩，且开源代码/权重/数据"
+      },
+      {
+        "field": "released",
+        "quote": "「注」arXiv 首次提交 2026-12-03（v3 2026-12-09），released 记 2026-12"
+      },
+      {
+        "field": "org",
+        "quote": "Tsinghua University The Hong Kong University of Science and Technology (Guangzhou) Peking University Shanghai Jiao Tong University RobotEra"
+      },
+      {
+        "field": "backbone",
+        "quote": "we introduce Fast-RUA, an agent based on an open-source model."
+      },
+      {
+        "field": "backbone",
+        "quote": "We use the collected expert trajectories to fine-tune Qwen3.8-27B (Qwen Team, 2026)."
+      },
+      {
+        "field": "params",
+        "quote": "we fine-tune Qwen3.5-4B, Qwen3.5-9B, and Qwen3.8-27B on the same SFT data"
+      },
+      {
+        "field": "actionHead",
+        "quote": "At each decision step, the agent generates a code snippet that can combine multiple tool calls. The code is executed sequentially, and execution feedback is returned to the model."
+      },
+      {
+        "field": "architecture",
+        "quote": "we introduce a harness with dedicated 3D perception tools to support scene understanding."
+      },
+      {
+        "field": "architecture",
+        "quote": "We train base model to reason concisely through supervised fine-tuning (SFT) on expert traces with concise reasoning"
+      },
+      {
+        "field": "architecture",
+        "quote": "The policy combines perception and robot control in a persistent Python session."
+      },
+      {
+        "field": "trainingData",
+        "quote": "The resulting dataset contains 2,793 trajectories spanning 306 task settings, yielding 33,932 supervised decision steps."
+      },
+      {
+        "field": "trainingData",
+        "quote": "we combine expert demonstrations collected in four simulators with visual question answering examples."
+      },
+      {
+        "field": "compute",
+        "quote": "The 30 RL updates require approximately 650 GPU-hours, reducing GPU-hour consumption by a factor of 30 compared with PEAR."
+      },
+      {
+        "field": "hzNote",
+        "quote": "We define inference latency as the time from submitting the current observation to receiving a complete tool call."
+      },
+      {
+        "field": "hzNote",
+        "quote": "Fast-RUA achieves an inference latency of less than one second, enabling substantially faster responses than PEAR or frontier models accessed through APIs."
+      },
+      {
+        "field": "hzNote",
+        "quote": "maintaining sub-second per-turn decision latency."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On LIBERO, the Fast-RUA achieved 88.76% after 30 RL updates in about 10 hours, above GPT-6 Astra’s 80.6% reference."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Fast-RUA succeeds on 45 of 50 layouts (90.0%) and achieves the same success rate on the subset of layouts unseen during SFT (36/40)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "after performing tool-augemented SFT, the success rate increased from 20.0% to 42.1%, and RL on LIBERO further increase the success rate to 50.8%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across all 50 trials, Fast-RUA achieves a 70% overall zero-shot success rate (35/50), outperforming the harness-equipped base model at 18% (9/50) by 52 percentage points."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On the held-out RoboLab benchmark, the base model achieves 20.0%, and LIBERO RL improves paired zero-shot success from 42.1% after SFT to 50.8%."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "We open-sourced the full Fast-RUA training/inference codebase and released all 5 model checkpoints (27B-RL, 27B-Real, 27B-SFT, 9B-SFT, 4B-SFT) on Hugging Face（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "This repository is licensed under the Apache License 2.0 (see LICENSE and NOTICE).（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方 HF/ModelScope 发布 Fast-RUA-SFT-Action（33,932 train + 255 val）、Fast-RUA-SFT-Action-Reasoning 与 Fast-RUA-SFT-VQA 数据集；data 记 open"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "license",
+        "quote": "「注」GitHub 仓库与 HF 模型卡为 Apache-2.0；论文为 arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/roboterax/Fast-RUA（官方仓库，可访问，Apache-2.0）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://roboterax.github.io/Fast-RUA/（官方项目页）"
+      },
+      {
+        "field": "links.hf",
+        "quote": "「注」HF 集合 https://huggingface.co/collections/Haodong082399/fast-rua-6b13c0b0edd1cd05b2ad2935 含 27B-RL/27B-Real/27B-SFT/9B-SFT/4B-SFT 五个 checkpoint"
+      }
+    ]
+  },
+  {
+    "id": "neso",
+    "name": "Neso",
+    "family": "EmbodiedAgent",
+    "org": "MolinX Team",
+    "released": "2026-12",
+    "framework": {
+      "backbone": "Neso-27B 由 Qwen3.8-27B 初始化；Neso-4B 由 Qwen3.5-4B 初始化（27B 成功轨迹蒸馏 + 继续 RL）",
+      "actionHead": "不另训动作头：LLM 直接输出任务空间末端位姿/夹爪工具调用（move_to / move_by / set_gripper），经 MCP 机器人接口由后端控制器执行",
+      "architecture": "observe–reason–act 闭环：Codex CLI 之上的 ReAct harness + MCP 机器人服务（init/get_observation/get_environment_info/move_to/move_by/set_gripper，双臂加 left_/right_ 前缀）；Neso-RL 用可验证任务进度奖励、树状课程与分阶段上下文退火；Neso-27B 成功轨迹蒸馏 + RL 得 Neso-4B",
+      "params": "Neso-27B 27B；Neso-4B 4B"
+    },
+    "training": {
+      "data": "仅 LIBERO-Spatial 仿真交互，无专家演示/外部动作策略：27B 用 1,500 个任务-初始状态对（full/pick/place 各半）；4B 用约 18,000 条 27B 成功轨迹（Neso-18K）SFT + 500 个全任务实例继续 RL；真机为 OpenArm 4 任务×10 trials 零样本",
+      "compute": "Neso-27B 约 1,000 H100 等效 GPU-hours（32 张 NVIDIA H20，按峰值 TFLOPS 折算）；Neso-4B 仅用 18K RL rollouts，未单列算力"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "无闭环控制频率或单步延迟；报每步生成 token（27B 450、4B 200）、每轨迹步数（42 vs 25）与总 token（42,001 vs 21,564，4B 少 48.7%）",
+      "benchmarks": [
+        {
+          "name": "LIBERO-Spatial（ID，Original）",
+          "metric": "成功率",
+          "value": "Neso-27B 70.6%、Neso-4B 71.6%（基座 Qwen3.8-27B 0.2%、Qwen3.5-4B 0.0%）"
+        },
+        {
+          "name": "LIBERO-Plus / LIBERO-PRO Spatial 子集",
+          "metric": "成功率",
+          "value": "Neso-27B 67.8% / 68.2%"
+        },
+        {
+          "name": "LIBERO-Goal（OOD，Origin / Plus / Pro）",
+          "metric": "成功率",
+          "value": "Neso-27B 30.4% / 26.5% / 24.4%"
+        },
+        {
+          "name": "LIBERO-Enhance（OOD，Level 1/2/3）",
+          "metric": "成功率",
+          "value": "Neso-27B 64.0% / 64.0% / 36.0%；Neso-4B 60.0% / 68.0% / 20.0%"
+        },
+        {
+          "name": "RoboDojo zero-shot（Solve Equation / General Pick-up / Stack Bowls）",
+          "metric": "成功率",
+          "value": "Neso-27B 11.3% / 60.0% / 4.0%，平均 25.1%（Neso-4B 平均 2.9%；Qwen3.8-27B 平均 8.9%）",
+          "note": "Table 2；另 Table 4 六任务 120-episode 子集加 Depth 插件后 Neso-27B 平均 31.7%（无插件 11.7%）"
+        },
+        {
+          "name": "真机 OpenArm（4 任务，40 trials，zero-shot）",
+          "metric": "成功率 / 平均进度",
+          "value": "Neso-27B 30%（12/40）/ 38.8%（GPT-6 Astra 50% / 55；Qwen3.8-27B 0%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "Apache-2.0（HF 模型卡）；论文 CC BY 4.0；GitHub 仓库未附 LICENSE"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.02557",
+      "github": "https://github.com/molinx-ai/Neso",
+      "hf": [
+        "https://huggingface.co/collections/molinx-ai/neso",
+        "molinx-ai/Neso-27B",
+        "molinx-ai/Neso-4B"
+      ],
+      "site": "https://molinx.com/research/neso/"
+    },
+    "summary": "开源 4B/27B RUA：RL 让 LLM 直接输出末端控制",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "family",
+        "quote": "「注」按任务性质归类：robot-use agent（LLM 直接输出末端控制命令的具身智能体），归入 EmbodiedAgent"
+      },
+      {
+        "field": "family",
+        "quote": "「注」收录判定：发布具名开源 RUA 模型家族 Neso-4B/Neso-27B（直接输出末端控制），有架构、多 benchmark 与真机成绩，权重/代码/数据均开源"
+      },
+      {
+        "field": "released",
+        "quote": "「注」arXiv 首次提交 2026-12-01，released 记 2026-12"
+      },
+      {
+        "field": "org",
+        "quote": "MolinX Team"
+      },
+      {
+        "field": "backbone",
+        "quote": "Built on Qwen3.8-27B [Qwen Team, 2026], Neso-27B achieves 70.6% success rate on LIBERO-Spatial"
+      },
+      {
+        "field": "backbone",
+        "quote": "We initialize Neso-4B from Qwen3.5-4B Team [2026], fine-tune it on successful 27B rollouts, and then continue with reinforcement learning."
+      },
+      {
+        "field": "params",
+        "quote": "We introduce Neso, a family of open-weight robot-use agent (RUA) with 4B and 27B variants for closed-loop robot manipulation."
+      },
+      {
+        "field": "actionHead",
+        "quote": "Both models issue end-effector commands directly from task instructions, visual observations, and robot state."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The policy issues high-level task-space and gripper commands through move_by , move_to , and set_gripper ."
+      },
+      {
+        "field": "architecture",
+        "quote": "Our harness is developed on top of Codex CLI OpenAI [2025] and follows the interleaved reasoning-and-acting structure of ReAct Yao et al. [2022]."
+      },
+      {
+        "field": "architecture",
+        "quote": "The server exposes six tools whose JSON schemas are generated automatically for the active backend and arm configuration."
+      },
+      {
+        "field": "architecture",
+        "quote": "Neso enables direct robot control (d) through an observe–reason–act loop: it observes the environment and robot state, reasons over episode context, and generates robot commands"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We train Neso-27B through simulated interaction on LIBERO-Spatial tasks, without expert demonstrations or external action policies."
+      },
+      {
+        "field": "trainingData",
+        "quote": "The training pool for Neso-27B contains 1,500 task and initial-state pairs, evenly split among full tasks, picking, and placement."
+      },
+      {
+        "field": "trainingData",
+        "quote": "We build Neso-4B , a competitive 4B model trained with minimal effort using only 18K RL rollouts from Neso-27B."
+      },
+      {
+        "field": "compute",
+        "quote": "with approximately 1,000 H100-equivalent GPU-hours of RL post-training"
+      },
+      {
+        "field": "compute",
+        "quote": "All RL experiments run on 32 NVIDIA H20 GPUs."
+      },
+      {
+        "field": "hzNote",
+        "quote": "Neso-4B reduces total token usage per trajectory by 48.7% relative to Neso-27B (21,564 vs. 42,001)"
+      },
+      {
+        "field": "hzNote",
+        "quote": "driven by both shorter per-turn outputs (200 vs. 450 tokens) and fewer steps per episode (25 vs. 42)"
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」正文未报控制频率或单步延迟；只报 token/步（27B 450、4B 200）、步/轨迹（42 vs 25）与总 token（42,001 vs 21,564）"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On LIBERO-Spatial, post-training raises the success rate of Neso-27B from 0.2% to 70.6%, and the 4B model even reaches 71.6%."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Neso-27B shows strong robustness to various task perturbations, obtaining 67.8% and 68.2% success rates on the Spatial subsets of LIBERO-Plus and LIBERO-PRO, respectively."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On LIBERO-Goal, Neso-27B transfers zero-shot to achieve 30.4%, 26.5%, and 24.4% on Origin, Plus, and Pro, respectively"
+      },
+      {
+        "field": "benchmark",
+        "quote": "without ever seeing these scenes or task definitions in training, Neso-27B reaches 64.0%, 64.0%, and 36.0% on Levels 1, 2, and 3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Neso-27B substantially outperforms its Qwen3.8-27B backbone, achieving an average success rate of 25.1%."
+      },
+      {
+        "field": "benchmark",
+        "quote": "it achieves 60.0% zero-shot success rate on the general-pickup task of RoboDojo (dual-arm ARX-X5 in simulation)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Overall, Neso-27B achieves 30% success (12/40) and 38.8% average progress"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "We release Neso-27B , a robot-use agent trained for direct robot control without expert demonstrations or agent trajectories distilled from larger models."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」HF 发布 Neso-27B 与 Neso-4B 权重（Apache-2.0），并发布 Neso-18K 数据集；weights 记 open"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 https://github.com/molinx-ai/Neso 可访问，含训练/评测/harness 代码；仓库未附 LICENSE 文件；code 记 open"
+      },
+      {
+        "field": "openness.data",
+        "quote": "We open-source Neso-4B as well as the Neso-18K dataset to advance the progress of local robot-use agent."
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "license",
+        "quote": "「注」HF 模型卡标注 Apache-2.0；GitHub 仓库未附 LICENSE；论文为 CC BY 4.0"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/molinx-ai/Neso（官方仓库，可访问）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://molinx.com/research/neso/（官方项目页）"
+      },
+      {
+        "field": "links.hf",
+        "quote": "「注」HF 集合 https://huggingface.co/collections/molinx-ai/neso 含 Neso-27B 与 Neso-4B；数据集 https://huggingface.co/datasets/molinx-ai/Neso-18K"
+      }
+    ]
+  }
+]

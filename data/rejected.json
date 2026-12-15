@@ -288,5 +288,30 @@
     "id": "2612.12541",
     "date": "2026-12-15",
     "reason": "DriveMoT：plug-in visual experts 框架，推理时移除，纯训练方法"
+  },
+  {
+    "id": "2612.17223",
+    "date": "2026-12-15",
+    "reason": "The Vase Test：机器人任务中 specification gaming 的行为分析/评测（9 个现有模型），无具名模型/系统发布"
+  },
+  {
+    "id": "2612.11103",
+    "date": "2026-12-15",
+    "reason": "RUAcc-3D：3D 堆叠推理加速器 + 无状态工具层（加速/加模块），复用 ORA 与 DeepSeek-V4.1-Flash，无独立 RUA 模型/agent 系统发布"
+  },
+  {
+    "id": "2612.20074",
+    "date": "2026-12-15",
+    "reason": "Self-Shot：自生成 in-context demo 的纯 test-time ICL 方法，复用现成控制器与 VLM，无具名模型/系统"
+  },
+  {
+    "id": "2612.15352",
+    "date": "2026-12-15",
+    "reason": "Robot Daily Exam：自改进 RUA 的 benchmark，非模型/系统发布"
+  },
+  {
+    "id": "2612.14929",
+    "date": "2026-12-15",
+    "reason": "SpecRUA：在现成 ORA harness 上加投机执行/并行预取的加速框架，无独立 agent 系统"
   }
 ]
