@@ -1,0 +1,104 @@
+[
+  {
+    "id": "archeone-3d",
+    "name": "ArcheOne-3D",
+    "org": "华中科技大学 / ArcheOne AI",
+    "released": "2026-12",
+    "family": "Perception",
+    "summary": "3D原生4B MLLM，指令引导单目3D定位直出结构化3D框",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Qwen3.5-4B（视觉编码器冻结）；可选 Lingbot-Depth 深度分支 + SAM2.1 Hiera-L 2D 提示编码器，经可学习 aligner 投到 LLM 嵌入空间",
+      "actionHead": "无动作头：自回归文本生成 JSON 3D 框（中心、尺寸、朝向、类别），无任务专用头或几何损失；可丢弃深度/2D 提示编码器迁移到 VLA",
+      "architecture": "3D-native MLLM：多模态输入统一 token 序列 + 可选深度/2D 提示编码，单阶段七类 grounding 任务联合训练，直接输出 metric 3D bounding boxes",
+      "params": "4B（从 Qwen3.5-4B 初始化）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "感知定位模型，不输出机器人动作，无闭环控制频率；论文只报 grounding AP 与下游 VLA 成功率。",
+      "benchmarks": [
+        { "name": "七类指令 3D grounding 评估集（整体，无深度）", "metric": "AP_I / AP_D", "value": "11.2% / 27.3%" },
+        { "name": "ScanNet 域外 3D grounding（有深度）", "metric": "AP_D", "value": "59.9%（WildDet3D 有深度 57.6%）" },
+        { "name": "LIBERO / RoboTwin2.0 C2C（以 ArcheOne-3D 初始化的 VLA）", "metric": "成功率", "value": "97.5% / 56.3%（Qwen3.5-4B 基线 97.3% / 52.1%）" }
+      ]
+    },
+    "openness": { "weights": "open", "code": "open", "data": "partial", "license": "Apache 2.0" },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.19038",
+      "github": "https://github.com/ArcheOne-AI/ArcheOne-3D",
+      "hf": [
+        "https://huggingface.co/ArcheOne-AI/ArcheOne-3D",
+        "https://huggingface.co/datasets/ArcheOne-AI/ArcheOne-3D-Bench"
+      ],
+      "site": "https://ArcheOne-AI.github.io/ArcheOne-3D"
+    },
+    "evidence": [
+      { "field": "name", "quote": "We present ArcheOne-3D, a 3D-native MLLM that extends the MLLM paradigm from 2D image-language understanding to instruction-guided 3D object grounding." },
+      { "field": "framework.backbone", "quote": "We initialize ArcheOne-3D from Qwen3.5-4B [ 32 ] and train all parameters of the LLM and the newly adopted aligners" },
+      { "field": "framework.backbone.vision", "quote": "We follow the standard Qwen3.5 [ 32 ] vision pipeline to extract visual features from the RGB image and project them into the LLM embedding space." },
+      { "field": "framework.architecture", "quote": "we employ a dedicated 2D prompt encoder from SAM2 [ 33 ] to transform point and box coordinates into spatially sensitive features" },
+      { "field": "framework.actionHead", "quote": "All tasks share a unified structured 3D output format and are optimized using the standard autoregressive language modeling objective" },
+      { "field": "framework.params", "quote": "despite having only 4B parameters, our model achieves 1.55 x AP D and 1.75 x AP I compared with the 9B RynnBrain1.1 [ 19 ]" },
+      { "field": "perf.controlHz", "quote": "「注」Perception 定位模型，不输出机器人动作，无闭环控制频率；论文只报 grounding AP 与下游 VLA 成功率。" },
+      { "field": "perf.benchmarks[0]", "quote": "Without depth input, ArcheOne-3D achieves overall AP I and AP D scores of 11.2% and 27.3%, respectively" },
+      { "field": "perf.benchmarks[1]", "quote": "ArcheOne-3D achieves 59.9% AP_D with depth input, surpassing WildDet3D [ 16 ] by 2.3%" },
+      { "field": "perf.benchmarks[2]", "quote": "ArcheOne-3D 97.5 56.3" },
+      { "field": "perf.benchmarks[2].baseline", "quote": "Qwen3.5-4B [ 32 ] 97.3 52.1" },
+      { "field": "openness.weights", "quote": "Our trained ArcheOne-3D checkpoint: hf download ArcheOne-AI/ArcheOne-3D --local-dir models/ArcheOne-3D（来源：官方仓库，非论文正文）" },
+      { "field": "openness.code", "quote": "The code is released under the Apache License 2.0.（来源：官方仓库，非论文正文）" },
+      { "field": "openness.data", "quote": "Evaluation Data: hf download ArcheOne-AI/ArcheOne-3D-Bench --repo-type dataset；TODO Release ArcheOne-3D-Data（来源：官方仓库，非论文正文）" },
+      { "field": "released", "quote": "arXiv:2612.19038v1 [cs.CV] 11 Dec 2026" }
+    ]
+  },
+  {
+    "id": "worldmemory",
+    "name": "WorldMemory",
+    "org": "未公开（正文标注 Anonymous Authors；arXiv 页列 Jiahao Liu 等）",
+    "released": "2026-12",
+    "family": "WAM",
+    "summary": "原生记忆WAM：单个World DiT统一历史回忆与未来预测并生成动作",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "World DiT（视觉扩散 Transformer，30 层/宽 3072/FFN 14336/24 头×128）；Wan VAE + Phoenix CS-VAE 视觉编码，冻结 UMT5-XXL 语言编码（4096 维）",
+      "actionHead": "Action DiT（30 层/宽 1024）读取 World DiT 记忆与视觉特征生成动作 chunk；80 维动作坐标中 14 维受监督（RMBench/真机）",
+      "architecture": "128 个记忆 token + 首帧 64 anchor token，门控递归写入；同一 World DiT 重建过去片段并预测未来场景；推理去掉 recall query，每步开销不随轨迹增长",
+      "params": "未公开（B.1 仅给 World DiT/Action DiT 层数与隐宽，未报总参数量）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未公开闭环控制频率；正文仅给推理去噪步数（仿真 10 步、真机 4 步）以降低延迟。",
+      "benchmarks": [
+        { "name": "RMBench（9 任务，每任务 100 episodes）", "metric": "任务成功率", "value": "86.67%（MemoryWAM 83.00%）" },
+        { "name": "RoboMemArena（26 任务）", "metric": "完整任务成功率 TSR / 阶段完成率 CSR", "value": "82.46% / 90.83%" },
+        { "name": "真机双臂四任务（每任务 30 trials）", "metric": "成功率", "value": "平均 70.83%（π0.6-Mem 40.83%）" }
+      ]
+    },
+    "openness": { "weights": "open", "code": "open", "data": "unknown", "license": "Apache 2.0" },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.18403",
+      "github": "https://github.com/liujiahao2077/WorldMemory",
+      "hf": ["https://huggingface.co/liujiahao2077/WorldMemory"],
+      "site": "https://liujiahao2077.github.io/WorldMemory.github.io/"
+    },
+    "evidence": [
+      { "field": "name", "quote": "we introduce WorldMemory , an efficient WAM with native memory, in which a single visual diffusion transformer (World DiT) unifies historical recall and future prediction." },
+      { "field": "framework.backbone", "quote": "WorldMemory’s native memory is written by the same visual diffusion transformer (World DiT) that models both past and future scenes." },
+      { "field": "framework.backbone.lang", "quote": "Frozen UMT5-XXL supplies up to 128 instruction tokens." },
+      { "field": "framework.architecture", "quote": "At inference, the model reads a fixed number of memory tokens to predict future scenes and generate actions without recall queries" },
+      { "field": "framework.architecture.memory", "quote": "We initialize each episode with 128 learned memory tokens and 64 anchor tokens from the first main-camera image." },
+      { "field": "framework.actionHead", "quote": "The Action DiT generates an action sequence over the same time horizon as the World DiT’s visual predictions." },
+      { "field": "framework.actionHead.dim", "quote": "We supervise 14 of 80 action coordinates on RMBench and the real robot (z-score normalization)" },
+      { "field": "framework.params", "quote": "「注」正文 B.1 只给 World DiT 30 层/3072 宽、Action DiT 30 层/1024 宽等结构，未报告总参数量。" },
+      { "field": "perf.controlHz", "quote": "「注」未公开闭环控制频率；正文仅给推理去噪步数（仿真 10 步、真机 4 步）以降延迟。" },
+      { "field": "perf.hzNote", "quote": "We use ten Euler steps in simulation and four on the real robot to reduce latency." },
+      { "field": "perf.benchmarks[0]", "quote": "WorldMemory achieves a success rate of 86.67% on RMBench , surpassing MemoryWAM, the strongest baseline, by 3.67 percentage points (Table 1 )." },
+      { "field": "perf.benchmarks[1]", "quote": "On RoboMemArena, WorldMemory achieves 82.46% full-task success and 90.83% stage completion (Table 2 )." },
+      { "field": "perf.benchmarks[2]", "quote": "Across four real-world manipulation tasks, it achieves a mean success rate of 70.83% , outperforming the strongest baseline by 30 percentage points ." },
+      { "field": "openness.weights", "quote": "Each file contains the complete BF16 model. The two benchmark checkpoints include their normalization statistics.（来源：官方模型卡，非论文正文）" },
+      { "field": "openness.code", "quote": "[Code](https://github.com/liujiahao2077/WorldMemory)（来源：官方模型卡，非论文正文）" },
+      { "field": "openness.data", "quote": "「注」预训练 InternData-A1、RMBench、RoboMemArena 均为第三方数据；官方仓库/模型卡未发布作者自采数据集。" },
+      { "field": "openness.license", "quote": "license: apache-2.0（来源：官方模型卡，非论文正文）" },
+      { "field": "released", "quote": "arXiv:2612.18403v1 [cs.RO] 11 Dec 2026" }
+    ]
+  }
+]

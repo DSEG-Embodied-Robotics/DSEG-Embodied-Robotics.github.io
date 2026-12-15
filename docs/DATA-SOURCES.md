@@ -2,9 +2,9 @@
 
 - 数据版本：**2026-12-14**
 - 收录窗口：2022-01-01 ~ 2026-12-04
-- 条目：**295** 条
-- 带正文引用：**295/295**　高可信度：**138**
-- 有参数量：154　有控制频率：100　有 benchmark 成绩：291
+- 条目：**301** 条
+- 带正文引用：**301/301**　高可信度：**139**
+- 有参数量：158　有控制频率：102　有 benchmark 成绩：297
 
 ## 怎么核的
 
@@ -28,6 +28,7 @@
 [AnyH](https://arxiv.org/abs/2612.04360) | VLA | 2026-12 | Show Lab, National University of Singapore | 未公开 | 15 Hz | robomimic Square（5 时域专家对比，N=300，3 seed） 0.892（h=8 峰值；专家 0.846） | 未公开 / open | 12 | medium
 [AnyWM](https://arxiv.org/abs/2612.11135) | WAM | 2026-12 | 清华大学 THUAI | 未公开 | 未公开 | Peekaboo 33 任务 · 全微调 VLA 平均 78.2%（单独 VLA 52.9%） | 未公开 / 未公开 | 15 | medium
 [APG-Planner](https://arxiv.org/abs/2611.15296) | MotionControl | 2026-11 | 未公开 | 未公开 | 10 Hz | Flightmare 森林导航仿真（稀疏 1/25 m⁻²，Table II，50 trials） 94% | 未公开 / 未公开 | 16 | medium
+[ArcheOne-3D](https://arxiv.org/abs/2612.19038) | Perception | 2026-12 | 华中科技大学 / ArcheOne AI | 4B（从 Qwen3.5-4B 初始化） | 未公开 | 七类指令 3D grounding 评估集（整体，无深度） 11.2% / 27.3% | open / open | 15 | medium
 [AsPa](https://arxiv.org/abs/2612.01879) | WAM | 2026-12 | 西安交通大学 / 深圳Loop研究院 / 中山大学 / 香港理工大学 | 未公开 | 未公开 | LIBERO（平均成功率 %） 98.8% | 未公开 / 未公开 | 11 | medium
 [ASPIRE](https://arxiv.org/abs/2607.00272) | EmbodiedAgent | 2026-07 | NVIDIA (NVlabs) | 未公开 | 未公开 | LIBERO-Pro（80 任务平均成功率，Claude Opus 5.5） 99% | 未公开 / open | 6 | high
 [Astra](https://arxiv.org/abs/2512.08931) | WorldModel | 2025-12 | 清华大学 · 快手科技 | 基座 Wan2.1-1.3B；可训练参数 366.8M（只调 adapter 与 self-attention） | 未公开 | Astra-Bench（各数据集 20 个 held-out 样本） 0.669（Yume 0.652，MatrixGame 0.268，Wan-2.1 0.061） | open / open | 11 | high
@@ -101,6 +102,7 @@
 [Gemini Robotics 1.5](https://arxiv.org/abs/2510.03342) | VLA | 2025-10 | Gemini Robotics Team, Google DeepMind | 未公开 | 未公开 | 长程 agent 评测（ALOHA / 双臂 Franka，GR 1.5 Agent 进度分） 约 80% | closed / closed | 11 | medium
 [Genie 3](https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/) | WorldModel | 2025-08 | Google DeepMind | 未公开 | 未公开 | 未公开 | closed / closed | 12 | high
 [Genie Envisioner](https://arxiv.org/abs/2508.05635) | WAM | 2025-08 | AgiBot Genie Team（智元机器人；另有 LV-NUS Lab、北航合作） | GE-Act 动作解码器 160M；GE-Base 基于 2B 级视频 DiT（LTX-Video 2B 或 COSMOS2 2B） | 30 Hz | AgiBot G1 红柱抓取入纸杯（305 条示教，40k 步，含通用视频预训练） SR 76% / E2E 89% | partial / partial | 10 | high
+[Genius-Holo](https://arxiv.org/abs/2612.15208) | WAM | 2026-12 | Jingshuo.ai（通讯作者邮箱 qian.ye@weride.ai） | 未公开 | 未公开 | LIBERO（四套件平均） 99.2% | 未公开 / 未公开 | 26 | medium
 [GeoAlign-WAM](https://arxiv.org/abs/2612.16256) | WAM | 2026-12 | Nanyang Technological University（南洋理工大学） | 6.3B | 20 Hz | LIBERO（4 suites 平均） 97.4%（Fast WAM 97.6%） | 未公开 / closed | 16 | high
 [GeoVLA](https://arxiv.org/abs/2508.09071) | VLA | 2025-08 | Tianjin University / Dexmal / Tsinghua University | 未公开 | 未公开 | LIBERO（5 套件平均成功率） 97.7% | 未公开 / open | 12 | medium
 [GigaBrain-0](https://arxiv.org/abs/2510.19430) | VLA | 2025-10 | GigaAI | GigaBrain-0-Small 402M（动作专家约 100M）；GigaBrain-0 本体论文未给参数量，官方 HF 模型卡为 3.5B（GigaBrain-0-3.5B-Base） | 未公开 | 桌面清理 table bussing（Orin 端侧，1K episodes 微调） 80% | open / open | 18 | high
@@ -138,10 +140,12 @@
 [JoyAI-RA 0.1](https://arxiv.org/abs/2604.20100) | VLA | 2026-04 | Joy Future Academy, JD | 未公开 | 未公开 | RoboTwin 2.0（Easy） 90.48% | 未公开 / 未公开 | 12 | medium
 [Kairos](https://arxiv.org/abs/2606.16533) | WAM | 2026-06 | 未公开 | 4B（Kairos-4B） | 未公开 | RoboTwin 2.0 平均 96.1%（Clean 96.9 / Randomized 95.2） | open / open | 11 | medium
 [KARD（KnowinAgent-for-RoboDojo）](https://arxiv.org/abs/2612.01893) | EmbodiedAgent | 2026-12 | 未公开 | 未公开 | 未公开 | RoboDojo（54 任务变体 / 270 episode，GPT-6 Astra 综合分） 87.60/100 | 未公开 / 未公开 | 8 | high
+[Kin-Π](https://arxiv.org/abs/2612.18220) | MotionControl | 2026-12 | NaturalPad（Mohamed Adjel） | 3.25M 参数（约 325 万） | 960 Hz | Unseen-8 / 24-clip suite（MuJoCo，8 台未见厂商机器人） 89.6% | open / open | 20 | medium
 [La-JEPA](https://arxiv.org/abs/2611.08156) | WAM | 2026-11 | Huawei Technologies | 0.10B / 0.34B / 1.14B（S/B/L 可训练），XL 2.14B | 未公开 | LIBERO 98.1% | 未公开 / open | 8 | medium
 [LaDi-WM](https://arxiv.org/abs/2505.11528) | WorldModel | 2025-05 | 国防科技大学 / 北京大学 / 深圳大学 | 未公开 | 未公开 | LIBERO-LONG（每任务 10 条示范，10 个任务平均） 68.7% | open / open | 12 | medium
 [LaST 0.5](https://arxiv.org/abs/2611.14048) | WAM | 2026-11 | 北京大学 多媒体信息处理国家重点实验室（State Key Laboratory of Multimedia Information Processing） | 未公开 | 未公开 | LIBERO 99.5% | 未公开 / 未公开 | 16 | medium
 [LAW](https://arxiv.org/abs/2610.23334) | WAM | 2026-10 | 北京大学（Peking University） | 2B（VLM 部分） | 未公开 | RoboTwin 50 任务 94.21%（换 OpenWAM-α 骨干后 95.56%） | 未公开 / open | 12 | medium
+[LAXE](https://arxiv.org/abs/2612.17745) | WAM | 2026-12 | University of California, Irvine / Meta | 编码器 8B VLM（消融对照 63M DINOv3 编码器）+ 解码器 16B WAM（消融对照 52M MLP）；latent policy 5B（Table 1 记为 5B + 16B 解码器，解码器不参与策略训练） | 未公开 | RoboLab-120（120 个仿真桌面任务，DROID 式 Franka；策略未用 RoboLab 数据训练） 49.7%（FLUX 3 Action 42.9% / Xiaomi-Robotics-1 40.3% / OASIS WAM 39.0% / Cosmos3-Nano-Policy 36.8%） | 未公开 / 未公开 | 20 | medium
 [LeanWAM](https://arxiv.org/abs/2611.31740) | WAM | 2026-11 | University of Michigan | 1.4B（部署策略） | 未公开 | LIBERO 98.4% | 未公开 / 未公开 | 7 | medium
 [LinearEWM](https://arxiv.org/abs/2612.10559) | WorldModel | 2026-12 | Peking University / Shanghai Jiao Tong University / Xiaomi Corporation | 动作控制模块约 0.85B（Sana）/ 1.16B（Wan）/ 2.97B（H3）；URAE 适配器约主干 0.2x；主干 Sana 5B / Wan 5B / H3 33B | 未公开 | TriWorldBench 官方 test set（500 集）视频质量 TWB-Score 67.63 | 未公开 / 未公开 | 14 | medium
 [LingBot-Depth](https://arxiv.org/abs/2601.17895) | Perception | 2026-01 | Robbyant | 未公开 | 未公开 | iBims 深度补全（Protocol 1 块状掩码，极端档） 0.345 m（REL 0.083） | open / open | 10 | high
@@ -183,6 +187,7 @@
 [NativeMEM](https://arxiv.org/abs/2607.06678) | EmbodiedAgent | 2026-07 | 香港大学 / Horizon Robotics（OpenDriveLab） | 未公开 | 30 Hz | 仿真记忆型任务（3 个 RMBench 任务 + 2 个按键任务，各 100 trials） 平均 84.0（π0.5 8.8 / Mem-0 32.4） | open / open | 9 | high
 [NaVid](https://arxiv.org/abs/2402.15852) | VLN | 2024-02 | Peking University | 7B（Vicuna-7B + EVA-CLIP） | 未公开 | VLN-CE R2R Val-Unseen（仅 RGB） 37.4%（SPL 35.9%） | 未公开 / open | 10 | high
 [NestedVLA](https://arxiv.org/abs/2610.23271) | VLA | 2026-10 | The Hong Kong Polytechnic University | 3.61B（π0.5 基线；超网络可训 430M，三技能总存储 1.5×） | 未公开 | MetaWorld（success_once） 37.9% | 未公开 / open | 14 | medium
+[NetVLA](https://arxiv.org/abs/2612.17748) | VLA | 2026-12 | University of Nebraska-Lincoln（内布拉斯加大学林肯分校） | 双机器人服务器共享骨干约 168M 可训练参数；各机器人本地 denoiser 208M（全局共享） | 20 Hz | RoboFactory 8 任务（2–4 机器人，200 episodes/任务，mean SR） 80.9% | 未公开 / 未公开 | 21 | high
 [Next-WAM](https://arxiv.org/abs/2612.05971) | WAM | 2026-12 | 香港中文大学 MMLab / CPII (InnoHK) / 复旦大学 / NovaXBot / 香港科技大学（广州）/ 中新国际联合研究院 | 主干 Lance-3B + 约 382M 动作专家参数（默认 0.4B；另有 0.2B / 1.0B 变体） | 未公开 | LIBERO（Spatial/Object/Goal/Long/Average，成功率） 98.6 / 99.8 / 98.2 / 97.0 / 98.4 | 未公开 / 未公开 | 8 | medium
 [NORA](https://arxiv.org/abs/2504.19854) | VLA | 2025-04 | Singapore University of Technology and Design & Lambda Labs | 3B | 未公开 | 真机 WidowX-250 九项操作任务（平均） 56.7% | open / open | 13 | high
 [NVIDIA Cosmos](https://arxiv.org/abs/2501.03575) | WorldModel | 2025-01 | NVIDIA | 扩散 WFM 7B / 14B；自回归 WFM 4B / 5B / 12B / 13B | 未公开 | RealEstate10K（相机控制后训练，位姿重估成功率） 82.0% | open / open | 15 | medium
@@ -301,6 +306,7 @@
 [WholeBodyVLA](https://arxiv.org/abs/2512.11047) | VLA | 2025-12 | 复旦大学 / 上海 AI Lab OpenDriveLab & 港大 MMLab / 智元 AgiBot / 上海创智学院 SII | 未公开 | 10 Hz | AgiBot X2 真机三套任务（Bag Packing / Box Loading / Cart Pushing，每任务两个子目标，每子目标 25 次） 78.0%（模块化方案 64.0%，OpenVLA-OFT+LMO 56.7%，GR00T+LMO 42.0%） | closed / closed | 11 | medium
 [WorldBagel](https://arxiv.org/abs/2607.03461) | WAM | 2026-07 | Georgia Institute of Technology | 未公开 | 未公开 | LIBERO（四 suite 平均） 98.0% | partial / partial | 5 | medium
 [WorldBind](https://arxiv.org/abs/2612.10297) | VLA | 2026-12 | 南京农业大学 · Johns Hopkins University · MBZUAI | 0.5B 规划器 + 111M BindFlow 动作头 + 80M 冻结世界编码器；动作/后果时域各 10 步 | 未公开 | LIBERO Spatial / Object / Goal / Long 97.4% / 98.8% / 96.6% / 92.4%；平均 96.3% | 未公开 / 未公开 | 16 | medium
+[WorldMemory](https://arxiv.org/abs/2612.18403) | WAM | 2026-12 | 未公开（正文标注 Anonymous Authors；arXiv 页列 Jiahao Liu 等） | 未公开 | 未公开 | RMBench（9 任务，每任务 100 episodes） 86.67%（MemoryWAM 83.00%） | open / open | 18 | medium
 [WorldVLA](https://arxiv.org/abs/2506.21539) | WAM | 2025-06 | DAMO Academy, Alibaba Group | 未公开 | 未公开 | LIBERO（四套件平均，512×512） 81.8% | open / open | 9 | medium
 [WrenchVLA](https://arxiv.org/abs/2612.12116) | VLA | 2026-12 | University of Technology Nuremberg | 未公开 | 未公开 | LIBERO（position-dominant，pi_0.5 骨干）平均成功率 WrenchVLA-N 90.5%、WrenchVLA-A 90.8%（pi_0.5 原版 97.0%；每套件 500 rollouts） | 未公开 / 未公开 | 20 | medium
 [WristWorld](https://arxiv.org/abs/2510.07313) | WorldModel | 2025-10 | 北京大学 / 香港科技大学 / 新加坡国立大学 / 北京人形机器人创新中心 | 未公开 | 未公开 | Droid 腕部视角视频生成 421.10 / 0.39 / 0.64 / 14.78 | open / partial | 17 | high
@@ -602,6 +608,32 @@
 - **openness.license** — “License: arXiv.org perpetual non-exclusive license”
 - **openness** — “「注」论文正文提到 baselines 用了作者放出的代码与 released network weights，但全文未给 APG-Planner 自身权重/代码链接；GitHub 与 Hugging Face 均未找到官方入口，按未公开处理。”
 - **released** — “arXiv:2611.15296v1 [cs.RO] 11 Nov 2026”
+
+### ArcheOne-3D（`archeone-3d`）
+
+- 论文：https://arxiv.org/abs/2612.19038
+- 机构 / 发布：华中科技大学 / ArcheOne AI · 2026-12
+- 框架：Qwen3.5-4B（视觉编码器冻结）；可选 Lingbot-Depth 深度分支 + SAM2.1 Hiera-L 2D 提示编码器，经可学习 aligner 投到 LLM 嵌入空间 + 无动作头：自回归文本生成 JSON 3D 框（中心、尺寸、朝向、类别），无任务专用头或几何损失；可丢弃深度/2D 提示编码器迁移到 VLA
+- 参数量：4B（从 Qwen3.5-4B 初始化）　速度：未公开　训练数据：未公开
+- 开源：权重 open / 代码 open / 数据 partial / 许可 Apache 2.0
+- 来源：<https://arxiv.org/abs/2612.19038> · <https://github.com/ArcheOne-AI/ArcheOne-3D>
+
+正文核对：
+- **name** — “We present ArcheOne-3D, a 3D-native MLLM that extends the MLLM paradigm from 2D image-language understanding to instruction-guided 3D object grounding.”
+- **framework.backbone** — “We initialize ArcheOne-3D from Qwen3.5-4B [ 32 ] and train all parameters of the LLM and the newly adopted aligners”
+- **framework.backbone.vision** — “We follow the standard Qwen3.5 [ 32 ] vision pipeline to extract visual features from the RGB image and project them into the LLM embedding space.”
+- **framework.architecture** — “we employ a dedicated 2D prompt encoder from SAM2 [ 33 ] to transform point and box coordinates into spatially sensitive features”
+- **framework.actionHead** — “All tasks share a unified structured 3D output format and are optimized using the standard autoregressive language modeling objective”
+- **framework.params** — “despite having only 4B parameters, our model achieves 1.55 x AP D and 1.75 x AP I compared with the 9B RynnBrain1.1 [ 19 ]”
+- **perf.controlHz** — “「注」Perception 定位模型，不输出机器人动作，无闭环控制频率；论文只报 grounding AP 与下游 VLA 成功率。”
+- **perf.benchmarks[0]** — “Without depth input, ArcheOne-3D achieves overall AP I and AP D scores of 11.2% and 27.3%, respectively”
+- **perf.benchmarks[1]** — “ArcheOne-3D achieves 59.9% AP_D with depth input, surpassing WildDet3D [ 16 ] by 2.3%”
+- **perf.benchmarks[2]** — “ArcheOne-3D 97.5 56.3”
+- **perf.benchmarks[2].baseline** — “Qwen3.5-4B [ 32 ] 97.3 52.1”
+- **openness.weights** — “Our trained ArcheOne-3D checkpoint: hf download ArcheOne-AI/ArcheOne-3D --local-dir models/ArcheOne-3D（来源：官方仓库，非论文正文）”
+- **openness.code** — “The code is released under the Apache License 2.0.（来源：官方仓库，非论文正文）”
+- **openness.data** — “Evaluation Data: hf download ArcheOne-AI/ArcheOne-3D-Bench --repo-type dataset；TODO Release ArcheOne-3D-Data（来源：官方仓库，非论文正文）”
+- **released** — “arXiv:2612.19038v1 [cs.CV] 11 Dec 2026”
 
 ### AsPa（`aspa`）
 
@@ -2367,6 +2399,43 @@ arXiv:2611.39553v1 [cs.RO] 29 Nov 2026
 - **released** — “License: CC BY 4.0 arXiv:2508.05635v3 [cs.RO] 04 Nov 2025”
 - **org** — “Affiliation: AgiBot Genie Team”
 
+### Genius-Holo（`genius-holo`）
+
+- 论文：https://arxiv.org/abs/2612.15208
+- 机构 / 发布：Jingshuo.ai（通讯作者邮箱 qian.ye@weride.ai） · 2026-12
+- 框架：理解塔与生成塔均由 Qwen3-VL-2B 初始化（双塔独立参数）；T-RAE 视频 latent 编码器冻结，采用 ViT 重建主干 + 冻结 VFM + STA Pool + TCA Decoder，latent C=1152、时序压缩 4x + 生成塔以 flow matching 对连续动作与未来视觉 latent 联合去噪；动作从高斯噪声出发、UniPC 迭代去噪，经逆运动学转为机器人关节指令；LIBERO 8 步 / RoboTwin 2.0 32 步动作块
+- 参数量：未公开　速度：未公开　训练数据：多源联合预训练：机器人操作轨迹、带动作标注的的第一人称人类视频、无动作标注人类视频、通用视频、视觉语言与文本数据；T-RAE 独立用机器人/第一人称人类/通用动作视频做视频重建训练
+- 开源：权重 未公开 / 代码 未公开 / 数据 未公开 / 许可 CC BY 4.0（论文正文）
+- 来源：<https://arxiv.org/abs/2612.15208>
+
+正文核对：
+- **architecture** — “In this work, we propose Genius-Holo ( Fig. 1 ), a unified Mixture-of-Transformers (MoT) model [ 46 ] for vision-language understanding, world prediction, and action generation.”
+- **architecture** — “we adopt an MoT architecture [ 46 ] ( Fig. 2 ), in which two towers with separate parameters handle understanding and generation.”
+- **architecture** — “Genius-Holo employs understanding and generation towers with separate parameters.”
+- **backbone** — “The understanding tower U and generation tower G are initialized from Qwen3-VL-2B [ 4 ]”
+- **backbone** — “the input projections and output heads for actions and vision are randomly initialized”
+- **params** — “The understanding tower U and generation tower G are initialized from Qwen3-VL-2B [ 4 ]”
+- **params** — “T-RAE remains frozen, and all other parameters are optimized jointly.”
+- **actionHead** — “The understanding factor models text output autoregressively, and the generation factor models actions and future visual states via flow matching.”
+- **actionHead** — “Actions are initialized from Gaussian noise, iteratively denoised with UniPC [ 89 ] , and converted into joint commands of the target robot via inverse kinematics.”
+- **hzNote** — “The AP action horizon is 8 steps for LIBERO and 32 steps for RoboTwin 2.0.”
+- **benchmark** — “Genius-Holo achieves the highest average success rate of 99.2%,”
+- **benchmark** — “Genius-Holo achieves the highest average success rate of 92.6%,”
+- **benchmark** — “It leads in the clean setting with a success rate of 93.5% and maintains a high success rate of 91.7% under randomization.”
+- **benchmark** — “Genius-Holo achieves an average success rate of 80.0%,”
+- **benchmark** — “Genius-Holo achieves an overall success rate of 85.0%,”
+- **trainingData** — “Genius-Holo is jointly pretrained on robot manipulation trajectories, human videos, general videos, and vision-language and text data.”
+- **compute** — “For the main benchmark results, we post-train on LIBERO for 10 epochs using 16 GPUs and on RoboTwin 2.0 for 10 epochs using 64 GPUs.”
+- **released** — “arXiv:2612.15208v2 [cs.RO] 10 Dec 2026”
+- **org** — “Jingshuo.ai”
+- **org** — “qian.ye@weride.ai”
+- **license** — “License: CC BY 4.0”
+- **hzNote** — “「注」正文未给闭环控制频率；无 Hz 或延迟数值，仅给动作块长度（LIBERO 8 步、RoboTwin 2.0 32 步）与 UniPC 迭代去噪”
+- **params** — “「注」新增动作/视觉输入投影与输出头参数量正文未报”
+- **weights** — “「注」论文正文无官方 GitHub/HF 权重入口，外部检索亦未找到 Genius-Holo 官方模型卡，判 unknown（未见公开）”
+- **code** — “「注」论文正文无官方代码仓库链接，外部检索亦未找到 Genius-Holo 官方代码仓库，判 unknown（未见公开）”
+- **data** — “「注」论文给出预训练数据配方但未发布数据集下载入口，判 unknown（未见公开）”
+
 ### GeoAlign-WAM（`geoalign-wam`）
 
 - 论文：https://arxiv.org/abs/2612.16256
@@ -3324,6 +3393,37 @@ arXiv:2609.39403v1 [cs.RO] 30 Sep 2026
 - **benchmark** — “KARD improves the RoboDojo score from 31.4 (uni-robot-agent ( Yuan et al., 2026 ) ) to 36.8 under the same multi-seed protocol”
 - **license** — “License: CC BY 4.0”
 
+### Kin-Π（`kin-pi`）
+
+- 论文：https://arxiv.org/abs/2612.18220
+- 机构 / 发布：NaturalPad（Mohamed Adjel） · 2026-12
+- 框架：3.25M 参数运动学树 Transformer（kinematic-tree attention），在 40 个参数化人体 + 6 台机器人上单卡训练 + 变量阻抗 PD 动作空间、960 Hz 变阻抗控制（来源：官方仓库，非论文正文；论文摘要未描述动作头）
+- 参数量：3.25M 参数（约 325 万）　速度：960 Hz　训练数据：40 个参数化人体 + 6 台机器人（<6 小时，单卡 RTX 4070）；扩展版 1,168 clean clips；另 2 小时噪声+延迟微调
+- 开源：权重 open / 代码 open / 数据 未公开 / 许可 未公开
+- 来源：<https://arxiv.org/abs/2612.18220> · <https://github.com/Naturalpad-studio/kin-pi>
+
+正文核对：
+- **released** — “[Submitted on 11 Dec 2026]”
+- **family** — “「注」摘要描述人形全身运动跟踪控制器（无语言/视觉输入），归 MotionControl；控制频率仅见官方仓库且正文仅有摘要，confidence 判 medium”
+- **framework.backbone** — “lets one 3.25M-parameter Transformer trained on 40 parametric humans and 6 robots (under 6 hours on one RTX 4070)”
+- **framework.params** — “one 3.25M-parameter Transformer”
+- **framework.architecture** — “Our policy, Kin- $\Pi$, combines four physics normalizations:”
+- **framework.architecture** — “combines four physics normalizations: automatic pelvis re- rooting, dimensionless Buckingham-$\Pi$ scaling, exact joint-axis sign symmetry, and kinematic-tree attention”
+- **training.data** — “trained on 40 parametric humans and 6 robots (under 6 hours on one RTX 4070)”
+- **training.data** — “Scaling training to 1,168 clean clips lifts 100-clip performance on those eight unseen robots to 93.4% no-fall and 80.9% strict tracking”
+- **training.compute** — “Two hours of noise-and-delay fine-tuning further raises unseen-robot completion under 33.3 ms command delay”
+- **benchmark** — “Kin-$\Pi$ achieves 89.6% no-fall completion and 73.4% strict pose tracking on our 24-clip suite, while completing 100% of clips on Unitree G1.”
+- **benchmark** — “completing all 30 s walking trials”
+- **benchmark** — “pushes by +32.5 percentage points”
+- **perf.controlHz** — “spans 12 to 52 active DoFs with 960 Hz variable-impedance control （来源：官方仓库，非论文正文）”
+- **perf.hzNote** — “Download the default `13 MB` pretrained checkpoint and run a closed-loop 960 Hz rollout （来源：官方仓库，非论文正文）”
+- **framework.actionHead** — “ImpedanceMimic (variable-impedance PD action space) （来源：官方仓库，非论文正文）”
+- **weights** — “All checkpoints are published under Releases (`v1.0.0`) as lightweight `13 MB` deployment weights （来源：官方仓库，非论文正文）”
+- **code** — “git clone https://github.com/Naturalpad-studio/kin-pi.git （来源：官方仓库，非论文正文）”
+- **code** — “Released under the Apache 2.0 License. （来源：官方仓库，非论文正文）”
+- **data** — “「注」官方仓库仅附 assets/samples/walk.npz 示例动作，未给出 40 人体+6 机器人或 1,168 clips 训练集下载入口，data 判 unknown”
+- **benchmark** — “「注」官方仓库另报 12 台未见机器人 95.0%/83.7%（100 clips），论文为 8 台未见厂商机器人 93.4%/80.9%，口径不同未混用”
+
 ### La-JEPA（`la-jepa`）
 
 - 论文：https://arxiv.org/abs/2611.08156
@@ -3421,6 +3521,37 @@ arXiv:2609.39403v1 [cs.RO] 30 Sep 2026
 - **org** — “1 State Key Laboratory of Multimedia Information Processing, School of Computer Science, Peking University”
 - **license** — “License: CC BY-NC-SA 4.0”
 - **links** — “Webpage: https://hey-cjj.github.io/LAW-project/ Code: https://github.com/hey-cjj/LAW”
+
+### LAXE（`laxe`）
+
+- 论文：https://arxiv.org/abs/2612.17745
+- 机构 / 发布：University of California, Irvine / Meta · 2026-12
+- 框架：编码器适配自 Qwen3-VL-8B（VLM，LoRA 微调），把 17 帧片段压成 1 个 latent token（K=1）；解码器适配自 Cosmos3-Nano WAM（16B），以 latent token 替换原 WAM 的文本输入；下游 latent policy 初始化自 Xiaomi-Robotics-1（Qwen3-VL-4B backbone） + WAM 解码器在 latent 条件下去噪，联合生成视频与机器人原生动作；推理时 latent policy 每 T 步预测一次 latent，冻结的解码器把它转成 T 步动作块执行，一步去噪即可；单步切换动作段时复用上一 latent 可省去编码
+- 参数量：编码器 8B VLM（消融对照 63M DINOv3 编码器）+ 解码器 16B WAM（消融对照 52M MLP）；latent policy 5B（Table 1 记为 5B + 16B 解码器，解码器不参与策略训练）　速度：未公开　训练数据：未公开
+- 开源：权重 未公开 / 代码 未公开 / 数据 未公开 / 许可 未公开
+- 来源：<https://arxiv.org/abs/2612.17745>
+
+正文核对：
+- **released** — “arXiv:2612.17745v1 [cs.RO] 10 Dec 2026”
+- **architecture** — “We introduce a framework that learns a unified latent action space across embodiments, with a vision-language encoder and a world-action-model decoder trained jointly”
+- **architecture** — “We therefore propose an encoder-decoder that adapts a vision-language model (VLM) as the encoder and a WAM as the decoder”
+- **architecture** — “The VLM encodes a clip of video frames into a latent action token, and the WAM decodes it into video and actions.”
+- **backbone** — “Our decoder is adapted from the Cosmos3-Nano WAM ( NVIDIA, 2026 )”
+- **backbone** — “our encoder is adapted from a Qwen3-VL-8B ( Bai et al., 2025 ) vision-language model that maps each 17-frame clip to one latent token”
+- **actionHead** — “We adapt it from a generative model to a latent decoder by replacing the WAM’s text input with the latent tokens.”
+- **params** — “For the encoder ablation, we replace the 8B VLM with a 63M-parameter encoder that takes frozen DINOv3 ViT-L/16 features”
+- **params** — “For the decoder ablation, we replace the 16B WAM with per-dataset MLPs (52M parameters in total) that turn the latent and robot state into actions.”
+- **architecture** — “both are trained jointly on 19 datasets for 200,000 steps on 128 GPUs”
+- **hzNote** — “on one A100, a control step of our latent policy takes 1.11 s for 16 actions (69 ms per action), against 2.68 s for 32 actions (84 ms per action) for the Cosmos3 policy.”
+- **hzNote** — “(c) Our latent policy predicts one latent action of 0.5–3 s, which the decoder turns into actions.”
+- **benchmark** — “reaches 49.7% SR, outperforming the Cosmos3 policy (36.8%), Xiaomi-Robotics-1 (40.3%) and the best open-source policy, FLUX 3 Action (42.9%)”
+- **benchmark** — “Replanning every 4 actions gives 65.2% success versus 57.6% for our reproduction of the original RT-1 policy on the same episodes”
+- **site** — “Project page: https://facebookresearch.github.io/laxe/”
+- **code** — “We will release the code for our method.”
+- **weights** — “「注」论文 Table 1 的本模型 Open 列标为 –（未放权重），正文与官方项目页均无 HF 模型页或 checkpoint 下载，weights 判 unknown”
+- **code** — “「注」正文只承诺 will release，官方项目页未见代码仓库链接，尚未实际放出，code 判 unknown”
+- **data** — “「注」论文用 19 个机器人/人类数据集合训（含自采人手视频），未给本项目数据发布入口，data 判 unknown”
+- **latency** — “「注」69 ms/动作是单卡 A100 上的推理延迟，非闭环控制频率，controlHz 留 null，口径写入 hzNote”
 
 ### LeanWAM（`leanwam`）
 
@@ -4403,6 +4534,38 @@ arXiv:2604.27792v5 [cs.RO] 15 Jul 2026
 - **benchmarks.ManiSkill** — “On ManiSkill , the multi-task hypernetwork reaches 87.2%”
 - **benchmarks.CALVIN** — “NestedVLA reaches 75.0% success_at_end”
 - **links.github** — “Code is available at https://github.com/WanyuGroup/NeurIPS2026-NestedVLA”
+
+### NetVLA（`netvla`）
+
+- 论文：https://arxiv.org/abs/2612.17748
+- 机构 / 发布：University of Nebraska-Lincoln（内布拉斯加大学林肯分校） · 2026-12
+- 框架：共享 LLM 骨干初始化自 OpenVLA-OFT（4,096 维语言模型，rank-32 LoRA / alpha=16），置于边缘服务器；冻结 DINOv2 + SigLIP 视觉编码器 + 每台机器人本地 3D FlowMatch Actor denoiser（hidden width 912，16 heads，5 步 Euler 流匹配），输出 16 步末端位姿块 + 连续夹爪命令
+- 参数量：双机器人服务器共享骨干约 168M 可训练参数；各机器人本地 denoiser 208M（全局共享）　速度：20 Hz　训练数据：未公开
+- 开源：权重 未公开 / 代码 未公开 / 数据 未公开 / 许可 未公开
+- 来源：<https://arxiv.org/abs/2612.17748>
+
+正文核对：
+- **released** — “arXiv:2612.17748v1 [cs.RO] 10 Dec 2026”
+- **framework.architecture** — “In this paper, we propose NetVLA , a new networked VLA model for temporally and spatially coordinated multi-robot manipulation.”
+- **framework.architecture** — “NetVLA includes three key components: a persistent shared 3D scene, a shared reasoning backbone, and robot-specific action experts.”
+- **framework.architecture** — “The fundamental idea is to centralize team reasoning over a common scene representation on an edge server, while retaining robot-specific action generation in individual robots.”
+- **framework.architecture** — “10k steps of fusion pretraining, 3k steps of backbone alignment, and 10k steps of joint training”
+- **framework.backbone** — “We initialize the backbone from OpenVLA-OFT [ 11 ] and use bidirectional attention over the instruction prompt”
+- **framework.backbone** — “We initialize the backbone’s 4,096 -dimensional language model and visual projector from OpenVLA-OFT, fine-tune the projector”
+- **framework.backbone** — “adapt the language model with rank- 32 LoRA ( alpha=16 , zero dropout).”
+- **framework.backbone** — “We extract patch features with the frozen DINOv2 and SigLIP vision encoder adopted from OpenVLA-OFT [ 11 ] .”
+- **framework.actionHead** — “Conditioned on these inputs, a 3D FlowMatch Actor denoiser [ 15 ] with hidden width 912 and 16 attention heads predicts a 16 -step action chunk.”
+- **framework.actionHead** — “At inference, five uniform Euler steps integrate the velocity from flow time 1 to 0 , and the final denoiser evaluation at flow time 0.2 supplies the gripper predictions.”
+- **framework.params** — “The two-robot server has approximately 168 million trainable parameters.”
+- **framework.params** — “Each robot runs the denoiser locally, and all robots share its 208 million trainable parameters.”
+- **perf.controlHz** — “Each robot predicts a 16-step action chunk and executes its first 8 steps at a control frequency of 20 Hz, which corresponds to a nominal policy-update frequency of 2.5 Hz”
+- **perf.hzNote** — “The vision encoder requires 11.4–12.3 ms per robot, while the shared backbone requires 40.9–80.7 ms for one forward pass over the team scene.”
+- **benchmark** — “NetVLA achieves an average success rate of 80.9%, which exceeds the strongest average baseline, pi_0.5 , by 17.7 percentage points.”
+- **benchmark** — “on Pass Shoe, which requires coordinated handover under partial wrist observations, NetVLA achieves 70.5% success compared with 19.0% for the strongest evaluated baseline.”
+- **benchmark** — “We evaluate NetVLA in RoboFactory involving two to four robots, where results show that NetVLA achieves 80.9% mean success”
+- **weights** — “「注」论文正文、arXiv 页面与 GitHub/HF 检索均未见 NetVLA 官方权重发布入口，weights 判 unknown”
+- **code** — “「注」论文正文、arXiv 页面与 GitHub/HF 检索均未见 NetVLA 官方代码仓库，code 判 unknown”
+- **data** — “「注」论文称用 RoboFactory 每任务 150 条演示训练，未给出数据集或本项目数据发布入口，data 判 unknown”
 
 ### Next-WAM（`next-wam`）
 
@@ -7314,6 +7477,35 @@ arXiv:2610.28626v1 [cs.RO] 20 Oct 2026
 - **weights** — “「注」论文正文与 arXiv 页面均无官方仓库/HF 权重链接，外部检索亦未找到官方发布，weights 写 unknown”
 - **code** — “「注」论文正文与 arXiv 页面均无官方代码仓库链接，外部检索亦未找到官方发布，code 写 unknown”
 - **data** — “「注」训练使用 LIBERO 与自建 UR5e 绘制演示，未见数据集发布入口，data 写 unknown”
+
+### WorldMemory（`worldmemory`）
+
+- 论文：https://arxiv.org/abs/2612.18403
+- 机构 / 发布：未公开（正文标注 Anonymous Authors；arXiv 页列 Jiahao Liu 等） · 2026-12
+- 框架：World DiT（视觉扩散 Transformer，30 层/宽 3072/FFN 14336/24 头×128）；Wan VAE + Phoenix CS-VAE 视觉编码，冻结 UMT5-XXL 语言编码（4096 维） + Action DiT（30 层/宽 1024）读取 World DiT 记忆与视觉特征生成动作 chunk；80 维动作坐标中 14 维受监督（RMBench/真机）
+- 参数量：未公开　速度：未公开　训练数据：未公开
+- 开源：权重 open / 代码 open / 数据 未公开 / 许可 Apache 2.0
+- 来源：<https://arxiv.org/abs/2612.18403> · <https://github.com/liujiahao2077/WorldMemory>
+
+正文核对：
+- **name** — “we introduce WorldMemory , an efficient WAM with native memory, in which a single visual diffusion transformer (World DiT) unifies historical recall and future prediction.”
+- **framework.backbone** — “WorldMemory’s native memory is written by the same visual diffusion transformer (World DiT) that models both past and future scenes.”
+- **framework.backbone.lang** — “Frozen UMT5-XXL supplies up to 128 instruction tokens.”
+- **framework.architecture** — “At inference, the model reads a fixed number of memory tokens to predict future scenes and generate actions without recall queries”
+- **framework.architecture.memory** — “We initialize each episode with 128 learned memory tokens and 64 anchor tokens from the first main-camera image.”
+- **framework.actionHead** — “The Action DiT generates an action sequence over the same time horizon as the World DiT’s visual predictions.”
+- **framework.actionHead.dim** — “We supervise 14 of 80 action coordinates on RMBench and the real robot (z-score normalization)”
+- **framework.params** — “「注」正文 B.1 只给 World DiT 30 层/3072 宽、Action DiT 30 层/1024 宽等结构，未报告总参数量。”
+- **perf.controlHz** — “「注」未公开闭环控制频率；正文仅给推理去噪步数（仿真 10 步、真机 4 步）以降延迟。”
+- **perf.hzNote** — “We use ten Euler steps in simulation and four on the real robot to reduce latency.”
+- **perf.benchmarks[0]** — “WorldMemory achieves a success rate of 86.67% on RMBench , surpassing MemoryWAM, the strongest baseline, by 3.67 percentage points (Table 1 ).”
+- **perf.benchmarks[1]** — “On RoboMemArena, WorldMemory achieves 82.46% full-task success and 90.83% stage completion (Table 2 ).”
+- **perf.benchmarks[2]** — “Across four real-world manipulation tasks, it achieves a mean success rate of 70.83% , outperforming the strongest baseline by 30 percentage points .”
+- **openness.weights** — “Each file contains the complete BF16 model. The two benchmark checkpoints include their normalization statistics.（来源：官方模型卡，非论文正文）”
+- **openness.code** — “[Code](https://github.com/liujiahao2077/WorldMemory)（来源：官方模型卡，非论文正文）”
+- **openness.data** — “「注」预训练 InternData-A1、RMBench、RoboMemArena 均为第三方数据；官方仓库/模型卡未发布作者自采数据集。”
+- **openness.license** — “license: apache-2.0（来源：官方模型卡，非论文正文）”
+- **released** — “arXiv:2612.18403v1 [cs.RO] 11 Dec 2026”
 
 ### WorldVLA（`worldvla`）
 

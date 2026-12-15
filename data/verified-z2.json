@@ -1,0 +1,62 @@
+[
+  {
+    "id": "laxe",
+    "name": "LAXE",
+    "aliases": ["LAXE: Learning a Unified Latent Action Space across Embodiments"],
+    "family": "WAM",
+    "org": "University of California, Irvine / Meta",
+    "released": "2026-12",
+    "venue": "arXiv 2612.17745",
+    "summary": "跨本体统一隐动作空间：VLM编码+WAM解码，RoboLab-120达49.7%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "编码器适配自 Qwen3-VL-8B（VLM，LoRA 微调），把 17 帧片段压成 1 个 latent token（K=1）；解码器适配自 Cosmos3-Nano WAM（16B），以 latent token 替换原 WAM 的文本输入；下游 latent policy 初始化自 Xiaomi-Robotics-1（Qwen3-VL-4B backbone）",
+      "actionHead": "WAM 解码器在 latent 条件下去噪，联合生成视频与机器人原生动作；推理时 latent policy 每 T 步预测一次 latent，冻结的解码器把它转成 T 步动作块执行，一步去噪即可；单步切换动作段时复用上一 latent 可省去编码",
+      "architecture": "跨本体统一隐动作空间：VLM 编码器把任意本体（含人手视频）17 帧片段压成单一 latent token，WAM 解码器再把 latent 解回视频与各本体原生动作，二者仅用视频+动作联合训练；同一 latent 可跨相机视角/跨本体解码，下游 latent VLA 只需预测 latent",
+      "params": "编码器 8B VLM（消融对照 63M DINOv3 编码器）+ 解码器 16B WAM（消融对照 52M MLP）；latent policy 5B（Table 1 记为 5B + 16B 解码器，解码器不参与策略训练）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未公开闭环控制频率：论文只报推理延迟——单张 A100 上 latent policy 一次控制步 1.11 s/16 个动作（69 ms/动作），对照 Cosmos3 policy 2.68 s/32 个动作（84 ms/动作）；latent 跨度 0.5–3 s；省编码器变体 34.7 ms/动作。这些是推理延迟，非闭环控制 Hz",
+      "benchmarks": [
+        {
+          "name": "RoboLab-120（120 个仿真桌面任务，DROID 式 Franka；策略未用 RoboLab 数据训练）",
+          "metric": "成功率 SR",
+          "value": "49.7%（FLUX 3 Action 42.9% / Xiaomi-Robotics-1 40.3% / OASIS WAM 39.0% / Cosmos3-Nano-Policy 36.8%）"
+        },
+        {
+          "name": "SimplerEnv（Google Robot，每 4 个动作 replan）",
+          "metric": "成功率 SR",
+          "value": "65.2%（同 episode 上 RT-1 复现 57.6%）"
+        }
+      ]
+    },
+    "openness": { "weights": "unknown", "code": "unknown", "data": "unknown" },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.17745",
+      "site": "https://facebookresearch.github.io/laxe/"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.17745v1 [cs.RO] 10 Dec 2026" },
+      { "field": "architecture", "quote": "We introduce a framework that learns a unified latent action space across embodiments, with a vision-language encoder and a world-action-model decoder trained jointly" },
+      { "field": "architecture", "quote": "We therefore propose an encoder-decoder that adapts a vision-language model (VLM) as the encoder and a WAM as the decoder" },
+      { "field": "architecture", "quote": "The VLM encodes a clip of video frames into a latent action token, and the WAM decodes it into video and actions." },
+      { "field": "backbone", "quote": "Our decoder is adapted from the Cosmos3-Nano WAM ( NVIDIA, 2026 )" },
+      { "field": "backbone", "quote": "our encoder is adapted from a Qwen3-VL-8B ( Bai et al., 2025 ) vision-language model that maps each 17-frame clip to one latent token" },
+      { "field": "actionHead", "quote": "We adapt it from a generative model to a latent decoder by replacing the WAM’s text input with the latent tokens." },
+      { "field": "params", "quote": "For the encoder ablation, we replace the 8B VLM with a 63M-parameter encoder that takes frozen DINOv3 ViT-L/16 features" },
+      { "field": "params", "quote": "For the decoder ablation, we replace the 16B WAM with per-dataset MLPs (52M parameters in total) that turn the latent and robot state into actions." },
+      { "field": "architecture", "quote": "both are trained jointly on 19 datasets for 200,000 steps on 128 GPUs" },
+      { "field": "hzNote", "quote": "on one A100, a control step of our latent policy takes 1.11 s for 16 actions (69 ms per action), against 2.68 s for 32 actions (84 ms per action) for the Cosmos3 policy." },
+      { "field": "hzNote", "quote": "(c) Our latent policy predicts one latent action of 0.5–3 s, which the decoder turns into actions." },
+      { "field": "benchmark", "quote": "reaches 49.7% SR, outperforming the Cosmos3 policy (36.8%), Xiaomi-Robotics-1 (40.3%) and the best open-source policy, FLUX 3 Action (42.9%)" },
+      { "field": "benchmark", "quote": "Replanning every 4 actions gives 65.2% success versus 57.6% for our reproduction of the original RT-1 policy on the same episodes" },
+      { "field": "site", "quote": "Project page: https://facebookresearch.github.io/laxe/" },
+      { "field": "code", "quote": "We will release the code for our method." },
+      { "field": "weights", "quote": "「注」论文 Table 1 的本模型 Open 列标为 –（未放权重），正文与官方项目页均无 HF 模型页或 checkpoint 下载，weights 判 unknown" },
+      { "field": "code", "quote": "「注」正文只承诺 will release，官方项目页未见代码仓库链接，尚未实际放出，code 判 unknown" },
+      { "field": "data", "quote": "「注」论文用 19 个机器人/人类数据集合训（含自采人手视频），未给本项目数据发布入口，data 判 unknown" },
+      { "field": "latency", "quote": "「注」69 ms/动作是单卡 A100 上的推理延迟，非闭环控制频率，controlHz 留 null，口径写入 hzNote" }
+    ]
+  }
+]

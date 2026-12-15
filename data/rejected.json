@@ -233,5 +233,60 @@
     "id": "2612.09386",
     "date": "2026-12-13",
     "reason": "EgoMax3D：第一人称 3D 姿态重建方法，不出动作"
+  },
+  {
+    "id": "2612.19034",
+    "date": "2026-12-15",
+    "reason": "PLAMI：agentic framework 包冻结 VLA，纯框架"
+  },
+  {
+    "id": "2612.17870",
+    "date": "2026-12-15",
+    "reason": "Gesture-in-the-Loop：human-robot interaction 微调范式，无独立模型架构"
+  },
+  {
+    "id": "2612.16918",
+    "date": "2026-12-15",
+    "reason": "MiDiVLA：预训练潜在动作框架，非独立模型"
+  },
+  {
+    "id": "2612.15996",
+    "date": "2026-12-15",
+    "reason": "EE-VLA：多视角集成框架，复用宿主 VLA"
+  },
+  {
+    "id": "2612.14504",
+    "date": "2026-12-15",
+    "reason": "InteractVLA：自改进驾驶框架，想象交互做策略优化"
+  },
+  {
+    "id": "2612.14488",
+    "date": "2026-12-15",
+    "reason": "ViewLA：冻结 VLA 的主动相机控制框架，VLA 不变"
+  },
+  {
+    "id": "2612.14443",
+    "date": "2026-12-15",
+    "reason": "DSAL：连续动作学习监督方法/训练目标"
+  },
+  {
+    "id": "2612.14879",
+    "date": "2026-12-15",
+    "reason": "DAGR-WAM：延迟动作梯度释放训练 recipe，改进现成 WAM"
+  },
+  {
+    "id": "2612.14844",
+    "date": "2026-12-15",
+    "reason": "PAD-WAM：门控/按需预测方法，复用 Fast-WAM backbone"
+  },
+  {
+    "id": "2612.12818",
+    "date": "2026-12-15",
+    "reason": "RoboAct-WorldVLA：RL 强化现成 flow/VLA 策略的框架"
+  },
+  {
+    "id": "2612.12541",
+    "date": "2026-12-15",
+    "reason": "DriveMoT：plug-in visual experts 框架，推理时移除，纯训练方法"
   }
 ]

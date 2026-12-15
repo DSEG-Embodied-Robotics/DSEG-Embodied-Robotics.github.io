@@ -1,0 +1,75 @@
+[
+  {
+    "id": "genius-holo",
+    "name": "Genius-Holo",
+    "family": "WAM",
+    "org": "Jingshuo.ai（通讯作者邮箱 qian.ye@weride.ai）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.15208",
+    "framework": {
+      "backbone": "理解塔与生成塔均由 Qwen3-VL-2B 初始化（双塔独立参数）；T-RAE 视频 latent 编码器冻结，采用 ViT 重建主干 + 冻结 VFM + STA Pool + TCA Decoder，latent C=1152、时序压缩 4x",
+      "actionHead": "生成塔以 flow matching 对连续动作与未来视觉 latent 联合去噪；动作从高斯噪声出发、UniPC 迭代去噪，经逆运动学转为机器人关节指令；LIBERO 8 步 / RoboTwin 2.0 32 步动作块",
+      "architecture": "MoT（Mixture-of-Transformers）双塔架构：理解塔统一编码视觉/语言/本体状态/给定动作，受理解+预测+控制联合监督；生成塔以理解塔逐层特征为条件生成动作与/或未来视频；T-RAE 提供语义丰富且可解码的视频 latent 作为预测目标",
+      "params": "双塔均从 Qwen3-VL-2B（2B）初始化；T-RAE 冻结；新增动作/视觉输入投影与输出头参数量未公开"
+    },
+    "training": {
+      "data": "多源联合预训练：机器人操作轨迹、带动作标注的的第一人称人类视频、无动作标注人类视频、通用视频、视觉语言与文本数据；T-RAE 独立用机器人/第一人称人类/通用动作视频做视频重建训练",
+      "compute": "后训练：LIBERO 10 epochs / 16 GPUs，RoboTwin 2.0 10 epochs / 64 GPUs；预训练 GPU 与卡时未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "latencyMs": null,
+      "hzNote": "「注」正文未给闭环控制频率；无 Hz 或延迟数值，仅给动作块长度（LIBERO 8 步、RoboTwin 2.0 32 步）与 UniPC 迭代去噪",
+      "benchmarks": [
+        { "name": "LIBERO（四套件平均）", "metric": "成功率", "value": "99.2%" },
+        { "name": "RoboTwin 2.0（平均）", "metric": "成功率", "value": "92.6%" },
+        { "name": "RoboTwin 2.0（clean）", "metric": "成功率", "value": "93.5%" },
+        { "name": "RoboTwin 2.0（randomization）", "metric": "成功率", "value": "91.7%" },
+        { "name": "真实世界操作（4 任务平均，每任务 20 trials）", "metric": "成功率", "value": "80.0%" },
+        { "name": "LIBERO-Plus（zero-shot overall）", "metric": "成功率", "value": "85.0%" }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文正文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.15208",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "Jingshuo.ai双塔MoT世界动作模型：LIBERO 99.2%",
+    "confidence": "medium",
+    "evidence": [
+      { "field": "architecture", "quote": "In this work, we propose Genius-Holo ( Fig. 1 ), a unified Mixture-of-Transformers (MoT) model [ 46 ] for vision-language understanding, world prediction, and action generation." },
+      { "field": "architecture", "quote": "we adopt an MoT architecture [ 46 ] ( Fig. 2 ), in which two towers with separate parameters handle understanding and generation." },
+      { "field": "architecture", "quote": "Genius-Holo employs understanding and generation towers with separate parameters." },
+      { "field": "backbone", "quote": "The understanding tower U and generation tower G are initialized from Qwen3-VL-2B [ 4 ]" },
+      { "field": "backbone", "quote": "the input projections and output heads for actions and vision are randomly initialized" },
+      { "field": "params", "quote": "The understanding tower U and generation tower G are initialized from Qwen3-VL-2B [ 4 ]" },
+      { "field": "params", "quote": "T-RAE remains frozen, and all other parameters are optimized jointly." },
+      { "field": "actionHead", "quote": "The understanding factor models text output autoregressively, and the generation factor models actions and future visual states via flow matching." },
+      { "field": "actionHead", "quote": "Actions are initialized from Gaussian noise, iteratively denoised with UniPC [ 89 ] , and converted into joint commands of the target robot via inverse kinematics." },
+      { "field": "hzNote", "quote": "The AP action horizon is 8 steps for LIBERO and 32 steps for RoboTwin 2.0." },
+      { "field": "benchmark", "quote": "Genius-Holo achieves the highest average success rate of 99.2%," },
+      { "field": "benchmark", "quote": "Genius-Holo achieves the highest average success rate of 92.6%," },
+      { "field": "benchmark", "quote": "It leads in the clean setting with a success rate of 93.5% and maintains a high success rate of 91.7% under randomization." },
+      { "field": "benchmark", "quote": "Genius-Holo achieves an average success rate of 80.0%," },
+      { "field": "benchmark", "quote": "Genius-Holo achieves an overall success rate of 85.0%," },
+      { "field": "trainingData", "quote": "Genius-Holo is jointly pretrained on robot manipulation trajectories, human videos, general videos, and vision-language and text data." },
+      { "field": "compute", "quote": "For the main benchmark results, we post-train on LIBERO for 10 epochs using 16 GPUs and on RoboTwin 2.0 for 10 epochs using 64 GPUs." },
+      { "field": "released", "quote": "arXiv:2612.15208v2 [cs.RO] 10 Dec 2026" },
+      { "field": "org", "quote": "Jingshuo.ai" },
+      { "field": "org", "quote": "qian.ye@weride.ai" },
+      { "field": "license", "quote": "License: CC BY 4.0" },
+      { "field": "hzNote", "quote": "「注」正文未给闭环控制频率；无 Hz 或延迟数值，仅给动作块长度（LIBERO 8 步、RoboTwin 2.0 32 步）与 UniPC 迭代去噪" },
+      { "field": "params", "quote": "「注」新增动作/视觉输入投影与输出头参数量正文未报" },
+      { "field": "weights", "quote": "「注」论文正文无官方 GitHub/HF 权重入口，外部检索亦未找到 Genius-Holo 官方模型卡，判 unknown（未见公开）" },
+      { "field": "code", "quote": "「注」论文正文无官方代码仓库链接，外部检索亦未找到 Genius-Holo 官方代码仓库，判 unknown（未见公开）" },
+      { "field": "data", "quote": "「注」论文给出预训练数据配方但未发布数据集下载入口，判 unknown（未见公开）" }
+    ]
+  }
+]

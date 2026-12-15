@@ -1,0 +1,151 @@
+[
+  {
+    "id": "kin-pi",
+    "name": "Kin-Π",
+    "aliases": ["Kin-π", "Kin-Pi", "Kin-Π: Physics-Normalized Policies for Zero-Shot Humanoid Control"],
+    "family": "MotionControl",
+    "org": "NaturalPad（Mohamed Adjel）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.18220",
+    "summary": "3.25M参数运动学树Transformer，物理归一化零样本迁移人形",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "3.25M 参数运动学树 Transformer（kinematic-tree attention），在 40 个参数化人体 + 6 台机器人上单卡训练",
+      "actionHead": "变量阻抗 PD 动作空间、960 Hz 变阻抗控制（来源：官方仓库，非论文正文；论文摘要未描述动作头）",
+      "architecture": "四项物理归一化：骨盆自动重定根、无量纲 Buckingham-Π 缩放、关节轴符号严格对称、运动学树注意力 + 随机关节锁定；覆盖 12–52 自由度",
+      "params": "3.25M 参数（约 325 万）"
+    },
+    "training": {
+      "data": "40 个参数化人体 + 6 台机器人（<6 小时，单卡 RTX 4070）；扩展版 1,168 clean clips；另 2 小时噪声+延迟微调",
+      "compute": "单张 RTX 4070、不到 6 小时（论文摘要）；扩展训练 10.8 小时（来源：官方仓库，非论文正文）"
+    },
+    "perf": {
+      "controlHz": 960,
+      "hzNote": "960 Hz 变阻抗闭环控制出自官方仓库（来源：官方仓库，非论文正文）；论文摘要未给控制频率，33.3 ms 为噪声/延迟实验的命令延迟",
+      "benchmarks": [
+        {
+          "name": "Unseen-8 / 24-clip suite（MuJoCo，8 台未见厂商机器人）",
+          "metric": "无跌倒完成率（no-fall completion）",
+          "value": "89.6%"
+        },
+        {
+          "name": "Unseen-8 / 24-clip suite（MuJoCo）",
+          "metric": "严格姿态跟踪（strict pose tracking）",
+          "value": "73.4%"
+        },
+        {
+          "name": "Unitree G1（24-clip suite）",
+          "metric": "片段完成率",
+          "value": "100%"
+        },
+        {
+          "name": "Unseen-8 / 100-clip suite（1,168 clips 训练，MuJoCo）",
+          "metric": "无跌倒完成率",
+          "value": "93.4%"
+        },
+        {
+          "name": "Unseen-8 / 100-clip suite（1,168 clips 训练，MuJoCo）",
+          "metric": "严格姿态跟踪",
+          "value": "80.9%",
+          "note": "另有 2 小时噪声+33.3 ms 延迟微调，压力场景未见机器人完成率 +32.5 个百分点（相对增益，未计入绝对值）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.18220",
+      "github": "https://github.com/Naturalpad-studio/kin-pi"
+    },
+    "evidence": [
+      { "field": "released", "quote": "[Submitted on 11 Dec 2026]" },
+      { "field": "family", "quote": "「注」摘要描述人形全身运动跟踪控制器（无语言/视觉输入），归 MotionControl；控制频率仅见官方仓库且正文仅有摘要，confidence 判 medium" },
+      { "field": "framework.backbone", "quote": "lets one 3.25M-parameter Transformer trained on 40 parametric humans and 6 robots (under 6 hours on one RTX 4070)" },
+      { "field": "framework.params", "quote": "one 3.25M-parameter Transformer" },
+      { "field": "framework.architecture", "quote": "Our policy, Kin- $\\Pi$, combines four physics normalizations:" },
+      { "field": "framework.architecture", "quote": "combines four physics normalizations: automatic pelvis re- rooting, dimensionless Buckingham-$\\Pi$ scaling, exact joint-axis sign symmetry, and kinematic-tree attention" },
+      { "field": "training.data", "quote": "trained on 40 parametric humans and 6 robots (under 6 hours on one RTX 4070)" },
+      { "field": "training.data", "quote": "Scaling training to 1,168 clean clips lifts 100-clip performance on those eight unseen robots to 93.4% no-fall and 80.9% strict tracking" },
+      { "field": "training.compute", "quote": "Two hours of noise-and-delay fine-tuning further raises unseen-robot completion under 33.3 ms command delay" },
+      { "field": "benchmark", "quote": "Kin-$\\Pi$ achieves 89.6% no-fall completion and 73.4% strict pose tracking on our 24-clip suite, while completing 100% of clips on Unitree G1." },
+      { "field": "benchmark", "quote": "completing all 30 s walking trials" },
+      { "field": "benchmark", "quote": "pushes by +32.5 percentage points" },
+      { "field": "perf.controlHz", "quote": "spans 12 to 52 active DoFs with 960 Hz variable-impedance control （来源：官方仓库，非论文正文）" },
+      { "field": "perf.hzNote", "quote": "Download the default `13 MB` pretrained checkpoint and run a closed-loop 960 Hz rollout （来源：官方仓库，非论文正文）" },
+      { "field": "framework.actionHead", "quote": "ImpedanceMimic (variable-impedance PD action space) （来源：官方仓库，非论文正文）" },
+      { "field": "weights", "quote": "All checkpoints are published under Releases (`v1.0.0`) as lightweight `13 MB` deployment weights （来源：官方仓库，非论文正文）" },
+      { "field": "code", "quote": "git clone https://github.com/Naturalpad-studio/kin-pi.git （来源：官方仓库，非论文正文）" },
+      { "field": "code", "quote": "Released under the Apache 2.0 License. （来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "「注」官方仓库仅附 assets/samples/walk.npz 示例动作，未给出 40 人体+6 机器人或 1,168 clips 训练集下载入口，data 判 unknown" },
+      { "field": "benchmark", "quote": "「注」官方仓库另报 12 台未见机器人 95.0%/83.7%（100 clips），论文为 8 台未见厂商机器人 93.4%/80.9%，口径不同未混用" }
+    ]
+  },
+  {
+    "id": "netvla",
+    "name": "NetVLA",
+    "aliases": ["NetVLA: Networked Vision-Language-Action Models for Coordinated Multi-Robot Manipulation"],
+    "family": "VLA",
+    "org": "University of Nebraska-Lincoln（内布拉斯加大学林肯分校）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.17748",
+    "summary": "集中推理+本地3D动作专家的多机器人VLA，RoboFactory 80.9%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "共享 LLM 骨干初始化自 OpenVLA-OFT（4,096 维语言模型，rank-32 LoRA / alpha=16），置于边缘服务器；冻结 DINOv2 + SigLIP 视觉编码器",
+      "actionHead": "每台机器人本地 3D FlowMatch Actor denoiser（hidden width 912，16 heads，5 步 Euler 流匹配），输出 16 步末端位姿块 + 连续夹爪命令",
+      "architecture": "持久共享 3D 场景（置信度衰减 + 几何失效）+ 边缘服务器集中推理产出团队协调状态与机器人专属上下文 + 本地 3D 动作专家；三阶段训练（融合预训练、骨干对齐、联合优化）",
+      "params": "双机器人服务器共享骨干约 168M 可训练参数；各机器人本地 denoiser 208M（全局共享）"
+    },
+    "perf": {
+      "controlHz": 20,
+      "hzNote": "20 Hz 为本地执行动作块前 8 步的控制频率，对应名义策略更新 2.5 Hz；骨干 40.9–80.7 ms/团队更新、视觉编码器 11.4–12.3 ms/机器人（RTX PRO 6000）",
+      "benchmarks": [
+        {
+          "name": "RoboFactory 8 任务（2–4 机器人，200 episodes/任务，mean SR）",
+          "metric": "平均成功率（SR）",
+          "value": "80.9%",
+          "note": "超过最强平均基线 pi_0.5 17.7 个百分点（论文原文）"
+        },
+        {
+          "name": "RoboFactory Pass Shoe（2 机器人）",
+          "metric": "成功率（SR）",
+          "value": "70.5%（NetVLA）；最强基线 19.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.17748"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.17748v1 [cs.RO] 10 Dec 2026" },
+      { "field": "framework.architecture", "quote": "In this paper, we propose NetVLA , a new networked VLA model for temporally and spatially coordinated multi-robot manipulation." },
+      { "field": "framework.architecture", "quote": "NetVLA includes three key components: a persistent shared 3D scene, a shared reasoning backbone, and robot-specific action experts." },
+      { "field": "framework.architecture", "quote": "The fundamental idea is to centralize team reasoning over a common scene representation on an edge server, while retaining robot-specific action generation in individual robots." },
+      { "field": "framework.architecture", "quote": "10k steps of fusion pretraining, 3k steps of backbone alignment, and 10k steps of joint training" },
+      { "field": "framework.backbone", "quote": "We initialize the backbone from OpenVLA-OFT [ 11 ] and use bidirectional attention over the instruction prompt" },
+      { "field": "framework.backbone", "quote": "We initialize the backbone’s 4,096 -dimensional language model and visual projector from OpenVLA-OFT, fine-tune the projector" },
+      { "field": "framework.backbone", "quote": "adapt the language model with rank- 32 LoRA ( alpha=16 , zero dropout)." },
+      { "field": "framework.backbone", "quote": "We extract patch features with the frozen DINOv2 and SigLIP vision encoder adopted from OpenVLA-OFT [ 11 ] ." },
+      { "field": "framework.actionHead", "quote": "Conditioned on these inputs, a 3D FlowMatch Actor denoiser [ 15 ] with hidden width 912 and 16 attention heads predicts a 16 -step action chunk." },
+      { "field": "framework.actionHead", "quote": "At inference, five uniform Euler steps integrate the velocity from flow time 1 to 0 , and the final denoiser evaluation at flow time 0.2 supplies the gripper predictions." },
+      { "field": "framework.params", "quote": "The two-robot server has approximately 168 million trainable parameters." },
+      { "field": "framework.params", "quote": "Each robot runs the denoiser locally, and all robots share its 208 million trainable parameters." },
+      { "field": "perf.controlHz", "quote": "Each robot predicts a 16-step action chunk and executes its first 8 steps at a control frequency of 20 Hz, which corresponds to a nominal policy-update frequency of 2.5 Hz" },
+      { "field": "perf.hzNote", "quote": "The vision encoder requires 11.4–12.3 ms per robot, while the shared backbone requires 40.9–80.7 ms for one forward pass over the team scene." },
+      { "field": "benchmark", "quote": "NetVLA achieves an average success rate of 80.9%, which exceeds the strongest average baseline, pi_0.5 , by 17.7 percentage points." },
+      { "field": "benchmark", "quote": "on Pass Shoe, which requires coordinated handover under partial wrist observations, NetVLA achieves 70.5% success compared with 19.0% for the strongest evaluated baseline." },
+      { "field": "benchmark", "quote": "We evaluate NetVLA in RoboFactory involving two to four robots, where results show that NetVLA achieves 80.9% mean success" },
+      { "field": "weights", "quote": "「注」论文正文、arXiv 页面与 GitHub/HF 检索均未见 NetVLA 官方权重发布入口，weights 判 unknown" },
+      { "field": "code", "quote": "「注」论文正文、arXiv 页面与 GitHub/HF 检索均未见 NetVLA 官方代码仓库，code 判 unknown" },
+      { "field": "data", "quote": "「注」论文称用 RoboFactory 每任务 150 条演示训练，未给出数据集或本项目数据发布入口，data 判 unknown" }
+    ]
+  }
+]

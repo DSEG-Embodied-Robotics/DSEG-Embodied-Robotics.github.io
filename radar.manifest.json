@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-14",
-  "count": 295,
+  "generatedAt": "2026-12-15",
+  "count": 301,
   "entries": {
     "abot-n0": {
       "sha256": "a12e5c9dfe29b669",
@@ -60,6 +60,11 @@
     "apg-planner": {
       "sha256": "817b614180413f76",
       "evidence": 16,
+      "benchmarks": 3
+    },
+    "archeone-3d": {
+      "sha256": "43b874e84c560950",
+      "evidence": 15,
       "benchmarks": 3
     },
     "aspa": {
@@ -427,6 +432,11 @@
       "evidence": 10,
       "benchmarks": 1
     },
+    "genius-holo": {
+      "sha256": "33e341d583e21f7f",
+      "evidence": 26,
+      "benchmarks": 6
+    },
     "geoalign-wam": {
       "sha256": "5e6cb49eafbd37fd",
       "evidence": 16,
@@ -612,6 +622,11 @@
       "evidence": 8,
       "benchmarks": 3
     },
+    "kin-pi": {
+      "sha256": "9008405282698040",
+      "evidence": 20,
+      "benchmarks": 5
+    },
     "la-jepa": {
       "sha256": "7583efd54a98c90a",
       "evidence": 8,
@@ -630,6 +645,11 @@
     "law": {
       "sha256": "242eceba3f45237f",
       "evidence": 12,
+      "benchmarks": 2
+    },
+    "laxe": {
+      "sha256": "fd49239531d8e306",
+      "evidence": 20,
       "benchmarks": 2
     },
     "leanwam": {
@@ -836,6 +856,11 @@
       "sha256": "337ce310b9d22cc4",
       "evidence": 14,
       "benchmarks": 4
+    },
+    "netvla": {
+      "sha256": "dc27b763ffd9144a",
+      "evidence": 21,
+      "benchmarks": 2
     },
     "next-wam": {
       "sha256": "1d801e6084830fb7",
@@ -1426,6 +1451,11 @@
       "sha256": "1593a456c7b0c904",
       "evidence": 16,
       "benchmarks": 2
+    },
+    "worldmemory": {
+      "sha256": "a05216bbfacaee7b",
+      "evidence": 18,
+      "benchmarks": 3
     },
     "worldvla": {
       "sha256": "54c25ed9eb27a07f",
