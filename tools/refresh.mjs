@@ -31,7 +31,9 @@ const WEIGHTS = { stars: 0.45, downloads: 0.30, likes: 0.10, citations: 0.15 }
 const CAPS = { stars: 20583, downloads: 308460, likes: 511, citations: 8635 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-const today = () => new Date().toLocaleDateString('en-CA')
+// 用本地时区（Asia/Shanghai）：UTC 日期在北京时间早上 08:00 还是前一天，
+// 导致每天 08:00 的 launchd 任务把 updatedAt 写成昨天。
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' })
 
 function num(v) { return typeof v === 'number' && Number.isFinite(v) ? v : null }
 
