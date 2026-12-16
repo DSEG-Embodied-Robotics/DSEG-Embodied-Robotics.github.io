@@ -208,7 +208,8 @@ if (cmd === 'import') {
     if (beforeFp.get(e.id) !== fingerprint(e.id)) updated.push(e.id)
   }
   if (added.length || updated.length) {
-    const day = new Date().toISOString().slice(0, 10)
+    // 北京时间：UTC 日期在北京早上 08:00 还是前一天
+    const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' })
     const prev = JSON.parse(db.prepare("SELECT value FROM meta WHERE key='changelog'").get()?.value ?? '[]')
     const entry = {
       date: day,
@@ -229,6 +230,8 @@ if (cmd === 'import') {
       prev.push(entry)
     }
     db.prepare("INSERT OR REPLACE INTO meta(key,value) VALUES('changelog',?)").run(JSON.stringify(prev.slice(-60)))
+    // 有数据变更就同步「数据版本」，否则只跑 import 的日子页面版本号会落后一天
+    db.prepare("INSERT OR REPLACE INTO meta(key,value) VALUES('updatedAt',?)").run(JSON.stringify(day))
   }
   db.close()
 
