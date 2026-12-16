@@ -1,0 +1,188 @@
+[
+  {
+    "id": "contact-aware-nrd",
+    "name": "Contact-Aware NRD",
+    "aliases": [
+      "Contact-Aware Neural Reduced Dynamics",
+      "Contact-Aware Neural Reduced Dynamics for Robot Policy Learning"
+    ],
+    "family": "WorldModel",
+    "org": "University of Wisconsin–Madison",
+    "released": "2026-12",
+    "venue": "arXiv 2612.21354",
+    "framework": {
+      "backbone": "三个独立 Transformer 编码器（core / collision / contact）：各 4 个 pre-norm block、宽 128、4 头、FFN 512，各约 0.8M 参数；输入 H=4 步状态历史（当前状态 + 3 个步差）与动作，无几何碰撞查询",
+      "actionHead": "无动作输出：只预测下一个 20 ms 步的缩减状态（各刚体位姿/速度）；策略在冻结 NRD 内另行训练——state policy 用 PPO，camera policy 用 DAgger",
+      "architecture": "接触感知步进：core 网络预测无接触自由运动；collision 网络对每个候选接触对输出 logit（≥0 为接触开关）；contact 网络为每个激活对输出速度修正并叠加；姿态由速度积分；每个系统单独拟合一个 NRD",
+      "params": "每个 Transformer 网络约 0.8M；3T 总参数 2.40–2.53M（跨六系统；消融对比按 ±3% 匹配）"
+    },
+    "training": {
+      "data": "六个系统的源仿真器轨迹：Project Chrono / Chrono CRM 颗粒土 / MuJoCo / MuJoCo Warp；弹跳球、台球 pool、SO101 push-T、Unitree G1 行走、SO101 抓取放置、Unitree Go2 沙地；每系统单独采集，含逐对接触标签",
+      "compute": "单卡（AMD MI350X）NRD 训练：ball 4.5 h、pool 5.0 h、push-T 5.9 h、G1 4.9 h、pick-and-place base 8.5 h + policy 1.6 h、Go2 2.4 h；策略训练见表 8"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "NRD 为 20 ms 步长的神经动力学模型（模型步进 50 Hz），本身不闭环控制；下游策略：push-T 每 0.1 s 决策、G1 每 20 ms 设 HOMIE 速度命令、Go2 侧向指令 0.5 m/s。controlHz 记 null。",
+      "benchmarks": [
+        {
+          "name": "Pool 4,800 test shots（动力学开环测试）",
+          "metric": "静置球中位位置误差（mm，越低越好）",
+          "value": "0.0004 mm（3T）；0.05 mm（1T）；0.39 mm（1M）"
+        },
+        {
+          "name": "SO101 pick-and-place MuJoCo 256 development tasks",
+          "metric": "解决任务数（3 个 PPO seed）",
+          "value": "251–253/256（单网络最多约 30；3M 最多 5）"
+        },
+        {
+          "name": "SO101 pick-and-place 真机 50 次 stress test（camera student）",
+          "metric": "成功率",
+          "value": "36/50（72%）"
+        },
+        {
+          "name": "Unitree Go2 沙地真机（1.2 m 侧向，0.5 m/s）",
+          "metric": "穿越时间（s，越低越好）",
+          "value": "2.4–5.3 s（base 5.8–7.2 s）"
+        },
+        {
+          "name": "Unitree G1 footsteps MuJoCo 320 final-test courses",
+          "metric": "完成率",
+          "value": "98.1%（H-FS 7.5%）"
+        },
+        {
+          "name": "SO101 push-T sealed Chrono test",
+          "metric": "到达目标数",
+          "value": "694/784（五类已训练目标）"
+        },
+        {
+          "name": "SO101 pick-and-place 抓持 1 s 开环窗口",
+          "metric": "立方体角度误差 p95（°，越低越好）",
+          "value": "3.2°（1T 16.1°）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "BSD-3-Clause（HF 数据集标注）；论文 CC BY 4.0；代码仓库未见 LICENSE"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.21354",
+      "github": "https://github.com/uwsbel/NeDM",
+      "hf": [
+        "https://huggingface.co/datasets/uwsbel/NeDM"
+      ],
+      "site": "https://uwsbel.github.io/NeDM/"
+    },
+    "summary": "接触感知三网络神经动力学世界模型，六系统可训策略并上真机",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "backbone",
+        "quote": "Each is a Transformer encoder [ 14 ] with four pre-norm blocks, width 128, four attention heads, and a feed-forward width of 512, and has about 0.8 M parameters."
+      },
+      {
+        "field": "backbone.history",
+        "quote": "The model reads a history of H=4 states, written as the current state and three step differences,"
+      },
+      {
+        "field": "architecture",
+        "quote": "the core network learns the free motion, the collision network learns the active set, and the contact network learns the correction."
+      },
+      {
+        "field": "actionHead",
+        "quote": "State policies, which observe the state of the system rather than images, are trained with proximal policy optimization (PPO) [ 15 ] in up to 16,384 batched copies of the NRD."
+      },
+      {
+        "field": "actionHead.note",
+        "quote": "After selection, the network parameters theta are frozen, and the NRD becomes the environment in which policies are trained."
+      },
+      {
+        "field": "params",
+        "quote": "Within each system, the four architectures were matched to within 3% of the trainable parameter count of the 3T (2.40–2.53 M)."
+      },
+      {
+        "field": "trainingData",
+        "quote": "We fit the design to six systems: a bouncing ball and pool (impacts), an arm that pushes a T-shaped block (push-T; sliding)"
+      },
+      {
+        "field": "trainingData",
+        "quote": "a walking Unitree G1 humanoid (legged contact), and a Unitree Go2 quadruped on sand (granular terrain)."
+      },
+      {
+        "field": "trainingData",
+        "quote": "The data come from Project Chrono, the Chrono continuum representation model (CRM) of granular soil, and MuJoCo [ 18 ]"
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "Bouncing ball 4.5 h (MI350X) – Pool 5.0 h (MI350X) – SO101 push-T 5.9 h (MI350X)"
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "SO101 pick-and-place Base NRD 8.5 h; policy NRD 1.6 h (MI350X)"
+      },
+      {
+        "field": "hz",
+        "quote": "Each rate is the average rate over the last model step, of length Delta t=20 ms"
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」NRD 为 20 ms 步长动力学模型（50 Hz 模型步进），非闭环控制器；下游 push-T 每 0.1 s 决策、G1 每 20 ms 设 HOMIE 速度命令、Go2 侧向指令 0.5 m/s。"
+      },
+      {
+        "field": "benchmark.pool",
+        "quote": "In pool, the three-network models hold the median position error of the resting ball at 0.0004 mm, against 0.05 mm for the single Transformer and 0.39 mm for the single MLP."
+      },
+      {
+        "field": "benchmark.pickplace.sim",
+        "quote": "State policies trained in the three-Transformer NRD solve 251–253 of 256 pick-and-place development tasks in MuJoCo (range over three PPO seeds)."
+      },
+      {
+        "field": "benchmark.pickplace.sim.baseline",
+        "quote": "against about 30 at most for single networks and at most 5 for the three-network multilayer-perceptron model"
+      },
+      {
+        "field": "benchmark.pickplace.real",
+        "quote": "On a real SO101 arm, the student placed the cube in 36 of 50 stress-test episodes over six sessions (72%, Wilson interval 58–83%; Table 6 )."
+      },
+      {
+        "field": "benchmark.go2",
+        "quote": "four policies fine-tuned in NRDs fitted to two simulators crossed 1.2 m of sand in 2.4–5.3 s, against 5.8–7.2 s before fine-tuning."
+      },
+      {
+        "field": "benchmark.g1",
+        "quote": "In MuJoCo, it completed 98.1% of 320 final-test courses (here and below, the mean of two PPO seeds), against 7.5% for H-FS (hand-written footsteps)"
+      },
+      {
+        "field": "benchmark.pusht",
+        "quote": "A push-T policy reached 694 of 784 goals of the five trained goal types in the sealed Chrono test."
+      },
+      {
+        "field": "benchmark.angle",
+        "quote": "the 95th-percentile error of the cube angle at the end of the window is 3.2 ∘ with three Transformers and 16.1 ∘ with one."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Data sets, NRD checkpoints, policy checkpoints, evaluation records, robot records | Hugging Face dataset uwsbel/NeDM（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Training and evaluation code | GitHub uwsbel/NeDM, tag nrd-access-2026（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "Data sets, NRD checkpoints, policy checkpoints, evaluation records, robot records | Hugging Face dataset uwsbel/NeDM, tag nrd-access-2026（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "license: bsd-3-clause（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.21354v1 [cs.RO] 14 Dec 2026"
+      }
+    ]
+  }
+]

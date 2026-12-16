@@ -1,0 +1,219 @@
+{
+  "verified": [
+    {
+      "id": "ego-mint",
+      "name": "Ego-MINT",
+      "aliases": ["EgoMINT", "Learning Generalist Manipulation Policies from Ego-Centric Human and Robot Data"],
+      "family": "VLA",
+      "org": "上海交通大学 / 上海创智学院",
+      "released": "2026-12",
+      "venue": "arXiv 2612.19892",
+      "framework": {
+        "backbone": "PaliGemma-2.6B + SigLIP 视觉编码器，从 pi_0.5 初始化",
+        "actionHead": "下一尺度自回归行为 token 预测器（300M）+ 流匹配动作专家（300M），与骨干逐层自注意力交互",
+        "architecture": "统一视频–动作 tokenizer（冻结 DINOv3 特征 + 多尺度残差量化共享码本）加 VLA 策略：由粗到细预测行为 token，再由流匹配动作专家生成连续动作 chunk；支持单臂与双臂",
+        "params": "PaliGemma-2.6B 骨干 + 300M token 预测器 + 300M 动作专家（总参数量正文未给出）"
+      },
+      "training": {
+        "data": "11,128 h 异质数据：真实机器人 3,218.05 h + 仿真 4,077.32 h + 人类 1,933.27 h + 野外视频 1,899.51 h（RH20T、AgiBotWorld-Beta、DROID、InternData-A1、GenieSim、RoboCasa365、EgoDex、VITRA、EgoVerse、Ego4D、RekaDaily、EgoLife）",
+        "compute": "未公开（正文未报训练 GPU 型号、卡时或步数）"
+      },
+      "perf": {
+        "controlHz": "未公开",
+        "latencyMs": null,
+        "hzNote": "全文未出现 Hz、推理时延或闭环控制频率；正文只报动作 chunk 与成功率，控制频率未公开",
+        "benchmarks": [
+          {
+            "name": "LIBERO（多任务平均）",
+            "metric": "成功率",
+            "value": "98.95%（pi_0.5 96.85%）"
+          },
+          {
+            "name": "RoboCasa365-T（多任务平均）",
+            "metric": "成功率",
+            "value": "61.10%（pi_0.5 37.00%）"
+          },
+          {
+            "name": "RoboTwin Clean（多任务）",
+            "metric": "成功率",
+            "value": "91.90%（pi_0.5 82.70%）"
+          },
+          {
+            "name": "RoboTwin Random（多任务）",
+            "metric": "成功率",
+            "value": "91.20%（pi_0.5 76.80%）"
+          },
+          {
+            "name": "LIBERO-Plus（OOD，LIBERO 训练）",
+            "metric": "成功率",
+            "value": "85.78%（pi_0.5 84.40%）"
+          },
+          {
+            "name": "RoboCasa365-Pretrain（跨布局泛化，平均）",
+            "metric": "成功率",
+            "value": "35.10%（pi_0.5 16.90%）"
+          },
+          {
+            "name": "RoboTwin Clean→Random（跨布局泛化）",
+            "metric": "成功率",
+            "value": "52.60%（pi_0.5 46.00%）"
+          },
+          {
+            "name": "CALVIN ABC→D（跨场景泛化）",
+            "metric": "平均完成长度 AvgLen",
+            "value": "4.602（pi_0.5 4.313）"
+          },
+          {
+            "name": "真机双臂（4 任务×20 trials，未见布局）",
+            "metric": "平均成功率",
+            "value": "30R 91.25%；15R 65%；15R+15H 86.25%；5R+25H 68.75%（pi_0.5 30R 42.5%）"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv.org perpetual non-exclusive license（论文；GitHub 仓库未附 LICENSE）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.19892",
+        "github": "https://github.com/RenMing-Huang/EgoMINT",
+        "hf": [],
+        "site": "https://renming-huang.github.io/EgoMINT/"
+      },
+      "summary": "上交 VLA：LIBERO 98.95%，真机 91.25%，11,128h",
+      "confidence": "high",
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.19892v1 [cs.RO] 12 Dec 2026"
+        },
+        {
+          "field": "org",
+          "quote": "Shanghai Jiao Tong University Shanghai Innovation Institute"
+        },
+        {
+          "field": "backbone",
+          "quote": "A PaliGemma-2.6B [ 1 ] backbone with a SigLIP visual encoder, initialized from pi_0.5 [ 17 ] , produces the vision–language context c_t ."
+        },
+        {
+          "field": "actionHead",
+          "quote": "The autoregressive token predictor and the flow-matching action expert are both 300M-parameter Gemma-style Transformers."
+        },
+        {
+          "field": "architecture",
+          "quote": "A unified tokenizer maps videos and actions into shared behavior tokens, from coarse intent to fine execution details."
+        },
+        {
+          "field": "architecture",
+          "quote": "The policy performs next-scale autoregressive behavior-token prediction, trained with adaptive prefixes for videos and full sequences for actions"
+        },
+        {
+          "field": "architecture",
+          "quote": "Ego-MINT maps human hands to virtual parallel-jaw grippers, anchors actions in the initial head-camera frame"
+        },
+        {
+          "field": "architecture",
+          "quote": "The backbone and experts interact through layerwise self-attention."
+        },
+        {
+          "field": "params",
+          "quote": "The autoregressive token predictor and the flow-matching action expert are both 300M-parameter Gemma-style Transformers."
+        },
+        {
+          "field": "params",
+          "quote": "A PaliGemma-2.6B [ 1 ] backbone with a SigLIP visual encoder, initialized from pi_0.5 [ 17 ]"
+        },
+        {
+          "field": "params",
+          "quote": "「注」正文只报骨干 2.6B 与两个 300M 专家，未给总参数量，不估算合计。"
+        },
+        {
+          "field": "trainingData",
+          "quote": "we introduce Ego-MINT, trained on 11,128 h of heterogeneous robot and human data."
+        },
+        {
+          "field": "trainingData",
+          "quote": "Real RH20T, AgiBotWorld-Beta, DROID EEF + Joint 3,218.05 h Simulation InternData-A1, GenieSim, RoboCasa365 EEF + Joint 4,077.32 h"
+        },
+        {
+          "field": "trainingData",
+          "quote": "Human EgoDex, VITRA, EgoVerse Estimated EEF 1,933.27 h In-the-Wild Ego4D, RekaDaily, EgoLife None 1,899.51 h"
+        },
+        {
+          "field": "compute",
+          "quote": "「注」正文未报训练 GPU 型号、卡时或训练步数，training.compute 记未公开。"
+        },
+        {
+          "field": "hz",
+          "quote": "「注」全文未出现 Hz、推理时延或闭环控制频率；perf.controlHz 记未公开，不估算。"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Ego-MINT reaches 98.95% success on LIBERO, 91.90% on RoboTwin Clean, 91.20% on RoboTwin Random, and 61.10% on RoboCasa365."
+        },
+        {
+          "field": "benchmark",
+          "quote": "Ego-MINT 98.95 61.10 91.90 91.20"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Ego-MINT trained on LIBERO achieves 85.78% success directly on LIBERO-Plus."
+        },
+        {
+          "field": "benchmark",
+          "quote": "Under cross-layout generalization, Ego-MINT achieves 35.10% on average on RoboCasa365 and 52.60% on RoboTwin Clean-to-Random."
+        },
+        {
+          "field": "benchmark",
+          "quote": "CALVIN Method Average Atomic Comp.-S Comp.-U Avg. C to R ABC to D"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Ego-MINT 85.78 63.80 27.20 10.60 35.10 52.60 4.602"
+        },
+        {
+          "field": "benchmark",
+          "quote": "On a real robot, Ego-MINT averages 91.25% success across unseen layouts using 30 demonstrations per task."
+        },
+        {
+          "field": "benchmark",
+          "quote": "Average 42.5 27.5 91.25 65 86.25 68.75"
+        },
+        {
+          "field": "benchmark",
+          "quote": "With only 5 robot demonstrations, 5R+25H achieves 68.75%, exceeding robot-only 15R (65%)."
+        },
+        {
+          "field": "weights",
+          "quote": "「注」官方项目页只链接 GitHub 仓库，README 未提供 checkpoint 或 HF 模型页；weights 判 unknown。"
+        },
+        {
+          "field": "code",
+          "quote": "The implementation has not yet been released（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "data",
+          "quote": "「注」正文与官方仓库均未给出训练数据发布入口或数据集链接；data 判 unknown。"
+        },
+        {
+          "field": "license",
+          "quote": "License: arXiv.org perpetual non-exclusive license"
+        },
+        {
+          "field": "license",
+          "quote": "「注」官方 GitHub 仓库未附 LICENSE 文件；license 以论文许可为准。"
+        },
+        {
+          "field": "github",
+          "quote": "https://github.com/RenMing-Huang/EgoMINT（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "links.site",
+          "quote": "Project Page: renming-huang.github.io/EgoMINT"
+        }
+      ]
+    }
+  ]
+}

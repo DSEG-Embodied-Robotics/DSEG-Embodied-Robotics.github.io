@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-15",
-  "count": 314,
+  "generatedAt": "2026-12-16",
+  "count": 319,
   "entries": {
     "abot-n0": {
       "sha256": "a12e5c9dfe29b669",
@@ -217,6 +217,11 @@
       "evidence": 11,
       "benchmarks": 4
     },
+    "contact-aware-nrd": {
+      "sha256": "fdca1a36e788cfae",
+      "evidence": 26,
+      "benchmarks": 7
+    },
     "contact-wam": {
       "sha256": "280736ea26f6625c",
       "evidence": 9,
@@ -341,6 +346,11 @@
       "sha256": "6313349b14878c65",
       "evidence": 12,
       "benchmarks": 4
+    },
+    "ego-mint": {
+      "sha256": "2b46b54d7873d9ec",
+      "evidence": 32,
+      "benchmarks": 9
     },
     "egohumanoid": {
       "sha256": "252ecde5bed71c97",
@@ -596,6 +606,11 @@
       "sha256": "977a1388f4d1a54e",
       "evidence": 10,
       "benchmarks": 3
+    },
+    "i-wam": {
+      "sha256": "4bf70677d7fd0837",
+      "evidence": 41,
+      "benchmarks": 5
     },
     "inner-monologue": {
       "sha256": "f541700d391b2822",
@@ -881,6 +896,11 @@
       "sha256": "b3637d932584d41d",
       "evidence": 22,
       "benchmarks": 3
+    },
+    "nav2manip": {
+      "sha256": "a156b2263db85fe0",
+      "evidence": 34,
+      "benchmarks": 4
     },
     "navid": {
       "sha256": "d60edb6655865bcc",
@@ -1196,6 +1216,11 @@
       "sha256": "fb1fdcf0ae040bfd",
       "evidence": 15,
       "benchmarks": 5
+    },
+    "seebfm": {
+      "sha256": "2bd28bd1f6c82b75",
+      "evidence": 36,
+      "benchmarks": 9
     },
     "sid-vln": {
       "sha256": "aa8dd0fb1a823828",

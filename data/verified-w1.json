@@ -1,0 +1,326 @@
+[
+  {
+    "id": "seebfm",
+    "name": "SeeBFM",
+    "aliases": ["SeeBFM: Behavior Foundation Model That Sees"],
+    "family": "MotionControl",
+    "org": "TU Darmstadt (IAS) / VinUni (CAIR) / UC San Diego 等",
+    "released": "2026-12",
+    "venue": "arXiv 2612.20633",
+    "summary": "给 BFM-Zero 加局部高度扫描的人形行为基座",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "BFM-Zero 行为基座（前向-后向表示：actor π_z + 前向网络 F + 后向网络 B，嵌入 256 维）继续在配地形动作上训练；actor/F/运动判别器/critic 各加独立局部高度扫描编码器（每网格一个 CNN，输出 2×64→128 维），以零初始化投影 W 注入首 block 输出；任务编码器 B 只看本体状态",
+      "actionHead": "actor π_z 输出 29 维关节角偏移（[-1,1]^29，相对默认姿态），评测时取无噪声均值 μ(o,σ,z)；深度学生用 512 单元 GRU + 卷积编码器从头/躯干深度图估计 598 点高度扫描，actor 保持冻结",
+      "architecture": "行为基础模型：后向网络 B 把本体状态编码为 prompt z（奖励/目标姿态/参考动作），前向网络 F 用扫描预测动作后的未来状态，actor 结合 z 与局部高度扫描（前 1.6 m / 后 0.8 m / 两侧 0.6 m）输出全身关节动作；在 Isaac Lab 的 29-DoF Unitree G1 上测试 6 个预计算奖励 prompt，并用中心化 prompt 修正重新编码后的提示方向",
+      "params": "未公开（正文仅给 B/F 输出 256 维、扫描编码器每网格卷积 2×64→128 维、深度估计器 512 单元 GRU；总参数量未披露）"
+    },
+    "training": {
+      "data": "G1 语料 379.2 h 动作（含 77.7 h 地形），训练用 375.4 h；从 BFM-Zero 训练 checkpoint 继续训练，3 个 seed 各 28.8M 环境步；深度扫描估计器用 20.5M 帧教师数据",
+      "compute": "每 seed 约 13 h / 单张 H100；Isaac Lab 每轮 4,096 台机器人并行"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "Isaac Lab 中 200 Hz 仿真、50 Hz 执行动作（策略输出 29 维关节偏移）；正文未另给推理/闭环频率，50 Hz 为训练与评测共用的动作频率",
+      "benchmarks": [
+        {
+          "name": "仿真楼梯攀爬（6 个奖励 prompt，原 prompt，训练扰动开启）",
+          "metric": "成功率（爬升完成率）",
+          "value": "48.1%（326/678）；BFM-Zero 0.0%（0/226）"
+        },
+        {
+          "name": "仿真箱体地形穿越（原 prompt，训练扰动开启）",
+          "metric": "成功率（穿越率）",
+          "value": "26.4%（190/720）；BFM-Zero 0.0%（0/240）"
+        },
+        {
+          "name": "中心化 prompt 跨 seed 穿越率（楼梯 / 箱体 / 下楼梯）",
+          "metric": "成功率（穿越率）",
+          "value": "楼梯 47.3–60.6%；箱体 32.9–49.6%；下楼梯 64.0–73.8%"
+        },
+        {
+          "name": "测试时替换为水平扫描（消融）",
+          "metric": "成功率（爬升完成率）",
+          "value": "54.4% → 4.0%（其余 96.0% 摔倒）"
+        },
+        {
+          "name": "训练不用扫描（消融，3 个策略）",
+          "metric": "成功率（爬升完成率）",
+          "value": "0.0%（均未完成任何爬升）"
+        },
+        {
+          "name": "深度估计扫描学生 vs 教师（扰动开启，6 奖励合并）",
+          "metric": "成功率（穿越率）",
+          "value": "楼梯 45% vs 47%；箱体 32% vs 40%；下楼梯 70% vs 74%（摔倒 28% vs 4%）"
+        },
+        {
+          "name": "快速前向行走（0.7 m/s，无扰动，楼梯）",
+          "metric": "爬升完成数",
+          "value": "114/114（100%）；慢速 0.3 m/s：29/109（其余 80 停住）"
+        },
+        {
+          "name": "目标姿态到达（21 个目标，扰动开启）",
+          "metric": "末端位置误差 / 摔倒率",
+          "value": "平地误差 79 mm（BFM-Zero 59 mm）；楼梯摔倒 30%（BFM-Zero 77%）、误差 115 mm（BFM-Zero 78 mm）"
+        },
+        {
+          "name": "文本请求动作检索（平地，125 条请求）",
+          "metric": "命令通过数 / 执行正确率",
+          "value": "7/11 命令通过（单 prompt 2/11）；125 条调优请求中平地 73%、楼梯/箱体 53%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.20633",
+      "github": null,
+      "hf": [],
+      "site": "https://capfab.github.io/seebfm-media/"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.20633v1 [cs.RO] 13 Dec 2026" },
+      { "field": "framework.architecture", "quote": "We introduce SeeBFM, a behavior foundation model for humanoid whole-body control. We fine-tune BFM-Zero on motions paired with terrain." },
+      { "field": "framework.architecture", "quote": "A local height scan lets the policy adjust its gait, while the task encoder uses only body states." },
+      { "field": "framework.architecture", "quote": "The teacher reads 598 simulator heights up to 1.6 m ahead, 0.8 m behind, and 0.6 m to either side." },
+      { "field": "framework.architecture", "quote": "We test both controllers on a simulated Unitree G1 with six reward prompts computed before fine-tuning." },
+      { "field": "framework.backbone", "quote": "In SeeBFM, the backward network embeds body states alone. The forward network uses a scan to predict which states the robot will visit after an action" },
+      { "field": "framework.backbone", "quote": "Instead, we add the scan to the output of the first block phi ." },
+      { "field": "framework.backbone", "quote": "The actor, F , the motion discriminator D , and the critics Q_D and Q_R each have a separate encoder." },
+      { "field": "framework.backbone", "quote": "Each encoder e uses one convolutional network per grid. We batch-normalize heights and map the two 64 -dimensional outputs to 128 features." },
+      { "field": "framework.actionHead", "quote": "Each component of ain[-1,1]^29 sets a joint-angle offset from the default pose. At evaluation we use the noise-free action mu(o,sigma,z) ." },
+      { "field": "framework.actionHead", "quote": "The student uses the same actor with a recurrent estimate hatsigma=f(d,o) from head and torso depth images d and body observations." },
+      { "field": "framework.actionHead", "quote": "A 512 -unit gated recurrent unit combines image features, the partial scan, its mask, and proprioceptive history." },
+      { "field": "framework.params", "quote": "The forward and backward networks map their inputs to mathbbR^256 ." },
+      { "field": "framework.params", "quote": "「注」正文未给总参数量（仅报 B/F 256 维嵌入、每网格扫描编码器 2×64→128 维、深度估计器 512 单元 GRU），params 写未公开" },
+      { "field": "perf.controlHz", "quote": "We simulate at 200 Hz and act at 50 Hz with Gaussian noise (standard deviation 0.05 ) before clipping." },
+      { "field": "hzNote", "quote": "「注」50 Hz 为 Isaac Lab 训练与评测共用的动作频率；200 Hz 为仿真步长，正文未另给推理/闭环频率" },
+      { "field": "benchmark", "quote": "With training perturbations enabled, SeeBFM completes 48.1% of stair ascents and BFM-Zero completes none." },
+      { "field": "benchmark", "quote": "SeeBFM completes 326 of 678 stair ascents ( 48.1% ) and crosses 190 of 720 box fields ( 26.4% ). BFM-Zero completes none of 226 ascents or 240 box fields." },
+      { "field": "benchmark", "quote": "Across seeds, crossing rates range from 47.3 to 60.6% on ascents, 32.9 to 49.6% on boxes, and 64.0 to 73.8% on descents." },
+      { "field": "benchmark", "quote": "substituting a level scan cuts the ascent rate from 54.4% to 4.0% . The robot falls in the remaining 96.0% of attempts." },
+      { "field": "benchmark", "quote": "None of the three policies trained on terrain without a scan completes an ascent (Table I , bottom)." },
+      { "field": "benchmark", "quote": "With perturbations and six rewards pooled, the student completes 45% of ascents and its teacher completes 47% . On boxes, the rates are 32% and 40% ." },
+      { "field": "benchmark", "quote": "On descents, similar crossing rates ( 70% and 74% ) conceal a large difference in falls ( 28% and 4% )." },
+      { "field": "benchmark", "quote": "The fast walk still completes all 114 ascents." },
+      { "field": "benchmark", "quote": "At the slower target of 0.3 m/s, SeeBFM completes 29 of 109 and stops short in the other 80 ." },
+      { "field": "benchmark", "quote": "On ascending stairs, SeeBFM falls less often ( 30% versus 77% ) but ends farther from the target ( 115 versus 78 mm)." },
+      { "field": "benchmark", "quote": "median pelvis-relative error on flat ground rises from 59 mm for BFM-Zero to 79 mm for SeeBFM" },
+      { "field": "benchmark", "quote": "On flat ground, motion retrieval passes 7 of 11 commands, compared with 2 for a single prompt (Table VI )." },
+      { "field": "benchmark", "quote": "On the 125 requests used to tune retrieval, the system chooses and executes the correct response in 73% of flat-ground trials and 53% on both ascending stairs and boxes." },
+      { "field": "trainingData", "quote": "Our G1 corpus contains 379.2 h of motion, including 77.7 h on terrain. We use 375.4 h for training." },
+      { "field": "trainingData", "quote": "We collect 20.5 million frames from one teacher (seed 4728 , Fig. 6 )." },
+      { "field": "compute", "quote": "Each of three seeds takes 28.8 million environment steps, about 13 h on one H100." },
+      { "field": "compute", "quote": "Each Isaac Lab run uses 4,096 robots." },
+      { "field": "weights", "quote": "「注」论文正文与项目页均未见 SeeBFM 权重发布入口；论文仅加载 BFM-Zero 预训练 checkpoint，未见 SeeBFM 官方 HF/仓库，判 unknown" },
+      { "field": "code", "quote": "「注」论文正文与项目页（capfab.github.io/seebfm-media）均未给出 SeeBFM 官方代码仓库；外部检索仅见项目媒体仓库 capfab/seebfm-media，判 unknown" },
+      { "field": "data", "quote": "「注」正文训练语料由 LAFAN1/BONES-SEED/AMASS 等公开数据重定向组成，未见 SeeBFM 自有数据发布入口，判 unknown" }
+    ]
+  },
+  {
+    "id": "nav2manip",
+    "name": "Nav2Manip",
+    "aliases": ["Nav2Manip: Bridging Long-Horizon Navigation and Physical Manipulation with a Unified Model"],
+    "family": "VLA",
+    "org": "北京大学 / 清华大学 / Galbot",
+    "released": "2026-12",
+    "venue": "arXiv 2612.20732",
+    "summary": "统一导航与抓取的长程移动操作 VLA，零样本真机",
+    "confidence": "high",
+    "framework": {
+      "backbone": "pi_0.5 底座：PaliGemma 视觉-语言主干（SigLIP 视觉编码器 + 18 层 Gemma-2B 语言模型）+ Gemma-300M 流匹配动作专家，均从 pi_0.5 base 权重初始化；VLM prefill 产出 KV cache 供动作专家条件化；视觉编码器冻结，其余全训",
+      "actionHead": "Gemma-300M 流匹配动作专家，一次预测 H=50 步动作 chunk（20 Hz 下 2.5 s，11 维：base 增量 Δx/Δy/Δθ、躯干高度、右臂 TCP 平移/旋转增量、夹爪）；CANF 预测观测条件全协方差高斯源（均值 + 下三角 Cholesky 因子），推理用 10 步 Euler 流匹配积分；评测每 5 个控制步查询一次，执行 chunk 前 5 个动作",
+      "architecture": "统一 VLNM 单策略：Asymmetric Temporal Memory（ATM）把相对时间嵌入压缩历史视觉 token，历史 token 仅与当前视觉/语言/本体 token 双向交互，动作专家只看当前上下文表征；Correlation-Aware Noise Forcing（CANF）建模跨动作维度相关性以协调 base 与上半身；输入为指令 + 3 路 RGB（头左/左右腕）+ 22 维本体状态 + 16 帧头左历史，输出 11 维全身动作块",
+      "params": "PaliGemma 主干（SigLIP + 18 层 Gemma-2B）+ Gemma-300M 动作专家；总参数量未公开（论文按组件给出）"
+    },
+    "training": {
+      "data": "仅仿真训练：Nav2Manip 仿真器采集 67,449 条 episode（293.4 h、21.1M 帧），覆盖 280 个训练场景 + 20 个 eval-seen 场景、460+ 物体、175+ 平台；另有 RoboCasa365 官方训练集；真机 100 次零样本试验无微调",
+      "compute": "20k updates，全局 batch 1,024，bfloat16，128 个 accelerator（8 节点）"
+    },
+    "perf": {
+      "controlHz": 20,
+      "hzNote": "闭环控制周期 0.05 s（20 Hz）；策略每 5 个控制步查询一次（同步推理），每次返回 H=50 步动作块并执行前 5 步；40 Hz 为脚本专家指令率、20 Hz 亦为数据录制/仿真快照率，非策略闭环频率",
+      "benchmarks": [
+        {
+          "name": "Nav2Manip-Bench 平均 SR（Fine / Coarse 各四 split 均值）",
+          "metric": "成功率 SR",
+          "value": "42.1%（Fine 45.6% / Coarse 38.5%；Seen-Short 59.8/49.2%、Seen-Long 46.5/37.0%、Unseen-Short 49.8/43.0%、Unseen-Long 26.5/24.8%）"
+        },
+        {
+          "name": "RoboCasa365 多任务基准（整体 SR）",
+          "metric": "成功率 SR",
+          "value": "32.9%（pi_0.5 16.9%、GR00T N1.6 21.9%；Atomic 61.0%、Compositional Seen 21.9%、Unseen 12.4%）"
+        },
+        {
+          "name": "真机零样本部署（4 个室内场景、100 次试验）",
+          "metric": "成功率 SR",
+          "value": "58%"
+        },
+        {
+          "name": "与 RAX 智能体在 50 条难例对比（Fine / Coarse SR）",
+          "metric": "成功率 SR",
+          "value": "Nav2Manip 30.0% / 26.0%；RAX 42.0% / 30.0%（50 条样本差异不显著；RAX 先在基准仿真中练习）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开（论文 CC BY 4.0）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.20732",
+      "github": null,
+      "hf": [],
+      "site": "https://pku-epic.github.io/Nav2Manip-Web/"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.20732v1 [cs.RO] 13 Dec 2026" },
+      { "field": "framework.architecture", "quote": "We introduce Nav2Manip, to our knowledge the first unified model for Vision-Language Navigation and Manipulation (VLNM)" },
+      { "field": "framework.architecture", "quote": "we propose a unified vision-language-action (VLA) framework for VLNM, enabling a single policy to perform extended navigation and physical manipulation" },
+      { "field": "framework.architecture", "quote": "we first introduce an Asymmetric Temporal Memory (ATM) that incorporates temporal embeddings into visual tokens and selectively integrates historical information" },
+      { "field": "framework.architecture", "quote": "Correlation-Aware Noise Forcing (CANF) , which predicts an observation-conditioned full-covariance Gaussian source distribution to model dependencies across action dimensions" },
+      { "field": "framework.architecture", "quote": "The flow-matching action expert attends only to these contextualized current representations, with direct access to historical tokens masked." },
+      { "field": "framework.backbone", "quote": "Nav2Manip builds on pi_0.5 [ 10 ] : a PaliGemma vision–language backbone (SigLIP vision encoder and the 18-layer Gemma-2B language model)" },
+      { "field": "framework.backbone", "quote": "and a Gemma-300M flow-matching action expert, both initialized from the pi_0.5 base weights." },
+      { "field": "framework.backbone", "quote": "The VLM prefill processes these multimodal inputs into contextualized representations, whose key-value cache conditions the action expert." },
+      { "field": "framework.actionHead", "quote": "The policy predicts a chunk of H=50 actions (2.5 s at 20 Hz) in the 11-D action space of Sec. 8.3.1 ." },
+      { "field": "framework.actionHead", "quote": "It returns a chunk of 11-D actions: base increments Delta x , Delta y , Deltatheta in the body frame, a torso target, right-TCP translation and rotation increments" },
+      { "field": "framework.actionHead", "quote": "At inference, the action chunk is obtained by integrating from tau=1 to tau=0 with 10 Euler steps." },
+      { "field": "framework.params", "quote": "All parameters except the vision encoder are trained." },
+      { "field": "framework.params", "quote": "「注」总参数量未公开；按组件给出 PaliGemma（SigLIP + 18 层 Gemma-2B）+ Gemma-300M 动作专家，params 如实写组件规模" },
+      { "field": "perf.controlHz", "quote": "The control period is 0.05 s (20 Hz). Each action is applied once and followed by 100 physics steps." },
+      { "field": "hzNote", "quote": "The policy is queried every 5 steps (synchronous inference), so inference time does not consume simulated time." },
+      { "field": "hzNote", "quote": "Every model is queried every 5 control steps (0.25 s), and the first 5 actions of each chunk are executed, regardless of the chunk length." },
+      { "field": "hzNote", "quote": "「注」40 Hz 为脚本专家指令率、20 Hz 为数据录制/仿真快照率；策略闭环控制为 20 Hz" },
+      { "field": "benchmark", "quote": "Our policy achieves 42.1% average Success Rate (SR) on Nav2Manip-Bench and 32.9% SR on RoboCasa365." },
+      { "field": "benchmark", "quote": "Nav2Manip 59.8 49.2 46.5 37.0 49.8 43.0 26.5 24.8 45.6 38.5" },
+      { "field": "benchmark", "quote": "As shown in Table 2 , Nav2Manip achieves an overall SR of 32.9%, compared with 16.9% for pi_0.5 ." },
+      { "field": "benchmark", "quote": "Notably, Nav2Manip improves SR on Compositional Seen and Unseen tasks from 7.1% to 21.9% and from 1.2% to 12.4%, respectively." },
+      { "field": "benchmark", "quote": "Nav2Manip 61.0 21.9 12.4 32.9" },
+      { "field": "benchmark", "quote": "As shown in Figure 6 , our method achieves an overall SR of 58%" },
+      { "field": "benchmark", "quote": "For real-world evaluation, we conducted 100 zero-shot trials across four indoor scenarios to assess sim-to-real transfer and flexible instruction following." },
+      { "field": "benchmark", "quote": "RAX reaches 42.0% SR with Fine and 30.0% with Coarse instructions, against 30.0% and 26.0% for Nav2Manip." },
+      { "field": "benchmark", "quote": "On 50 episodes this difference is not significant" },
+      { "field": "trainingData", "quote": "It contains 67,449 distinct episodes (293.4 h, 21.1M frames)" },
+      { "field": "trainingData", "quote": "Trained on only simulated data, Nav2Manip improves Success Rate by 18.8 percentage points over the baseline on Nav2Manip-Bench" },
+      { "field": "trainingData", "quote": "Nav2Manip is trained only on RoboCasa365 data following the official multi-task learning benchmark." },
+      { "field": "compute", "quote": "We train for 20k updates with a global batch of 1,024 samples in bfloat16 on 128 accelerators (8 nodes)." },
+      { "field": "weights", "quote": "「注」项目页标注 Code Soon、Benchmark & Data Soon，论文称 We will release the benchmark, the data and the model；官方入口尚未见权重发布，判 unknown" },
+      { "field": "code", "quote": "「注」项目页与 arXiv 页面均未给出官方代码仓库（PKU-EPIC/Nav2Manip-Web 仅为项目页仓库），判 unknown" },
+      { "field": "data", "quote": "「注」论文称数据将公开（67,449 条 episode），项目页标注 Benchmark & Data Soon，外部检索未见 Nav2Manip 数据集发布，判 unknown" }
+    ]
+  },
+  {
+    "id": "i-wam",
+    "name": "I-WAM",
+    "aliases": ["I-WAM: Data-Efficient In-Context Learning from Human Videos with Supervised Interaction Tokens"],
+    "family": "WAM",
+    "org": "澳门大学 / 香港大学 / 港科大（广州）等",
+    "released": "2026-12",
+    "venue": "arXiv 2612.21000",
+    "summary": "人类视频上下文模仿 WAM，显式交互 token 监督",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Wan2.2-TI2V-5B 视频世界模型（30 层、宽 3,072）冻结，仅训练 rank-16 LoRA；复制 10 个均匀间隔 block 组成控制分支 C（零初始化残差注入）；提取器 Q 为 4 层 Transformer decoder（宽 256、8 头、FFN 1,024），把人类演示编码为 region/state/relation 交互 token；训练时同时编码机器人当前视图",
+      "actionHead": "轻量动作头 π_ψ：每臂 2 层 Transformer decoder（宽 256、8 头、FFN 1,024）+ GRU，从冻结世界模型观测帧特征 F_t^wm（3,072 维）、交互 token (Z^H,Z_t^R) 与本体状态 q_t 直接解码 K=3 步相对末端位姿与夹爪开合，不生成未来 RGB",
+      "architecture": "世界动作模型：Q 从单条人类 RGB 演示提取三类结构化交互 token（交互区域：手/物位置与外观；交互状态：手开合；交互关系：实体对相对位置及变化），用自动标注的 5 个辅助头训练；全局 token + 进度对齐的 9 帧局部演示片段（遮掉人手）经 C 注入冻结视频世界模型；四阶段渐进训练（机器人→人类 prompt 过渡、手部遮罩扩展、接触加权流匹配、跨目标演示交换）；闭环推理每步预测进度 p_t、选局部片段并出动作",
+      "params": "Wan2.2-TI2V-5B 主干（30 层、宽 3,072）+ rank-16 LoRA；控制分支 C 复制 10 个 block；Q 为 4 层/宽 256；动作头 2 层/宽 256 + GRU；总参数量未公开"
+    },
+    "training": {
+      "data": "主训练约 4.4K 对 human-robot 视频（2,027 H2R + 2,000 RH20T + 360 仿真对），无额外机器人轨迹；平台后训练：RoboTwin 2.0 43 任务 4,000 步（每任务 50 条轨迹 + 录制人类视频），真机 1 小时遥操作数据 5,000 步",
+      "compute": "主训练 8×H800 GPU，batch 24 clips（8 GPU×3），Stage 1–3 分别 9,274 / 3,000 / 47,000 步；Stage 4 动作头 20,000 步"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未公开闭环控制频率：动作头每次输出 K=3 步相对末端位姿，经机器人控制器执行；正文只给 SAM 2 对演示视频的 5 Hz 跟踪（离线预处理），未给控制周期或推理延迟",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0 7 个未见任务平均成功率（人类视频 prompt）",
+          "metric": "成功率",
+          "value": "51.7%（HOST 43.1%、Zero-WAM 39.6%、pi_0.5 14.1%）"
+        },
+        {
+          "name": "真机 Tianji 单臂 10 个未见任务平均成功率",
+          "metric": "成功率",
+          "value": "57.4%（HOST 43.4%、Zero-WAM 36.3%）"
+        },
+        {
+          "name": "自建 8 任务演示跟随基准（5 splits 平均成功率）",
+          "metric": "成功率",
+          "value": "58.6%（HOST 54.7%；Seen 72.0%、Order 51.2%、Comb. 48.8%、Target 66.0%、Shuf. 55.2%）"
+        },
+        {
+          "name": "演示跟随基准步序准确率",
+          "metric": "步序准确率",
+          "value": "80.0%（HOST 72.7%）"
+        },
+        {
+          "name": "去除交互监督（消融）",
+          "metric": "成功率",
+          "value": "演示跟随 58.6% → 41.9%；RoboTwin 2.0 51.7% → 33.3%（-18.4 点）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "partial",
+      "data": "unknown",
+      "license": "Apache-2.0（代码）；CC BY-NC 4.0（aligner 权重）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.21000",
+      "github": "https://github.com/primorLee/I-WAM",
+      "hf": ["wenqqqq/I-WAM"],
+      "site": "https://primorlee.github.io/I-WAM/"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.21000v1 [cs.RO] 13 Dec 2026" },
+      { "field": "framework.architecture", "quote": "We introduce I-WAM, a world action model that supervises these interactions explicitly." },
+      { "field": "framework.architecture", "quote": "I-WAM consists of three coupled components ( Figure 2 ): an extractor Q that encodes D into structured interaction tokens Z , a conditioned video world model" },
+      { "field": "framework.architecture", "quote": "I-WAM extracts structured tokens covering the interaction region (hand and object locations and appearances), interaction state (binary hand opening)" },
+      { "field": "framework.architecture", "quote": "interaction relation (pairwise relative positions among hands and objects and how they change over time)" },
+      { "field": "framework.architecture", "quote": "Conditioned on these global tokens together with progress-aligned local demonstration frames, the world model predicts robot dynamics and decodes closed-loop actions." },
+      { "field": "framework.architecture", "quote": "In each closed-loop control step, the policy estimates p_t , selects the corresponding local clip, encodes the current robot views without synthesizing future RGB frames" },
+      { "field": "framework.architecture", "quote": "we use a progressive training schedule that transitions from robot to human prompts, masks the demonstrator’s hand, up-weights contact regions" },
+      { "field": "framework.backbone", "quote": "I-WAM builds on Wan2.2-TI2V-5B [ 64 ] , taking multi-view robot observations from the past 1 s to predict the next 4 s ( Figure 2 )." },
+      { "field": "framework.backbone", "quote": "The backbone stays frozen except for rank- 16 LoRA adapters, while 10 evenly spaced blocks are duplicated into a control branch C injected through zero-initialized residuals" },
+      { "field": "framework.backbone", "quote": "All unmasked demonstration tokens Z^H across the demonstration, together with projected object-pair features R , enter C via zero-initialized cross-attention" },
+      { "field": "framework.backbone", "quote": "Q is a 4-layer Transformer decoder with width 256, 8 attention heads, and feed-forward width 1,024 (pre-normalization, no dropout)." },
+      { "field": "framework.actionHead", "quote": "a lightweight head pi_psi (detailed in Section 7.6 ) decodes horizon- K end-effector poses and gripper openings a_t+1:t+K per arm directly from observed-frame world-model features" },
+      { "field": "framework.actionHead", "quote": "attends via a 2-layer Transformer decoder (width 256, 8 heads, feed-forward width 1,024) over memory containing F_t^wm" },
+      { "field": "framework.actionHead", "quote": "A GRU aggregates decoder outputs over time, and linear projections predict K=3 relative future end-effector poses (translation and rotation vector) and gripper openings per arm." },
+      { "field": "framework.params", "quote": "「注」总参数量未公开；按组件给出 Wan2.2-TI2V-5B 主干（30 层、宽 3,072）+ rank-16 LoRA + 10 block 控制分支 + 4 层 Q + 2 层动作头" },
+      { "field": "hzNote", "quote": "SAM 2 [ 58 ] tracks their masks at 5 Hz along the original timeline (retaining the first and last frames)." },
+      { "field": "hzNote", "quote": "「注」正文未给闭环控制频率；动作头每次输出 K=3 步相对末端位姿，经机器人控制器执行；5 Hz 为 SAM 2 离线跟踪演示视频的频率，不是控制频率" },
+      { "field": "benchmark", "quote": "Across all 7 unseen tasks, I-WAM ranks first with 51.7% average success ( Table 3 ; one-sided Wilcoxon test over the 7 tasks, P<0.008 )." },
+      { "field": "benchmark", "quote": "Text-conditioned baselines reach only 14.1% ( pi_0.5 )" },
+      { "field": "benchmark", "quote": "Under the shared corpus mathcalD , I-WAM outperforms HOST by 8.6 points and our Zero-WAM reimplementation (39.6%) by 12.1 points" },
+      { "field": "benchmark", "quote": "HOST [ 8 ] 21.40 41.80 52.20 63.40 37.60 83.60 1.60 43.09" },
+      { "field": "benchmark", "quote": "I-WAM achieves 57.4% average success, outperforming HOST by 14.0 points and Zero-WAM by 21.1 points" },
+      { "field": "benchmark", "quote": "Avg. 18.5 20.7 26.5 36.3 43.4 34.8 57.4" },
+      { "field": "benchmark", "quote": "I-WAM leads all five splits with 58.6% average success, 3.9 points above HOST ( Table 5 )." },
+      { "field": "benchmark", "quote": "I-WAM 72.0 51.2 48.8 66.0 55.2 58.6 80.0" },
+      { "field": "benchmark", "quote": "I-WAM also reaches 80.0% step-order accuracy (+7.3 points over HOST)" },
+      { "field": "benchmark", "quote": "removing interaction supervision lowers success by 18.4 points, with larger drops as paired data shrinks." },
+      { "field": "benchmark", "quote": "w/o all interaction supervision 41.9 53.2 66.3" },
+      { "field": "benchmark", "quote": "I-WAM w/o supervision 24.60 22.40 46.60 42.80 25.80 66.20 4.60 33.29" },
+      { "field": "trainingData", "quote": "With these components, I-WAM completes main training on ~ 4.4K paired human-robot videos and no additional robot trajectories." },
+      { "field": "trainingData", "quote": "2,027 H2R [ 72 ] pairs, 2,000 RH20T [ 18 ] pairs, and 360 simulated pairs ( ~ 4.4K pairs in total, excluding the two held-out benchmark tasks)" },
+      { "field": "trainingData", "quote": "4,000 steps on 43 RoboTwin 2.0 training tasks (50 trajectories per task paired with our recorded human videos) for simulation transfer" },
+      { "field": "trainingData", "quote": "or 5,000 steps on 1 hour of teleoperated data for the physical robot" },
+      { "field": "compute", "quote": "Batch size 24 clips (8 GPUs x 3)" },
+      { "field": "compute", "quote": "Main steps 9,274 / 3,000 / 47,000 (Stages 1–3)" },
+      { "field": "compute", "quote": "Steps / hardware 20,000 (Stage 4) / 8 H800 GPUs" },
+      { "field": "weights", "quote": "I-WAM 官方 HF 仓库 wenqqqq/I-WAM 目前仅发布 offline progress aligner（182,657 参数）；README 标注主训练与 RoboTwin 后训练 checkpoint 仍在准备中，weights 判 partial（来源：官方模型卡，非论文正文）" },
+      { "field": "code", "quote": "代码仓库 github.com/primorLee/I-WAM 为 Apache-2.0 部分发布：含模型与 Stage A–D 训练代码及 aligner，但评测代码、数据准备与仿真对生成尚未包含，code 判 partial（来源：官方仓库，非论文正文）" },
+      { "field": "data", "quote": "数据仓库 huggingface.co/datasets/wenqqqq/I-WAM 已创建但文件尚未上传（README 标注 release in preparation），data 判 unknown（来源：官方仓库，非论文正文）" },
+      { "field": "license", "quote": "代码 Apache-2.0（来源：官方仓库）；offline progress aligner 权重 CC BY-NC 4.0（来源：官方模型卡，非论文正文）" }
+    ]
+  }
+]
