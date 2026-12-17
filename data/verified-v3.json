@@ -1,0 +1,566 @@
+[
+  {
+    "id": "cross-terrain-vla",
+    "name": "Cross-Terrain VLA",
+    "aliases": [
+      "Cross-Terrain VLA: Vision-Language-Action Learning for Coordinated Quadrupedal Mobile Manipulation across Terrains"
+    ],
+    "family": "VLA",
+    "org": "Central South University（中南大学）/ ACE Robotics",
+    "released": "2026-12",
+    "venue": "arXiv 2612.21441",
+    "summary": "跨地形四足移动操作 VLA，不平地形成功率 53.2%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "从预训练 Molmo2-ER 权重初始化；E_VLM 编码 RGB 与指令为语义上下文 C_t，E_TC 以深度 D_t、高度图 H_t、本体感知 p_t 提取地形线索 G_t",
+      "actionHead": "运动与操作双专家经掩码联合注意力耦合，在共享流时间上同步预测配对的 4D 运动块与 7D 臂/夹爪动作块（chunk=32，flow matching）；RL 运动控制器输出 12 个腿关节目标",
+      "architecture": "Cross-Terrain VLA：自适应地形线索提取（由深度/本体感知生成 query，选择高度图区域并聚合特征）+ 地形引导的运动/操作专家联合注意力与同步流预测；地形课程 RL 训练运动控制器；另提 QuadArmBench",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "QuadArmBench 80 个仿真任务 + 6 个真机任务；每任务 50 条成功演示（仿真用 cuRobo/agent 规划，真机遥操作）",
+      "compute": "从 Molmo2-ER 初始化，8×NVIDIA A800 上 SFT 50k updates（global batch 64）；RL 训练与评测用 4×RTX 4090"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "50 Hz 为 4D 运动 + 7D 臂/夹爪命令的执行频率（chunk=32，按 chunk 重观测；实时 chunking 在执行中预测）；正文未报单步推理延迟或独立闭环频率",
+      "benchmarks": [
+        {
+          "name": "QuadArmBench 平地四类平均（SR）",
+          "metric": "成功率（SR）",
+          "value": "68.4%（LMTC；PS 78.2%；LTC 66.4%；MolmoAct2 50.8%）"
+        },
+        {
+          "name": "QuadArmBench 不平地形四类平均（SR）",
+          "metric": "成功率（SR）",
+          "value": "53.2%（LMTC；PS 64.2%；LTC 50.1%；MolmoAct2 18.3%）"
+        },
+        {
+          "name": "QuadArmBench 真机三项任务（20 rollouts/任务）",
+          "metric": "成功率（SR）",
+          "value": "48/60（80.0%；Floor Fetch 16/20、Stair Carry 15/20、Fruit Pick 17/20）；MolmoAct2 33/60（55.0%）"
+        },
+        {
+          "name": "QuadArmBench 跨本体三平台（Aliengo / Spot / Go2）",
+          "metric": "成功率（SR）",
+          "value": "三平台分别 95% / 70% / 55%（最佳基线 65% / 35% / 15%；每任务 20 rollouts）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.21441"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.21441v1 [cs.RO] 14 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "1 Central South University 2 ACE Robotics"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 VLA：具名语言条件四足移动操作策略，地形线索编码+运动/操作双专家+同步流匹配动作块，有仿真/真机成绩"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present Cross-Terrain VLA for language-conditioned retrieval, transport, and object interaction, using terrain geometry as shared context for locomotion and manipulation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Terrain-curriculum reinforcement learning supports execution under terrain and mounted-arm variation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "QuadArmBench covers 86 simulated and physical tasks across eight quadruped–arm embodiments."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Starting from pretrained Molmo2-ER weights [ 12 ] , supervised fine-tuning runs for 50k updates with a global batch size of 64 on eight NVIDIA A800 GPUs."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Adaptive terrain-clue extraction uses depth and proprioception to select height-map regions and aggregate their features."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We develop locomotion and manipulation experts that jointly predict synchronized action chunks through structured attention and flow matching."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Commands (4D locomotion, 7D arm/gripper) are executed at 50 Hz; the motor outputs twelve leg-joint targets."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action chunk size is 32."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报告参数量（仅给 SFT 50k updates、8×A800、4×RTX 4090 等训练配置），params 记未公开"
+      },
+      {
+        "field": "training.data",
+        "quote": "QuadArmBench has 80 simulated tasks in four level-ground and four uneven-terrain categories (ten tasks each), plus six physical tasks."
+      },
+      {
+        "field": "training.data",
+        "quote": "We collect 50 successful demonstrations per task. Simulated trajectories are planned using cuRobo and an agent policy"
+      },
+      {
+        "field": "training.data",
+        "quote": "physical demonstrations are collected through gamepad teleoperation."
+      },
+      {
+        "field": "training.compute",
+        "quote": "supervised fine-tuning runs for 50k updates with a global batch size of 64 on eight NVIDIA A800 GPUs"
+      },
+      {
+        "field": "training.compute",
+        "quote": "RL training and inference evaluation use four NVIDIA RTX 4090 GPUs."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Commands (4D locomotion, 7D arm/gripper) are executed at 50 Hz; the motor outputs twelve leg-joint targets."
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」50 Hz 是命令执行频率；正文未报单步推理延迟或独立闭环频率，chunk=32、按 chunk 重观测，实时 chunking 在执行中预测"
+      },
+      {
+        "field": "benchmark",
+        "quote": "LMTC averages 78.2% PS and 68.4% SR (Table 1 ), exceeding MolmoAct2 by 16.5 and 17.6 percentage points, respectively."
+      },
+      {
+        "field": "benchmark",
+        "quote": "LMTC reaches 53.2% SR versus MolmoAct2’s 18.3% (Table 2 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Our policy succeeds in 16/20, 15/20, and 17/20 trials, totaling 48/60 (80.0%) versus 33/60 (55.0%) for MolmoAct2 (Table 9 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours reaches 95, 70, and 55% SR versus 65, 35, and 15% for the best baseline."
+      },
+      {
+        "field": "weights",
+        "quote": "「注」正文称 Code and QuadArmBench will be released，但未给仓库或 HF 链接；外部检索未见官方权重发布，weights 判 unknown"
+      },
+      {
+        "field": "code",
+        "quote": "「注」正文仅称 Code and QuadArmBench will be released，未给代码仓库链接；GitHub 检索无官方仓库，code 判 unknown"
+      },
+      {
+        "field": "data",
+        "quote": "「注」QuadArmBench 称将发布但未给入口；训练用每任务 50 条演示与仿真数据未见公开，data 判 unknown"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "galadrive",
+    "name": "GaLaDrive",
+    "aliases": [
+      "GaLaDrive: An Efficient World-Action Model in Semantic Gaussian Latent Space"
+    ],
+    "family": "WAM",
+    "org": "The University of Tokyo（东京大学）/ Xi'an Jiaotong University / Yinwang Intelligent Technologies / Peking University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.22137",
+    "summary": "语义高斯潜空间的高效驾驶 WAM，421M 参数，Navtest 90.0",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Gaussian Perception：ResNet-50–FPN（OPUS 初始化）处理 8 路 320×608 环视图像，800 seed queries 输出 28,800 个语义高斯；GaussianAE 压成 512×32 潜变量；WorldDiT/ActionDiT 各 12 层、宽 768、12 头",
+      "actionHead": "ActionDiT 经单向 MoT 注意力读取 WorldDiT 中间世界特征（KV 缓存复用），以 flow matching 生成 ego 轨迹；默认 W1/A2（一次世界前向复用两次动作更新）",
+      "architecture": "GaLaDrive：多视图→3D 语义高斯场景→GaussianAE 压缩→WorldDiT 预测未来场景潜变量 + ActionDiT 生成轨迹，二者组成 MoT 并联合 flow matching；Gaussian Perception 与 GaussianAE 在 WAM 训练时冻结",
+      "params": "421M 在线参数（正文未拆分 Gaussian Perception / GaussianAE / WorldDiT / ActionDiT 各占多少；总参数量未另报）"
+    },
+    "training": {
+      "data": "由公开 OpenScene trainval 与 NuPlan-Occ 对齐构建 576,025 帧语义占据训练集；联合训练用 85,109 个 navtrain 锚点",
+      "compute": "Gaussian Perception 12 epochs、GaussianAE 20 epochs、WorldDiT 预训练 100 epochs、联合微调 100 epochs；全部阶段用 8×NVIDIA B200"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "正文未给闭环控制频率；140 ms 为单张 A100 上端到端推理（batch=1，W1/A2），峰值显存 1.95 GB；不把 1/140 ms 反推为 Hz",
+      "benchmarks": [
+        {
+          "name": "NAVSIM v2 Navtest",
+          "metric": "EPDMS",
+          "value": "90.0（单阶段；human reference 90.3；Metis 6.1B 89.5；421M 在线参数）"
+        },
+        {
+          "name": "NAVSIM v2 Navhard",
+          "metric": "EPDMS（两阶段 pseudo-closed-loop，Stage 1）",
+          "value": "36.7（421M；Metis 6.1B 32.2；EponaV2 6.7B 36.1）"
+        },
+        {
+          "name": "NAVSIM v1.1 Navtest",
+          "metric": "PDMS",
+          "value": "90.8（单阶段非反应式；421M）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "未公开（论文 arXiv.org perpetual non-exclusive license；官方仓库未见显式 LICENSE，第三方组件保留原许可）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.22137",
+      "github": "https://github.com/SYangKay/GaLaDrive"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.22137v1 [cs.CV] 14 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "The University of Tokyo"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Xi’an Jiaotong University"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Yinwang Intelligent Technologies Co., Ltd."
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Peking University"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WAM：具名驾驶世界动作模型，联合预测未来语义高斯场景潜变量与 ego 轨迹，有架构、参数量与 NAVSIM 成绩"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We propose GaLaDrive, an efficient WAM that models world dynamics in semantic Gaussian latent space."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce GaLaDrive, which jointly models future world states and driving actions in a compact 3D semantic Gaussian latent space."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "WorldDiT predicts future scene latents, while ActionDiT reads intermediate world features through one-way MoT attention to generate the ego trajectory."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Gaussian Perception uses a ResNet-50–FPN backbone initialized from OPUS [ 30 ] to process eight camera views at 320x 608 resolution."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "WorldDiT and ActionDiT each use 12 layers, a hidden dimension of 768, and 12 attention heads"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "GaussianAE produces a 512x 32 latent representation."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "ActionDiT reads intermediate world features through one-way attention, using representations learned from future-scene supervision to generate trajectories."
+      },
+      {
+        "field": "framework.params",
+        "quote": "With 421M online parameters, GaLaDrive achieves 90.0 and 36.7 EPDMS on NAVSIM v2 Navtest and Navhard, respectively."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文仅报 421M online parameters，未拆分 Gaussian Perception/GaussianAE/WorldDiT/ActionDiT 各占多少；Gaussian Perception 与 GaussianAE 训练时冻结但推理仍运行（附录 C），总参数量未另报"
+      },
+      {
+        "field": "training.data",
+        "quote": "we construct a dataset of 576,025 frames with semantic occupancy labels by aligning the 2 Hz nuPlan recordings in OpenScene trainval"
+      },
+      {
+        "field": "training.compute",
+        "quote": "All training stages use eight NVIDIA B200 GPUs."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Joint training uses 85,109 navtrain samples for 100 epochs, with a global batch size of 192 and a warmup–cosine learning-rate schedule."
+      },
+      {
+        "field": "hzNote",
+        "quote": "GaLaDrive uses 421M parameters and runs in 140 ms with 1.95 GB peak GPU memory."
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」正文未给闭环控制频率；140 ms 为单张 A100 上端到端推理（batch=1，W1/A2），峰值显存 1.95 GB；不把 1/140 ms 反推为 Hz"
+      },
+      {
+        "field": "benchmark",
+        "quote": "GaLaDrive achieves 90.0 EPDMS on Navtest, outperforming the compared conventional end-to-end planners, vision language planners, and world action models (Table 2 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "It exceeds Metis by 0.5 points and falls only 0.3 points below the human reference."
+      },
+      {
+        "field": "benchmark",
+        "quote": "GaLaDrive achieves 36.7 EPDMS in pseudo closed loop evaluation with 421M parameters"
+      },
+      {
+        "field": "benchmark",
+        "quote": "GaLaDrive achieves 90.8 PDMS on NAVSIM v1 Navtest, outperforming all compared conventional end-to-end planners, vision–language planners, and world–action models in Table S1 ."
+      },
+      {
+        "field": "weights",
+        "quote": "Checkpoints are coming soon. No pretrained weights are included in this revision.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "code",
+        "quote": "Code: github.com/SYangKay/GaLaDrive"
+      },
+      {
+        "field": "code",
+        "quote": "Official repository SYangKay/GaLaDrive provides configs, src, scripts, tests and occ_baseline（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "data",
+        "quote": "「注」训练数据由公开 OpenScene/nuPlan-Occ/NAVSIM 对齐构建（576,025 帧），官方仓库声明不重分发数据、未发布自建对齐数据集，data 判 unknown"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "license",
+        "quote": "「注」官方仓库未见显式 LICENSE 文件，第三方组件保留原许可"
+      }
+    ]
+  },
+  {
+    "id": "mcl-vla",
+    "name": "MCL-VLA",
+    "aliases": [
+      "MCL-VLA: Multiple Choice Driving with Vision-Language-Action Models"
+    ],
+    "family": "VLA",
+    "org": "Université Grenoble Alpes（APTIKAL, LIG）/ Valeo.ai / Sorbonne Université",
+    "released": "2026-12",
+    "venue": "arXiv 2612.17896",
+    "summary": "多假设驾驶 VLA：单次前向出 K 条轨迹，内置 scorer 选择执行",
+    "confidence": "high",
+    "framework": {
+      "backbone": "FastVLM-0.5B MLLM 主干（ViT 视觉编码器 + LLM，语言模型 LoRA 微调）；视觉编码器、projector、轨迹/评分 query 与解码 MLP 全量训练",
+      "actionHead": "复制轨迹 query 块与解码 MLP 为 K=3 个假设，单次前向输出 K 条几何路径与时间轨迹；n 个评分 query 输出 K 个 logit，选 argmax 轨迹执行（WTA 训练）",
+      "architecture": "MCL-VLA：在 FastVLM-0.5B 驾驶 VLA 上以 Multiple Choice Learning 学场景自适应多假设 anchors，内置 scorer 选择执行；并对 scorer 做闭环失败 on-policy 后训练",
+      "params": "总参数 644M；可训练 150M（含 LoRA）；scorer 后训练仅更新 703,107 参数（0.11%）"
+    },
+    "training": {
+      "data": "SimLingo 数据集约 15k 路线、2.04M 帧 + 自采 LEAD 数据约 9k 路线、1.04M 帧；scorer 后训练用 400 条 CARLA 路线 ×5 seeds 的 29 h on-policy 驾驶",
+      "compute": "初始训练 8×NVIDIA H100；scorer 后训练 4×NVIDIA H100（7.6 h）；闭环评测 NVIDIA V100"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "正文未给闭环控制频率；Table 4 报单步推理 1.64 s（K=3，单假设 1.58 s，约 +4%；V100 闭环评测），不把 1/1.64 s 反推为 Hz",
+      "benchmarks": [
+        {
+          "name": "Bench2Drive（闭环）",
+          "metric": "驾驶分数 DS / 成功率 SR",
+          "value": "DS 92.59、SR 80.76（K=3 + scorer 后训练；image-only VLA 最高；LinkVLA DS 91.01、AnchorVLA SR 77.28）"
+        },
+        {
+          "name": "Fail2Drive（闭环）",
+          "metric": "DS / SR / HM",
+          "value": "ID：DS 86.4、SR 83.0、HM 84.7；泛化（OOD）：DS 78.5、SR 67.0、HM 72.3（image-only 最佳；SimLingo OOD SR 55.0、SteerVLA 61.3）"
+        },
+        {
+          "name": "AlpaSim nuPlan navtest（1,485 scenes）",
+          "metric": "Score",
+          "value": "零样本 83.0；真机数据微调 90.6（单相机；DiffusionDrive 83.4、Latent TransFuser 86.3、GTRS-Dense 88.5）"
+        },
+        {
+          "name": "AlpaSim PAI val（441 scenes）",
+          "metric": "Score",
+          "value": "零样本 57.3；微调 65.2（单相机；Alpamayo 1 56.0、Alpamayo 1.5 55.3）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-ND 4.0（arXiv 页面）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.17896"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.17896v1 [cs.CV] 11 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "APTIKAL, LIG, Universit´e Grenoble Alpes"
+      },
+      {
+        "field": "org",
+        "quote": "Valeo.ai"
+      },
+      {
+        "field": "org",
+        "quote": "Sorbonne Universit´e"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 VLA：具名驾驶视觉-语言-动作策略，单次前向输出 K 条候选轨迹并由内置 scorer 选择执行，有架构、参数量与闭环驾驶成绩"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce MCL-VLA, a driving VLA trained with Multiple Choice Learning: a short suffix of learnable queries predicts several trajectories in the same forward pass"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Since the ego vehicle can only execute one trajectory at each step, MCL-VLA must also decide which of the K hypotheses to act on"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We initialize post-training from the final checkpoint of the initial training (Eq. 3) and update only the n scoring queries and the K scorer heads"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We consider a base single-hypothesis model that, similarly to SimLingo [50], is built on an MLLM-based planner, where the front camera image is encoded by a ViT-based model"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The language model is fine-tuned with LoRA [18], while the vision encoder, its projector, the trajectory and scoring queries and decoding MLPs are fully trained"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The blocks follow one another under the attention of the LLM, so block k also attends to the blocks before it."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The n outputs are averaged into one vector, from which each of the K MLP heads produces a single logit"
+      },
+      {
+        "field": "framework.params",
+        "quote": "for a total of 150 M trainable parameters."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The trained modules, the scorer heads and the scoring queries, amount to 0.11 % of the model’s 644 M parameters."
+      },
+      {
+        "field": "framework.params",
+        "quote": "update only the n scoring queries and the K scorer heads (703,107 parameters, 0.11% of the model)."
+      },
+      {
+        "field": "training.data",
+        "quote": "We use SimLingo’s dataset [50] of ∼15k routes, 2.04 M frames, where the data is collected using the PDM-Lite rule-based agent [3]."
+      },
+      {
+        "field": "training.data",
+        "quote": "We add data to the driving task with ∼9k routes (1.04 M frames) that we collect with the LEAD rule-based agent [41]."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Hardware 8× NVIDIA H100"
+      },
+      {
+        "field": "training.compute",
+        "quote": "4× NVIDIA H100 (7.6 h)"
+      },
+      {
+        "field": "hzNote",
+        "quote": "s/tick: inference time per simulation step."
+      },
+      {
+        "field": "hzNote",
+        "quote": "✓ ✓ ✗ 91.50 78.64 150 M 1.64"
+      },
+      {
+        "field": "hzNote",
+        "quote": "✗ ✗ ✗ 89.57 74.55 148 M 1.58"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Closed-loop evaluation Precision fp16 (pure) Attention eager Hardware NVIDIA V100"
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」正文未给闭环控制频率；Table 4 报单步推理 1.64 s（K=3，单假设 1.58 s，约 +4%；V100 闭环评测），不把 1/1.64 s 反推为 Hz"
+      },
+      {
+        "field": "benchmark",
+        "quote": "MCL-VLA (ours) 1 92.59 ±0.49 80.76 ±2.23¶"
+      },
+      {
+        "field": "benchmark",
+        "quote": "improving on the previous best results of LinkVLA by 1.6 DS and of AnchorVLA by 3.5 SR."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On in-distribution routes, MCL-VLA achieves the best driving score and the second-best success rate."
+      },
+      {
+        "field": "benchmark",
+        "quote": "MCL-VLA (ours) 86.4 83.0 84.7 78.5 −9.2 67.0 −19.3 72.3 −14.6"
+      },
+      {
+        "field": "benchmark",
+        "quote": "it outperforms all other image-only methods, reaching 78.5 driving score and 67.0 in success rate."
+      },
+      {
+        "field": "benchmark",
+        "quote": "MCL-VLA (zero-shot) 1 83.0 6.6 2.2 84.6 0.30"
+      },
+      {
+        "field": "benchmark",
+        "quote": "MCL-VLA (fine-tuned) 1 90.6 4.1 0.3 87.7 0.49"
+      },
+      {
+        "field": "benchmark",
+        "quote": "MCL-VLA (zero-shot) 1 57.3 5.7 4.3 59.8 0.75"
+      },
+      {
+        "field": "benchmark",
+        "quote": "MCL-VLA (fine-tuned) 1 65.2 5.9 4.1 80.3 0.76"
+      },
+      {
+        "field": "benchmark",
+        "quote": "After fine-tuning, MCL-VLA reaches 90.6 on nuPlan and 65.2 on PAI, the best scores in Tab. 5."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Trained in CARLA only, MCL-VLA also shows strong capabilities in real-world driving in AlpaSim zero-shot, and fine-tuning on real drives improves it further."
+      },
+      {
+        "field": "weights",
+        "quote": "「注」摘要称 Code and checkpoints will be released，但正文未给仓库或 HF 链接；GitHub/HF 检索未见官方发布，weights 判 unknown"
+      },
+      {
+        "field": "code",
+        "quote": "「注」正文未给代码仓库链接，仅称 Code and checkpoints will be released；GitHub 检索未见官方仓库，code 判 unknown"
+      },
+      {
+        "field": "data",
+        "quote": "「注」训练用 SimLingo 数据集（约 15k 路线、2.04M 帧）与自采 LEAD 数据（约 9k 路线、1.04M 帧），正文未给数据发布入口，data 判 unknown"
+      },
+      {
+        "field": "license",
+        "quote": "https://creativecommons.org/licenses/by-nc-nd/4.0/（来源：arXiv 页面，非论文正文）"
+      },
+      {
+        "field": "evidence",
+        "quote": "「注」arXiv HTML/ar5iv 均只返回摘要页，extract.mjs 仅得摘要；正文引文取自 arXiv PDF 逐字原文并回灌 data/cache/2612.17896.full.txt，架构/参数/成绩均在 PDF 正文可复核"
+      }
+    ]
+  }
+]

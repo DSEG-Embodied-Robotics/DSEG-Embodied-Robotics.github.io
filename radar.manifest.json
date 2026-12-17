@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-16",
-  "count": 319,
+  "generatedAt": "2026-12-17",
+  "count": 329,
   "entries": {
     "abot-n0": {
       "sha256": "a12e5c9dfe29b669",
@@ -46,6 +46,11 @@
       "sha256": "26c194e546bdae24",
       "evidence": 15,
       "benchmarks": 1
+    },
+    "anneal": {
+      "sha256": "e5d06bf7397d565e",
+      "evidence": 49,
+      "benchmarks": 9
     },
     "anyh": {
       "sha256": "2e3b04530faae50a",
@@ -167,6 +172,11 @@
       "evidence": 13,
       "benchmarks": 3
     },
+    "chimera": {
+      "sha256": "95859524d287ab18",
+      "evidence": 32,
+      "benchmarks": 5
+    },
     "chronodreamer": {
       "sha256": "732a6b85e9bff831",
       "evidence": 8,
@@ -231,6 +241,11 @@
       "sha256": "efb9cc24f04f7906",
       "evidence": 12,
       "benchmarks": 2
+    },
+    "cross-terrain-vla": {
+      "sha256": "69dd1fe39ed5b6e2",
+      "evidence": 27,
+      "benchmarks": 4
     },
     "cuebridge-wam": {
       "sha256": "50d4f4130e952477",
@@ -372,6 +387,11 @@
       "evidence": 9,
       "benchmarks": 2
     },
+    "emerge-icl": {
+      "sha256": "d85ce2ccb214dfa4",
+      "evidence": 32,
+      "benchmarks": 3
+    },
     "eo-1": {
       "sha256": "a60bc41ca353bd25",
       "evidence": 21,
@@ -437,6 +457,11 @@
       "evidence": 18,
       "benchmarks": 10
     },
+    "galadrive": {
+      "sha256": "3d5a6a69d2a268fa",
+      "evidence": 30,
+      "benchmarks": 3
+    },
     "galaxea-g0-5": {
       "sha256": "f6a3a9330e550bad",
       "evidence": 10,
@@ -476,6 +501,11 @@
       "sha256": "7c1b8196795d9b01",
       "evidence": 12,
       "benchmarks": 3
+    },
+    "get-vla": {
+      "sha256": "4791e2201222004d",
+      "evidence": 42,
+      "benchmarks": 4
     },
     "gigabrain-0": {
       "sha256": "90c475dc9c9808af",
@@ -582,6 +612,11 @@
       "evidence": 15,
       "benchmarks": 2
     },
+    "hwm-0": {
+      "sha256": "ea545fac40fbdf2a",
+      "evidence": 63,
+      "benchmarks": 12
+    },
     "hy-embodied-0-5-vla": {
       "sha256": "d16876a6754af41d",
       "evidence": 13,
@@ -646,6 +681,11 @@
       "sha256": "a4a444e25cad5f18",
       "evidence": 12,
       "benchmarks": 4
+    },
+    "ka-vla": {
+      "sha256": "615d194cf84d65e6",
+      "evidence": 45,
+      "benchmarks": 5
     },
     "kairos": {
       "sha256": "364d9a917da25aae",
@@ -796,6 +836,11 @@
       "sha256": "3b03813ef44a9edd",
       "evidence": 11,
       "benchmarks": 2
+    },
+    "mcl-vla": {
+      "sha256": "77f6d0db42db96cc",
+      "evidence": 40,
+      "benchmarks": 4
     },
     "meme-wam": {
       "sha256": "824066361b23a541",
@@ -1441,6 +1486,11 @@
       "sha256": "2844734ec8196696",
       "evidence": 15,
       "benchmarks": 1
+    },
+    "vgmp": {
+      "sha256": "654ef18da41ab83b",
+      "evidence": 36,
+      "benchmarks": 5
     },
     "video-policy": {
       "sha256": "7c7e96702b2fab99",

@@ -1,0 +1,196 @@
+[
+  {
+    "id": "chimera",
+    "name": "CHIMERA",
+    "aliases": [
+      "CHIMERA: Compact Hybrid Intelligence for Precise Long-Horizon Robotic Assembly"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "Mitsubishi Electric Research Laboratories（MERL）/ Mitsubishi Electric Corporation（MELCO）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.24612",
+    "summary": "混合学习与模型控制的人形长程装配框架，成功率80%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Qwen3-VL-8B-Instruct 作高层规划器（判定子任务完成）；技能池含 stereo depth + SAM3 分割 + IK/RRTConnect 的模型控制、diffusion policy 与 pi_0.5 VLA；AutoEinSort 压缩 Qwen3-VL 与 pi_0.5",
+      "actionHead": "无单一动作头：模型控制/扩散策略/pi_0.5 输出 nominal action b_t；每个残差策略为 MLP，沿 6 个运动轴（3 平移 + 3 旋转）输出 Δa_k,t，由高层规划器给出的激活权重 g_k,t 动态组合：a_t = b_t + Σ g_k,t Δa_k,t",
+      "architecture": "混合学习 + 模型控制的长程装配系统：VLM 规划器按任务完成提示与参考图决定何时推进子任务，调度异质技能（MPC 行走、几何抓取对齐、扩散策略插入、VLA 螺纹啮合/紧固/翻桌）；人类语言纠正经 GPT-6.1 Astra 自动转成残差策略监督；AutoEinSort 以排序 + 张量分解 + Fisher-aware 混合精度分配把多模型压到单张 RTX 5090",
+      "params": "Qwen3-VL-8B-Instruct（8B）；pi_0.5 与 diffusion policy 参数量未公开；残差策略为 MLP；总参数量未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "「注」正文只报任务完成时间（长程装配平均 230.2 s）与各子任务耗时，未给闭环控制/推理频率；controlHz 记未公开",
+      "benchmarks": [
+        {
+          "name": "Unitree G1 真机长程家具装配（30 trials/任务，整体完成率）",
+          "metric": "成功率",
+          "value": "80.0%（pi_0.5 基线 0%；平均完成时间 230.2 s）"
+        },
+        {
+          "name": "Unitree G1 真机子任务成功率（30 trials/任务，Table III）",
+          "metric": "成功率",
+          "value": "Grasp & Align 100%（83.3%）；Insertion 93.3%（0%）；Thread Engagement 93.3%（0%）；Thread Fastening 96.7%（53.3%）；Table Flipping 90.0%（36.7%）",
+          "note": "括号内为 pi_0.5 基线"
+        },
+        {
+          "name": "AutoEinSort 压缩后模型成绩（Table I：LIBERO 成功率 / Qwen3-VL TextVQA）",
+          "metric": "成功率",
+          "value": "pi_0.5 LIBERO 81.50%（0.00%）；VLA-JEPA LIBERO 97.75%（97.50%）；Qwen3-VL-8B TextVQA 81.17%（80.61%）",
+          "note": "括号内为 weight-only 分配"
+        },
+        {
+          "name": "AutoEinSort 单 GPU 显存与任务成功率（RTX 5090 32 GB，Table IV）",
+          "metric": "GPU 显存 / SR",
+          "value": "Qwen 18.00→9.00 GiB（-50.0%，SR 100%→100%）；pi_0.5 7.48→6.77 GiB（-9.5%，SR 96.7%→96.7%）"
+        },
+        {
+          "name": "AutoEinSort packed kernels 加速比（RTX 5090，Table II）",
+          "metric": "加速比",
+          "value": "INT4/INT8 1 token 4.47×；INT4/INT8 128 token 2.61×；BF16 8 token 2.48×"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.24612",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.24612v1 [cs.RO] 15 Dec 2026"
+      },
+      {
+        "field": "name",
+        "quote": "We present CHIMERA (Compact Hybrid Intelligence for Multi-skill Efficient Robotic Autonomy), a framework for long-horizon robotic assembly."
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录判定：具名具身系统 CHIMERA，有独立混合架构（Qwen3-VL-8B 规划器 + 异质技能池 + 六轴残差策略 + AutoEinSort 压缩）与真机长程装配 80.0% / 子任务 93.3–100% 成绩，按 agent 系统归入 EmbodiedAgent；非纯方法论文"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 EmbodiedAgent：VLM 规划器判定子任务完成并调度模型控制/扩散策略/VLA 技能与残差策略，属规划/工具调用型具身智能体；非可微世界模型解析梯度控制，不归 MotionControl"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "CHIMERA integrates three complementary components: (i) a hybrid architecture that orchestrates both learned policies and model-based control through high-level reasoning"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "CHIMERA combines model-based and learned manipulation skills for long-horizon furniture assembly."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "At runtime, CHIMERA uses Qwen3-VL-8B-Instruct, a vision-language model (VLM), to determine when to advance to the next subtask."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We decompose complex corrective behaviors into multiple simpler residual policies."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The activation weights g_k,t are determined by the high-level planner, allowing residual policies to be selectively activated, deactivated, or simultaneously applied."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "For picking and coarse alignment, we estimate the part’s centerline from stereo depth and a SAM3 segmentation mask [ 17 ] , then use inverse kinematics and RRTConnect [ 18 ]"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "For contact-rich tasks, we use either a diffusion policy [ 19 ] or a pi_0.5 vision-language-action policy [ 20 ] , trained on data from [ 21 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Each residual policy is implemented as a multilayer perceptron."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "we assign each residual policy to one of six motion axes (three translational and three rotational) for each robot arm."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "we train residual policies to adjust the actions of base policy."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文仅给出规划器 Qwen3-VL-8B-Instruct（8B）与残差策略为 MLP，pi_0.5/diffusion policy 参数量与总参数量均未公开，params 如实写组件规模"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」正文只报任务完成时间（长程装配平均 230.2 s）与各子任务耗时，未给闭环控制/推理频率；controlHz 记未公开"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "with an average completion time of 230.2 seconds, while the baseline fails to complete the task."
+      },
+      {
+        "field": "benchmark",
+        "quote": "CHIMERA completed the full assembly task in 80% of trials, compared with 0% for the pi_0.5 baseline."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Furthermore, it achieves an overall success rate of 80.0% on the long-horizon assembly task, with an average completion time of 230.2 seconds"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Notably, it achieves success rates of 93.3% and 93.3% in alignment and insertion, and thread engagement, respectively, whereas the baseline fails to accomplish either task."
+      },
+      {
+        "field": "benchmark",
+        "quote": "CHIMERA consistently outperforms the pi_0.5 baseline in terms of success rate across all subtasks."
+      },
+      {
+        "field": "benchmark",
+        "quote": "for each task, we conduct 30 real-world trials per method and report both the success rate and the average task completion time"
+      },
+      {
+        "field": "benchmark",
+        "quote": "We evaluate CHIMERA on a long-horizon humanoid furniture assembly task using a Unitree G1 robot."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Grasp & Align 83.3 100 9.80 10.3 Insertion 0 93.3 – 15.1 Thread Engagement 0 93.3 – 7.23"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Thread Fastening 53.3 96.7 93.1 84.7 Table Flipping 36.7 90.0 36.3 28.5 Long-Horizon Assembly 0 80.0 – 230.2"
+      },
+      {
+        "field": "benchmark",
+        "quote": "As shown in Table I , Fisher-aware global allocation substantially improves pi_0.5 LIBERO success [ 24 ] from 0.00% to 81.50%, while reaching 97.75% success for VLA-JEPA [ 25 ] ."
+      },
+      {
+        "field": "benchmark",
+        "quote": "As shown in Table IV , model compression reduces the GPU memory consumption of Qwen and pi_0.5 by 50.0% and 9.5%, respectively, without degrading their observed success rates."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Compared with standard CUDA implementations, the optimized kernels achieve up to 4.5 -fold acceleration for single-token inference"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文与 arXiv 页面均未给出官方仓库/HF 权重链接；检索 GitHub（MERL/MELCO、CHIMERA）与 Hugging Face 未见官方发布，weights 记 unknown"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文正文与 arXiv 页面均未给出官方代码仓库；GitHub 检索未见 CHIMERA 装配系统官方仓库，code 记 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」正文称训练数据来自公开的 2026 Humanoid IKEA Assembly Challenge 数据集（Hugging Face，第三方 BitRobot 发布），CHIMERA 自身采集的纠正/执行数据未发布，data 记 unknown"
+      }
+    ]
+  }
+]

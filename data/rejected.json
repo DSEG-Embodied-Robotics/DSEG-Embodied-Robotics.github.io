@@ -353,5 +353,40 @@
     "id": "2612.17692",
     "date": "2026-12-16",
     "reason": "Fast-MOSAIC：并行 skill-centric 规划器加速，无具名模型/策略发布"
+  },
+  {
+    "id": "2612.24678",
+    "date": "2026-12-17",
+    "reason": "WeaveVLA：在冻结 VLA backbone 上用 hypernetwork 生成 LoRA 的参数生成/分析论文"
+  },
+  {
+    "id": "2612.24579",
+    "date": "2026-12-17",
+    "reason": "PHASE：给现成 host 加记忆 readout，host 架构不变，加模块"
+  },
+  {
+    "id": "2612.23995",
+    "date": "2026-12-17",
+    "reason": "STAR：MINERVA 底座上加 refiner + 蒸馏训练，辅助分支推理时移除"
+  },
+  {
+    "id": "2612.23741",
+    "date": "2026-12-17",
+    "reason": "Lumo-2-PT：Lumo-2 后训练方法（动词动作类型+bandit 采样），非独立模型"
+  },
+  {
+    "id": "2612.21809",
+    "date": "2026-12-17",
+    "reason": "PCAT：训练范式与数据生成方法，成绩归于微调的 pi_0.5/ACT"
+  },
+  {
+    "id": "2612.21044",
+    "date": "2026-12-17",
+    "reason": "SemAct-VLA：pi_0.5 上加 mask-to-action 模块 + 两阶段微调，加模块/调参"
+  },
+  {
+    "id": "2612.16579",
+    "date": "2026-12-17",
+    "reason": "REUSE：任务条件手内重抓取框架，VLA 学生沿用 FTP-1 架构蒸馏，自建 benchmark"
   }
 ]

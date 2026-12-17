@@ -1,0 +1,643 @@
+[
+  {
+    "id": "emerge-icl",
+    "name": "Emerge-ICL (RUA-ICL)",
+    "aliases": [
+      "RUA-ICL",
+      "Emerge-ICL: A Unified Interaction Context for Robot Use Agent System",
+      "RUA-ICL: A Unified Interaction Context for Robot Use Agent System"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "Tsinghua University / SUSTech / CUHK-Shenzhen / NTU",
+    "released": "2026-12",
+    "venue": "arXiv 2612.22199",
+    "summary": "冻结 VLA+agent 的交互上下文复核框架，RoboDojo 69.9",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "GPT-6 Astra（多模态 agent，冻结）+ pi_0.5（pi05_libero / pi05_robodojo 检查点，冻结）",
+      "actionHead": "不直接输出关节动作：agent 通过 execute_robot_action 选择 VLA 执行前缀（1–15 步）、有界局部修正（1–5 步，平移 ≤0.05 m、旋转 ≤0.35 rad）或几何工具 move_linear / move_to_pose / set_gripper；VLA 分支 vla_execute 输出平移/旋转增量与夹爪命令",
+      "architecture": "RUA-ICL 循环：冻结多模态 agent 与冻结 VLA 协作，统一交互上下文记录观测/候选动作/几何预览/复核/决策/执行回执；propose–preview–review–execute：prepare_only 生成候选并叠加路径预览，独立复核后选择执行前缀、局部修正或几何控制",
+      "params": "未公开（agent 与 VLA 均冻结；正文未披露 GPT-6 Astra 与 pi_0.5 参数量）"
+    },
+    "training": {
+      "data": "无训练：agent 与 VLA 均冻结，适配通过参考示例与在线交互上下文完成",
+      "compute": "不适用（评测用 RoboDojo 10 tasks×5 episodes + LIBERO 2,000 episodes + 真机各 100 trials）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "无闭环控制频率；按 agent 决策轮次运行（decision rounds 非低层控制步）。RoboDojo 平均每 episode 3.869M tokens / 209.3 次模型调用 / 48.3 min（LLM 39.54 min）；VLA 候选 1–15 步、修正 1–5 步，LIBERO 每 10 步重规划",
+      "benchmarks": [
+        {
+          "name": "RoboDojo 10 tasks（50 episodes）",
+          "metric": "平均任务进度（0–100）",
+          "value": "69.90（GPT-as-Policy Hybrid 62.60；one-shot RoboICL 60.60）",
+          "note": "同配置任务成功率 60%（30/50）；G2 46%（23/50）"
+        },
+        {
+          "name": "LIBERO 标准四套件（2,000 episodes）",
+          "metric": "成功率（四套件均值）",
+          "value": "98.3%（pi_0.5 基线 96.8%）",
+          "note": "Goal 98.8 / Spatial 99.4 / Object 99.4 / Long 95.6；Long 增益 +3.2 pp"
+        },
+        {
+          "name": "真机 towel folding / test-tube transfer（各 100 trials）",
+          "metric": "成功率",
+          "value": "91% / 92%（pi_0.5 基线 82% / 78%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "MIT（官方仓库）；论文 CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.22199",
+      "github": "https://github.com/EMERGE-Policy/EMERGE-ICL",
+      "hf": [],
+      "site": "https://emerge-policy.github.io/EMERGE-ICL/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.22199v1 [cs.RO] 14 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: 1 Tsinghua University"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce RUA-ICL , a framework that uses reference examples and the robot’s execution history to guide these decisions."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Within a propose–preview–review–execute loop, the agent uses this evidence to select an execution prefix, apply a bounded local correction, or temporarily invoke geometric control"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The system combines a frozen multimodal agent, a frozen VLA policy, and geometric control tools."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use GPT6 Astra as the multimodal agent and pi_0.5 as the VLA harness, with the corresponding pretrained pi05_libero and pi05_robodojo checkpoints. Both models remain frozen."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The agent receives the original instruction, RGB observations, proprioception, and execution feedback, and selects actions through execute_robot_action ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The VLA branch, vla_execute , produces sequences of translation increments, rotation increments, and gripper commands from current observations and the original instruction."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "In our experiments, corrections use 1–5 control steps, with translation and rotation bounded by 0.05 m and 0.35 rad."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Standard VLA execution uses a 1–15-step prefix; geometric actions and VLA corrections use 1–5 steps."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Geometric tools provide direct end-effector or gripper control through move_linear , move_to_pose , and set_gripper ."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未披露 GPT-6 Astra 与 pi_0.5 参数量，仅说明两者均冻结（Both models remain frozen），判未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "Both the agent and VLA policy remain frozen; adaptation occurs through context."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Decision rounds index agent decisions, rather than individual low-level control steps."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "G2 uses 2.066M tokens and 123.7 calls per episode, versus 3.869M and 209.3 for G1, reducing token use by 46.6% and calls by 40.9%."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "G2 takes 60.6 minutes of LLM time and 70.2 minutes per episode, versus 39.54 and 48.3 for G1, increases of 53.3% and 45.3%, respectively."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "On LIBERO, the agent reviews the initial candidate of each execution window; VLA replanning every ten steps proceeds without high-level review."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "RUA-ICL obtains the highest mean progress score among the listed methods, reaching 69.90 versus 62.60 for GPT-as-Policy Hybrid and 60.60 for one-shot RoboICL."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "G1 achieves 60% success (30/50) and a mean score of 69.9, versus 46% (23/50) and 52.0 for G2."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Table 2 reports 98.3% mean success for RUA-ICL , compared with the listed pi_0.5 baseline’s 96.8%."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "RUA-ICL 98.8 (+0.8) 99.4 (+0.6) 99.4 (+1.2) 95.6 (+3.2) 98.3 (+1.5)"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Gains are positive on all four suites and largest on Long (+3.2 percentage points), consistent with the value of execution review during extended tasks."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "RUA-ICL achieves success rates of 91% on the towel-folding task and 92% on the test-tube transfer task"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "outperforming the direct pi_0.5 baseline, which achieves 82% and 78%, respectively."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "We evaluate each task over 100 real-world trials."
+      },
+      {
+        "field": "openness.code",
+        "quote": "EMERGE-ICL extends EMERGE-Policy with a supervised control-context workflow for bimanual robotic manipulation on RoboDojo.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库未发布 RUA-ICL 权重/检查点：agent 用 GPT-6 Astra API，VLA 用冻结 pi_0.5 检查点（README 指向 RoboDojo/OpenPI 环境），判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」评测用公开 RoboDojo 与 LIBERO，官方未发布自建数据集，判 unknown（未见公开）。"
+      },
+      {
+        "field": "license",
+        "quote": "This project is released under the MIT License.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://emerge-policy.github.io/EMERGE-ICL/（来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/EMERGE-Policy/EMERGE-ICL（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "判定",
+        "quote": "「注」判定：具名 RUA-ICL/Emerge-ICL agent 系统（冻结多模态 agent + 冻结 VLA + 几何工具，统一交互上下文），有架构与 RoboDojo/LIBERO/真机成绩；按 EmbodiedAgent 收录。"
+      }
+    ]
+  },
+  {
+    "id": "vgmp",
+    "name": "VGMP",
+    "aliases": [
+      "Vision-Grounded Metric Primitives",
+      "VGMP: Vision-Grounded Metric Primitives",
+      "VGMP: Vision-Grounded Metric Primitives for Precise and Compositional Robotic Manipulation"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "Shenzhen University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.21781",
+    "summary": "多视角几何基元+DeepSeek-Flash 规划框架，严格成功率 83.9%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "DeepSeek-Flash（high reasoning effort）作规划 LLM；场景重建用视觉语言模型（名称未公开）+ SAM 3 分割",
+      "actionHead": "不输出连续动作：LLM 输出结构化决策 ACT / OBSERVE / TASK_COMPLETE / ABSTAIN，指定源物体、操作技能与几何目标；确定性几何准入校验后，机器人技能生成笛卡尔运动目标与夹爪动作，由反馈控制器执行",
+      "architecture": "闭环框架：校准多视角 RGB-D → 视觉语义先验 + SAM 3 分割 + 深度反投影 → 物体中心度量基元（尺寸/位姿/观测证据/操作资格/跨观测关联）→ LLM 规划 → 几何约束准入 → 技能执行与再观测；维护操作历史与物体身份",
+      "params": "未公开（不训练专用模型；使用预训练 DeepSeek-Flash、视觉语言模型与 SAM 3，参数量未披露）"
+    },
+    "training": {
+      "data": "无需 benchmark 特定演示训练；使用预训练感知与语言模型，评测覆盖 218 仿真条件、RealPack、PackLab-Bench 与 xArm7 真机",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未公开 VGMP 自身闭环频率；20 Hz 为仿真中 pi_0.5 基线的动作执行频率（10 步动作执行前 5 步），附录运行时协议也按 20 Hz 控制节拍计；VGMP 的 LLM 按技能/观测决策，无决策 Hz 或单步延迟数值",
+      "benchmarks": [
+        {
+          "name": "MetricComp-Bench（218 条件 / 146 初始组）",
+          "metric": "strict physical success（严格物理成功率）",
+          "value": "83.9%（183/218）；最强 pi_0.5 基线 Mixed+State 50.9%（111/218）",
+          "note": "ID 88.3% / Geom. OOD 88.3% / Comp. OOD 93.3% / Challenge 55.3%；complete-autonomy 81.2%（177/218）"
+        },
+        {
+          "name": "MetricComp-Bench · Executable Challenge（38 条件）",
+          "metric": "strict physical success",
+          "value": "55.3%（21/38）；最佳 pi_0.5 15.8%（6/38）"
+        },
+        {
+          "name": "RealPack（136 feasible orders）",
+          "metric": "complete autonomy（完整自主完成率）",
+          "value": "86.8%（118/136）；direct image 63.2%（86/136）",
+          "note": "F7 价值最优 16/24 vs 0/24"
+        },
+        {
+          "name": "PackLab-Bench（60 public cases，Overall score）",
+          "metric": "Overall score（体积比×紧凑度）",
+          "value": "0.8450；native 0.6105；PackLab-VLM 0.660"
+        },
+        {
+          "name": "xArm7 真机（LG1 放置 / LG5 排序 / LG6 重抓，每条件 10 trials）",
+          "metric": "成功率（成功 trials/10）",
+          "value": "20 mm：10/10、10/10、10/10；12 mm：10/10、8/10、9/10；8 mm：10/10、4/10、6/10"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.21781",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.21781v1 [cs.RO] 14 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: College of Computer Science & Software Engineering, Shenzhen University (szu.edu.cn) - CN"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "VGMP ( Vision-Grounded Metric Primitives ), a framework for closed-loop manipulation that reconstructs object-centric geometry from calibrated multi-view RGB-D observations"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "using visual semantic priors and instance segmentation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Each primitive records object geometry, supporting visual evidence, and associations across observations."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The planner receives a compact representation of the current metric scene, including object measurements, geometric qualifications, identity evidence, prior operation receipts"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "a DeepSeek-Flash language model translates task instructions into structured manipulation decisions."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A vision-language model first proposes a qualitative scene inventory of shape categories, counts, and visually supported structural assumptions."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Shape descriptions provide prompts for SAM 3 [ 4 ] , which generates masks independently in each view."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "one of four structured decisions: proposing an action ( ACT ), requesting a new observation ( OBSERVE ), declaring task completion ( TASK_COMPLETE ), or abstaining ( ABSTAIN )."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Each proposed action is evaluated by a deterministic geometric admission module."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The skill uses the admitted object and target geometry to generate Cartesian motion goals and gripper actions, executed by a feedback controller using robot proprioception."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」VGMP 不训练专用模型，使用预训练 DeepSeek-Flash、视觉语言模型与 SAM 3；正文未披露任何模型参数量，判未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "Its perception and execution modules use robot proprioception, and no benchmark-specific demonstration training is required."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The learned policies receive fixed-camera and wrist-camera RGB images with a task instruction. They predict ten 7D operational-space actions, execute the first five at 20 Hz"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "It includes perception, inference waiting, control computation, and the 20 Hz control cadence."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」20 Hz 为仿真/pi_0.5 基线口径；VGMP 的 LLM 按技能与再观测决策，正文未给自身决策频率或单步延迟，perf.controlHz 记 null。"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Strict physical success on MetricComp-Bench: successes/tasks (percentage) across 218 conditions and 146 physical initialization groups."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Across 218 registered simulated task conditions, VGMP achieves 183/218 (83.9%) strict physical success"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "compared with 111/218 (50.9%) for the strongest of four fully fine-tuned pi_0.5 variants"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "It also achieves 177/218 (81.2%) complete-autonomy success, requiring a valid completion declaration and normal termination."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "VGMP remains strong across ID and the two distribution shifts, with success rates of 88.3–93.3%."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "VGMP (ours) 53/60 (88.3%) 53/60 (88.3%) 56/60 (93.3%) 21/38 (55.3%) 183/218 (83.9%) 177/218"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Executable Challenge is the most difficult setting for all systems: VGMP completes 21/38 tasks (55.3%), compared with 6/38 (15.8%) for the best pi_0.5 policy in this setting."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Across 136 feasible orders, VGMP achieves complete autonomy in 86.8% of cases, compared with 63.2% for direct image planning (Table 8 )."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "VGMP achieves this on 16/24 orders, compared with 0/24 for direct images."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "With DeepSeek-Flash, VGMP outperforms the native interface in 46/60 cases (0.8450 vs. 0.6105 overall, Table 9 )."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "PackLab-VLM (9B) 0.922 0.665 0.394 0.660"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Placement (LG1) 10/10 10/10 10/10 Sorting (LG5) 10/10 8/10 4/10 Regrasping (LG6) 10/10 9/10 6/10"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Each task–margin configuration is evaluated in ten trials, with the initial object layout changed between trials."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "We further evaluate VGMP on a UFACTORY xArm7 robot with a parallel gripper and two fixed Intel RealSense D435i RGB-D cameras."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文与外部检索均未找到 VGMP 官方权重或 HF 模型页（不使用自训练模型），判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」正文无代码仓库/项目页链接，GitHub 检索未见官方 VGMP 仓库，判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」MetricComp-Bench / RealPack 为论文自建评测，未发布数据集下载入口；训练用公开基准，判 unknown（未见公开）。"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "判定",
+        "quote": "「注」判定：具名 VGMP 闭环操作框架/agent 系统（DeepSeek-Flash 规划 + 几何基元 + 约束准入 + 技能执行），有自身架构与 218 条件/真机成绩；按 EmbodiedAgent 收录。"
+      }
+    ]
+  },
+  {
+    "id": "get-vla",
+    "name": "GET-VLA",
+    "aliases": [
+      "GET-VLA: Grounded Execution Tokens for Compact Vision-Language-Action Policies",
+      "Grounded Execution Tokens",
+      "GET"
+    ],
+    "family": "VLA",
+    "org": "Tsinghua University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.21757",
+    "summary": "GET token 条件化紧凑 VLA，LIBERO 均值 92.75%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "XS-VLA（SmolVLA 0.24B 变体；SmolVLM2-256M-Video-Instruct 主干，16 层）",
+      "actionHead": "XS-VLA 流匹配动作专家（flow-matching action expert）；每次查询预测 50×7 维动作块，10 步去噪，执行前 10 步后重观测",
+      "architecture": "紧凑 VLA：4 个可学习 GET 查询（4×576）从当前图像+指令生成执行 token，与直接视觉/状态输入共同条件化动作专家；训练期辅助任务分类（40 类）与未来特征预测（4×4 网格、t+10、冻结教师），部署时移除预测头与教师",
+      "params": "部署 244.85M（244,853,416）；训练总计 331.97M，可训练 217.15M"
+    },
+    "training": {
+      "data": "LIBERO 40-task 1,693 条演示（273,465 帧，HuggingFaceVLA/libero）+ ALOHA 三任务真机演示 1 h 13 min 28 s（30 FPS）",
+      "compute": "LIBERO 主实验 2×RTX 3090 训练、1×RTX 3090 评测；80K checkpoint（配置 160K）；ALOHA 用 4×RTX 3090"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未公开闭环控制频率或单步推理延迟；每次策略查询生成 50 步动作块，执行前 10 步后重新观测并重算 GET，流匹配 10 步去噪；LIBERO 训练主要用 2×RTX 3090、评测 1×RTX 3090",
+      "benchmarks": [
+        {
+          "name": "LIBERO 40-task joint（两 seed 均值，800 rollouts）",
+          "metric": "成功率（四套件均值）",
+          "value": "92.75%（seed 1000 93.50% / seed 1002 92.00%；XS-VLA 报告两 seed 均值 90.25%）",
+          "note": "Spatial 96.00 / Object 94.50 / Goal 90.50 / Long 90.00"
+        },
+        {
+          "name": "ALOHA 真机（3 任务联合策略，每任务 20 trials）",
+          "metric": "成功率（成功/20）",
+          "value": "cup placement 20/20；spoon-and-bowl 18/20；cube stacking 4/20"
+        },
+        {
+          "name": "LIBERO-Plus 子集（240 variants，六类）",
+          "metric": "成功率（宏平均）",
+          "value": "57.29%（XS-VLA 57.35%）；不含相机五类 63.65% vs 61.95%",
+          "note": "相机扰动 -27.00 pp、布局 -17.50 pp（正文报告 camera weakness）"
+        },
+        {
+          "name": "LIBERO 组件消融与控制干预（seed 1000，400 rollouts）",
+          "metric": "成功率",
+          "value": "完整 93.50%；去辅助损失 81.00%；仅任务 CE 87.25%；仅未来监督 77.00%；GET 置零 61.50%；固定初始 GET 83.75%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）；MIT（官方项目页仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.21757",
+      "github": null,
+      "hf": [],
+      "site": "https://999tom.github.io/get-vla/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.21757v1 [cs.RO] 14 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Department of Computer Science and Technology, Tsinghua University"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce Grounded Execution Tokens (GET), a continuous execution interface jointly shaped by task discrimination and spatial future-feature prediction."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "GET forms four execution tokens from current images and instructions to condition actions, retaining direct visual and state pathways."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "At each policy query, GET reads the current images and instruction to form continuous execution tokens."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The action branch receives these tokens alongside direct visual and robot-state inputs, with its raw text positions masked."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Built on XS-VLA, GET-VLA achieves 92.75% mean success across two training seeds on LIBERO, 2.50 percentage points above XS-VLA’s reported two-seed mean"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "the SmolVLA (0.24B) variant [ 41 ] , based on SmolVLM2-256M-Video-Instruct [ 19 ] (SmolVLM2-256M for short), and label our partially unfrozen retraining SmolVLA (256M backbone)."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We instantiate GET-VLA on XS-VLA [ 25 ] , treating the inherited controller as an implementation platform."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "GET-VLA uses the flow-matching action expert and latent conditioning from XS-VLA [ 25 ] (Sections 3.2 and 3.5)."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Each query generates a 50-action chunk; evaluation executes its first ten actions before acquiring a new observation and recomputing GET."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action branch consumes all four GET vectors together with pre-language visual embeddings and robot state."
+      },
+      {
+        "field": "framework.params",
+        "quote": "GET-VLA has 331,970,856 parameters during training, of which 217,152,552 are trainable. Its deployment checkpoint stores 244,853,416 parameters (about 245M)."
+      },
+      {
+        "field": "framework.params",
+        "quote": "GET-VLA has 244.85M deployment, 331.97M training-total, and 217.15M trainable parameters (Appendix A.1 )."
+      },
+      {
+        "field": "training.data",
+        "quote": "The main GET run uses all 1,693 demonstrations (273,465 frames) in the 40-task HuggingFaceVLA/libero version."
+      },
+      {
+        "field": "training.data",
+        "quote": "The demonstrations, recorded at 30 FPS, totaled 1 hour 13 minutes 28 seconds."
+      },
+      {
+        "field": "training.compute",
+        "quote": "For LIBERO, we train GET-VLA mainly on two RTX 3090 GPUs and evaluate on one, excluding pretraining and CSD."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We report 80K checkpoints; the main GET run was configured for 160K."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We use four RTX 3090 GPUs with training seed 1000 and an effective batch size of 32"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未给闭环控制频率或推理延迟数值，仅给动作块与去噪步数，perf.controlHz 记未公开。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "For the local XS-VLA run and both GET-VLA training seeds, each policy query executes ten actions and uses ten flow-denoising steps."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」未给 Hz/延迟；50 步动作块、执行前 10 步、10 步去噪为正文口径，未拿底层仿真频率冒充。"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "GET reports two training seeds with 100 rollouts per suite per seed"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Table 1 compares GET-VLA’s 92.75% two-seed mean with XS-VLA’s reported 90.25% two-seed mean [ 25 ] , a difference of 2.50 percentage points."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Overall success is 93.50% for seed 1000 and 92.00% for seed 1002."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "GET-VLA 0.24485 d 96.00 94.50 90.50 90.00 92.75"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On a physical ALOHA robot, one jointly trained policy succeeds in 20/20 cup placements, 18/20 spoon-and-bowl placements, and 4/20 cube-stacking trials (Appendix H )."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "We ran 20 trials per task."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Our reported LIBERO-Plus subset [ 14 ] contains one variant per retained category for each of 40 base tasks: six categories and 240 variants."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Across all rollouts, XS-VLA achieves 57.35% success and GET-VLA 56.81%. Giving each category equal weight yields 60.38% and 57.29%, respectively."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "In a post-hoc analysis excluding camera viewpoint, five-category macro success rises from 61.95% to 63.65%."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "GET-VLA scores 27.00 percentage points below XS-VLA on camera shifts and 17.50 points below it on layout changes."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "With both auxiliary weights set to zero, the retained GET architecture achieves 324/400 successes (81.00%) using the base-policy objective alone."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Task CE alone yields 87.25%, while future supervision alone yields 77.00%, with Goal at 46%. Combining both objectives yields 93.50%."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "The seed-1000 normal evaluation (93.50%) is shared by both comparisons; zero and fixed-initial GET score 61.50% and 83.75%."
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code is coming soon（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方项目页/仓库（https://github.com/999tom/get-vla）仅含页面与 README，未见权重或 HF 模型页；README 写 Code is coming soon，判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练用公开 LIBERO 演示（HuggingFaceVLA/libero）与自采 ALOHA 真机数据，官方未发布数据入口，判 unknown（未见公开）。"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "license",
+        "quote": "MIT License（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://999tom.github.io/get-vla/（来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "判定",
+        "quote": "「注」判定：具名紧凑 VLA 策略 GET-VLA（完整策略发布，含架构、参数量、LIBERO 与 ALOHA 真机成绩）；按 VLA 收录。"
+      }
+    ]
+  }
+]

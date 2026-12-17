@@ -1,0 +1,930 @@
+[
+  {
+    "id": "hwm-0",
+    "name": "HWM-0",
+    "aliases": [
+      "HWM-0 Technical Report: Scaling Robot Learning through Unified World Modeling",
+      "Horizon World Model",
+      "HWM-0 Technical Report"
+    ],
+    "family": "WAM",
+    "org": "Horizon Robotics（地平线）World Model Team",
+    "released": "2026-12",
+    "venue": "arXiv 2612.24933",
+    "summary": "地平线 7.25B 统一世界模型，预测视频与动作，八项仿真基准领先",
+    "confidence": "high",
+    "framework": {
+      "backbone": "理解分支 Qwen3.5 2B VLM（2.213B，由 RynnBrain 1.1 具身预训练权重初始化）；视频分支 32 层 DiT（4.083B）+ Wan 2.2 TI2V-5B 因果视频 VAE（0.705B）；动作分支 32 层 DiT（0.952B）；总参数 7.248B（不含 VAE 与本体专属投影/头）",
+      "actionHead": "动作 DiT 以流匹配生成共享任务空间动作 chunk：1 个干净本体状态 token + 48 个带噪动作 token（每步 30 Hz，覆盖 1.6 s），输出双臂 EEF 位姿（3D 位置 + 6D 旋转）与夹爪开合（20 维）；需要时加本体专属输入投影与输出头预测关节/手指/移动基座等原生控制",
+      "architecture": "统一世界模型：理解 VLM 语义表征条件化视频/动作双分支 MoT，非对称 world-action attention 让动作分支关注视频分支中间特征（无需解码 RGB），动作损失也可反传更新视频分支；视频 DiT 以物理时间 RoPE 预测 5 Hz 未来帧，动作分支用模态对齐 RoPE 对齐动作时间轴；三阶段训练（具身 VLM SFT → 视频预训练 → 统一世界-动作 mid-training）；支持 HWM-E2E（内置 VLM 规划器）与 HWM-Agent（外部 agent 规划）",
+      "params": "7.248B（理解 2.213B + 视频 DiT 4.083B + 动作 DiT 0.952B；视频 VAE 0.705B 单独计，不含本体专属投影/头）"
+    },
+    "training": {
+      "data": "108.2K 小时 / 568 万 episodes（人类第一视角 98,904.64 h、真机 7,029.42 h、仿真 2,221.34 h；16,306 任务）；119.83M VQA 记录、26.84M 子任务标注",
+      "compute": "Stage 2 视频预训练：64 张 NVIDIA B300 GPU，per-device batch 64（global 4,096），BF16 + ZeRO-2；Stage 3 约 188,000 步（Table 19）"
+    },
+    "perf": {
+      "controlHz": 30,
+      "latencyMs": null,
+      "hzNote": "30 Hz 为动作分支的控制步率（48 步动作 chunk 覆盖 1.6 s；论文称动作 token 按 control rate r_a 采样）；视频分支预测 8 帧 @5 Hz 是未来画面预测频率，非控制频率；论文未给推理延迟或重规划频率",
+      "benchmarks": [
+        {
+          "name": "RoboDojo（42 任务，3 seeds，HWM-E2E）",
+          "metric": "成功率（SR）",
+          "value": "40.89%（PS 48.20；次优 Era0 38.58%）",
+          "note": "benchmark 专属后训练 50k 步（Table 2 / Table 21）"
+        },
+        {
+          "name": "Mind2Act World（30 任务，9,000 episodes/policy）",
+          "metric": "成功率（SR）",
+          "value": "17.26%（score 17.92；次优 InternW0-∆ 8.67%）",
+          "note": "50k 步后训练"
+        },
+        {
+          "name": "RoboLab-120（120 任务，10 trials/任务）",
+          "metric": "成功率（SR）",
+          "value": "52.0%（completion 66.7）",
+          "note": "DROID 20k 步后训练共享 checkpoint"
+        },
+        {
+          "name": "RoboCasa365（50 任务）",
+          "metric": "成功率（SR）",
+          "value": "64.1%（次优 Motubrain 2.0 62.1%）",
+          "note": "30k 步后训练"
+        },
+        {
+          "name": "RoboTwin 2.0（Clean+Random 平均，50 任务）",
+          "metric": "成功率（SR）",
+          "value": "91.35%（Clean 93.08% / Random 89.62%）",
+          "note": "10k 步后训练（Clean 示教，同一 checkpoint 评 Clean/Random）"
+        },
+        {
+          "name": "LIBERO-Plus（7 类扰动均值，OOB）",
+          "metric": "成功率（SR）",
+          "value": "94.5%（Motubrain 2.0 95.4% 第一）",
+          "note": "Stage 3 mid-training checkpoint，无 benchmark 专属后训练"
+        },
+        {
+          "name": "LIBERO-Pro（OOB 零样本）",
+          "metric": "成功率（SR）",
+          "value": "66.56%（次优 Continuous Reasoning 63.98%）",
+          "note": "Stage 3 mid-training checkpoint，无 benchmark 专属后训练"
+        },
+        {
+          "name": "Bench2Dex（26 双手机械手任务，vision-only 多任务）",
+          "metric": "成功率（SR）",
+          "value": "57.4%（Score 67.16）",
+          "note": "80k 步后训练"
+        },
+        {
+          "name": "DexJoCo（10 任务，不含 iPad）",
+          "metric": "成功率（SR）",
+          "value": "77.5%（11 任务含 iPad 78.1%；次优 PointWAM 69.0%）",
+          "note": "50k 步后训练"
+        },
+        {
+          "name": "HandsOn（50 任务）",
+          "metric": "成功率（SR）",
+          "value": "43.0%（次优 OpenWAM 29.1%）",
+          "note": "50k 步后训练"
+        },
+        {
+          "name": "真机 DROID（8 任务，10 初始布局/任务）",
+          "metric": "成功率（SR）",
+          "value": "35.00%（28/80；PS 75.75%，次优 GR00T 1.7 PS 67.39%）",
+          "note": "DROID 20k 步后训练"
+        },
+        {
+          "name": "真机灵巧操作（3 任务×20 trials，双臂 7-DoF + 20-DoF 手）",
+          "metric": "成功率（SR）",
+          "value": "65.00%（39/60；PS 84.50%）",
+          "note": "每任务 20k 步微调，3–6 h 示教"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）；feat/mind2act 分支代码为 MIT License"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.24933",
+      "github": "https://github.com/HorizonRobotics/HWM",
+      "site": "https://horizonrobotics.github.io/HWM",
+      "hf": [
+        "https://huggingface.co/collections/HorizonRobotics/hwm",
+        "https://huggingface.co/HorizonRobotics/HWM-0-RoboDojo",
+        "https://huggingface.co/HorizonRobotics/HWM-0-RoboLab",
+        "https://huggingface.co/HorizonRobotics/HWM-0-Robocasa365",
+        "https://huggingface.co/HorizonRobotics/HWM-0-Mind2Act",
+        "https://huggingface.co/HorizonRobotics/HWM-0-RoboTwin",
+        "https://huggingface.co/HorizonRobotics/HWM-0-Bench2Dex",
+        "https://huggingface.co/HorizonRobotics/HWM-0-HandsOn",
+        "https://huggingface.co/HorizonRobotics/HWM-0-DexJoCo",
+        "https://huggingface.co/HorizonRobotics/HWM-0-Preview-RoboDojo"
+      ]
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.24933v1 [cs.RO] 15 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Horizon Robotics World Model Team"
+      },
+      {
+        "field": "family",
+        "quote": "「注」HWM-0 同时预测未来视频与动作并做闭环真机执行，按站内口径归 WAM（输出动作的世界模型），非仅预测未来的 WorldModel。"
+      },
+      {
+        "field": "backbone",
+        "quote": "The understanding branch is a vision-language model (VLM) that encodes the instruction and visual input into semantic representations."
+      },
+      {
+        "field": "backbone",
+        "quote": "to predict future observations in the latent space of the causal video VAE from Wan 2.2 TI2V-5B"
+      },
+      {
+        "field": "backbone",
+        "quote": "initialized with the embodied-pretrained weights of RynnBrain 1.1"
+      },
+      {
+        "field": "backbone",
+        "quote": "The action branch predicts action chunks in a shared action representation comprising end-effector (EEF) poses and opening. It is a 32-block transformer with hidden size 1,024."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The state token is followed by 48 noisy action tokens, one per step at 30 Hz."
+      },
+      {
+        "field": "actionHead",
+        "quote": "Each side is represented by a 3D position, a 6D rotation representation, and a scalar opening value, yielding a 20-dimensional shared action representation for both sides."
+      },
+      {
+        "field": "actionHead",
+        "quote": "we add an embodiment-specific input projection and output head for its native state and action channels"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The flow velocity of each action token is predicted through a linear projection."
+      },
+      {
+        "field": "architecture",
+        "quote": "The video and action branches form a dual-branch mixture of transformers (MoT)"
+      },
+      {
+        "field": "architecture",
+        "quote": "the action branch attends to intermediate video features at selected layers, capturing both current observations and predicted dynamics without RGB decoding."
+      },
+      {
+        "field": "architecture",
+        "quote": "During joint training on action-labeled samples, the action loss can also update the video branch."
+      },
+      {
+        "field": "architecture",
+        "quote": "HWM-0 is trained in three stages."
+      },
+      {
+        "field": "architecture",
+        "quote": "In HWM-E2E ( Figure 4 , left), we jointly train the embodied VLM from Stage 1 as an internal VLM planner with HWM-0."
+      },
+      {
+        "field": "architecture",
+        "quote": "In HWM-Agent (right), we compose HWM-0 with an external agent to address tasks that require more flexible reasoning and planning."
+      },
+      {
+        "field": "params",
+        "quote": "The video and action DiTs together contain 5.035B parameters. Including the VLM brings the total to 7.248B."
+      },
+      {
+        "field": "params",
+        "quote": "Understanding branch (2.213B)"
+      },
+      {
+        "field": "params",
+        "quote": "Video DiT (4.083B) and separate video VAE (0.705B)"
+      },
+      {
+        "field": "params",
+        "quote": "Action DiT (0.952B)"
+      },
+      {
+        "field": "trainingData",
+        "quote": "The corpus spans approximately 108.2K hours across 5.68 million episodes"
+      },
+      {
+        "field": "trainingData",
+        "quote": "Egocentric human videos account for the majority of the corpus (98.9K hours, approximately 91%)."
+      },
+      {
+        "field": "trainingData",
+        "quote": "The corpus contains approximately 120 million vision-language question-answer pairs and 26.8 million annotated subtasks."
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "Training is conducted on 64 NVIDIA B300 GPUs with a per-device batch size of 64, yielding a global batch size of 4,096."
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "We train for approximately 188,000 steps (Table 19), adding RoboLab demonstrations for the final 6,500."
+      },
+      {
+        "field": "controlHz",
+        "quote": "The state token is followed by 48 noisy action tokens, one per step at 30 Hz."
+      },
+      {
+        "field": "controlHz",
+        "quote": "sampled at control rate r_a"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Prediction horizon 1.6 s, with 8 future frames at 5 Hz and 48 actions at 30 Hz"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Averaged over three seeds, HWM-0 achieves the highest overall progress score (48.20 PS) and terminal success rate (40.89% SR) in Table 2"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across the Clean and Random settings, HWM-0 achieves an overall score of 17.92 and SR of 17.26%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Under the default instructions, HWM-0 achieves 52.0% overall SR and a completion score of 66.7, the highest reported values for both metrics in Table 4."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across all 50 tasks, HWM-0 achieves the highest overall SR in Table 5: 64.1%, compared with 62.1% for Motubrain 2.0."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Averaged across the two splits, HWM-0 achieves 91.35% SR, the highest mean in Table 6"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On the clean split, HWM-0 achieves 93.08% SR, ranking third behind CloudRobo-WM (95.28%) and Noe-0-Preview (94.30%)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On the randomized split, HWM-0 ranks first at 89.62% SR, exceeding the next-best policy, Noe-0-Preview, by 2.18 percentage points."
+      },
+      {
+        "field": "benchmark",
+        "quote": "HWM-0 achieves an out-of-the-box mean success rate of 94.5% with equal weighting of the seven categories, ranking second to Motubrain 2.0 (95.4%) in Table 8."
+      },
+      {
+        "field": "benchmark",
+        "quote": "HWM-0 achieves an out-of-the-box mean SR of 66.56% across the Object, Position, Semantic, and Task settings (Table 7)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "highest overall SR and composite score among the compared policies, at 57.4% and 67.16, respectively"
+      },
+      {
+        "field": "benchmark",
+        "quote": "HWM-0 achieves 78.1% mean SR across all eleven tasks and 77.5% on the ten-task subset excluding iPad (Table 10)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "it exceeds PointWAM [43] by 8.5 percentage points"
+      },
+      {
+        "field": "benchmark",
+        "quote": "HWM-0 achieves 43.0% full-horizon SR, exceeding OpenWAM by 13.9 percentage points."
+      },
+      {
+        "field": "benchmark",
+        "quote": "HWM-0 achieves the highest mean PS of 75.75%, surpassing the next-best model, GR00T 1.7 (67.39%), by 8.36 percentage points, while achieving a competitive SR of 35.00% (28/80)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across 60 trials, the adapted policies achieve a mean PS of 84.50% and an SR of 65.00% (39/60)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "HWM-0 uses HWM-E2E (Section E.3.1)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Many RoboDojo tasks require coordinating multiple subtasks over extended horizons. We therefore adopt HWM-E2E (Section 3.4) for benchmark-specific post-training"
+      },
+      {
+        "field": "benchmark",
+        "quote": "The RoboLab-120 comparison, InstructMove policy comparison, and real-world DROID evaluation use a shared HWM-0 checkpoint post-trained on DROID for 20,000 steps."
+      },
+      {
+        "field": "benchmark",
+        "quote": "LIBERO-Plus and LIBERO-Pro are evaluated directly with Stage 3 mid-training checkpoints without benchmark-specific post-training."
+      },
+      {
+        "field": "benchmark",
+        "quote": "We fine-tune HWM-0 for 20,000 steps per task on teleoperated demonstrations collected on this platform"
+      },
+      {
+        "field": "benchmark",
+        "quote": "「注」正文另报单 Stage 3 checkpoint OOB（无 benchmark 专属后训练）5 项仿真基准：LIBERO-Plus 94.50%、LIBERO-Pro 66.56%、InstructMove 37.39 PS；RoboDojo/RoboLab-120 的 OOB 值仅见 Figure 6 柱状图，不与后训练成绩混用。"
+      },
+      {
+        "field": "weights",
+        "quote": "This snapshot contains the HWM 50k EMA weights, frozen video VAE and text encoder, inference configuration（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "weights",
+        "quote": "HWM-0-Preview combines a vision-language subtask planner, visual and semantic memory, and joint video/action flow matching for dual-arm manipulation.（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "code",
+        "quote": "官方仓库 HorizonRobotics/HWM 的 hwm-robocasa365 分支含 hwm Python 包、run.sh、install.sh 与权重下载/评测流程；feat/mind2act 分支含 serve_policy.sh、scene_geometry.py 与推理服务。（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "code",
+        "quote": "Use the `hwm` Python package to evaluate the `hwm0` policy on the RoboCasa365 benchmark.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "code",
+        "quote": "The service executes 20 denoising steps in BF16. It returns the first 30 commands from a 48-command prediction.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "code",
+        "quote": "「注」官方仓库公开的是评测/推理/服务代码与配置，未见完整预训练/后训练代码；code 判 open（可复现实验推理），权重另见官方 HF 模型页。"
+      },
+      {
+        "field": "weights",
+        "quote": "「注」HF 官方组织 HorizonRobotics 下 HWM-0-* 共 9 个模型页均含 model.safetensors 等权重；为各 benchmark/部署 bundle，非单一通用 checkpoint，weights 判 open。"
+      },
+      {
+        "field": "data",
+        "quote": "「注」论文称语料 108.2K 小时 / 5.68M episodes，但正文与官方仓库、HF 均未见该语料或标注数据的发布入口；HF 官方组织下未见 HWM-0 训练集，data 判 unknown（未见公开）。"
+      },
+      {
+        "field": "license",
+        "quote": "MIT License Copyright (c) StarVLA Team.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/HorizonRobotics/HWM"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://horizonrobotics.github.io/HWM"
+      },
+      {
+        "field": "links.hf",
+        "quote": "https://huggingface.co/collections/HorizonRobotics/hwm"
+      },
+      {
+        "field": "evidence",
+        "quote": "「注」arXiv HTML 在 §4.1.1 后截断；§4.1.2 起与附录（含 7.248B 参数、30 Hz 控制步率、benchmark 后训练配置）取自 arXiv PDF 逐字原文并回灌 data/cache/2612.24933.full.txt。"
+      }
+    ]
+  },
+  {
+    "id": "anneal",
+    "name": "Anneal",
+    "aliases": [
+      "Anneal: Hand Pose, Camera Trajectory, and Action Language from a Single World Model for Egocentric Video"
+    ],
+    "family": "Perception",
+    "org": "DexGEM Lab / 上海交通大学 / 同济大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.24835",
+    "summary": "DexGEM 15.2B 世界模型改造的第一视角视频标注器",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结 15.2B Cosmos 3 Mixture-of-Transformers（MoT）：UND 理解塔（Qwen3-VL 初始化）+ GEN 双向生成塔（Wan 2.2 VAE 视频潜变量 + 动作 token）；PEFT 低秩适配器分别挂在 UND（共享 LoRA）、视觉编码器与 LM head（语言分支）、GEN/动作连接器/内参与立体编码器（姿态分支）",
+      "actionHead": "姿态分支：把 GEN 逆动力学接口改造成确定性零查询单前向 clean-action 回归器，每个 16 s 窗口输出 240 个动作向量（每帧间转移一个），直接回归双手相机系腕平移、6D 腕旋转与 20 个腕局部 3D 关节偏移（每手 21 关节），并联合预测相机相对位姿与首帧锚点；语言分支：UND 以自回归方式输出双槽位（L:/R:/B:/=）带时间戳动作语言",
+      "architecture": "单冻结世界模型 PEFT 统一标注：16 s 窗口（241 帧 @15 fps）双向注意力做隐式时序补全，确定性单前向读出双手 3D 骨架与度量相机轨迹（闭式 delta–anchor 融合，可选 KLT bundle adjustment + IMU）；动作语言按 6 fps（97 帧/窗口）采样，输出未标时长的宏观活动 + 严格单调的左右手并行时间线；姿态用 EMA 权重、语言用实时 adapter，两分支在同一 checkpoint 联合训练",
+      "params": "冻结 15.2B Cosmos 3 主干；姿态分支可训练约 81M（占主干 ~0.53%）；语言分支 LoRA 等其余可训练参数量未公开"
+    },
+    "training": {
+      "data": "20,000 小时第一视角视频（累计训练规模；含 ARCTIC / HOT3D / EgoStandard / EgoPro / 工业 in-the-wild 等评测域）；训练配比与商业数据细节未公开（论文明确省略 proprietary training-mix proportions）",
+      "compute": "单张 72 GiB GPU（Table 6）；推理 6.7 s / 16 s clip（0.81 s 神经前向，约 20 视频小时/GPU 小时）；训练 GPU 数、卡时与步数未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "Anneal 是离线视频标注器，无闭环控制频率；16 s 窗口（241 帧 @15 fps）单卡 6.7 s 输出全部几何与语义结果（神经前向 0.81 s，约 20 视频小时/GPU 小时）；动作语言按 6 fps 采样、位姿按 15 fps 输出",
+      "benchmarks": [
+        {
+          "name": "相机系 3D 手部姿态（ARCTIC，35 窗口/240 帧）",
+          "metric": "惩罚 3D 误差 MP-p",
+          "value": "15.33 mm（Acc 1.000；PA-p 7.78 mm；Jit 15.87）",
+          "note": "无检测器；-p 指标对漏检手按相机原点标准静止姿态惩罚"
+        },
+        {
+          "name": "相机系 3D 手部姿态（HOT3D，176 窗口）",
+          "metric": "惩罚 3D 误差 MP-p",
+          "value": "15.22 mm（Acc 0.992；PA-p 6.37 mm；Jit 16.40）",
+          "note": "HaWoR split"
+        },
+        {
+          "name": "相机系 3D 手部姿态（EgoStandard，20 窗口）",
+          "metric": "惩罚 3D 误差 MP-p",
+          "value": "9.19 mm（Acc 1.000；PA-p 5.05 mm；Jit 13.44）",
+          "note": "V-JEPA Hand 16.97 mm"
+        },
+        {
+          "name": "世界系相机轨迹（ARCTIC，35 窗口，无尺度拟合）",
+          "metric": "1 s 平移 RPE-T",
+          "value": "14.4 mm（+KLT BA；原始 23.7 mm；RPE-R 0.56°；弧长比 0.931）",
+          "note": "211 个标定窗口"
+        },
+        {
+          "name": "世界系相机轨迹（HOT3D，176 窗口，无尺度拟合）",
+          "metric": "1 s 平移 RPE-T",
+          "value": "13.3 mm（+KLT BA；原始 20.6 mm；RPE-R 0.60°；弧长比 0.976）",
+          "note": "211 个标定窗口"
+        },
+        {
+          "name": "世界系 3D 手部姿态（ARCTIC，70 tracks，+BA）",
+          "metric": "WA-MPJPE",
+          "value": "24.8 mm（W 58.0 mm；RTE 7.54%）",
+          "note": "track-equal 聚合"
+        },
+        {
+          "name": "世界系 3D 手部姿态（HOT3D，346 tracks，+BA）",
+          "metric": "WA-MPJPE",
+          "value": "24.0 mm（W 60.6 mm；RTE 6.12%）",
+          "note": "track-equal 聚合"
+        },
+        {
+          "name": "AnnealBench（49 段第一视角操作视频，8 维度，MiniMax-M3 裁判）",
+          "metric": "总分（0–100）",
+          "value": "69.33（Cosmos 3 Base 61.86；GPT-6.3 Astra 72.39）",
+          "note": "最高 marked/missed transition（0.820 / 0.612）"
+        },
+        {
+          "name": "第一视角数据扩展（2K→20,000 h）",
+          "metric": "手腕位置误差 / 手指姿态误差",
+          "value": "57.9→22.5 mm（-61%）/ 12.7→6.6 mm（-48%）",
+          "note": "held-out 集，log-linear 未饱和"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "closed",
+      "code": "partial",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）；官方客户端 SDK 为 Apache-2.0；AnnealBench 与评测 API 宣称将以 MIT 开源（截至核对未见发布）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.24835",
+      "site": "https://anneal.dex-gem.com",
+      "github": "https://github.com/DexGEM-Lab/anneal-sdk",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.24835v1 [cs.CV] 15 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "DexGEM Lab"
+      },
+      {
+        "field": "org",
+        "quote": "Shanghai Jiao Tong University"
+      },
+      {
+        "field": "org",
+        "quote": "Tongji University"
+      },
+      {
+        "field": "family",
+        "quote": "「注」Anneal 输出双手 3D 骨架、度量相机轨迹与动作语言标注，不输出机器人动作；按站内口径归 Perception（3D 重建/视觉表征），不是 VLA/WAM。"
+      },
+      {
+        "field": "backbone",
+        "quote": "We present Anneal , a unified egocentric video annotator built by parameter-efficient adaptation of a single frozen Cosmos 3 Mixture-of-Transformers (MoT) world model"
+      },
+      {
+        "field": "backbone",
+        "quote": "Cosmos 3 implements a Mixture-of-Transformers (MoT) architecture with two parallel parameter paths at every layer: a causal understanding tower (UND, initialized from Qwen3-VL)"
+      },
+      {
+        "field": "backbone",
+        "quote": "a bidirectional generation tower (GEN) that processes Wan 2.2 VAE video latents and action tokens"
+      },
+      {
+        "field": "backbone",
+        "quote": "We keep the entire 15.2B backbone frozen and allocate lightweight low-rank adapters across the understanding tower (shared UND LoRA)"
+      },
+      {
+        "field": "backbone",
+        "quote": "the vision encoder and LM head (language branch), and the generation tower, action connectors, and intrinsics/stereo encoder (pose branch)."
+      },
+      {
+        "field": "actionHead",
+        "quote": "Anneal repurposes GEN’s inverse-dynamics interface into a deterministic, zero-query single-forward clean-action regressor conditioned on camera intrinsics"
+      },
+      {
+        "field": "actionHead",
+        "quote": "each action vector directly represents both hands via camera-space wrist translations, continuous 6D wrist rotations"
+      },
+      {
+        "field": "actionHead",
+        "quote": "the action pose pass encodes RGB frames through the frozen video VAE and outputs 240 action vectors covering every inter-frame transition"
+      },
+      {
+        "field": "actionHead",
+        "quote": "the understanding tower emits untimed macro activities interleaved with explicit dual-slot per-hand timelines"
+      },
+      {
+        "field": "architecture",
+        "quote": "Anneal processes egocentric video—handling monocular RGB and synchronized stereo RGB streams in a unified manner—and predicts three synchronized outputs on one shared timeline"
+      },
+      {
+        "field": "architecture",
+        "quote": "implemented as 241 frames at 15 fps, i.e., 16 s, and stitched across longer videos via overlapping windows"
+      },
+      {
+        "field": "architecture",
+        "quote": "Anneal therefore feeds a deterministic zero action query at a fixed maximal noise level and trains the velocity head directly under an equivalent clean-action regression objective"
+      },
+      {
+        "field": "architecture",
+        "quote": "Anneal instead samples each clip densely ( 6 fps , 97 frames per 16-second window at exact decoded presentation timestamps)"
+      },
+      {
+        "field": "architecture",
+        "quote": "generates a compact, human-readable grammar that interleaves untimed macro activity headings with strictly monotonic timed rows"
+      },
+      {
+        "field": "architecture",
+        "quote": "the anchor-minus-integrated translation residual is smoothed with a temporal Gaussian filter (30-frame window at 15 Hz), zero-anchored at frame 0, and added back to hatt^int_k"
+      },
+      {
+        "field": "architecture",
+        "quote": "Anneal supports an optional lightweight KLT visual bundle adjustment (BA) initialized directly from its metric camera trajectory using zero ground truth"
+      },
+      {
+        "field": "architecture",
+        "quote": "Both branches are trained jointly in a single checkpoint"
+      },
+      {
+        "field": "params",
+        "quote": "We keep the entire 15.2B backbone frozen and allocate lightweight low-rank adapters across the understanding tower (shared UND LoRA)"
+      },
+      {
+        "field": "params",
+        "quote": "training ~81M pose-branch parameters (~0.53% of the 15.2B backbone)"
+      },
+      {
+        "field": "params",
+        "quote": "「注」除姿态分支约 81M 外，语言分支 LoRA、视觉编码器/LM head adapter 等可训练参数量正文未报，总可训练参数量未公开。"
+      },
+      {
+        "field": "trainingData",
+        "quote": "Expanding egocentric training data to 20,000 hours cuts held-out wrist error by 61% and finger pose error by 48% along clean log-linear trajectories with no sign of saturation."
+      },
+      {
+        "field": "trainingData",
+        "quote": "Consistent with our commercial-confidentiality policy, exact per-role scalar weights and proprietary training-mix proportions are omitted"
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "achieving 6.7 s per 16-second clip on a single GPU"
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "Table 6: Visual token budget sweep at 6 fps x 16 s (97 frames, 1 x 72 GiB GPU)."
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "「注」正文未报训练 GPU 数量、训练步数或总卡时；只给单卡推理吞吐与 72 GiB 显存口径，训练算力写未公开。"
+      },
+      {
+        "field": "controlHz",
+        "quote": "「注」Anneal 是离线视频标注器，不是控制器；全文无闭环控制频率或控制周期，controlHz 留空（null），吞吐与窗口帧率写入 hzNote。"
+      },
+      {
+        "field": "hzNote",
+        "quote": "a median of 6.7 s per 16-second clip on a single GPU (0.81 s neural forward pass, ~20 video hours per GPU-hour)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "leading penalized 3D pose accuracy (15.33 / 15.22 / 9.19 mm MP-p)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "near-complete hand coverage (1.000 / 0.992 / 1.000 frame accuracy)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "reach 14.4 and 13.3 mm translation RPE with lightweight KLT bundle adjustment"
+      },
+      {
+        "field": "benchmark",
+        "quote": "world-space hand error to 58.0 / 24.8 mm (7.54% RTE)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "attains the lowest WA-MPJPE ( 24.0 mm ) and RTE ( 6.12% )"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On EgoStandard, Anneal cuts penalized 3D error to 9.19 mm"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Anneal tracks both hands continuously without a frame-level detection gate, achieving 1.000 Acc on ARCTIC and EgoStandard and 0.992 Acc (0.997 F1) on HOT3D."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Anneal scores 69.33 overall across 49 egocentric manipulation clips—exceeding the unadapted Cosmos 3 backbone by +7.47 points (61.86)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Anneal reaches 69.33 overall , outperforming the unadapted Cosmos 3 Base backbone (61.86) by +7.47 points"
+      },
+      {
+        "field": "benchmark",
+        "quote": "absolute wrist position error falls by 61% (57.9 mm to 22.5 mm) and root-relative finger articulation error falls by 48% (12.7 mm to 6.6 mm)."
+      },
+      {
+        "field": "weights",
+        "quote": "「注」官方项目页 anneal.dex-gem.com 提供 hosted API 与公开 Python 客户端 SDK（DexGEM-Lab/anneal-sdk，Apache-2.0），但未找到权重/checkpoint 下载；模型仅经在线 API 使用，weights 判 closed。"
+      },
+      {
+        "field": "code",
+        "quote": "Anneal public Python client SDK (read-only release mirror synced from anneal-production-serve/packages/client; releases & wheels published here)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "code",
+        "quote": "AnnealBench and its evaluation API will be released open source under the MIT license."
+      },
+      {
+        "field": "code",
+        "quote": "「注」官方 GitHub 仅公开客户端 SDK/CLI 与离线可视化（Apache-2.0），模型与训练/推理代码未公开；AnnealBench 与评测 API 论文称将以 MIT 开源，截至核对未见仓库，code 判 partial。"
+      },
+      {
+        "field": "data",
+        "quote": "「注」20,000 小时第一视角训练语料与训练配比属商业机密（论文明确省略 proprietary training-mix proportions）；公开评测集 ARCTIC / HOT3D / EgoStandard 为公开数据，AnnealBench 宣称将开源但未见发布，data 判 unknown（未见公开）。"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://anneal.dex-gem.com"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/DexGEM-Lab/anneal-sdk（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "ka-vla",
+    "name": "KA-VLA",
+    "aliases": [
+      "KA-VLA: A Kinematics-Aware Vision-Language-Action Model for Cross-Embodiment Transfer",
+      "Kinematics-Aware VLA"
+    ],
+    "family": "VLA",
+    "org": "BYD Company Limited（比亚迪）Automotive New Technology Research Institute",
+    "released": "2026-12",
+    "venue": "arXiv 2612.22208",
+    "summary": "比亚迪运动学感知 VLA：留出本体成功率 64.3%→68.6%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "pi_0.5 VLM 主干 + 独立流匹配动作专家（与 pi_0 相同分离 Transformer 权重）；图像–运动学 token–文本前缀；Stage-1 StructureEncoder（6 层、d=512、8 头，约 50M）预训练后冻结，Joint adapter 映射到 2048 维 VLM 嵌入；VLM/动作专家具体规模未公开（沿用 pi_0.5 复现基线）",
+      "actionHead": "流匹配动作专家生成 H_a=50 步动作 chunk（10 步 flow matching）；每臂 7 维绝对世界系 EEF 目标 [x,y,z,φ,θ,ψ,g]（位置 + RPY + 夹爪开合），双臂拼接 14 维；由仿真器低层控制器转关节运动并处理冗余",
+      "architecture": "两阶段：Stage 1 在 20 万条合成臂（6–9 DOF 各 50,000）上用 POE 正运动学/雅可比/微分 IK 目标预训练 StructureEncoder 与 joint-state 投影（~50M），随后冻结结构编码器；Stage 2 把关节级运动学 token 经 adapter 拼入图像–关节–文本前缀，条件化 pi_0.5 流匹配动作专家，仅用源本体示教后训练，实现留出本体免目标微调迁移；可选多本体 mid-training（9 组 151,069 episodes）",
+      "params": "VLA 主体沿用 pi_0.5 规模，参数量未公开；Stage-1 运动学模型约 50M（d=512、8 头、6 层编码器 + FK/IK 各 8 层头）；动作 chunk H_a=50、10 步 flow matching"
+    },
+    "training": {
+      "data": "Stage 1：20 万条合成臂（6–9 DOF 各 50,000，每类 1,024 留出）；Stage 2 源本体示教：X-RoboTwin 四本体（ARX-X5/Franka/Piper/UR5，14 任务×300 示教/任务/配置），Aloha-AgileX 留出；可选 mid-training：9 个数据组共 151,069 episodes（AgiBotWorld G2A、Galaxea R1Lite、EBench Lift2、DROID、RoboMIND 等）",
+      "compute": "Stage 1：500k 步、16-GPU DDP；Stage 2：15,000 步、batch 384；mid-training：80,000 步、batch 384；GPU 型号与总卡时未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率；正文无 Hz 或延迟数值；动作专家用 10 步 flow matching 生成 H_a=50 步绝对 EEF 目标 chunk，仿真器低层控制器负责冗余解析与关节执行",
+      "benchmarks": [
+        {
+          "name": "X-RoboTwin（Aloha-AgileX 留出，4 源本体，140 trials）",
+          "metric": "成功率（SR）",
+          "value": "64.3%（90/140；pi_0.5 基线 54.3%）",
+          "note": "无目标示教后训练；5 源本体 pi_0.5 基线 60.0%"
+        },
+        {
+          "name": "X-RoboTwin（Aloha-AgileX 留出，+多本体 mid-training，4 源本体，140 trials）",
+          "metric": "成功率（SR）",
+          "value": "68.6%（96/140）",
+          "note": "mid-training 后 +4.3 pp"
+        },
+        {
+          "name": "X-RoboTwin（5 源本体含 Aloha-AgileX 示教，140 trials）",
+          "metric": "成功率（SR）",
+          "value": "65.0%（91/140；pi_0.5 60.0%）",
+          "note": "参考对照，非零样本设置"
+        },
+        {
+          "name": "X-RoboTwin 运动学泛化（5 本体，640 arm states，无权重更新）",
+          "metric": "FK 位置/旋转误差",
+          "value": "4.12 mm / 0.51°（单步 IK 残差 22.13 mm / 3.40°）",
+          "note": "Stage-1 合成预训练模型直接评测；表 1"
+        },
+        {
+          "name": "X-RoboTwin 表征消融（4 源本体，Aloha-AgileX，140 trials）",
+          "metric": "成功率（SR）",
+          "value": "64.3%（Raw POE 52.9%；随机编码器 57.1%；pi_0.5 54.3%）",
+          "note": "无 mid-training；表 3"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.22208",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.22208v1 [cs.RO] 14 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Automotive New Technology Research Institute, BYD Company Limited"
+      },
+      {
+        "field": "family",
+        "quote": "「注」KA-VLA 是运动学条件化的端到端 VLA 策略，直接输出 EEF 动作，按站内口径归 VLA。"
+      },
+      {
+        "field": "backbone",
+        "quote": "KA-VLA follows the pi_0.5 VLM/action-expert architecture"
+      },
+      {
+        "field": "backbone",
+        "quote": "a flow-matching action expert [ 31 ] , with separate Transformer weights as in pi_0 [ 32 ] , attends to this prefix to generate continuous actions."
+      },
+      {
+        "field": "backbone",
+        "quote": "A Joint adapter maps g_i=MLP_ja(z_i) to the VLM embedding dimension of 2048."
+      },
+      {
+        "field": "backbone",
+        "quote": "Kinematic Tokenizer L_enc=6 , d_model=512"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Each arm’s action contains an absolute world-frame EEF target and gripper opening"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Concatenating both arms gives a 14-dimensional action. Conditioned on the multimodal prefix, the action expert generates chunks of H_a=50 actions using ten flow-matching steps."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The simulator’s low-level controller converts EEF targets into joint motion and handles redundancy resolution."
+      },
+      {
+        "field": "architecture",
+        "quote": "We pretrain a structure encoder and joint-state projection on synthetic forward and inverse kinematics tasks, then freeze the structure encoder for VLA conditioning."
+      },
+      {
+        "field": "architecture",
+        "quote": "These tokens provide explicit structural and state information alongside visual and language inputs, enabling the policy to incorporate the target robot’s kinematics"
+      },
+      {
+        "field": "architecture",
+        "quote": "At its core is a structure encoder that uses the Product-of-Exponentials (POE) formulation to encode diverse robot kinematics in a shared latent space."
+      },
+      {
+        "field": "architecture",
+        "quote": "The VLM processes a prefix of visual, language, and adapted kinematic tokens"
+      },
+      {
+        "field": "architecture",
+        "quote": "Stage 2 freezes the StructureEncoder and learns to use the state-conditioned joint tokens through the Adapter and policy on source demonstrations."
+      },
+      {
+        "field": "architecture",
+        "quote": "Between synthetic representation pretraining and downstream adaptation, we mid-train the morphology-conditioned VLA on heterogeneous real-robot demonstrations."
+      },
+      {
+        "field": "params",
+        "quote": "Stage-1 model ~ 50M params; d=512 , 8 heads, 6 encoder layers, 8 layers each for the FK and IK heads"
+      },
+      {
+        "field": "params",
+        "quote": "The VLM backbone and action expert sizes follow the pi_0.5 -paradigm reproduction baseline to ensure a fair comparison."
+      },
+      {
+        "field": "params",
+        "quote": "「注」VLA 主体沿用 pi_0.5 规模，论文未给 VLM/动作专家参数量；仅报 Stage-1 运动学模型约 50M，VLA 总参数量写未公开。"
+      },
+      {
+        "field": "trainingData",
+        "quote": "The experimental pool contains 50,000 arms for each of 6, 7, 8, and 9 DOF"
+      },
+      {
+        "field": "trainingData",
+        "quote": "The dataset [ 35 ] provides 14 manipulation tasks with 300 demonstrations per task per configuration."
+      },
+      {
+        "field": "trainingData",
+        "quote": "The mid-training corpus combines AgiBotWorld G2A, Galaxea R1Lite, EBench Lift2, G2A/R1Lite recording subsets, DROID, and RoboMIND Franka data"
+      },
+      {
+        "field": "trainingData",
+        "quote": "Total 151,069"
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "Stage-1 training 500k steps; 16-GPU DDP"
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "Post-training runs for 15,000 steps with an initial learning rate of 2x 10^-4"
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "Mid-training uses 80,000 optimization steps and batch size 384."
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "「注」正文未报 GPU 型号与总卡时，训练算力仅给步数、batch 与 16-GPU DDP。"
+      },
+      {
+        "field": "controlHz",
+        "quote": "「注」全文无 Hz / 控制周期 / 延迟数值；动作专家 10 步 flow matching 出 H_a=50 步 EEF 目标 chunk，无法据此推算闭环频率，controlHz 留空（null）。"
+      },
+      {
+        "field": "hzNote",
+        "quote": "the action expert generates chunks of H_a=50 actions using ten flow-matching steps"
+      },
+      {
+        "field": "hzNote",
+        "quote": "The simulator’s low-level controller converts EEF targets into joint motion and handles redundancy resolution."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On X-RoboTwin, KA-VLA raises held-out-target success from 54.3% to 64.3%, exceeding a baseline trained with target-robot demonstrations (60.0%)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Multi-embodiment mid-training further increases success to 68.6%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "The five-robot KA-VLA reference reaches 65.0%, only 0.7 percentage points above four-robot KA-VLA"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across 640 arm states, mean FK error is 4.12 mm / 0.51 ∘ , with a pooled position-error 95th percentile of 7.89 mm."
+      },
+      {
+        "field": "benchmark",
+        "quote": "A single differential-IK update reduces the mean pose discrepancy from 197.46 mm / 43.55 ∘ to 22.13 mm / 3.40 ∘ ."
+      },
+      {
+        "field": "benchmark",
+        "quote": "KA-VLA achieves 64.3% success, compared with 52.9% for raw POE and 57.1% for the randomly initialized encoder."
+      },
+      {
+        "field": "benchmark",
+        "quote": "KA-VLA Without 4 90/140 64.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "KA-VLA With 4 96/140 68.6"
+      },
+      {
+        "field": "benchmark",
+        "quote": "pi_0.5 Without 4 76/140 54.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "pi_0.5 Without 5 84/140 60.0"
+      },
+      {
+        "field": "benchmark",
+        "quote": "KA-VLA Without 5 91/140 65.0"
+      },
+      {
+        "field": "weights",
+        "quote": "「注」论文正文、arXiv 页面与官方检索均未见代码/权重/HF 入口；BYD 未发布 KA-VLA 权重，weights 判 unknown（未见公开）。"
+      },
+      {
+        "field": "code",
+        "quote": "「注」正文与 arXiv 页面未给代码仓库，GitHub/HF 检索未见官方 KA-VLA 实现，code 判 unknown（未见公开）。"
+      },
+      {
+        "field": "data",
+        "quote": "「注」合成臂池与 X-RoboTwin 后训练数据未随论文发布；mid-training 使用 AgiBotWorld / DROID / RoboMIND 等公开数据，data 判 unknown（未见公开）。"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  }
+]
