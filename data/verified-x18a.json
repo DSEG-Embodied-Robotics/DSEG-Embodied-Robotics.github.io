@@ -1,0 +1,651 @@
+[
+  {
+    "id": "waim",
+    "name": "WAIM",
+    "aliases": [
+      "World Action Image Models",
+      "WAIM: Scaling Cross-Embodiment Manipulation with World Action Image Models"
+    ],
+    "family": "WAM",
+    "org": "国防科技大学 / 武汉大学 / 北京人形机器人创新中心 / 北京大学 / 深圳大学 / 中国科学院工业人工智能研究所",
+    "released": "2026-12",
+    "venue": "arXiv 2612.26898",
+    "summary": "跨本体世界动作图像 WAM：LIBERO 99.2%，真机均值 71.67%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "PAIWorld 预训练视频扩散骨干（共享视频分支，MoT 联合注意力）；Gemma 3 作 VLM 条件通路，Reason1 编码语言特征；共享冻结 VAE 编码未来 RGB 与动作图",
+      "actionHead": "每个本体一个轻量动作解码器，以 flow matching 预测动作 token 速度场并输出数值动作 chunk；解码器块含 joint attention + 两层 cross-attention + MLP",
+      "architecture": "世界动作图像模型（WAM）：把末端位姿与夹爪状态渲染成 action image 序列，与未来 RGB 在同一视觉域联合去噪；MoT 中共享视频分支与各本体动作解码器联合训练，实现跨本体数据扩展与技能迁移",
+      "params": "未公开（正文与附录均未报总参数量；共享视频分支初始化自 PAIWorld 预训练骨干）"
+    },
+    "training": {
+      "data": "约 7,000 小时跨本体仿真与真机演示：AgiBot World、RoboCasa、RoboCasa365、RoboTwin 2.0、Genie Sim 3.0、LIBERO；真机 Franka 与 AgiBot G2 三任务各 20 trials",
+      "compute": "约 20,000 NVIDIA H200 GPU-hours（Table S1）；global batch 768，100,000 iterations"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开：正文与附录均未报闭环控制频率或单次推理延迟",
+      "benchmarks": [
+        {
+          "name": "LIBERO（4 suites 平均）",
+          "metric": "成功率",
+          "value": "99.2%（Spatial 99.6 / Object 100.0 / Goal 99.8 / Long 97.4）"
+        },
+        {
+          "name": "LIBERO-Plus（7 类扰动平均）",
+          "metric": "成功率",
+          "value": "86.86%（Camera 83.9 / Robot 85.6 / Language 79.6 / Light 95.2 / Background 91.0 / Noise 91.9 / Layout 84.1）"
+        },
+        {
+          "name": "RoboTwin 2.0 Clean2Random",
+          "metric": "成功率",
+          "value": "Overall 81.5%（Clean 89.6 / Clean2Random 73.4）"
+        },
+        {
+          "name": "RoboColiseum",
+          "metric": "成功率",
+          "value": "Instruction Following 90.43% / Robustness 88.09%"
+        },
+        {
+          "name": "真机 Franka + AgiBot G2 三任务（6 组 × 20 trials）",
+          "metric": "成功率",
+          "value": "平均 71.67%（pi_0.5 60.83%；Franka/G2：bowl 90/75、pour 60/40、cleanup 90/75）"
+        },
+        {
+          "name": "跨本体零样本任务迁移（RoboTwin 5 个 held-out 任务 × 100 rollouts）",
+          "metric": "成功率",
+          "value": "平均 60.8%（无 action-image 基线 26.2%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv 永久非独占许可"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.26898",
+      "github": null,
+      "hf": [],
+      "site": "https://sparkgod1.github.io/waim/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.26898v1 [cs.RO] 16 Dec 2026"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 WAM，输出动作且联合预测未来 RGB 与 action image，归 WAM"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "WAIM renders end-effector pose sequences and gripper states using a common convention across robots, with action-image frames temporally matched to future RGB observations."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Within a jointly trained Mixture-of-Transformers architecture, lightweight embodiment-specific decoders read shared visual features to generate numerical actions."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We initialize the shared video diffusion branch from PAIWorld [ 19 ] , whose 3D-consistent visual representations motivate its use for multi-view prediction."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Gemma 3 [ 13 ] serves as the vision-language model (VLM) in the conditioning pathway."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Each decoder learns a velocity field over noised action tokens with a flow-matching objective, conditioned on shared visual features, language features, and proprioceptive states."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文与附录均未报告模型总参数量；仅说明共享视频分支初始化自 PAIWorld 预训练骨干，params 写未公开"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "WAIM (ours) 99.6 100.0 99.8 97.4 99.2 83.9 85.6 79.6 95.2 91.0 91.9 84.1 86.86"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "WAIM (ours) 89.6 73.4 81.5"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "WAIM (ours) 90.43 88.09"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "WAIM (ours) 90 75 60 40 90 75 71.67"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "WAIM outperforms pi_0.5 in four of the six task–embodiment pairs and FastWAM in all six."
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "Avg. 26.2 60.8"
+      },
+      {
+        "field": "training.data",
+        "quote": "We jointly train WAIM on around 7,000 hours of simulation and real-robot demonstrations."
+      },
+      {
+        "field": "training.data",
+        "quote": "The data sources include AgiBot World [ 1 ] , RoboCasa [ 34 ] , RoboCasa365 [ 35 ] , RoboTwin 2.0 [ 8 ] , Genie Sim 3.0 [ 52 ] , and LIBERO [ 28 ]"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Approx. 20,000 NVIDIA H200 GPU-hours"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」正文与附录未报告闭环控制频率或单次推理延迟（未公开），不拿视频帧率或训练步频冒充"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」正文与 arXiv 页面无权重/HF 入口；官方项目页与 GitHub 仓库 SparKgod1/waim 仅含网页与展示素材，未见 checkpoint，weights 判 unknown（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 SparKgod1/waim 仅托管项目网页（assets/paper 等），未见训练/推理代码，code 判 unknown（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」正文所列 AgiBot World、RoboCasa、RoboTwin 2.0、LIBERO 等为第三方公开数据集，项目未另发数据包，data 判 unknown"
+      },
+      {
+        "field": "links.site",
+        "quote": "Homepage of “WAIM: Scaling Cross-Embodiment Manipulation with World Action Image Models”（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "cola-wam",
+    "name": "CoLa-WAM",
+    "aliases": [
+      "Learning Compact Task-Aware Latents for Real-Time World Action Models",
+      "CoLa-WAM: Learning Compact Task-Aware Latents for Real-Time World Action Models"
+    ],
+    "family": "WAM",
+    "org": "国防科技大学 / 北京大学 / 军事科学院国防科技创新研究院 / 武汉大学 / 深圳大学 / 中国科学院工业人工智能研究所",
+    "released": "2026-12",
+    "venue": "arXiv 2612.26488",
+    "summary": "0.5B 紧凑潜空间 WAM：LIBERO 98.8%，16.5ms/chunk",
+    "confidence": "high",
+    "framework": {
+      "backbone": "冻结 DINOv3 ViT-B/16（物体中心特征）+ Depth Anything 3 DA3-BASE（几何特征）；冻结 Cosmos-Reason1-7B 指令编码器（全层隐状态拼接，跨重规划缓存复用）",
+      "actionHead": "MoT 三专家（object-centric / geometric / action）；action expert 以扩散去噪 16 步动作 chunk（state token + 16 noisy actions），推理 S=1 步；未来潜残差预测仅训练用",
+      "architecture": "紧凑任务感知潜空间 WAM：TASC 用语言+状态条件注意力把多视角×3 帧密集特征压成 128 个 token（21.2× 压缩）并做时序融合；MoT 联合预测未来潜残差与动作块",
+      "params": "0.5B（CoLa-WAM-B：0.3B 可训练 + 0.2B 冻结；冻结视觉骨干 172.3M，其中 DINOv3 85.7M、DA3 86.6M；不含 Cosmos-Reason1-7B）"
+    },
+    "training": {
+      "data": "LIBERO 40 任务演示（每任务 48 训练 / 2 验证轨迹）；真机双臂 G2 三任务各 50 条演示",
+      "compute": "LIBERO 策略用 8×H200、51,900 updates、batch 512；推理在单张 RTX 4090D"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": 16.5,
+      "hzNote": "RTX 4090D、S=1 去噪、compiled、FP32、batch=1：16.5 ms/chunk（约 60 chunks/s）；每 16 步 chunk 执行前 8 步后重规划；正文未报机器人闭环控制频率，60 Hz 为 chunk 生成率而非控制频率",
+      "benchmarks": [
+        {
+          "name": "LIBERO（4 suites 平均）",
+          "metric": "成功率",
+          "value": "98.8%（Spatial 99.4 / Object 100.0 / Goal 98.8 / Long 97.0）"
+        },
+        {
+          "name": "LIBERO-Plus（10,030 variants，7 类扰动平均）",
+          "metric": "成功率",
+          "value": "87.4%"
+        },
+        {
+          "name": "真机双臂 G2 三任务（每任务 20 trials）",
+          "metric": "成功率",
+          "value": "Stack bowls 80%（16/20）、Pour water 60%（12/20）、Clean table 90%（18/20）；pi_0.5 60%/40%/80%，Fast-WAM 45%/30%/70%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv 永久非独占许可"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.26488",
+      "github": null,
+      "hf": [],
+      "site": "https://colawam.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.26488v1 [cs.RO] 16 Dec 2026"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 WAM，MoT 联合预测未来潜与动作块，归 WAM"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A Mixture-of-Transformers jointly predicts future latents and action chunks from these compact latents."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "TASC compresses 2,712 patch tokens across three frames into 128 visual context tokens, with 64 per stream"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We extract object-centric features with DINOv3 ViT-B/16 [ 34 ] and geometric features with the DA3-BASE checkpoint of Depth Anything 3 [ 21 ] . Both encoders are frozen."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We tokenize each task instruction with the Cosmos-Reason1-7B tokenizer [ 1 ] , padding or truncating the sequence to 64 tokens."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The Mixture-of-Transformers contains object-centric, geometric, and action experts, each with its own attention projections and feed-forward network."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert takes a state token followed by the 16 noisy actions."
+      },
+      {
+        "field": "framework.params",
+        "quote": "With only 0.5B parameters (0.3B trainable + 0.2B frozen), CoLa-WAM achieves state-of-the-art results on both benchmarks"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The two frozen visual backbones contribute 172.3M parameters to each total, with 85.7M from DINOv3 and 86.6M from DA3."
+      },
+      {
+        "field": "framework.params",
+        "quote": "We exclude the frozen Cosmos-Reason1-7B instruction encoder from all three totals and cache its embeddings across replanning steps."
+      },
+      {
+        "field": "perf.latencyMs",
+        "quote": "With one denoising step, compiled CoLa-WAM-S, CoLa-WAM-B and CoLa-WAM-L take 15.5, 16.5 and 22.7 ms per action chunk, respectively."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "On a single RTX 4090D GPU, it achieves an inference rate of about 60 Hz without additional post-training distillation or quantization."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "On LIBERO we execute the first R=8 of the H=16 commands before replanning."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」controlHz 记 null：60 Hz 是单卡 chunk 生成率（16.5 ms/chunk，S=1 去噪），正文未给机器人闭环控制频率；每 16 步 chunk 执行前 8 步后重规划"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "CoLa-WAM achieves the highest average success rate of 98.8% with only 0.5B parameters"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "CoLa-WAM-B (ours) 0.5 16.5 † 99.4 100.0 98.8 97.0 98.8"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "CoLa-WAM achieves the highest average success rate of 87.4%, outperforming strong baselines such as ACoT-VLA and pi_0.5 + JEPA objective."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "CoLa-WAM-B (ours) 0.5 16.5 † 97.9 61.9 96.5 96.3 82.2 98.5 78.6 87.4"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "CoLa-WAM 80 % (16 / 20) 60 % (12 / 20) 90 % (18 / 20)"
+      },
+      {
+        "field": "training.data",
+        "quote": "All demonstrations used to train the simulation policy come from LIBERO [ 23 ] ."
+      },
+      {
+        "field": "training.data",
+        "quote": "We collect 50 demonstrations for each task and train a single model on all three tasks."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Global batch size 512 (64 per GPU x 8 H200)"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code (Coming Soon)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方项目页仓库 colawam/colawam.github.io 的 index.html 仅列 Paper (Coming Soon) 与 Code (Coming Soon)，只托管网页素材；未见 checkpoint 或 HF 模型页，weights 判 unknown（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练数据为公开 LIBERO 与自采真机演示，项目未另发数据包，data 判 unknown"
+      }
+    ]
+  },
+  {
+    "id": "laro",
+    "name": "LARO",
+    "aliases": [
+      "Look-Ahead and Roll-Out",
+      "LARO: Look-Ahead and Roll-Out with a Dual-Mode World-Action Model for Visual Navigation"
+    ],
+    "family": "WAM",
+    "org": "浙江大学（Zhejiang University）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.26008",
+    "summary": "双模式潜世界动作模型做图像目标导航，仿真 41.5%、四足真机 86.7%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结 Depth Anything V2 ViT-S 作 RGB 骨干 + 可训练时空前端（2 个融合块：patch-grid 空间聚合 + 时序卷积/多尺度帧差）；训练时用冻结 eVGGT 做 3D 几何蒸馏，推理丢弃",
+      "actionHead": "16 层因果 Transformer 扩散策略（384 维、8 头）交叉注意 (h_t, g_t) 去噪 H=8 相对 SE(2) 航点；Look-Ahead 逆动力学头（2 层 Transformer、6 头）出草稿并融合；Roll-Out 按目标相似度选 Top-4 平均",
+      "architecture": "双模式潜世界动作模型：共享 4 层 block-causal Transformer 世界模型 W；Look-Ahead 掩动作+给目标预测未来潜并解动作草稿，Roll-Out 掩目标+给候选动作预测结果并按目标图相似度排序；两阶段训练构造导航对齐潜空间",
+      "params": "104M（Fig. 1 标注；正文未报总参数量）"
+    },
+    "training": {
+      "data": "四个真实机器人导航数据集官方训练集约 13K 轨迹段：RECON、SCAND、SACSoN/HuRoN、TartanDrive；输入 224×224",
+      "compute": "未公开（正文未报训练 GPU 型号与卡时；推理硬件 RTX 3090 / Jetson Orin NX Super）"
+    },
+    "perf": {
+      "controlHz": 10,
+      "latencyMs": 19.87,
+      "hzNote": "机载 Jetson Orin NX Super + TensorRT FP16 零样本闭环部署 10 Hz；RTX 3090 + TensorRT 10.9 FP16 每次规划查询 19.87 ms（50.33 queries/s，K=16、10 DDPM 步），不含主机端图像预处理与传输",
+      "benchmarks": [
+        {
+          "name": "Open-loop planning（RECON / SCAND / SACSoN-HuRoN / TartanDrive，NWM 协议）",
+          "metric": "归一化 ATE / RPE（越低越好）",
+          "value": "macro 1.125 / 0.328（摘要 1.13 / 0.33）；四数据集均最低"
+        },
+        {
+          "name": "Zero-shot closed-loop Isaac Sim（200 episodes，1.0 m goal radius）",
+          "metric": "成功率 SR / SPL",
+          "value": "SR 41.5% / SPL 40.8%（NoMaD 33.0% / 32.9%；GNM 29.5% / 28.4%）"
+        },
+        {
+          "name": "Zero-shot 四足真机（6 场景 × 10 trials = 60）",
+          "metric": "成功率 / 碰撞数",
+          "value": "52/60 = 86.7%，5 次碰撞（NoMaD 41/60 = 68.3%，18 次；GNM 19/60 = 31.7%，30 次）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv 永久非独占许可"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.26008",
+      "github": null,
+      "hf": [],
+      "site": "https://laronav.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.26008v1 [cs.RO] 16 Dec 2026"
+      },
+      {
+        "field": "family",
+        "quote": "「注」图像目标（无语言指令）的双模式世界动作模型，输出 SE(2) 航点并联合预测未来潜，归 WAM"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We propose LARO ( Look-Ahead and Roll-Out ), a dual-mode world-action model that uses one latent world model to guide trajectory generation and evaluate candidates in real time."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We resize input images to 224x 224 and use Depth Anything V2 [ 20 ] ViT-S as the frozen visual backbone."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use eVGGT [ 27 ] as the frozen teacher for training-only geometric distillation."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The diffusion policy pi uses a 16-layer causal Transformer decoder with 384-dimensional embeddings and 8 attention heads."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "W is a 4-layer block-causal Transformer decoder with 384-dimensional embeddings and 8 attention heads."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报告总参数量；Fig. 1 标注 104M（50.3 Hz · 104M），未在正文表格复述，params 记 104M 并注明来源"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "LARO runs on a Jetson Orin NX Super with TensorRT FP16."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "86.7% zero-shot quadruped success rates with substantially fewer collisions, and 10 Hz onboard deployment."
+      },
+      {
+        "field": "perf.latencyMs",
+        "quote": "With 16 candidates and 10 DDPM denoising steps, LARO takes 19.87 ms per planning query on a single RTX 3090 using TensorRT 10.9 with mixed FP16 precision (50.33 queries/s)."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」10 Hz 为四足机载闭环部署频率（Jetson Orin NX Super + TensorRT FP16）；19.87 ms 是 RTX 3090 上单次规划查询延迟（50.33 queries/s，K=16、10 DDPM 步），不含主机端图像预处理与传输"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "LARO reaches 1.13/0.33 macro ATE/RPE across four real-world navigation datasets, 41.5% simulation and 86.7% zero-shot quadruped success rates"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "LARO achieves the lowest ATE and RPE on all four real-robot datasets, with macro averages of 1.125 and 0.328"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "In 200 zero-shot Isaac Sim episodes, LARO reaches the goal 83 times (41.5%), exceeding NoMaD (33.0%) by 8.5 percentage points"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "SPL rises from 32.9% to 40.8% and MinDist falls from 3.032 to 2.866 m."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Across the six quadruped scenarios, LARO reaches the goal in 52 of 60 trials (86.7%), compared with 41 of 60 for NoMaD (68.3%) and 19 of 60 for GNM (31.7%)."
+      },
+      {
+        "field": "training.data",
+        "quote": "We train a single navigation model on approximately 13K trajectory segments from the official training splits of the four datasets."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报训练 GPU 型号与卡时，仅报推理硬件 RTX 3090 与 Jetson Orin NX Super，compute 写未公开"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code (Coming soon)（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」项目页仅标 Code (Coming soon)，未见权重/HF 模型页；GitHub 检索 laronav 无官方仓库，weights 判 unknown（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」使用 RECON、SCAND、SACSoN/HuRoN、TartanDrive 公开数据集，未另发本项目数据包，data 判 unknown"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project page: https://laronav.github.io/"
+      }
+    ]
+  },
+  {
+    "id": "freestrike",
+    "name": "FreeStrike",
+    "aliases": [
+      "FreeStrike: Learning Humanoid Badminton with Compatible Task Objectives"
+    ],
+    "family": "MotionControl",
+    "org": "北京大学 / 北京加速进化科技有限公司（Booster Robotics）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.26546",
+    "summary": "人形羽毛球 RL 系统，真机 54/84 出球达标，仿真接球 99.84%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "PPO actor/critic 为分离的 (512,256,128) MLP（ELU + 观测归一化），94 维观测（躯干系姿态、5 帧羽毛球位置、关节位置/速度、上一动作）；可选 AMP 判别器",
+      "actionHead": "actor 输出每个驱动关节一个位置偏移（归一化策略命令），50 Hz 更新；部署只转移 actor 与冻结观测归一化器，丢弃 critic 与 AMP 判别器",
+      "architecture": "FreeStrike：兼容任务目标的 RL 系统——平衡奖励允许多种击球姿态，approach 奖励在下降窗口内取最近拍-球相遇并单次支付，出球奖励以正确拍面与有效身体状态为条件；PPO 联合优化，可选 AMP 引导",
+      "params": "未公开（正文只给 actor/critic MLP 隐层 (512,256,128)，未报总参数量）"
+    },
+    "training": {
+      "data": "Isaac Lab 中 Booster T1 仿真训练（4,096 并行环境）；T1/T2 重定向参考动作供 AMP；真机 27 次硬件会话、84 个可识别来球评估",
+      "compute": "未公开（正文未报 GPU 型号与卡时；参考配置 50,000 PPO iterations、AMP 1,000 iterations）"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "策略观测与控制在 50 Hz 下运行（每控制步含 4×5 ms 物理子步，每 4 个仿真步更新动作）；200 Hz 为接触力/距离采样率，不是控制频率",
+      "benchmarks": [
+        {
+          "name": "仿真 Booster T1 court-return（5 个策略；task-only clear 122,880 attempts）",
+          "metric": "成功率 / 命中率",
+          "value": "task-only clear 接球且无跌倒/过度倾斜 99.84%；目标区成功率 clear 79.88%（AMP 82.48%）、drop 82.23%、lift 64.65%（AMP 56.24%）"
+        },
+        {
+          "name": "真机 Booster T1 出球（27 sessions，84 个可识别来球）",
+          "metric": "出球达标率 / 速度",
+          "value": "54/84（64.3%）满足 3–35 m/s 且水平偏差 ≤45°；48/84（57.1%）满足 5 m/s 且 ≤30°；合格击球中位速度 12.48 m/s"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（代码，官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.26546",
+      "github": "https://github.com/ailab-pku/BadmintonLab-Motion",
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.26546v1 [cs.RO] 16 Dec 2026"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名人形羽毛球 RL 系统与全身策略，50 Hz 输出关节位置目标并真机部署，归 MotionControl"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present FreeStrike, a reinforcement learning system that trains whole-body policies to satisfy these objectives jointly."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Both actor and critic use the same ordered 94-dimensional observation in the reference runner"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Actor and critic Separate (512,256,128) MLPs with ELU and observation normalization"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The actor outputs one position offset per actuated joint."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Deployment transfers the striking actor and its frozen observation normalizer, without the critic or the AMP discriminator."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文只给 actor/critic 隐层 (512,256,128) 与 94 维观测，未报总参数量，params 写未公开"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Each simulation step is 5 ms; actions are updated every four simulation steps, at 50 Hz."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Five shuttle samples span 80 ms at uninterrupted 50 Hz control."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Distance and filtered contact force are sampled at 200 Hz, using pre-impact geometry and velocity on the contact substep."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "One control step contains four 5 ms physics substeps."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」50 Hz 为策略观测/动作更新频率（每控制步 4×5 ms 物理子步）；200 Hz 是接触力/距离采样率，不是控制频率"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Across 122,880 attempts, task-only clear combined contact with no fall or excessive-tilt termination in 99.84% of cases."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "separately trained clear, drop, and lift policies reached their target regions on 64.65–82.23% of attempts"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Clear No 99.92 99.85 79.88 0.037"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Drop No 99.97 91.81 82.23 0.005"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Lift No 99.80 89.08 64.65 0.172"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Across 27 hardware sessions, 54 of 84 identified feeds (64.3%) met the outgoing speed and direction criteria"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "48 of the same 84 feeds qualified (57.1%; Table IV)."
+      },
+      {
+        "field": "training.data",
+        "quote": "The simulation uses Isaac Lab with a floating-base Booster T1 articulation, self-collision enabled, and eight position and four velocity solver iterations."
+      },
+      {
+        "field": "training.data",
+        "quote": "Parallel environments 4,096"
+      },
+      {
+        "field": "training.compute",
+        "quote": "50,000 and 1,000 PPO iterations, respectively"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报训练 GPU 型号与总卡时；参考配置为 4,096 并行环境、50,000 PPO iterations（AMP 1,000），compute 写未公开"
+      },
+      {
+        "field": "openness.code",
+        "quote": "MIT License（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "T1 shot-specific registrations are: BadmintonLab-Motion BadmintonLab-Motion-Clear BadmintonLab-Motion-Drop BadmintonLab-Motion-Lift（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库 ailab-pku/BadmintonLab-Motion 含训练/回放脚本、参考动作与 demo/t1 演示视频，但无 checkpoint 或 HF 权重页；weights 判 unknown（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库打包 T1/T2 参考动作 npz 与场地/机器人资产，未见真机日志或完整训练轨迹数据；data 判 partial（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "packaged T1 and T2 reference clips used by AMP（来源：官方仓库，非论文正文）"
+      }
+    ]
+  }
+]

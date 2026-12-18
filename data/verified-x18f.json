@@ -1,0 +1,534 @@
+[
+  {
+    "id": "dynaflow-plus",
+    "name": "DynaFlow+",
+    "aliases": [
+      "DynaFlow+: Unifying Humanoid Motion Tracking and Generation via Dynamics-Embedded Flow Matching"
+    ],
+    "family": "MotionControl",
+    "org": "KAIST / Georgia Institute of Technology",
+    "released": "2026-12",
+    "venue": "arXiv 2612.22298",
+    "summary": "单阶段动力学内嵌流匹配策略，统一人形运动跟踪与生成",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "未公开（正文与官方项目页未给网络主干/层宽；策略为 action-chunking 流匹配策略 π_θ，x-prediction 预测动作块经可微动力学滚动出的运动状态，配值函数 V_ψ）",
+      "actionHead": "action-chunking 策略 π_θ 每 H=5 控制步输出 H 个动作（PD 关节目标），经 H 步可微动力学 F 滚动为运动状态并反传；流匹配速度场由 u_θ=(X̂_1−X_t)/(1−t) 还原",
+      "architecture": "动力学内嵌流匹配统一跟踪与生成：流时间 t 控制跟踪（t→1）/生成（t→0）两模态，随机关键点掩码支持任意稀疏条件；value bootstrapping（n=4 chunks，λ-return）+ window continuation 扩展到长时程闭环；单一策略支持全身跟踪、稀疏关键点、无条件生成与地形/VR 条件",
+      "params": "未公开（正文与项目页均未给出参数量；训练数据 264 h BONES-SEED）"
+    },
+    "training": {
+      "data": "BONES-SEED（264 h；评估取 25% 子集 32,446 clips / 65.9 h）；LAFAN1（40 clips / 2.5 h）留出未见；稀疏条件评估取 BONES-SEED 10% 子集；无条件生成 1,000 rollouts × 20 s",
+      "compute": "单张 NVIDIA RTX PRO 6000 GPU 训练 2 天，单一 checkpoint 无任务微调；稀疏/无条件推理用 1–5 步 Euler 积分；模型规模未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "闭环控制频率 50 Hz：MuJoCo MJX 200 Hz 物理下以 50 Hz 下发关节目标；真机 Unitree G1 亦以 50 Hz 运行。稀疏/无条件生成每个 flow step 需前向动力学，单步延迟与推理硬件未公开。",
+      "benchmarks": [
+        {
+          "name": "BONES-SEED（25% 子集，32,446 clips）",
+          "metric": "成功率 SR",
+          "value": "99.85%",
+          "note": "MPJPE 14.0 mm / G-MPJPE 30.1 mm；对比 SONIC 99.69、ScaleBFM-local 99.84、SuperMimic 99.81"
+        },
+        {
+          "name": "LAFAN1（40 clips，未见）",
+          "metric": "成功率 SR",
+          "value": "67.5%",
+          "note": "MPJPE 30.5 mm / G-MPJPE 85.2 mm；对比 SONIC 67.5%、ScaleBFM-local 77.5%"
+        },
+        {
+          "name": "BONES-SEED 稀疏关键点条件生成（10% 子集）",
+          "metric": "成功率 SR",
+          "value": "5-point 99.85%；3-point 99.85%；1-point 99.78%",
+          "note": "MPKPE 33.2/29.0 mm；G-MPKPE 38.2/35.8/25.2 mm；基线 ARDY+SONIC、MaskedMimic、ScaleBFM"
+        },
+        {
+          "name": "BONES-SEED 无条件生成扰动测试（1,000 rollouts，4 s 时 3 m/s 推）",
+          "metric": "存活率",
+          "value": "99.8%",
+          "note": "nominal coverage 0.250（open-loop ARDY+SONIC 0.255，closed-loop 0.047）；扰动下 coverage/density 最高"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.22298",
+      "github": null,
+      "hf": [],
+      "site": "https://kdyun0118.github.io/dynaflow-plus/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.22298v1 [cs.RO] 14 Dec 2026"
+      },
+      {
+        "field": "architecture",
+        "quote": "embedding differentiable dynamics into flow matching allows motion tracking and generation to be learned jointly from the outset"
+      },
+      {
+        "field": "architecture",
+        "quote": "we learn a unified generative control policy directly from state-only motion demonstrations"
+      },
+      {
+        "field": "architecture",
+        "quote": "By selecting the flow time and keypoint mask, a single policy natively supports full-body tracking, arbitrary sparse keypoint conditioning, and unconditional generation."
+      },
+      {
+        "field": "architecture",
+        "quote": "We extend this formulation to large-scale humanoid control with value bootstrapping and window continuation."
+      },
+      {
+        "field": "actionHead",
+        "quote": "An action-chunking policy pi_theta outputs H actions"
+      },
+      {
+        "field": "params",
+        "quote": "「注」正文与官方项目页均未给出参数量或网络层宽/主干规格；仅给出 action-chunking 流匹配策略 π_θ + 值函数 V_ψ 的框架与训练配置。params 记未公开，不估算。"
+      },
+      {
+        "field": "training.data",
+        "quote": "despite being trained on a smaller corpus (264 h) than SONIC (611 h) and ScaleBFM (567 h)"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Our policy is trained on BONES-SEED, with LAFAN1 held out, for 2 days on a single NVIDIA RTX PRO 6000 GPU"
+      },
+      {
+        "field": "hz",
+        "quote": "All controllers are evaluated on the same 29-DoF Unitree G1 model and 200 Hz physics in MuJoCo MJX, commanding joint targets at 50 Hz with their own PD gains."
+      },
+      {
+        "field": "hz",
+        "quote": "Running at 50 Hz without real-world fine-tuning, the policy successfully follows diverse motions"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours ✓ 99.85 14.0 30.1 67.5 30.5 85.2"
+      },
+      {
+        "field": "benchmark",
+        "quote": "our policy achieves the best performance across all three metrics on BONES-SEED"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Ours 99.85 33.2 38.2 99.85 29.0 35.8 99.78 25.2"
+      },
+      {
+        "field": "benchmark",
+        "quote": "our policy maintains an SR above 99.7% and widens its margin in G-MPKPE"
+      },
+      {
+        "field": "benchmark",
+        "quote": "our policy survives 99.8% of the perturbed rollouts and achieves the highest coverage and density"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Trained in a single stage, our policy outperforms existing baselines in both motion tracking and sparse control"
+      },
+      {
+        "field": "architecture",
+        "quote": "The resulting policy traverses complex terrain without a motion reference"
+      },
+      {
+        "field": "family",
+        "quote": "「注」DynaFlow+ 是具名单阶段人形全身控制策略（arXiv 标题与官方项目页均用 DynaFlow+），输出关节 PD 目标，属运动控制；不是只预测未来的世界模型，也不是 WAM/VLA。"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」2026-12-18 检索 arXiv 正文、arXiv 源页与官方项目页 https://kdyun0118.github.io/dynaflow-plus/ ：Code/Video 按钮为 disabled（tooltip Coming soon），未见 GitHub/HF 模型或权重入口；权重/代码/数据三项记 unknown（未见公开）。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名策略 DynaFlow+，有自身架构（动力学内嵌流匹配 + 关键点掩码 + value bootstrapping/window continuation）与成绩（BONES-SEED 99.85% SR、LAFAN1 67.5% SR、稀疏 5-point 99.85%、扰动存活 99.8%），真机 G1 50 Hz 遥操作；非纯方法改进。"
+      }
+    ]
+  },
+  {
+    "id": "roboworld4d",
+    "name": "RoboWorld4D",
+    "aliases": [
+      "RoboWorld4D: A Coherent 4D World Model Toward Real-Time Scene Forecasting for Robotic Manipulation"
+    ],
+    "family": "WorldModel",
+    "org": "Technical University of Munich / MCML / University of Cambridge / University of Oxford",
+    "released": "2026-12",
+    "venue": "arXiv 2612.23210",
+    "summary": "查询式4D世界模型，26ms预测米制3D场景流，10Hz闭环引导",
+    "confidence": "high",
+    "framework": {
+      "backbone": "冻结 ViT-Tiny 图像编码器（DeiT-Tiny 配置，由 DINOv3 特征蒸馏，特征宽 192）+ 冻结 SigLIP 文本塔（110M，可训练投影）；2 层可训练融合层 + 10 层 768 维 12 头解码器",
+      "actionHead": "不直接出动作：单次前向在任意时空查询点解码米制 3D 轨迹、可见性与位置不确定度，构成 3D goal flow；下游扩散策略（DP temporal U-Net 或 DiT）以 goal flow 为条件输出动作块",
+      "architecture": "查询式 4D 几何世界模型：场景编码与轨迹解码分离，仅对交互物体按需解码；Rigid Motion Coupling（RMC）学点对运动亲和度并用可微加权 Kabsch 配准把预测拉向共享刚体运动，另加夹爪非穿透与加速度残差；goal flow 每执行一个动作块后刷新做闭环引导",
+      "params": "世界模型 240M（124M 可训练；冻结图像/文本编码器 116M）；推理端到端含策略 0.39B（DP）/ 0.40B（DiT）"
+    },
+    "training": {
+      "data": "LIBERO 四 suite + ManiSkill3 三任务联合预训练后分任务微调；真机 Franka FR3 四任务 320 条演示（10 Hz），每任务 10 trials；RoboDojo 双臂四任务每任务 100 条演示",
+      "compute": "单次预测 26 ms（RTX 5090，366 点）；比 RoboFlow4D 近 20× 快（26 ms vs 509 ms）；端到端 DP/DiT 约 107/123 ms；训练算力未公开"
+    },
+    "perf": {
+      "controlHz": 10,
+      "latencyMs": 26,
+      "hzNote": "闭环控制频率 10 Hz（真机 Franka FR3 控制频率；每个动作块执行后刷新 goal flow）。单次 4D 预测 26 ms（RTX 5090，366 点）；端到端 DP/DiT 约 107/123 ms，RoboFlow4D 为 767/1144 ms。",
+      "benchmarks": [
+        {
+          "name": "LIBERO（Spatial/Object/Goal/Long 平均，DP）",
+          "metric": "成功率",
+          "value": "96.1%",
+          "note": "四 suite 96.6/98.8/97.8/91.0；0.39B 参数（含策略）；DiT 版 93.2%（0.40B）"
+        },
+        {
+          "name": "ManiSkill3（PushCube/PickCube/StackCube 平均，DiT）",
+          "metric": "成功率",
+          "value": "87.2%",
+          "note": "DP 版 80.7%；RoboFlow4D 对照 22.0/23.7%"
+        },
+        {
+          "name": "真机 Franka FR3 四任务（DP，10 trials/任务）",
+          "metric": "成功数",
+          "value": "20/40",
+          "note": "DiT 版 18/40；官方 DP 基线 9/40、DiT 基线 5/40；端到端 107 ms（DP）/123 ms（DiT）"
+        },
+        {
+          "name": "RoboDojo 双臂四任务（DiT，100 演示/任务）",
+          "metric": "成功率",
+          "value": "平均 15.3%；Make kong 48.7%",
+          "note": "pi_0.5 为 16.7%（Make kong 26.7%）；每任务 150 episodes（Stack blocks 75）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.23210",
+      "github": null,
+      "hf": [],
+      "site": "https://cnlintum.github.io/RoboWorld4D/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.23210v1 [cs.RO] 14 Dec 2026"
+      },
+      {
+        "field": "architecture",
+        "quote": "We introduce RoboWorld4D, a 4D world model that predicts metric 3D scene motion at arbitrary query locations in a single feed-forward pass."
+      },
+      {
+        "field": "architecture",
+        "quote": "By separating scene encoding from trajectory decoding, RoboWorld4D focuses computation selectively on interacting bodies."
+      },
+      {
+        "field": "architecture",
+        "quote": "we introduce Rigid Motion Coupling (RMC), which estimates pairwise motion affinities and pulls point predictions towards shared rigid motions via differentiable registration"
+      },
+      {
+        "field": "backbone",
+        "quote": "A frozen ViT-Tiny encoder in the DeiT-Tiny configuration"
+      },
+      {
+        "field": "backbone",
+        "quote": "encodes the images with feature width 192, and a frozen SigLIP text tower followed by a trainable projection encodes the instruction"
+      },
+      {
+        "field": "backbone",
+        "quote": "two scene/action fusion layers, and ten 768-dimensional decoder layers with 12 heads"
+      },
+      {
+        "field": "actionHead",
+        "quote": "We use a diffusion policy"
+      },
+      {
+        "field": "actionHead",
+        "quote": "with either a temporal U-Net or a DiT denoiser"
+      },
+      {
+        "field": "params",
+        "quote": "The WM has 240M parameters, of which 124M are trained; the image and text encoders (116M) stay frozen."
+      },
+      {
+        "field": "params",
+        "quote": "The full world model has 240M parameters, of which 124M are trained"
+      },
+      {
+        "field": "params",
+        "quote": "The DP average of 96.1% with 0.39B parameters"
+      },
+      {
+        "field": "hz",
+        "quote": "the goal flow is refreshed after each executed action chunk, realizing reactive closed-loop guidance at the 10 Hz control frequency of the robot"
+      },
+      {
+        "field": "hz",
+        "quote": "Because RoboWorld4D forecasts in 26 ms, the goal flow is refreshed after each executed action chunk"
+      },
+      {
+        "field": "hz",
+        "quote": "On a real Franka FR3, RoboWorld4D controls the robot at 10 Hz and more than doubles the success of both the Diffusion Policy and the DiT baseline."
+      },
+      {
+        "field": "training.data",
+        "quote": "A Franka FR3 with an agent-view D455 RGB-D camera and a D405 wrist camera records 320 demonstrations of four tasks at 10 Hz"
+      },
+      {
+        "field": "benchmark",
+        "quote": "With the full world model and the DP denoiser, RoboWorld4D reaches 96.6%, 98.8%, 97.8% and 91.0% on Spatial, Object, Goal and Long"
+      },
+      {
+        "field": "benchmark",
+        "quote": "The DP average of 96.1% with 0.39B parameters"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On ManiSkill3 (Table 1 ), RoboWorld4D reaches 80.7 and 87.2% on average with the DP and DiT, against 22.0 and 23.7% for RoboFlow4D."
+      },
+      {
+        "field": "benchmark",
+        "quote": "With RoboWorld4D, the DP policy succeeds in 20 of 40 trials, and the DiT policy in 18, compared with 9 for the official Diffusion Policy, 5 for the DiT baseline"
+      },
+      {
+        "field": "benchmark",
+        "quote": "it takes about 107 and 123 ms with the DP and DiT policies, compared to 767 and 1144 ms with RoboFlow4D"
+      },
+      {
+        "field": "benchmark",
+        "quote": "DiT w/ RoboWorld4D reaches 48.7% on Make kong, against 26.7% for pi_0.5"
+      },
+      {
+        "field": "benchmark",
+        "quote": "and averages 15.3% over the four tasks"
+      },
+      {
+        "field": "family",
+        "quote": "「注」RoboWorld4D 是查询式 4D 几何世界模型：只预测米制 3D 轨迹/可见性/不确定度，不直接输出动作；动作由下游 DP/DiT 策略产生，故归 WorldModel 而非 WAM/VLA。"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」2026-12-18 检索 arXiv 正文、arXiv 源页与官方项目页 https://cnlintum.github.io/RoboWorld4D/ ：项目页标注 Code soon（按钮为 btn-off），未见 GitHub/HF 权重入口；权重/代码/数据记 unknown（未见公开）。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名世界模型 RoboWorld4D，有完整架构（ViT-Tiny/SigLIP 编码 + 查询解码 + RMC）与正文成绩（LIBERO 96.1%、ManiSkill3 87.2%、真机 20/40 vs DP 9/40、RoboDojo 15.3%），并给出 10 Hz 闭环与 26 ms 延迟；非纯方法改进/综述/benchmark。"
+      }
+    ]
+  },
+  {
+    "id": "worldedit",
+    "name": "WorldEdit",
+    "aliases": [
+      "WorldEdit: Agents Edit the Weights, a Differentiable World Model Checks and Refines Them"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "University of California, Berkeley / ShanghaiTech University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.21440",
+    "summary": "四智能体改写策略权重+可微世界模型校验，跨形态修策略",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Claude Sonnet 5.5（claude-sonnet-5-5）驱动全部四个智能体；源策略为 3 层 MLP（256–256，ELU），世界模型为 3 层 512 单元 MLP，critic 256–128",
+      "actionHead": "不输出连续动作：智能体写 JSON 编辑程序（≤12 个操作：permute_actions/flip_actions/scale/shift_bias/grad_step 等）改写源策略权重；grad_step 沿目标世界模型想象回报梯度更新指定层与动作通道；轮间另有带守护的梯度循环更新权重",
+      "architecture": "四智能体（analysis/research/modify/test）+ 编辑语言 + 目标世界模型（源世界模型按接口假设重标定，并在 20 s 探测数据上微调）：8 步开环预测误差免仿真器校验接口假设，12 个候选在想象中排序后每轮至多 3 个进仿真器；轮间 guarded gradient loop 微调，通过仿真测试才替换 incumbent",
+      "params": "源策略 256–256 ELU 三层 MLP（12 维关节目标）；世界模型 3 层 512 单元 MLP；critic 256–128；总参数量未公开"
+    },
+    "training": {
+      "data": "源策略在 Unitree Go2 上训练（MuJoCo，1 m/s 行走）；目标侧仅 1024 条探测转移（20 s，50 Hz）+ 512 条留出转移；梯度循环每迭代收 1024 条 on-policy 转移（每 chunk 2 次迭代）；另测 Unitree G1 人形 6 目标、Sharpa Wave 手 7 目标及 4 个非机器人系统",
+      "compute": "每方法 30,000 仿真步预算（10 分钟机器人时间）；单次 WorldEdit 4–12 次 LLM 调用、19k–68k 输入 token、4k–19k 输出 token、3–6 分钟（单笔记本，另 5 个运行共享）；全部实验在仿真"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "无闭环控制频率（策略修复智能体系统）。底层源策略以 50 Hz 动作（每 5 个 4 ms 物理步）；WorldEdit 单次运行 4–12 次 LLM 调用、3–6 分钟，LLM 调用占 30–149 s；轮间梯度循环每迭代收 1024 条 on-policy 转移（每 chunk 2 次迭代）。",
+      "benchmarks": [
+        {
+          "name": "8 个改动四足目标（Unitree Go2 源策略；30k 仿真步，3 seeds）",
+          "metric": "源回报百分比（% src）",
+          "value": "10k 步 70%（其余方法 ≤50%）；30k 步 85%（从头训练 90%）",
+          "note": "源策略在源机器人回报 1429/回合；8 目标含 Go1、A1、接线故障、20 kg 负载、软增益、弱腿及 2 个混合目标；WorldEdit 7/8 目标收在源回报 81–100%"
+        },
+        {
+          "name": "Unitree G1 人形 6 目标（30k 仿真步，3 seeds）",
+          "metric": "源回报百分比（% src）",
+          "value": "10k 步 61%（次优 33%）；30k 步 87%（次优 35%）",
+          "note": "源策略在源机器人回报 2060/回合"
+        },
+        {
+          "name": "Sharpa Wave 22 关节灵巧手 7 目标（30k 仿真步，3 seeds）",
+          "metric": "源回报百分比（% src）",
+          "value": "10k 步 62%（次优 49%）；30k 步 79%（次优 62%）",
+          "note": "源策略回报 1245/回合；两个接口目标全部回到源回报（6/6 次运行）"
+        },
+        {
+          "name": "15 次含接口变化的四足运行",
+          "metric": "真接口映射首轮采纳数",
+          "value": "15/15",
+          "note": "9 次无接口变化运行未采纳任何重映射"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.21440",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.21440v1 [cs.AI] 14 Dec 2026"
+      },
+      {
+        "field": "architecture",
+        "quote": "This paper treats them as two halves of one procedure"
+      },
+      {
+        "field": "architecture",
+        "quote": "One round consists of four LLM calls with fixed roles"
+      },
+      {
+        "field": "architecture",
+        "quote": "The world model does three things for the agents."
+      },
+      {
+        "field": "architecture",
+        "quote": "Every candidate is scored in the target world model"
+      },
+      {
+        "field": "architecture",
+        "quote": "At most m=3 candidates are then tested in the simulator."
+      },
+      {
+        "field": "architecture",
+        "quote": "The world model is a reliable judge of interface hypotheses, and the return is not."
+      },
+      {
+        "field": "backbone",
+        "quote": "Claude Sonnet 5.5 (claude-sonnet-5-5) for all four agents"
+      },
+      {
+        "field": "actionHead",
+        "quote": "Agents do not write weights. They write short programs in a JSON language that the system validates and executes."
+      },
+      {
+        "field": "params",
+        "quote": "Policy: 256–256, ELU. Critic: 256–128."
+      },
+      {
+        "field": "params",
+        "quote": "World model: MLP with three hidden layers of 512 units"
+      },
+      {
+        "field": "params",
+        "quote": "The policy is an MLP a=tanh(W_3 elu(W_2 elu(W_1z))) on the normalised observation"
+      },
+      {
+        "field": "params",
+        "quote": "「注」正文给出源策略/世界模型/critic 的层宽但总参数量未公开；源策略 256–256 ELU 三层 MLP，世界模型 3 层 512 单元 MLP，critic 256–128。params 记上述规模，不估算总参。"
+      },
+      {
+        "field": "training.data",
+        "quote": "20 seconds of robot time at 50 Hz"
+      },
+      {
+        "field": "training.data",
+        "quote": "The source policy is the same in all runs."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Each method gets 30,000 simulator steps, ten minutes of robot time."
+      },
+      {
+        "field": "training.compute",
+        "quote": "A chunk is two iterations; each collects 1024 on-policy transitions"
+      },
+      {
+        "field": "hz",
+        "quote": "A run of WorldEdit makes between 4 and 12 LLM calls, with 19k to 68k input tokens and 4k to 19k output tokens in total"
+      },
+      {
+        "field": "hz",
+        "quote": "the policy acts every fifth step (50 Hz)"
+      },
+      {
+        "field": "hz",
+        "quote": "「注」无闭环控制频率：WorldEdit 是策略修复系统，底层源策略以 50 Hz 动作（每 5 个 4 ms 物理步）；单次运行 4–12 次 LLM 调用、3–6 分钟（LLM 调用占 30–149 s）。controlHz 记 null。"
+      },
+      {
+        "field": "benchmark",
+        "quote": "After 10,000 steps the deployed policy of WorldEdit averages 70% of the source return over the eight targets; agents alone reach 45%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Given the whole budget, training from scratch catches up: 90% against 85%."
+      },
+      {
+        "field": "benchmark",
+        "quote": "WorldEdit matches the better of its two halves on every target, within the spread over seeds, and ends between 81% and 100% of the source return on seven of the eight"
+      },
+      {
+        "field": "benchmark",
+        "quote": "the source policy scores 1429 on the source robot"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Unchanged on a humanoid, a Unitree G1 with six targets, WorldEdit reaches 61% after a third of the budget and 87% at its end (other methods: at most 33% and 35%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "After 30k steps WorldEdit reaches 87%, the highest of the seven methods (next: Agents + simulator, 35%)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "the six targets in % of the source return (2060)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On a third robot, a Sharpa Wave dexterous hand with 22 joints that turns an object in its fingers (seven targets), WorldEdit reaches 62% and 79%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "After 30k steps WorldEdit stands at 79% of the source return, mean over the seven targets; the next method is agents with the simulator alone with 62%."
+      },
+      {
+        "field": "benchmark",
+        "quote": "the source policy’s return (1245)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "The interface check adopted exactly the true mapping, in the first round, in all 15 runs with an interface change"
+      },
+      {
+        "field": "openness",
+        "quote": "Code, prompts, the log of every LLM call and every edit, and videos accompany the paper."
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文称代码/提示词/LLM 调用日志随论文提供，但 2026-12-18 检索 arXiv 正文、arXiv 源文件（仅 tex/fig，无代码）与公开网页/仓库搜索未见可访问 GitHub/HF 入口；权重/代码/数据记 unknown（未见公开）。"
+      },
+      {
+        "field": "family",
+        "quote": "「注」WorldEdit 是具名 LLM 智能体系统（四智能体 + 编辑语言 + 世界模型校验 + 守护梯度循环），用工具改写机器人策略权重，属具身智能体（EmbodiedAgent），不是单一策略/世界模型。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 agent 系统 WorldEdit，有自身架构（四智能体分工、JSON 编辑语言、接口假设免仿真器校验、想象筛选、guarded gradient loop）与多组正文成绩（四足 10k 步 70%、30k 步 85%；人形 G1 61%→87%；灵巧手 62%→79%）；不是纯训练技巧/加模块/综述/benchmark。"
+      }
+    ]
+  }
+]

@@ -1,0 +1,557 @@
+[
+  {
+    "id": "windowworld0",
+    "name": "WindowWorld0",
+    "aliases": [
+      "WindowWorld0: The Interface Between Video Prediction and Robot Control"
+    ],
+    "family": "WAM",
+    "org": "QYRO Team",
+    "released": "2026-12",
+    "venue": "arXiv 2612.22650",
+    "summary": "QYRO 双臂机器人基础模型：视频-动作联合去噪，七任务 65.1%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "单一多模态 diffusion transformer 主干（flow matching；模态专用输入/输出投影 + 全自注意力）；每相机独立过同一共享冻结视频 VAE（tri-view，latent 沿宽度拼接 + rotary camera index，缺视角不产生 token）；文本编码器与视频 VAE 冻结；从开源视频扩散模型原生权重初始化，新增动作/状态投影与零初始化输出层；宽度与深度未公开",
+      "actionHead": "与视频共享同一去噪器与 flow time τ 的动作头：每一步同时回归 2 个未来视频 latent/视角与 32 步双臂末端位姿动作块（相对当前法兰，3 平移 + 6D 旋转 + 绝对夹爪，共 20 维/步）；10 步 Euler 采样（shift 5，无 CFG）；后训练映射到 24 状态/27 动作关节空间接口并保留主干",
+      "architecture": "2+2 窗口：每视角 4 个 latent（2 条件 + 2 预测，覆盖 1.6 s 视觉上下文），17 帧状态与 32 步动作均以 30 Hz 稠密输入/输出；所有模态进同一 token 序列联合 flow matching，每步同时细化视频预测与动作块，无独立逆动力学；tri-view tokenization 替代 canvas padding，使模型成为闭环反馈律而非开环视频预测器",
+      "params": "未公开（正文 Figure 1 明确省略宽度与深度，未报告总参数量；主干从开源视频扩散模型原生权重初始化，动作/状态投影与输出层为新增）"
+    },
+    "training": {
+      "data": "31 个开源视频语料（25.75 TB，281,524 episodes）+ 约 7,000 小时双臂遥操作；20,000 步共 225.3M windows，其中 112.6M 为机器人 windows",
+      "compute": "88×B300（11 节点×8），FSDP + ZeRO-2 风格分片；20,000 步，6.0 s/step，2,933 GPU-hours，峰值显存 119.6 GB/GPU；后训练 8 GPU、global batch 256、10 epochs"
+    },
+    "perf": {
+      "controlHz": 30,
+      "latencyMs": null,
+      "hzNote": "30 Hz 为状态与动作的稠密控制率（32 步动作块约 1.07 s）；每窗口 10 步 Euler 采样（shift 5，无 guidance）。正文未报单步推理延迟、闭环重规划间隔或推理硬件；46.9 ms/window/GPU 是训练吞吐而非推理延迟。",
+      "benchmarks": [
+        {
+          "name": "真机双臂 7 任务（per-task post-training，snapshot 2026-11-03）",
+          "metric": "成功率（SR）",
+          "value": "均值 65.1%（pi_0.5 + 2,100 h 域内预训练 56.6%；pi_0.5 base 40.6%）；7 任务：erase 68.5%、upright 87.6%、sort 16.7%、purple 80.0%、green 86.5%、1 mang 73.3%、2 mang 42.9%",
+          "note": "每任务约 ≥50 valid trials；sorting 所有方法 ≤26%；成功率 = successes / valid trials"
+        },
+        {
+          "name": "真机 7 任务（单一多任务 checkpoint WindowWorld0-MT）",
+          "metric": "成功率（SR）",
+          "value": "均值 63.5%（比 per-task 低 1.6 个点）",
+          "note": "erase 26.8%、upright 73.3%、sort 24.4%、purple 94.2%、green 94.0%、1 mang 86.0%、2 mang 45.5%"
+        },
+        {
+          "name": "真机布局/接口控制对比（V1 checkpoint，同任务数据）",
+          "metric": "成功率（SR）",
+          "value": "V1 canvas 39.7% → V1 tri-view 62.7%；再叠加机器人预训练 +2.4 点；video-only 无机器人预训练 36.1%",
+          "note": "一次接口改动 +23 点；固定接口下机器人预训练平均仅 +2.4 点"
+        },
+        {
+          "name": "开环 32 步预测（2,133 held-out windows，step-15,000 checkpoint）",
+          "metric": "位置误差（mm）/ 旋转误差 / 夹爪误差",
+          "value": "均值 17.5 mm（hold pose 32.2 mm；constant velocity 35.7 mm）；第 32 步 33.1 / 59.2 / 79.5 mm；旋转 3.80° vs 5.99°；夹爪 4.05% vs 7.09%；63.1% windows 优于 hold",
+          "note": "lower is better；正文称 17.5 mm 为 hold 的 54%"
+        },
+        {
+          "name": "生产站点 held-out 动作误差对比 pi_0.5（2,100 h 域内预训练）",
+          "metric": "位置误差差值与任务×split 胜率",
+          "value": "低 4.2 mm（95% CI 2.8–5.7 mm），24/25 个 task×split 组更低",
+          "note": "两模型各按自身训练目标计分（measured vs commanded），论文自述为 indicative 而非精确对比"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.22650",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.22650v1 [cs.RO] 14 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "QYRO Team"
+      },
+      {
+        "field": "family",
+        "quote": "「注」WindowWorld0 在同一去噪器内联合预测未来视频 latent 与 32 步动作并用于真机闭环控制，按站内口径归 WAM（输出动作的世界模型），非仅预测未来的 WorldModel。"
+      },
+      {
+        "field": "name",
+        "quote": "We present WindowWorld0, a robot foundation model that denoises, with one transformer, two future video latents per camera and a 32-step action chunk under a shared flow time."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "WindowWorld0 is a multimodal diffusion transformer trained with flow matching [ 13 ] ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "the network has modality-specific input and output projections and a shared trunk with full self-attention."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Each camera is encoded by its own pass through a shared frozen autoencoder, so a missing view contributes no tokens instead of padding"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "WindowWorld0 runs the autoencoder three times, once per camera, with shared frozen weights, and concatenates the latent grids along width"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "the model is initialized from the native weights of an open video diffusion model, with new action and state projections and zero-initialized output layers."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The model emits the next 32 actions for both arms."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Actions are end-effector poses relative to the current flange, encoded as three translations, a 6-D rotation, and an absolute gripper opening per arm (20 numbers)"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Two heads regress flow-matching velocities at one shared time tau : two future latents per view, and 32 end-effector poses"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Sampling uses 10 Euler steps on a shifted schedule (shift 5, no guidance)."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The 2+2 window spends its budget where each signal needs it: four latents per view spanning 1.6 s, 17 measured states in, and 32 actions out at the full control rate."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Conditioning on dense state is what turns a predictor into a controller"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Widths and depths are omitted."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文明确省略宽度与深度，未报告总参数量；主干从开源视频扩散模型原生权重初始化，动作/状态投影与输出层为新增，params 如实写未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "state and action remain dense at the 30 Hz control rate, which makes the model a closed-loop feedback law rather than an open-loop visual predictor"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "State enters as 17 consecutive measurements and the target as 32 consecutive poses, both at 30 Hz."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」30 Hz 为状态/动作控制率（32 步动作块约 1.07 s）；正文未报推理单步延迟、闭环重规划间隔或推理硬件；46.9 ms/window/GPU 是训练吞吐而非推理延迟。"
+      },
+      {
+        "field": "benchmark",
+        "quote": "With per-task post-training WindowWorld0 reaches 65.1% mean success over seven tasks, against 56.6% for pi_0.5 with 2,100 h of in-domain pretraining"
+      },
+      {
+        "field": "benchmark",
+        "quote": "With per-task post-training WindowWorld0 averages 65.1% and outperforms the strongest baseline on four of seven tasks."
+      },
+      {
+        "field": "benchmark",
+        "quote": "pi_0.5 with in-domain pretraining averages 56.6% and the public pi_0.5 base 40.6%."
+      },
+      {
+        "field": "benchmark",
+        "quote": "WindowWorld0 68.5 (37/54) 87.6 (148/169) 16.7 (9/54) 80.0 (52/65) 86.5 (64/74) 73.3 (44/60) 42.9 (24/56) 65.1"
+      },
+      {
+        "field": "benchmark",
+        "quote": "The single multi-task checkpoint WindowWorld0-MT reaches 63.5%, so one model covers all seven tasks at a cost of 1.6 points."
+      },
+      {
+        "field": "benchmark",
+        "quote": "the layout alone moves real-robot success from 39.7% to 62.7%, while robot pretraining adds 2.4 points on top of it."
+      },
+      {
+        "field": "benchmark",
+        "quote": "the same V1 checkpoint with tri-view reaches 62.7%; robot pretraining on top of tri-view adds 2.4 points"
+      },
+      {
+        "field": "benchmark",
+        "quote": "The same video backbone without robot pretraining reaches 36.1%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Over 32 steps the mean position error is 17.5 mm, against 32.2 mm for holding the pose and 35.7 mm for constant velocity."
+      },
+      {
+        "field": "benchmark",
+        "quote": "At step 32 the values are 33.1, 59.2 and 79.5 mm; the error grows sub-linearly"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Rotation error is 3.80^circ against 5.99^circ for hold, and gripper error 4.05% against 7.09%; the model beats hold on 63.1% of windows."
+      },
+      {
+        "field": "benchmark",
+        "quote": "WindowWorld0’s held-out error is 4.2 mm lower (95% CI 2.8–5.7 mm) and lower on 24 of 25 task x split groups."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Every method stays at or below 26% on sorting."
+      },
+      {
+        "field": "training.data",
+        "quote": "Pretraining mixes 31 open video corpora (25.75 TB, 281,524 episodes) one-to-one with about 7,000 h of dual-arm teleoperation across 225.3 M windows on 88 B300 GPUs."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Hardware is 88 B300 GPUs (11 nodes x 8) with fully sharded data parallel and a ZeRO-2-style schedule [ 18 ] ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We run 20,000 steps: 225.3 million windows, of which 112.6 million are robot windows."
+      },
+      {
+        "field": "training.compute",
+        "quote": "A step takes 6.0 s at the median, the run costs 2,933 GPU-hours, and peak memory is 119.6 GB per GPU."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training uses 8 GPUs, a global batch of 256 windows, peak learning rate 5x 10^-5 , 1,000-step warmup, and the epoch-10 checkpoint."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文与 arXiv 页面均未给出官方 GitHub / HF / 项目页链接；检索 GitHub、Hugging Face 及 QyroTech 组织仓库未见 WindowWorld0 权重入口，weights 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文未给代码仓库链接，GitHub 搜索 WindowWorld0 无结果，QyroTech 组织下仅有机器人 SDK / URDF / 仿真仓库；code 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文称使用 31 个公开视频语料与约 7,000 小时自采双臂遥操作；自采遥操作数据与混合采样清单未见发布入口，data 判 unknown（未见公开）。"
+      },
+      {
+        "field": "license",
+        "quote": "arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.paper",
+        "quote": "https://arxiv.org/abs/2612.22650"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录判定：WindowWorld0 是具名机器人基础模型（单一 transformer 联合出未来视频 latent 与 32 步动作），有自身架构、训练数据与 7 任务真机 65.1% 成绩，属模型发布，归 WAM；非纯方法改进、benchmark 或数据论文。"
+      },
+      {
+        "field": "evidence",
+        "quote": "「注」arXiv HTML 正文完整抓取（58,615 字符），所有数字均可在 data/cache/2612.22650.full.txt 逐字复核；参数宽度/深度与推理延迟正文未报，confidence 记 medium。"
+      }
+    ]
+  },
+  {
+    "id": "direct",
+    "name": "DIRECT",
+    "aliases": [
+      "Direct Text-Driven Humanoid Control as Motion Diffusion"
+    ],
+    "family": "MotionControl",
+    "org": "Northeastern University（美国东北大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.22772",
+    "summary": "东北大学文本驱动人形运控：运动空间扩散，零样本跟踪 99.3%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "去噪 Transformer D_θ：双向 Transformer encoder（12 层、6 头、隐宽 768，窗口至多 500 帧），把带噪运动 x_τ、噪声级 τ 与文本条件 c 映射为逐帧特征；文本用冻结 LLM2Vec 编码；无 VLM 视觉主干",
+      "actionHead": "闭环本体感受动作头 A_ψ：4 层 MLP（隐宽 2048-1024-512-256），把逐帧特征 h_k 与归一化 10 帧本体感受历史拼接，输出可执行关节 PD 目标 a_k∈R^{n_q}，每个 50 Hz 控制步一次；一步部署时只跑一次去噪 Transformer + 动作头",
+      "architecture": "复合运动去噪器：去噪 Transformer + 闭环本体感受动作头 + SuperMimic 式 MLP 可微世界模型 W_φ，组合为 x_0-预测运动扩散模型；训练时冻结 W_φ 做 32 帧截断 BPTT，梯度穿过世界模型回传动作头与 Transformer，隐式学习闭环动作、无需跟踪教师或动作示教；用冻结 TMR 做表征空间感知/文本对齐监督，Motion RDM 在表征空间做无教师一步后训练；部署时移除世界模型与 CFG，τ=0 时同一权重退化为零样本参考跟踪策略",
+      "params": "未公开（正文给出结构：去噪 Transformer 12 层 / 6 头 / 隐宽 768，动作头 4 层 MLP 隐宽 2048-1024-512-256，世界模型为 MLP；未报总参数量）"
+    },
+    "training": {
+      "data": "BONES-SEED（142,220 段、约 288 小时；按 KIMODO split 并做 SONIC 关键词过滤后，Unitree G1 116,931 训练 / 6,587 测试序列；另有 SOMA 66 DoF 版本）；文本用 LLM2Vec 编码，训练时用冻结 TMR 做表征空间监督",
+      "compute": "单张 NVIDIA RTX PRO 6000 Blackwell（96 GB）；base 50k iterations + Motion RDM 1k iterations；controller batch 64、world model 2,048 个八步窗口、32 帧截断 BPTT；4,096 并行仿真环境；全程约 1.7 EFLOPs（KIMODO+SONIC 约 2,000 EFLOPs）"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "50 Hz 为动作头闭环控制/关节 PD 目标执行频率（仿真每步 4 个物理子步，真机 onboard 50 Hz 零样本运行）；一步生成时去噪 Transformer 每个运动窗口跑一次，世界模型部署时移除。正文未报推理延迟或重规划间隔。",
+      "benchmarks": [
+        {
+          "name": "BONES-SEED Unitree G1 文本驱动运动生成（三个 TMR evaluator）",
+          "metric": "FID / R@3（R-Precision）/ whole-set R@3",
+          "value": "one-step DIRECT + Motion RDM：train-only FID 156.6、whole-set R@3 72.7%（KIMODO+SONIC 205.4 / 58.5%）；held-out full-data R@3 92.0%（88.3%）、FID 295.6（302.7）；test-only R@3 87.3%（86.2%）；UniPhys* 基线 held-out full-data R@3 67.8%（state–action）/ 59.3%（action）",
+          "note": "括号内为 KIMODO + SONIC；DIRECT 领先 UniPhys* 超过 24 个百分点"
+        },
+        {
+          "name": "零样本参考运动跟踪（Table 4，Unitree G1，base DIRECT at τ=0）",
+          "metric": "成功率（SR）/ tracking reward / MPJPE / 关节误差",
+          "value": "成功率 99.3%（SONIC 99.95%）；reward 0.900（0.900）；MPJPE 21.0 mm（SONIC 28.7）；joint error 0.049 rad（0.100）；MPJPE-L 28.4 mm（27.3）；g-MPJPE 263 mm（117）",
+          "note": "无跟踪专项微调/动作示教；DIRECT 全局 root 漂移更大（g-MPJPE、root pos.），局部姿态与关节误差更低"
+        },
+        {
+          "name": "盲测人类偏好（20 prompts，10 参与者，200 judgments/criterion）",
+          "metric": "偏好占比（text–motion alignment / motion quality）",
+          "value": "one-step DIRECT + Motion RDM 51% / 50%；KIMODO + SONIC 43% / 41%；UniPhys*（state–action）6% / 9%"
+        },
+        {
+          "name": "SOMA 物理角色（KIMODO Rigplay TMR evaluator，未见评测器）",
+          "metric": "R@3 / FID unit",
+          "value": "one-step DIRECT + Motion RDM R@3 93.7%、FID unit 0.201（KIMODO+SOMA tracker 92.9% / 0.196；UniPhys* 76.8% / 0.466）"
+        },
+        {
+          "name": "物理合理性（Table 2，Unitree G1）",
+          "metric": "floating（mm）/ jerk（m/s³）",
+          "value": "Motion RDM 后 floating 0.03 mm、jerk 从 90.2 降至 71.5 m/s³"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（代码）；HF 权重 license: other；论文 arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.22772",
+      "github": "https://github.com/neu-3dvi/DIRECT",
+      "hf": [
+        "https://huggingface.co/cr8br0ze/DIRECT"
+      ],
+      "site": "https://neu-3dvi.github.io/DIRECT/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.22772v1 [cs.CV] 14 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Northeastern University"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 MotionControl：DIRECT 以 SuperMimic 式可微世界模型 + 解析梯度（BPTT）训练文本驱动人形闭环控制器，部署时移除世界模型只留 50 Hz 动作头；按站内「可微世界模型驱动的运动控制」口径归 MotionControl，非自回归出动作的 WAM，也非纯策略 VLA。"
+      },
+      {
+        "field": "name",
+        "quote": "we introduce DIRECT , which eliminates the separate tracking policy altogether by training a direct text-driven humanoid controller in motion space as a motion diffusion model."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a denoising Transformer [ 13 ] that maps x_tau and c to per-frame features; a closed-loop proprioceptive action head that maps those features and humanoid observations to actions"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "and a differentiable world model [ 38 ] that executes those actions into a physically realized motion hatx_0"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "an MLP-based differentiable world model W_phi that maps actions to realized motion while allowing gradients to propagate back to the controller."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "allowing closed-loop actions to be learned implicitly without a tracking policy or action demonstrations."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "DIRECT trains a single composite denoiser instead of a kinematic generator and a separate RL-trained tracker"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "its complete run takes only 50k base and 1k post-training iterations on a single GPU"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The denoising backbone D_theta is a bidirectional Transformer encoder [ 13 ] that maps noisy motion x_tau , noise level tau , and text conditioning c"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "text prompts are encoded with frozen LLM2Vec [ 1 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "we concatenate h_k with a normalized, flattened history of proprioceptive observations o_leq k and pass them through an MLP action head A_psi"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "to output executable joint PD targets a_kinmathbbR^n_q at each 50 Hz control step"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The denoising Transformer D_theta has 12 layers, 6 heads, and hidden width 768 over windows up to 500 frames"
+      },
+      {
+        "field": "framework.params",
+        "quote": "the action head A_psi is a 4-layer MLP with hidden widths 2048, 1024, 512, and 256 conditioned on 10 past proprioceptive frames."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文给出网络结构超参但未报告总参数量；世界模型为 MLP 型可微世界模型，params 如实写未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "the denoising Transformer runs once per motion window, while the lightweight proprioceptive action head executes closed-loop control at 50 Hz."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Running at 50 Hz onboard, DIRECT generalizes cleanly across different motion types, executing diverse text-conditioned behaviors smoothly and stably."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Joint PD targets are executed at 50 Hz with four physics substeps per step."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "At inference, we evaluate both 10-step base sampling and one-step Motion RDM generation."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」50 Hz 为动作头闭环控制率（仿真每步 4 个物理子步，真机零样本 onboard 50 Hz）；一步生成时每运动窗口只跑一次去噪 Transformer，世界模型部署时移除。正文未报单次推理延迟、重规划间隔或推理硬件。"
+      },
+      {
+        "field": "benchmark",
+        "quote": "one-step DIRECT substantially outperforms the action-space baseline UniPhys and surpasses KIMODO + SONIC across train-only"
+      },
+      {
+        "field": "benchmark",
+        "quote": "(156.6 vs. 205.4 FID; 72.7% vs. 58.5% whole-set R@3)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "held-out evaluators (92.0% vs. 88.3% full-data and 87.3% vs. 86.2% test-only R@3)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "one-step DIRECT + Motion RDM outperforms both UniPhys ∗ variants by over 24 percentage points in R@3 (92.0% vs. 67.8% and 59.3%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "In Table 4 , DIRECT achieves a success rate of 99.3% and tracking reward of 0.900 at the reported precision."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Local pose tracking is more accurate than SONIC: MPJPE decreases from 28.7 to 21.0 mm and joint-angle error decreases from 0.100 to 0.049 rad."
+      },
+      {
+        "field": "benchmark",
+        "quote": "DIRECT intentionally excludes global root coordinates and reference-tracking error terms from its proprioceptive observations"
+      },
+      {
+        "field": "benchmark",
+        "quote": "it exhibits larger open-loop global root drift (g-MPJPE and root position) than SONIC while achieving substantially lower local pose and joint errors."
+      },
+      {
+        "field": "benchmark",
+        "quote": "receiving 51% of votes for text–motion alignment and 50% for motion quality"
+      },
+      {
+        "field": "benchmark",
+        "quote": "compared with 43% and 41% for KIMODO + SONIC and 6% and 9% for UniPhys ∗ (state–action)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "lifting R@3 from 76.8% to 93.7% and cutting FID unit by more than half (0.466 to 0.197 and 0.201 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "one-step DIRECT + Motion RDM also surpasses two-stage KIMODO + SOMA tracker on R@1/2/3 ( 93.7% vs. 92.9% R@3) and MM-Dist while closely matching it on FID unit (0.201 vs. 0.196)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Notably, Motion RDM further improves motion smoothness, achieving the lowest floating ( 0.03 mm) and lowering jerk from 90.2 to 71.5 m/s 3"
+      },
+      {
+        "field": "perf.deployment",
+        "quote": "Trained on a single GPU, one-step DIRECT outperforms two-stage KIMODO + SONIC and action-space UniPhys on BONES-SEED across held-out evaluators"
+      },
+      {
+        "field": "perf.deployment",
+        "quote": "deploys zero-shot to a real Unitree G1 humanoid, and extends naturally to the physics-based SOMA character."
+      },
+      {
+        "field": "training.data",
+        "quote": "It contains 142,220 motion clips, including mirrored sequences, spanning approximately 288 hours, and provides both SOMA and G1 formats."
+      },
+      {
+        "field": "training.data",
+        "quote": "After filtering and preprocessing, our G1 dataset contains 116,931 training sequences and 6,587 test sequences, and we evaluate the entire retained test set."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train on a single NVIDIA RTX PRO 6000 Blackwell GPU using the Adam optimizer [ 34 ] with batch size 64 for the controller"
+      },
+      {
+        "field": "training.compute",
+        "quote": "2,048 eight-step windows for the world model W_phi , and 32-frame truncated BPTT"
+      },
+      {
+        "field": "training.compute",
+        "quote": "The full 50k base and 1k post-training run uses approximately 1.7 EFLOPs on one GPU, compared with roughly 2,000 EFLOPs for KIMODO + SONIC based on their published training setups."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We collect training rollouts in 4,096 parallel environments."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "This repository contains the trained DIRECT checkpoints and the frozen assets used for training and evaluation.（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "checkpoints/direct_motion_rdm.pt: DIRECT + Motion RDM, 1-step generation (denoiser only; no world model at inference).（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "The code is released under the MIT License (`LICENSE`); the licenses of the reused code are in `LICENSES/`.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "bash tools/download_weights.sh # models, evaluators, prompt vectors, Motion RDM reference -> checkpoints/, data/（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "The models are trained on BONES-SEED (Bones Studio); the motion data is not redistributed here.（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」BONES-SEED 为公开数据集（Hugging Face gated，需接受条款），作者不重分发 motion 数据；官方 HF 另发 prompt 向量、TMR evaluator 与 Motion RDM reference，data 判 partial。"
+      },
+      {
+        "field": "license",
+        "quote": "MIT License Copyright (c) 2026 Zichong Meng, Zeyu Han and Huaizu Jiang（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.paper",
+        "quote": "https://arxiv.org/abs/2612.22772"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/neu-3dvi/DIRECT"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://neu-3dvi.github.io/DIRECT/"
+      },
+      {
+        "field": "links.hf",
+        "quote": "https://huggingface.co/cr8br0ze/DIRECT"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录判定：DIRECT 是具名文本驱动人形控制器（去噪 Transformer + 闭环本体感受动作头 + 可微世界模型），有自身架构与 BONES-SEED/真机成绩，属模型发布，归 MotionControl；非纯方法改进或分析论文。"
+      },
+      {
+        "field": "evidence",
+        "quote": "「注」arXiv HTML 正文完整抓取（86,656 字符），所有数字均可在 data/cache/2612.22772.full.txt 逐字复核；真机 Unitree G1 仅 4 段定性 rollout，未报成功率；参数总量与推理延迟正文未报，confidence 记 medium。"
+      }
+    ]
+  }
+]

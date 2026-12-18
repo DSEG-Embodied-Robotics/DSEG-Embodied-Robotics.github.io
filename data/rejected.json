@@ -388,5 +388,30 @@
     "id": "2612.16579",
     "date": "2026-12-17",
     "reason": "REUSE：任务条件手内重抓取框架，VLA 学生沿用 FTP-1 架构蒸馏，自建 benchmark"
+  },
+  {
+    "id": "2612.21728",
+    "date": "2026-12-18",
+    "reason": "AuxGeoWAM：训练期辅助几何去噪分支、推理移除，backbone 为现成 Fast-WAM/LingBot-VA，加模块"
+  },
+  {
+    "id": "2612.23185",
+    "date": "2026-12-18",
+    "reason": "Human, Meta-Human, Humanoid：技术报告/数据生成管线（第三人称视频→人形示范），非具名模型"
+  },
+  {
+    "id": "2612.26114",
+    "date": "2026-12-18",
+    "reason": "Narcissus：any-video/any-robot real-to-sim 仿真框架 + agent harness，非具名模型"
+  },
+  {
+    "id": "2612.25986",
+    "date": "2026-12-18",
+    "reason": "EffectVLA：从 pi_0.5 初始化，加 effect prediction 辅助头（推理移除）+ PAR 模块，训练目标改进"
+  },
+  {
+    "id": "2612.20948",
+    "date": "2026-12-18",
+    "reason": "R²-WAM：冻结 WAM 上的结构化 adapter 复用/精调（PEFT/加模块）"
   }
 ]

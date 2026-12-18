@@ -1,0 +1,604 @@
+[
+  {
+    "id": "ladrive",
+    "name": "LaDrive",
+    "aliases": [
+      "LaDrive: End-to-End Driving Can Be Simpler Than You Think with World-Action Models"
+    ],
+    "family": "WAM",
+    "org": "Archimedes, Athena Research Center / valeo.ai / National Technical University of Athens / University of Crete / IACM-Forth / Sorbonne Université, CNRS, ISIR（希腊/法国）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.25437",
+    "summary": "冻结VFM潜空间联合预测场景与轨迹的驾驶WAM",
+    "confidence": "high",
+    "framework": {
+      "backbone": "冻结 DINOv2-B（ViT-B/14，4 层中间特征拼接 3072 维，224×448 前视单目）或 V-JEPA 2.1-L（4 层特征 4096 维，256×512，1 Hz）；tokenizer 编码器/解码器各 2 层 transformer（hidden 1536，6 头，bottleneck 256）；预测器 12 层 spatio-temporal transformer（宽 1152，8 头）",
+      "actionHead": "单个 Joint World-Action DiT 以 flow matching 联合去噪未来场景潜变量与 ego 动作；动作 token 在 0.5 s 间隔上预测 8 步（4 s 时域），单次前向、1 个采样步，轨迹为预测位姿增量累积；无自回归 rollout 或迭代去噪",
+      "architecture": "LaDrive：冻结通用 VFM 提特征 → 与预测器联合训练的 tokenizer 压缩到 256 维紧凑潜空间 → 单个 transformer 联合预测未来场景潜变量与 ego 动作（flow matching）；重建损失保留 VFM 信息，场景/动作/重建梯度共同塑造潜空间；仅用驾驶示范与单前视相机，无需感知标注或规划分数监督",
+      "params": "约 0.4B 可训练参数（不含冻结视觉编码器）；LaDrive+ 采用 V-JEPA 2.1-L 并在 PhysicalAI-AV 上训练"
+    },
+    "training": {
+      "data": "NAVSIM navtrain（20 epoch、26,600 步、16 GPU）；LaDrive+ 另加 PhysicalAI-AV 随机 25% 片段（60k 步、32 GPU）；评测 NAVSIM navtest/navhard、HUGSIM、AlpaSim（nuPlan/Physical AI）、Odyssey",
+      "compute": "LaDrive：4 节点 16 GPU，batch 64，20 epoch；LaDrive+：8 节点 32 GPU，60k 步"
+    },
+    "perf": {
+      "controlHz": 2,
+      "hzNote": "2 Hz 为 AlpaSim 闭环评测中策略的查询/决策频率（每 0.5 s 一次，共 10 次决策/场景），与模型 0.5 s 动作间隔一致；HUGSIM/Odyssey 正文未给查询频率；81.7 ms 为 batch=1 单场景 GPU 推理耗时，不反推为 Hz",
+      "benchmarks": [
+        {
+          "name": "NAVSIM v1 navtest",
+          "metric": "PDMS",
+          "value": "91.1 ± 0.1（LaDrive，DINOv2-B 与 V-JEPA 2.1-L 均为 91.1）；LaDrive+ 91.3；WA-JEPA 91.8（4 相机）"
+        },
+        {
+          "name": "NAVSIM v2 navtest",
+          "metric": "EPDMS",
+          "value": "91.3 ± 0.1（LaDrive）；LaDrive+ 91.4"
+        },
+        {
+          "name": "NAVSIM v2 navhard",
+          "metric": "EPDMS（两阶段）",
+          "value": "37.4 ± 0.3（DINOv2-B）；37.0 ± 1.5（V-JEPA 2.1-L）；LaDrive+ 36.0 ± 0.2"
+        },
+        {
+          "name": "HUGSIM（436 场景，零样本闭环）",
+          "metric": "HD-Score",
+          "value": "48.5% ± 0.9（DINOv2-B）；48.6% ± 1.2（V-JEPA 2.1-L）；LaDrive+ 54.3%；WA-JEPA 44.7%"
+        },
+        {
+          "name": "AlpaSim nuPlan 闭环",
+          "metric": "scene score",
+          "value": "92.7 ± 0.3（DINOv2-B）；94.4 ± 0.2（V-JEPA 2.1-L）；LaDrive+ 94.5；WA-JEPA 89.7"
+        },
+        {
+          "name": "AlpaSim Physical AI 闭环（零样本）",
+          "metric": "scene score",
+          "value": "47.8 ± 1.8（DINOv2-B）；52.4 ± 1.0（V-JEPA 2.1-L）；LaDrive+ 61.8"
+        },
+        {
+          "name": "Odyssey 闭环",
+          "metric": "RouteDS",
+          "value": "无路线输入：36.2/40.0（DINOv2-B，nr/r）；38.9/40.7（V-JEPA 2.1-L，nr/r）；LaDrive+ 39.8/42.1；加 SD route 后 LaDrive+ 50.1"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.25437",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.25437v1 [cs.CV] 15 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Archimedes, Athena Research Center, Greece"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: valeo.ai"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: National Technical University of Athens"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: University of Crete"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: IACM-Forth"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Sorbonne Université, CNRS, ISIR, Paris, France"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WAM：具名驾驶世界动作模型，冻结 VFM 上联合预测未来场景潜变量与 ego 轨迹并输出 4 s 轨迹；非纯方法改进"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录判定：LaDrive 为具名 world-action model，具备完整独立架构（冻结 VFM + 联合训练 tokenizer + 单 transformer 联合预测场景与动作）、0.4B 可训练参数与 NAVSIM/HUGSIM/AlpaSim/Odyssey 成绩，符合模型发布口径"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We therefore propose LaDrive , which learns a compact prediction space on top of frozen, general-purpose VFM features, shaped jointly by forecasting and planning."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A tokenizer and a single transformer are trained end-to-end to predict future scene latents and ego actions"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "while a reconstruction loss preserves information from the VFM features."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "LaDrive is a world-action model for driving built on a frozen VFM"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "It has three components: the frozen VFM, a tokenizer that compresses VFM features into a compact latent space, and a world-action predictor"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a single transformer that generates future latents and ego actions together by flow matching"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "the tokenizer is not trained for reconstruction alone; it is optimized jointly with the predictor"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "all adaptation to driving takes place in the latent space learned on top of it."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "action tokens attend to all visual tokens of their frame, whereas visual tokens do not attend to action tokens."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we apply a reconstruction loss to both the encoded latents and the predicted future latents"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "By default, LaDrive uses a frozen DINOv2-B encoder (four intermediate layers, 3072 -d features) on 224x 448 front-camera frames"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "a tokenizer with a 256 -d bottleneck, and a 12 -block spatio-temporal transformer predictor, with about 0.4 B trainable parameters."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "By default, we use DINOv2-Reg with ViT-B/14 as the visual encoder"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "two transformer blocks per side with a hidden dimension of 1536 , 6 attention heads"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "the predictor has 12 blocks of width 1152 and 8 attention heads."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "With V-JEPA 2.1-L, we extract features from L=4 intermediate layers (5, 11, 17, and 23), giving D_f=4096 , from frames resized to 256x 512"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The model takes 4 context frames, predicts 8 future frames and actions at 0.5 s intervals (a 4 s horizon) in a single forward pass"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The entire planning horizon is generated in a single forward pass, without autoregressive rollout or iterative denoising."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "while each future action token, denoised in the same pass as the future scene, reads the predicted scene at its own time step."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The trajectory is the cumulative sum of the predicted pose differences."
+      },
+      {
+        "field": "framework.params",
+        "quote": "We introduce LaDrive , a simple, annotation-free WAM that jointly generates future scene latents and ego actions with a single transformer"
+      },
+      {
+        "field": "framework.params",
+        "quote": "plans in a single forward pass, using about 0.4B trainable parameters."
+      },
+      {
+        "field": "framework.params",
+        "quote": "In total, LaDrive has approximately 0.4 B trainable parameters, excluding the frozen visual encoder."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文报约 0.4B 可训练参数（不含冻结 VFM）；LaDrive+ 用 V-JEPA 2.1-L 并在 PhysicalAI-AV 上训练，未另报总参数量"
+      },
+      {
+        "field": "training.data",
+        "quote": "LaDrive learns from driving demonstrations alone, using a single front camera."
+      },
+      {
+        "field": "training.data",
+        "quote": "LaDrive is trained on the navtrain split of NAVSIM [ 10 ] and evaluated on navtest and navhard [ 6 ] ."
+      },
+      {
+        "field": "training.data",
+        "quote": "LaDrive + is trained jointly on navtrain and on a random 25% subset of the clips of PhysicalAI-AV [ 40 ]"
+      },
+      {
+        "field": "training.compute",
+        "quote": "The model is trained for 20 epochs on navtrain, i.e., 26,600 optimizer steps, on 4 nodes (16 GPUs)"
+      },
+      {
+        "field": "training.compute",
+        "quote": "training lasts 60k steps at the same batch size of 64 on 8 nodes (32 GPUs)"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "the policy is queried at 2 Hz for ten decisions"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」2 Hz 为 AlpaSim 闭环评测中策略的查询/决策频率（每 0.5 s 一次，共 10 次决策/场景）；HUGSIM/Odyssey 正文未给查询频率；81.7 ms 为 batch=1 单场景 GPU 推理耗时，不反推为 Hz"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "LaDrive is the fastest world-action model, about 10x and 6x faster than WA-JEPA and SimWAM at batch size 1 ."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "DrivoR is faster at batch size 1 ( 61.9 vs. 81.7 ms)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On navtest, LaDrive obtains 91.1 PDMS and 91.3 EPDMS with both VFM encoders"
+      },
+      {
+        "field": "benchmark",
+        "quote": "LaDrive + reaches 91.3 and 91.4."
+      },
+      {
+        "field": "benchmark",
+        "quote": "LaDrive (DINOv2-B) 1xCam 99.2 +- 0.1 98.0 +- 0.1 84.4 +- 0.2 97.2 +- 0.1 100 91.1 +- 0.1 91.3 +- 0.1 37.4 +- 0.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "With one camera, LaDrive achieves similar HD-Scores with both VFMs (48.6 with V-JEPA 2.1-L), above WA-JEPA with four cameras (44.7)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Adding PAI data ( LaDrive + ) further raises the HD-Score to 54.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On the nuPlan track, LaDrive outperforms all compared methods with either VFM, reaching a scene score of 94.4 with V-JEPA 2.1-L, against 89.7 for WA-JEPA."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On the Physical AI track, which is zero-shot for the models trained on NAVSIM only, LaDrive reaches 52.4 with V-JEPA 2.1-L"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Without route input, LaDrive outperforms all compared methods with either VFM and under both traffic settings"
+      },
+      {
+        "field": "benchmark",
+        "quote": "reaching 40.7 RouteDS with reactive traffic, well above WA-JEPA (35.6)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "conditioning LaDrive + on the SD route further raises the RouteDS to 50.1 under both traffic settings"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文称提供代码与权重（https://github.com/Sta8is/LaDrive），但核对时该仓库返回 404（GitHub API 404，Sta8is 公开仓库无 LaDrive），HF 搜索无 LaDrive 模型，weights 判 unknown"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文给出官方代码仓库 https://github.com/Sta8is/LaDrive，但核对时该 URL 返回 404，未找到可访问代码，code 判 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练用公开 NAVSIM navtrain 与 PhysicalAI-AV，未发布本项目数据；data 判 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」论文所列 https://github.com/Sta8is/LaDrive 核对时返回 404，未写入 links.github 以免页面出现死链"
+      }
+    ]
+  },
+  {
+    "id": "egotrack",
+    "name": "EgoTrack",
+    "aliases": [
+      "EgoTrack: Learning Humanoid Loco-Manipulation from Human Egocentric Demonstrations"
+    ],
+    "family": "WAM",
+    "org": "浙江大学 / 上海人工智能实验室 / 上海交通大学 / 复旦大学 / 清华大学 / 中国科学技术大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.25410",
+    "summary": "6B人形世界动作模型：5条遥操作示范达63.2%流程成功率",
+    "confidence": "high",
+    "framework": {
+      "backbone": "5B 视频专家初始化自 Wan2.2-TI2V-5B DiT + 1B 动作专家（30 层，由同权重通道插值）；双专家 Mixture-of-Transformers 每层共享注意力；冻结 Wan VAE 编码 224×224 头相机帧，冻结 umT5 编码语言；36 维四点状态线性投影为 1 token",
+      "actionHead": "flow matching 联合去噪未来视频潜变量与 40 步运动块（0.8 s@50 Hz，8 帧）；动作 token 可注意视频 token 而视频不反看动作，推理时先去噪并缓存视频再预测动作；另加 masked reconstruction 空间重建头（λ_sp=0.1）",
+      "architecture": "EgoTrack 两阶段：共享 BFM 原生全身动作空间（骨盆相对五关键点增量+双手抓握，30/32 维）→ EgoTrack-Public 308K 渲染片段预训练 6B 世界动作模型 → 用 ILC 校正+仿真 BFM 状态+重建视角的 EgoTrack-Capture 与少量遥操作数据做任务适配；EgoInfra 统一采集/对齐/训练/闭环部署",
+      "params": "6B（5B 视频专家 + 1B 动作专家）；BFM 为冻结 ScaleBFM 加轻量 gated adapters（RL 微调）"
+    },
+    "training": {
+      "data": "EgoTrack-Public：308K 渲染片段、1,083 h（EgoDex/Nymeria 转换）；EgoTrack-Capture：274 集、约 2.0 h、3 任务；每任务 80 条遥操作示范；Stage 1 80K 步（3.2 s 窗）+ Stage 2 12K 步（0.8 s 窗）",
+      "compute": "正文未给训练 GPU 数/训练时长；RTX 4090 为部署推理工作站（策略服务 + TensorRT BFM）"
+    },
+    "perf": {
+      "controlHz": 49.5,
+      "hzNote": "49.5 Hz 为闭环部署时 process-isolated TensorRT BFM 的实测发布频率（p99 间隔 20.23 ms；名义 50 Hz / 20.158 ms 网格；EgoTrack-Capture 动作率 49.6 Hz）；策略异步输出 40 步（0.8 s@50 Hz）动作块，执行层按 BFM 50 Hz 时钟积分成参考轨迹；200 Hz 为底层关节桥接频率、不计入；策略推理约 96 ms/块（RTX 4090），非控制频率",
+      "benchmarks": [
+        {
+          "name": "Unitree G1 真机三任务（12 trials/任务，Table 1）",
+          "metric": "流程成功率（Process SR）",
+          "value": "平均 63.2%（T1 68.3% / T2 75.0% / T3 46.4%，5 条遥操作示范）；遥操作基线 32.9%；80 条遥操作 44.1%"
+        },
+        {
+          "name": "Unitree G1 真机三任务（12 trials/任务，Table 1）",
+          "metric": "整体成功率（Overall SR）",
+          "value": "平均 38.9%（14/36）；遥操作基线 8.3%（3/36）；80 条遥操作 19.4%（7/36）"
+        },
+        {
+          "name": "EgoTrack-Public 预训练消融（真机三任务，Table 2）",
+          "metric": "流程成功率 / 整体成功率",
+          "value": "有预训练 63.2% / 38.9%；无预训练 46.7% / 13.9%（+16.5 / +25.0 pp）"
+        },
+        {
+          "name": "双臂搬箱（Unitree G1，15 trials）",
+          "metric": "流程成功率 / 整体成功率",
+          "value": "92.5% / 80.0%（12/15）；遥操作 35 条 59.3% / 0%；遥操作 5 条 0% / 0%"
+        },
+        {
+          "name": "SIMPLE 仿真基准（6 任务×3 难度×10 episodes=180）",
+          "metric": "成功率",
+          "value": "82.8%（149/180）有 EgoTrack-Public 预训练；72.2%（130/180）无预训练"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.25410",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.25410v1 [cs.RO] 15 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: 1 Zhejiang University 2 Shanghai Artificial Intelligence Laboratory 3 Shanghai Jiao Tong University"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: 4 Fudan University 5 Tsinghua University 6 University of Science and Technology of China"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WAM：6B 模型联合预测未来视频与 40 步运动块（8 帧@50 Hz），动作由预测的未来视频条件生成并输出全身运动指令给 BFM，属出动作的世界模型；非纯 VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录判定：EgoTrack 为具名两阶段人形 loco-manipulation 系统，含 6B world action model（5B 视频专家+1B 动作专家）、共享 BFM 原生全身动作空间与 EgoInfra 闭环执行，真机 63.2% 流程成功率、SIMPLE 82.8%，符合 WAM 模型发布口径"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present EgoTrack, a two-stage framework for learning humanoid loco-manipulation from egocentric human demonstrations with limited teleoperation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce EgoTrack, a two-stage framework linking public videos, task captures, and teleoperation through a shared whole-body action space (Fig. 2 )."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "EgoInfra connects capture, alignment, training, and closed-loop deployment through a common episode format."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "EgoTrack adopts the shared-attention dual-expert architecture of Fast-WAM [ 15 ] and retains one video denoising step at inference to condition motion prediction."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The policy couples a 5B video expert and a 1B action expert that share attention in every layer (6B in total), a dual-expert Mixture-of-Transformers design"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Motion tokens attend to themselves and to a conditioning copy of the video tokens, whereas video tokens never attend to motion, so the motion is inferred from the predicted future"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The 5B video expert is initialized from the Wan2.2-TI2V-5B diffusion transformer [ 16 ]"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "the narrower 30-layer action expert from a channel-wise interpolation of the same weights."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "the model denoises future robot-view video latents together with the motion chunk"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use a 29-DoF Unitree G1 controlled by ScaleBFM [ 14 , 13 ] , a pretrained Behavior Foundation Model (BFM)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "a pretrained Behavior Foundation Model (BFM): a transformer trained with reinforcement learning in simulation to track sparse body targets while keeping the robot balanced."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Its released weights stay frozen; we fine-tune only lightweight gated adapters inside its transformer blocks with reinforcement learning in simulation"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "During task adaptation and deployment, the policy predicts chunks"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "of H=40 steps (0.8 s at the BFM’s 50 Hz), on the same clock as the camera frames that condition them."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "During training the copy is the clean target video, noised with probability 0.5; at inference the video is denoised and cached first, then the motion is denoised on it."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Both streams use flow matching"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "one to three frames per window are masked in pixel space before the VAE"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "a light head on the video expert regresses their clean latents with weight lambda_sp=0.1"
+      },
+      {
+        "field": "framework.params",
+        "quote": "We use the resulting 308K rendered episodes to pretrain a 6B-parameter world action model that jointly predicts future video and motion."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文报 6B（5B 视频专家 + 1B 动作专家）；BFM 为冻结 ScaleBFM 加轻量 gated adapters，参数量未单列"
+      },
+      {
+        "field": "training.data",
+        "quote": "EgoTrack-Public contains 308K rendered episodes and 1,083 h of video."
+      },
+      {
+        "field": "training.data",
+        "quote": "Stage 1 pretrains on EgoTrack-Public for 80K steps with 3.2 s windows."
+      },
+      {
+        "field": "training.data",
+        "quote": "Stage 2 adapts this pretrained model for 12K steps on the 0.8 s windows of EgoTrack-Capture mixed with teleoperation"
+      },
+      {
+        "field": "training.data",
+        "quote": "The result, EgoTrack-Capture, contains 274 episodes (2.0 h) over three tasks with one instruction per task"
+      },
+      {
+        "field": "training.compute",
+        "quote": "The policy and BFM run on one RTX 4090 workstation."
+      },
+      {
+        "field": "training.compute",
+        "quote": "At deployment, one RTX 4090 workstation runs the compiled policy server and the control stack"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未给训练阶段 GPU 数/训练时长（仅报 Stage 1 80K 步、Stage 2 12K 步）；RTX 4090 为部署推理工作站，非训练算力"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The process-isolated TensorRT BFM publishes at 49.5 Hz (p99 interval: 20.23 ms), compared with 45.3 Hz and gaps up to 48 ms in the threaded loop"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "of H=40 steps (0.8 s at the BFM’s 50 Hz), on the same clock as the camera frames that condition them."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "outputs PD joint targets A_tinmdmathbbR^29 at 50 Hz"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」controlHz 取闭环实测 BFM 发布频率 49.5 Hz（名义 50 Hz / 20.158 ms 网格；动作率 49.6 Hz）；策略异步输出 40 步（0.8 s@50 Hz）动作块，按 BFM 50 Hz 时钟积分；200 Hz 为底层关节桥接频率、不计入；策略推理约 96 ms/块（RTX 4090），非控制频率"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The policy returns chunks asynchronously, while the BFM needs absolute world-frame references at 50 Hz"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "an execution layer integrates each chunk M_t into a reference trajectory read at the BFM’s rate."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The joint bridge sends joint commands at 200 Hz and stops permanently if the robot state is older than 200 ms."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "On the robot, the median time from exposure to chunk receipt is 146 ms."
+      },
+      {
+        "field": "benchmark",
+        "quote": "We evaluate each policy over 12 trials per task."
+      },
+      {
+        "field": "benchmark",
+        "quote": "With five teleoperated demonstrations per task, EgoTrack achieves 63.2% mean process success versus 32.9% for teleoperation alone (Table 1 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "EgoTrack completes 14 of 36 trials (38.9%) and the baseline completes 3 (8.3%)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "With five teleoperated demonstrations per task, EgoTrack achieves higher process scores on all three tasks (63.2% versus 44.1% on average, Fig. 3 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "It completes twice as many trials (14 versus 7)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Policies trained on 80 teleoperated demonstrations per task attain 44.1% process success (Table 1 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Pretraining increases average process success from 46.7% to 63.2%, a gain of 16.5 percentage points (Tab. 2 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Average overall success also increases from 13.9% to 38.9%, a gain of 25.0 percentage points."
+      },
+      {
+        "field": "benchmark",
+        "quote": "EgoTrack reaches 92.5% process success and completes 12 of the 15 trials."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Teleoperation only reaches 59.3% process success with 35 demonstrations and 0.0% with five, and completes no trial in either setting."
+      },
+      {
+        "field": "benchmark",
+        "quote": "The two teleoperation-only policies, trained with five and 35 demonstrations respectively, each complete zero of 15 trials."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Models initialized from Stage 1 succeed in 149 of 180 episodes (82.8%), versus 130 (72.2%) without EgoTrack-Public pretraining (Tab. 13 )."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Our code and demo are coming soon."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文仅写 Our code and demo are coming soon.，未给出官方仓库或 HF 权重入口；检索 GitHub/Hugging Face 未见 EgoTrack 官方发布，weights 判 unknown"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文正文仅写 Our code and demo are coming soon.，未给出官方代码仓库链接；检索 GitHub 未见 EgoTrack 官方仓库，code 判 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文用 EgoDex/Nymeria 构建 EgoTrack-Public（308K 片段/1,083 h）与 EgoTrack-Capture（274 集/2.0 h），但未给出数据发布入口，外部检索未见发布，data 判 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY-NC-SA 4.0"
+      }
+    ]
+  }
+]

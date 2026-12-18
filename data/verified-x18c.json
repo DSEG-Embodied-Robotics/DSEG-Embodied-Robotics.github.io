@@ -1,0 +1,821 @@
+[
+  {
+    "id": "sage-dexman",
+    "name": "Sage-DexMan",
+    "aliases": [
+      "Grounding Dexterous World Action Models in Physical Representations"
+    ],
+    "family": "WAM",
+    "org": "上海人工智能实验室 / 复旦大学 / 华东师范大学 / 电子科技大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.24998",
+    "summary": "灵巧手 WAM：视频/点流/手拓扑/动作联合预测，Bench2Dex 53.2%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "预训练 4B Cosmos3-Edge-DROID 视频/动作主干（Cosmos 3 共享生成专家 + Joint Attention）；3D 点流用预训练 Sonata 编码器（2 cm 体素）；手拓扑由 URDF 正运动学得到；Wan 视频 VAE 冻结",
+      "actionHead": "四模态共享生成专家 + 模态专属编解码器，flow matching 联合去噪视频 latent、3D 点流（1024 点）、手拓扑与动作；动作 token 用时间-only mRoPE (t,0,0)，输出 H=32 步关节位置指令（单臂 27 维 / 双臂 54 维）；真机 3 步去噪、每 16 步异步请求新块",
+      "architecture": "物理接地链 WAM：视频 → 3D 点流（手-物交互）→ 手拓扑（运动学）→ 动作，用相机投影、局部 3D 运动、可微 URDF 正运动学三项一致性约束相邻模态；交互-关节模态注入 + 视觉对齐几何编码（复用视频 patch 的 mRoPE 坐标）+ 物理链一致性学习；推理联合生成四模态但只执行动作块",
+      "params": "主干 4B（Cosmos3-Edge-DROID）；Sonata 点编码器与几何分支随主干微调（几何特征 d=256）；总参数量未公开"
+    },
+    "training": {
+      "data": "仿真：Bench2Dex 22 个五指灵巧手任务联合训练（渲染深度供点流，120k updates，200 rollouts/task）；真机：两个 7-DoF Tianji 臂 + 20-DoF Wuji 手，6 任务（单臂 27 维 / 双臂 54 维），每任务约 100 条遥操示范、20 trials；头戴 RealSense D435 + 双腕相机，Fast-FoundationStereo 估深度",
+      "compute": "仿真联合训练 32×A800（batch 256，120k updates）；真机每任务单独训 30k updates（batch 128），T1–T4 用 8×A800、T5–T6 用 16×A800；推理 RTX 4090（仿真）/ RTX 5090 + A800 几何预处理（真机）"
+    },
+    "perf": {
+      "controlHz": 15,
+      "latencyMs": null,
+      "hzNote": "真机动作采样/执行 15 Hz（H=32 关节位置指令；每 16 步异步请求新块≈1.07 s，3 步去噪）；仿真 20 Hz（物理 60 Hz，执行完整 32 步块，4 步 UniPC）；推理 RTX 4090（仿真）/ RTX 5090（真机）+ A800 几何预处理；正文未给单次推理延迟毫秒数。",
+      "benchmarks": [
+        {
+          "name": "Bench2Dex 22 个五指灵巧手任务（4 扰动条件 × 50 rollouts/task）",
+          "metric": "成功率 SR / 阶段完成率 LSCR",
+          "value": "SR 53.2% / LSCR 73.5%（最强基线 Cosmos 3 47.6% / 68.9%，+5.6 pp SR）"
+        },
+        {
+          "name": "真机 6 个单臂/双臂灵巧手任务（20 trials/task）",
+          "metric": "成功率 SR / 阶段完成率 LSCR",
+          "value": "SR 62.5% / LSCR 86.5%（最强基线 Cosmos 3 45.8% / 66.4%，+16.7 pp SR）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv 永久非独占许可（论文）；官方仓库暂无 LICENSE 文件"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.24998",
+      "github": "https://github.com/Sage-PhysicalAI/Sage-DexMan",
+      "hf": [],
+      "site": "https://sage-physicalai.github.io/sage-dexman.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.24998v2 [cs.RO] 16 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Shanghai Artificial Intelligence Laboratory"
+      },
+      {
+        "field": "org",
+        "quote": "Fudan University"
+      },
+      {
+        "field": "org",
+        "quote": "East China Normal University"
+      },
+      {
+        "field": "org",
+        "quote": "University of Electronic Science and Technology of China"
+      },
+      {
+        "field": "family",
+        "quote": "「注」Sage-DexMan 自述为 physically grounded world action model，联合预测视频、3D 点流、手拓扑与动作，既预测未来又出动作，归 WAM 而非 VLA/WorldModel。"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a physically grounded world action model for dexterous manipulation that jointly predicts the chain mediating this correspondence"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Camera projection, local 3D motion, and forward kinematics constrain the three adjacent links"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We initialize Sage-DexMan from the pretrained 4B-parameter Cosmos3-Edge-DROID backbone"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "the pretrained backbone and Sonata are fine-tuned, and the video VAE is frozen."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "All four modalities use the shared generation expert, with modality-specific input encoders and prediction decoders."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Each sample contains H=32 future joint-position commands, sampled at 20 Hz in simulation and 15 Hz in the real world."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At inference, the model jointly generates all four modalities conditioned on the current observations, robot state, language instruction, and geometric anchors"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文只报主干 4B（Cosmos3-Edge-DROID）与几何分支 d=256、Sonata 随主干微调，未报总参数量；总参数记未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We jointly train and evaluate a single policy on the 22 five-fingered dexterous-hand tasks of Bench2Dex"
+      },
+      {
+        "field": "training.data",
+        "quote": "We collect approximately 100 teleoperated demonstrations per task and evaluate each policy over 20 trials, reporting SR and LSCR."
+      },
+      {
+        "field": "training.compute",
+        "quote": "The final simulation co-training run uses 32 A800 GPUs and a global batch size of 256."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Real-world training uses eight A800 GPUs for T1–T4 and 16 for T5–T6, with a global batch size of 128."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Each sample contains H=32 future joint-position commands, sampled at 20 Hz in simulation and 15 Hz in the real world."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Physics runs at 60 Hz and policy actions at 20 Hz."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The client requests a new 32-action prediction every 16 action steps (approximately 1.07 s)"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "real-world deployment performs three denoising steps and requests a new chunk every 16 action steps asynchronously"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Sage-DexMan leads both metrics in Table 1 , achieving 53.2% SR and 73.5% LSCR averaged across 22 five-fingered dexterous-hand tasks."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Sage-DexMan achieves 62.5% SR and 86.5% LSCR on average, exceeding Cosmos 3, the strongest baseline, by 16.7 and 20.1 percentage points."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方 GitHub 仓库 Sage-PhysicalAI/Sage-DexMan 已公开，但当前仅 README.md + docs/media；README 写明代码计划 2027-01 底开源，尚无训练/推理代码、checkpoints 或数据；HF 检索无 Sage-DexMan 模型；weights 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "The code is being prepared for release. We plan to open-source it at the end of January 2027.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库当前只有 README.md 与 docs/media，未见代码文件；README 明确训练/推理/评测代码与 checkpoints 均计划 2027-01 底开源，code 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」正文与官方仓库均未给训练数据发布入口（Bench2Dex 为外部基准，真机数据为自采约 100 条/任务）；data 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/Sage-PhysicalAI/Sage-DexMan（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://sage-physicalai.github.io/sage-dexman.github.io/（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名模型 Sage-DexMan，有完整架构（四模态共享生成专家 + 物理链一致性约束）、4B 主干与 Bench2Dex 53.2% SR / 真机 62.5% SR 成绩；非纯方法改进、非综述/benchmark/数据集。"
+      }
+    ]
+  },
+  {
+    "id": "tsv",
+    "name": "TSV",
+    "aliases": [
+      "Think, SteerACT, and Verify",
+      "Think, SteerACT, and Verify (TSV)",
+      "Think, SteerACT, and Verify: Orchestrating Intent-Driven Robot Systems in Real Time"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "香港科技大学 / 香港大学 / 北京大学 / 腾讯 Robotics X / 福田实验室",
+    "released": "2026-12",
+    "venue": "arXiv 2612.24688",
+    "summary": "TSV：规划+实时策略+验证双时间尺度框架，LIBERO 98.70%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结 DINOv2 ViT-B/14 + RoBERTa（SteerViT 可转向视觉编码器：focus 嵌入经 connector 作 gated cross-attention 的 K/V，适配后冻结）；Think 用外部 VLM（GPT 6.1-sol medium）规划；Verify 复用同一冻结 SteerViT",
+      "actionHead": "SteerACT：12 个可学习动作 query（H=12）经 3 层 pre-norm Transformer decoder（256-D、8 头）读 1,152 视觉 token + 动作文本 token + 2 个状态 token；4/8 个 cross-attention 头加空间 log-prior 偏置；锚点重采样（16 query/视图，4×4 正弦锚）+ 最多 3 条历史（0.2/0.4/0.6 s）经 1 层 4 头 temporal Transformer 融合，门控读出后共享 tanh MLP 输出 7-D 动作块",
+      "architecture": "双时间尺度框架：控制环外 Think 按需生成指令-聚焦子任务 (a_k,f_k) 并做目标复核/重规划；控制频率下 SteerACT 用空间注意力偏置 + 锚定时间记忆出动作块，Verify 在同一冻结特征上异步监测 Continue/Complete/Recover 驱动阶段切换、恢复与清空过期块；可中断实时执行调度",
+      "params": "策略 SteerACT 约 470M（Table I 的 Policy params；不含 Think 规划器与 Verify 验证器）；锚点重采样模块约 0.53M；Think 用 GPT 6.1-sol (medium)，Verify 参数量未公开"
+    },
+    "training": {
+      "data": "仿真：LIBERO 40 任务 2,000 条示范（约 337k 帧），10 epochs / 26.3k steps；SteerViT focus 适配约 2.4M 图像-掩膜对（130 标准 + 14 CF-OOD 任务，80/10/10）；CF verifier 约 3.9k 记录（105 task keys）；真机：6-DoF DOBOT 臂 450 条示范（150 红→篮、150 蓝→篮、150 红→蓝），8 个泛化探针 × 3 轮 × 20 trials = 480 trials",
+      "compute": "未公开训练硬件；真机部署 RTX 5090（100 次预热策略调用，16.6 ms/call；Think/Verify 计时另计）；仿真在 Hygon BW1000_H DCU 上策略 36.08 ms 与验证器 29.20 ms 重叠"
+    },
+    "perf": {
+      "controlHz": 30,
+      "latencyMs": 16.6,
+      "hzNote": "真机命令 30 Hz 调度（28–30 Hz 实测；SteerACT 16.6 ms/call，每 6 步更新一次策略；Think/Verify 不计入该延迟）；仿真 Dynamic 20 Hz 异步执行（K=6），LIBERO 同步 K=12 推理；Hygon BW1000_H DCU 上策略 36.08 ms 与验证器 29.20 ms 重叠。",
+      "benchmarks": [
+        {
+          "name": "LIBERO（40 tasks，2,000 trials，50/task）",
+          "metric": "成功率",
+          "value": "98.70%（4-suite mean；π0.5 96.55、Fast-WAM 96.40）"
+        },
+        {
+          "name": "LIBERO-CF（5 suites，3,250 trials）",
+          "metric": "Success F / Grounding F",
+          "value": "48.07% / 85.28%（mean；π0.5 23.28% / 39.68%）"
+        },
+        {
+          "name": "LIBERO-Dynamic（1,800 conditions，20 Hz 异步执行）",
+          "metric": "成功率",
+          "value": "52.28%（π0.5 56.89、Fast-WAM 31.67）"
+        },
+        {
+          "name": "真机 Task A 8 个泛化探针（480 trials，3×20）",
+          "metric": "平均成功率",
+          "value": "71.7%（π0.5 44.6%，+27.1 pp；HINT 26.7%、LAW 25.6%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.24688",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.24688v2 [cs.RO] 16 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "The Hong Kong University of Science and Technology"
+      },
+      {
+        "field": "org",
+        "quote": "University of Hong Kong"
+      },
+      {
+        "field": "org",
+        "quote": "Peking University"
+      },
+      {
+        "field": "org",
+        "quote": "Tencent Robotics X"
+      },
+      {
+        "field": "org",
+        "quote": "Futian Lab"
+      },
+      {
+        "field": "family",
+        "quote": "「注」TSV 是规划-执行-验证闭环的双时间尺度具身智能体系统：Think 为控制环外 VLM 规划器、SteerACT 为实时视运动策略（470M）、Verify 为共享特征监控器；按雷达 EmbodiedAgent（规划/记忆）归档，与 Hy-Embodied-Apexio/PAT 同类。"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we present Think, SteerACT, and Verify (TSV), a lightweight dual-timescale framework that keeps pretrained backbones frozen."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Outside the control loop, Think plans instruction–focus subtasks and is invoked on demand only for goal review and replanning."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "while Verify runs asynchronously on the same features to drive transitions and flush stale chunks."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "SteerViT [ 18 ] grounds f_k in both 336x 336 views: normalized RoBERTa [ 14 ] focus embeddings pass through a connector to provide keys and values for gated cross-attention"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Think uses GPT 6.1-sol (medium)"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "twelve learned action queries ( H=12 ) pass through three pre-norm Transformer decoder layers (256-D, eight heads)"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "a shared tanh MLP maps Z_t to 7-D action chunks"
+      },
+      {
+        "field": "framework.params",
+        "quote": "our 470M-parameter policy achieves 98.70% on LIBERO, 48.07% on LIBERO-CF ( > 2 x pi_0.5 ), and 52.28% on LIBERO-Dynamic."
+      },
+      {
+        "field": "framework.params",
+        "quote": "E removes resampling and ~ 0.53M parameters."
+      },
+      {
+        "field": "training.data",
+        "quote": "Policy training uses all 2,000 demonstrations across 40 LIBERO tasks"
+      },
+      {
+        "field": "training.data",
+        "quote": "SteerViT focus adaptation transfers object-level perception to control using ~ 2.4M image–mask pairs from 130 standard and 14 CF-OOD tasks"
+      },
+      {
+        "field": "training.data",
+        "quote": "The CF verifier learns failure recognition from standard supervision plus benchmark rollouts ( ~ 3.9k records across 105 task keys"
+      },
+      {
+        "field": "training.data",
+        "quote": "All methods train on 450 shared demonstrations (SAM focus masks) on a 6-DoF DOBOT arm"
+      },
+      {
+        "field": "training.data",
+        "quote": "Each method runs three 20-trial rounds across eight probes (480 trials"
+      },
+      {
+        "field": "training.compute",
+        "quote": "on a Hygon BW1000_H DCU, policy (36.08 ms) and verifier (29.20 ms) calls overlap rather than sum."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Commands run at 30 Hz scheduled (28–30 Hz measured)."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "evaluates 1,800 conditions (40 tasks x 3 motions x 5 trajectories x 3 speeds) at 20 Hz"
+      },
+      {
+        "field": "perf.latencyMs",
+        "quote": "SteerACT takes 16.6 ms per call"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "our 470M-parameter policy achieves 98.70% on LIBERO, 48.07% on LIBERO-CF ( > 2 x pi_0.5 ), and 52.28% on LIBERO-Dynamic."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "LIBERO runs 2,000 trials (50/task) and our LIBERO-CF evaluation [ 6 ] runs 3,250 trials"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Without VLA or video-generation pretraining, TSV reaches 71.7% overall and leads seven of eight probes (Table III )"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "TSV reaches 71.7% across eight generalization probes (480 trials)"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」2026-12-18 检索论文正文、arXiv 页与 PDF、GitHub/HF：未见官方仓库、项目页或权重入口，正文未声明开源；weights 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」正文、arXiv 页与 PDF 均未给代码仓库链接，GitHub 检索 TSV / Think SteerACT Verify 未见官方仓库；code 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」正文未给数据发布入口（仿真用 LIBERO 公开数据，真机 450 条自采示范未声明发布）；data 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名系统 TSV（含具名策略 SteerACT），有架构（Think/SteerACT/Verify 双时间尺度 + 空间偏置 + 锚定时间记忆）与 LIBERO 98.70% / LIBERO-CF 48.07% / LIBERO-Dynamic 52.28% / 真机 71.7% 成绩；不是纯训练技巧或加模块论文。"
+      }
+    ]
+  },
+  {
+    "id": "cosmos-latent-policy",
+    "name": "Cosmos-Latent-Policy",
+    "aliases": [
+      "Cosmos-Latent-Policy: Video Foundation Model is Action Policy Learner in Latent Space"
+    ],
+    "family": "WAM",
+    "org": "NVIDIA / 南洋理工大学 / 北京大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.23913",
+    "summary": "9B 潜空间 WAM：不生成视频，LIBERO 99.1%、真机 81.0%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Cosmos3-Nano 视频世界模型（16B）：reasoner 基于 Qwen3-VL-8B 架构（视觉编码器 0.58B + Transformer 6.95B + token embedding 0.62B），生成器为视频 VAE + transformer streams；Stage 1 冻结 reasoner 与 generator，Stage 2 微调 reasoner；另有 4B Cosmos3-Edge 变体",
+      "actionHead": "轻量动作专家（hidden 1024，1.33B），从 query 状态读任务语义、从视觉状态读空间细节（不 attend 文本）；flow matching 10 步 Euler（midtrained 30 步），输出 16 步动作块（统一末端动作空间：Δxyz 3 + rot6d 6 + 夹爪 1）；LIBERO/SimplerEnv 执行前 12 步再重规划；Stage 2 跨本体仅用动作监督 midtrain",
+      "architecture": "两阶段框架：Stage 1（Imagine）在冻结 Cosmos3-Nano 的 reasoner 与 generator 之间加 N=256 个可学习 query（约 1.05M 参数）作为唯一条件接口，用生成器原生去噪目标在 2.84M 视频 clips 上训练 gateway；Stage 2（Act）用 query + 视觉状态训练动作专家，不做视频生成，跨 9 本体 22 数据集 midtrain 后按 benchmark 后训练",
+      "params": "部署策略 9.48B（约 9B）：reasoner 8.15B（视觉 0.58B + Transformer 6.95B + embedding 0.62B）+ query 1.05M + 动作专家 1.33B；Cosmos3-Edge 变体 4B；base WAM Cosmos3-Nano 16B"
+    },
+    "training": {
+      "data": "Stage 1：2.84M 视频 clips（94M 帧，约 3,000 小时）来自 10 个数据集/50 源（VidGen-1M、OpenVid-1M、EgoVerse、RekaDaily、RoVid-X、Open X-Embodiment、RoboCOIN、LIBERO-90、BridgeData V2、DROID）；Stage 2：约 200k episodes（16.9M 帧）来自 22 数据集 9 本体（含 LIBERO-90、OXE、Bridge、RT-1、DROID、BC-Z 等）；各 benchmark 单独后训练（LIBERO 7.5k 步、SimplerEnv 24k、LIBERO-Plus 15k、RoboTwin 30k、RoboDojo 30k、UR7e 6k）；真机 5 任务每任务 50 条示范",
+      "compute": "训练用 16 张 GPU（按 A800 SXM 312 TFLOPS 折算）；Stage 1 62.5k 步 × 384 clips（2.84M clips 一次性编码 latent 约 880 GPU-hours，Stage 1 约 2,150 A800 等效 GPU-hours）；推理延迟在单张 A800 上测（batch 1）；SimplerEnv 后训练 183×10^18 FLOPs（Cosmos3-Nano 497×10^18）"
+    },
+    "perf": {
+      "controlHz": 15,
+      "latencyMs": null,
+      "hzNote": "真机共用执行控制器 15 Hz（3 相机 15 fps；执行 16 步块中的前 12 步再重规划）；仿真 LIBERO 单张 A800 上 250 ms/16 步块、执行 12 步 = 48 actions/s（SimplerEnv 240 ms/块，20.0 ms/执行动作；Cosmos3-Nano 957 ms/块）；正文未报真机策略重规划频率，不把 48 actions/s 当唯一控制频率。",
+      "benchmarks": [
+        {
+          "name": "LIBERO（4 suites，3 seeds 平均）",
+          "metric": "成功率",
+          "value": "99.1%（Spatial 99.2 / Object 100.0 / Goal 99.6 / Long 97.4；Being-H0.7 99.2）"
+        },
+        {
+          "name": "LIBERO-Plus（7 类扰动平均）",
+          "metric": "成功率",
+          "value": "91.5%（Robot 维度 88.1%，比次优高 10.7 pp；从 LIBERO 零样本 84.1%）"
+        },
+        {
+          "name": "RoboTwin 2.0（50 tasks，clean / randomized）",
+          "metric": "成功率",
+          "value": "平均 90.8%（Clean 91.4% / Random 90.2%）"
+        },
+        {
+          "name": "SimplerEnv（WidowX VM / Google VM / Google VA）",
+          "metric": "成功率",
+          "value": "79.9% / 83.7% / 77.9%（Google VA 并列第一，WidowX 第二）"
+        },
+        {
+          "name": "真机 UR7e 5 任务（40 trials/task）",
+          "metric": "平均成功率",
+          "value": "81.0%（π0.5 54.5%、Fast-WAM 48.5%；Pushing 80.0 / Stacking 90.0 / Assembling 62.5 / Covering 72.5 / Placing 100.0）"
+        },
+        {
+          "name": "RoboDojo（双臂仿真）",
+          "metric": "成功率 SR / score",
+          "value": "SR 3.72% / score 6.49（X-WAM 3.83% / 7.69，near-floor）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "© 2026 NVIDIA. All rights reserved.（论文）；官方项目页源码 Apache-2.0（NOTICE 明确不含论文/图片/视频）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.23913",
+      "github": null,
+      "hf": [],
+      "site": "https://zyshan0929.github.io/Cosmos-Latent-Policy/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.23913v1 [cs.RO] 15 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "1NVIDIA, 2Nanyang Technological University, 3Peking University"
+      },
+      {
+        "field": "family",
+        "quote": "「注」Cosmos-Latent-Policy 在 Table 1 被归入 Latent-based WAMs（与 Being-H0.7 / World Guidance / LaWAM 同组）；虽推理不生成视频，但以视频世界模型的潜状态为条件学习动作、与 WAM 对比，归 WAM 而非纯 VLA。"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We therefore present Cosmos-Latent-Policy, an efficient two-stage framework that trains a lightweight latent gateway through the generator of the world model"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "First, learnable queries with only about 1M parameters form the sole conditioning interface between the frozen vision-language reasoner and video generator of Cosmos3-Nano."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a lightweight action expert reads task semantics from the query states and spatial details from the visual states without attending to the text"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The reasoner follows the Qwen3-VL-8B architecture"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "queries with 1.05M parameters in total"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "At inference, the expert takes 10 Euler steps, and the policy has 9B parameters"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert (hidden size 1024, 1.3B parameters) predicts chunks of"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the client executes the first 12 of the 16 predicted actions before replanning, without action ensembling."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The deployed policy has 9.48B parameters in total, which we round to 9B."
+      },
+      {
+        "field": "framework.params",
+        "quote": "while the queries add 1.05M parameters and the expert adds 1.33B."
+      },
+      {
+        "field": "training.data",
+        "quote": "2.84M video clips (94M frames, about 3,000 hours) from 10 datasets and 50 sources"
+      },
+      {
+        "field": "training.data",
+        "quote": "Stage 1 trains the queries for 62.5k steps of 384 clips"
+      },
+      {
+        "field": "training.data",
+        "quote": "from 22 datasets and 9 embodiments"
+      },
+      {
+        "field": "training.data",
+        "quote": "are trained on 50 demonstrations and evaluated on 40 trials per task."
+      },
+      {
+        "field": "training.compute",
+        "quote": "All training runs use 16 GPUs, and we measure inference latency on one A800 GPU."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Encoding the 2.84M clips into latents once took an estimated 880 GPU-hours"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training takes about 2,150 A800-equivalent GPU-hours"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Every policy runs through the same controller at 15 Hz."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Cosmos-Latent-Policy also executes the most actions per second: 48, against 40 for Fast-WAM and 17 for Cosmos3-Nano."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Table S33 reports the latency per action chunk on one A800 GPU at batch size 1"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "the client executes the first 12 of the 16 predicted actions before replanning, without action ensembling."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On LIBERO, it reaches 99.1% average success within 0.1 points of Being-H0.7"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On LIBERO-Plus, it averages 91.5% over the seven perturbation dimensions"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On the bimanual RoboTwin 2.0 (Chen et al., 2026d), its average success of 90.8% is within 0.1 points of the best method."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Cosmos-Latent-Policy 99.2 100.0 99.6 97.4 99.1 91.5 91.4 90.2 79.9 83.7 77.9"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On SimplerEnv, it ties for first in Google Robot variant aggregation (77.9% vs. 77.4%) and second on WidowX (79.9%)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Cosmos-Latent-Policy is best on all five tasks and reaches 81.0% on average"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Average 23.5 34.0 54.5 48.5 81.0"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Cosmos-Latent-Policy reaches an average score of 6.49 ± 0.17 and an SR of 3.72 ± 0.07% and ranks above 24 of them."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "X-WAM is the only WAM that ranks above it, with a score of 7.69 and an SR of 3.83%."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Code Coming soon ‡ Hugging Face Coming soon ‡ ‡ The code and the Hugging Face release are under NVIDIA's internal review.（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」2026-12-18 检索论文正文、arXiv 页与官方项目页：Code 与 Hugging Face 均标 Coming soon（脚注称 under NVIDIA's internal review）；未见 GitHub/HF 模型或权重；weights 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方项目页 Code 按钮标 Coming soon（脚注：under NVIDIA's internal review）；GitHub 检索 Cosmos-Latent-Policy 未见官方仓库；code 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」正文称 Code, captions, and checkpoints will be made publicly available soon；当前项目页仅展示数据来源与 captions/UR7e demos 示意，未给数据下载入口；data 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.（来源：官方项目页仓库 LICENSE，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "Its source code (HTML, JavaScript and CSS) is licensed under the Apache License, Version 2.0（来源：官方项目页仓库 NOTICE，非论文正文）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://zyshan0929.github.io/Cosmos-Latent-Policy/（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "evidence",
+        "quote": "「注」arXiv HTML/ar5iv 仅返回摘要页，extract.mjs 只取到摘要；正文引文取自 arXiv PDF 逐字原文并回灌 data/cache/2612.23913.full.txt，架构/参数/成绩均在 PDF 正文可复核。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名策略 Cosmos-Latent-Policy，有 9.48B 两阶段架构（latent gateway + action expert）与 LIBERO 99.1% / LIBERO-Plus 91.5% / RoboTwin 90.8% / SimplerEnv 79.9–83.7% / 真机 81.0% 成绩；非纯方法改进。"
+      }
+    ]
+  },
+  {
+    "id": "sigma-0-loco-manipulation",
+    "name": "Σ_0",
+    "aliases": [
+      "Sigma_0",
+      "Σ_0: From Human Interaction and Motion to Humanoid Loco-Manipulation"
+    ],
+    "family": "VLA",
+    "org": "哈尔滨工业大学（深圳）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.23701",
+    "summary": "人形全身 VLA：交互+运动双先验，SIMPLE 92.8%、真机 86.0%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Interaction Expert 初始化自 Qwen3-VL-2B（在 EgoDex 上学 48 维手部动作的 FAST token 自回归预测）；Motion Expert 为 motion DiT（冻结 DINOv2 特征 + 指令条件，flow matching 联合重建 6 帧 + 预测 5 帧 119 维全身运动，一步 Euler 提特征）；DINOv2 冻结",
+      "actionHead": "双先验引导 Action Expert：6 层 Transformer，动作 token 与本体状态 token 先自注意力，再依次 cross-attend 交互表示 Z_V 与运动表示 Z_M（proprioception-conditioned serial cross-attention），AdaLN + 门控残差；conditional flow matching 预测 78 维动作块（64 维 SONIC 运动 latent + 14 维手关节，pad 到 80），推理时每块只提一次先验表示并复用",
+      "architecture": "三专家 VLA：Interaction Expert 学手-物交互先验（EgoDex 手动作 token）、Motion Expert 学全身协调先验（EgoSuite / Ego-Exo4D-HM 骨骼重建+预测）、Action Expert 用机器人示范把两先验耦合成机器人原生全身动作；推理时先验提供预测特征而非人类骨架轨迹，不重定向；SONIC 底层控制器把 64 维 latent 转成关节命令",
+      "params": "Interaction Expert 为 Qwen3-VL-2B（2B）；Motion Expert + Action Expert 合计约 880M（消融中 Body-Token VLA 的放大 Action Expert 对齐该预算）；DINOv2 冻结；总参数量未公开"
+    },
+    "training": {
+      "data": "人类先验：Interaction 用 EgoDex（3D 腕/指尖轨迹 → 48 维手动作）；Motion 用 EgoSuite + Ego-Exo4D-HM（119 维 12 关节骨骼）；机器人：UnifoLM-WBT 遥操数据联合后训练，再每任务微调（SIMPLE 100 条/任务；真机 4 任务各 100 条；数据效率实验 10/25/50/100 条）",
+      "compute": "未公开（正文未给 GPU 型号/数量或训练时长；评测：SIMPLE 6 任务 × 3 难度 × 20 trials = 360 trials；真机 4 任务 × 25 trials = 100 trials；空间变化 2 任务 × 2 条件 × 40 trials = 160 trials）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开策略闭环控制频率；正文只报 SONIC 底层全身控制器以 50 Hz 执行 64 维运动 latent（属底层控制器而非本策略闭环频率），14 维手关节走独立控制接口；策略推理延迟/重规划间隔与动作块 H 数值未公开。",
+      "benchmarks": [
+        {
+          "name": "SIMPLE（6 tasks × L0/L1/L2，360 trials）",
+          "metric": "成功率",
+          "value": "92.8% overall（L0 97.5 / L1 93.3 / L2 87.5；最强基线 OpenWAM-α 84.7%，+8.1 pp；Cosmos 3 83.9）"
+        },
+        {
+          "name": "真机 4 个 loco-manipulation 任务（KneelPick / DrawerRetrieve / BasketTransfer / TrashDispose，25 trials/task）",
+          "metric": "平均成功率",
+          "value": "86.0%（Psi_0 73.0%，+13.0 pp；四任务全领先）"
+        },
+        {
+          "name": "任务特定示范数据效率（SIMPLE，10 demos/task）",
+          "metric": "成功率",
+          "value": "83.3%（无人类先验用 100 条为 75.0%；+8.3 pp）"
+        },
+        {
+          "name": "空间变化泛化（XMoveBendPick + Mobile P&P，4 条件 × 40 trials = 160）",
+          "metric": "平均成功率",
+          "value": "75.6%（无交互先验 60.0% / 无运动先验 55.6% / 两者都无 48.1%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv 永久非独占许可（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.23701",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.23701v1 [cs.RO] 15 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Harbin Institute of Technology, Shenzhen"
+      },
+      {
+        "field": "family",
+        "quote": "「注」Sigma_0 自述为 vision-language-action framework，三专家（Interaction/Motion/Action）输出机器人原生全身动作，归 VLA 而非 WAM（不预测视频）。"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a vision-language-action framework that learns an interaction prior through hand-action prediction and a coordination prior by jointly reconstructing observed skeletal motion"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "the policy integrates both priors through proprioception-conditioned serial cross-attention, directly predicting robot-native body and hand actions"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we use Qwen3-VL-2B [ 1 ] as the Interaction Expert and learn task-relevant visual-action representations from egocentric hand-manipulation data in EgoDex [ 21 ]"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We pretrain a motion Transformer on EgoSuite [ 30 ] and Ego-Exo4D-HM [ 36 ] for whole-body coordination"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "it jointly denoises an 11-state motion window covering six observed and five future states."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The Action Expert uses a six-layer Transformer."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We formulate robot action-chunk prediction using conditional flow matching"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Following SONIC v1.1 [ 33 ] , each action comprises a 64-dimensional body-motion latent and 14 hand-joint targets"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The 78-dimensional actions are padded to 80 dimensions, with padding excluded from the loss."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Its enlarged Action Expert targets 880M parameters, the combined budget of Full’s Motion and Action Experts."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文只报 Interaction Expert 为 Qwen3-VL-2B、Motion + Action Experts 合计约 880M，未报含冻结 DINOv2 在内的总参数量；总参数记未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We pretrain a motion Transformer on EgoSuite [ 30 ] and Ego-Exo4D-HM [ 36 ] for whole-body coordination"
+      },
+      {
+        "field": "training.data",
+        "quote": "We post-train on UnifoLM-WBT teleoperation data [ 48 ] to jointly adapt"
+      },
+      {
+        "field": "training.data",
+        "quote": "We collect 100 teleoperated demonstrations per task and use the same data to fine-tune all methods."
+      },
+      {
+        "field": "training.data",
+        "quote": "Each method is evaluated in 20 trials per task at each level, for a total of 360 trials."
+      },
+      {
+        "field": "training.data",
+        "quote": "Each method is evaluated in 25 trials per task, totaling 100 trials."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "A pretrained whole-body controller executes 64-dimensional SONIC motion latents at 50 Hz; 14-dimensional hand-joint actions use a separate control interface."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Across six SIMPLE tasks, Sigma_0 achieves 92.8% success, surpassing the strongest baseline by 8.1 percentage points."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Sigma_0 achieves 92.8% overall success, exceeding the strongest baseline, OpenWAM- alpha (84.7%), by 8.1 percentage points."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Sigma_0 achieves the highest average success rate of 86.0%, exceeding the strongest baseline by 13.0 percentage points"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Sigma_0 achieves 86.0% average success, exceeding the strongest baseline, Psi_0 (73.0%), by 13.0 percentage points and leading on all four tasks."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "With ten demonstrations, Full achieves 83.3%, exceeding w/o both by 8.3 points and DreamZero (64.7%), both using 100"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Sigma_0 achieves a mean success rate of 75.6% across the four conditions, compared with 60.0% without interaction pretraining"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」2026-12-18 检索论文正文、arXiv 页与 PDF、GitHub/HF：未见官方仓库、项目页或权重入口，正文未声明开源（仅引用 EgoDex/EgoSuite/Ego-Exo4D-HM/UnifoLM-WBT 等外部数据与 GR00T 仓库）；weights 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」正文与 arXiv 页均未给代码仓库链接，GitHub 检索 Sigma_0 / Sigma0 humanoid 未见官方仓库；code 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」正文未给数据发布入口；预训练用 EgoDex、EgoSuite、Ego-Exo4D-HM，机器人数据用 UnifoLM-WBT 与自采示范；data 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 VLA Sigma_0，有完整三专家架构（Qwen3-VL-2B 交互先验 + motion DiT 协调先验 + 6 层 Action Expert）、SIMPLE 92.8% / 真机 86.0% 等成绩；非纯方法改进。"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "55.6% without motion pretraining, and 48.1% without both."
+      }
+    ]
+  }
+]

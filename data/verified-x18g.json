@@ -1,0 +1,1095 @@
+[
+  {
+    "id": "duplexwam",
+    "name": "DuplexWAM",
+    "aliases": [
+      "DuplexWAM: Memory Deserves Its Own Expert in World Action Models"
+    ],
+    "family": "WAM",
+    "org": "香港科技大学 / 清华深圳国际研究生院 / 上海交大 / 浙江大学 / KlingAI Research",
+    "released": "2026-12",
+    "venue": "arXiv 2612.20826",
+    "summary": "记忆独立成专家的 WAM，RMBench 72.6%、真机 85%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Fast-WAM-J 联合视频-动作 MoT：VideoDiT 为 Wan2.2-5B DiT（30 层，width 3072，FFN 14336）；ActionDiT 为 1B Transformer（30 层，width 1024，FFN 4096）；MemoryDiT 复制 VideoDiT 架构与权重但独立参数（无输出头，τ=0）；三视角拼成 384×320 mosaic 经 Wan2.2 VAE（48 通道，4× 时间、16× 空间）编码；冻结 T5 文本编码器 + Qwen3.8-27B 生成 head-view 描述",
+      "actionHead": "ActionDiT 以流匹配与 VideoDiT 联合去噪：32 步动作块（14-D 关节位置），10 步去噪后执行前 24 步；三专家每层做掩码联合注意力，MemoryDiT 的 K/V 每重规划步算一次并在 10 次去噪间复用",
+      "architecture": "时序双工 WAM：前向 VideoDiT 只看当前窗口与未来视频 latent，回顾 MemoryDiT 作为 MoT 第三专家读取有界多模态记忆（首帧与最近参考帧全分辨率各 120 token + K=16 关键帧的 4×4 区域池化视觉 token 与 16-token VLM 文本描述），以 slot-indexed 3D RoPE 组织在固定时间槽上；记忆不 attend 噪声 token，因此可单次编码并缓存",
+      "params": "未公开总参数量：VideoDiT 为 Wan2.2-5B、ActionDiT 为 1B、MemoryDiT 复制 VideoDiT（Wan2.2-5B）架构与权重；另含冻结 T5 文本编码器与 Wan2.2 VAE"
+    },
+    "training": {
+      "data": "RMBench 9 任务 × 50 条示教（5 个 M(1) + 4 个 M(n)，RoboTwin 2.0 的 ALOHA-AgileX 14-D 双臂）；真机 AgileX Piper 每任务 21 条 30 Hz 遥操作示教微调；关键帧描述由 Qwen3.8-27B 生成（训练离线、测试在线异步）",
+      "compute": "8 GPU、bf16、DeepSpeed ZeRO-1；AdamW，lr 5e-5，weight decay 0.01，batch 128，5% 线性 warm-up + cosine decay，20 epochs；每重规划 10 步去噪、horizon 32、执行 24"
+    },
+    "perf": {
+      "controlHz": 15,
+      "latencyMs": null,
+      "hzNote": "15 Hz 为动作块执行/闭环重规划频率（H_e=24，重规划间隔 1.6 s；每 chunk 32 步执行前 24 步）；单 GPU 每次重规划中位延迟 1.18 s（1 次 MemoryDiT + 10 次 Video/Action 去噪），对比 in-backbone 异构拼接 1.68 s；真机遥操作采集为 30 Hz，非控制频率",
+      "benchmarks": [
+        {
+          "name": "RMBench（9 任务，50 demos/task，100 trials/task）",
+          "metric": "成功率（SR，任务宏平均 Avg-9）",
+          "value": "72.6%（M(1) 87.0% / M(n) 54.5%；单任务 47–100%；Mem-0 42.0%、Fast-WAM-J 8.0%、LingBot-VA 24.9%）",
+          "note": "单策略九任务 co-train；clean 设置、seen instructions；每任务 100 trials（共 900）；Observe 47%、Rearrange 100%、Put-back 100%、Swap-B 88%、Swap-T 100%、Battery 37%、Ranking 79%、Cover 99%、Press 3%"
+        },
+        {
+          "name": "真机 AgileX Piper（Put-Back-Block / Swap-Blocks，各 20 trials）",
+          "metric": "成功率（SR）",
+          "value": "85.0%（34/40；Put-Back-Block 90.0% 18/20、Swap-Blocks 80.0% 16/20；pi_0.5 10.0%、Fast-WAM-J 15.0%）",
+          "note": "21 条 30 Hz 遥操作示教/任务微调；同 21 条示教对比 pi_0.5 与 Fast-WAM-J；20 trials/任务"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.20826",
+      "github": null,
+      "hf": [],
+      "site": "https://duplex-wam.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.20826v1 [cs.RO] 13 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: The Hong Kong University of Science and Technology"
+      },
+      {
+        "field": "org",
+        "quote": "KlingAI Research"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 WAM：VideoDiT+MemoryDiT+ActionDiT 联合预测未来视频与动作并闭环控制，归 WAM"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名模型 DuplexWAM，有自身架构（独立记忆专家+有界多模态记忆+缓存 K/V）与 RMBench/真机成绩；非纯方法改进/综述/benchmark"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present DuplexWAM , a temporal-duplex WAM that decouples the dynamic present stream and static historical stream across two video experts"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "MemoryDiT provides a separate set of parameters for encoding historical inputs while retaining the representation learned by the video backbone."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Using slot-indexed 3D RoPE on a bounded timeline, MemoryDiT encodes full-resolution first and recent reference frames alongside up to K intermediate keyframes"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "MemoryDiT runs only once per replanning step and reuses its cached keys and values across all 10 joint denoising passes"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "VideoDiT is the Wan2.2-5B diffusion transformer [ 36 ] , and ActionDiT is a 1B transformer with matching depth and attention geometry."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "MemoryDiT copies VideoDiT’s architecture and weights, including its patch and text embeddings, but omits the output head."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "VideoDiT Wan2.2-5B DiT: 30 layers, width 3072, FFN 14336"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "ActionDiT 30 layers, width 1024, FFN 4096"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The three camera views are arranged in a fixed mosaic and encoded by the Wan2.2 VAE; VideoDiT processes the clean current latent frame and eight noisy future latent frames"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Descriptor T5, 16 tokens; Qwen3.8-27B head-view captions at training and test time"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We jointly train video and action prediction with flow matching [ 20 , 24 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "computes MemoryDiT’s keys and values once, and jointly denoises the future video and 32-action chunk in 10 steps before executing the first 24 actions."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Action / state 14-D joint positions"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未给总参数量：VideoDiT 为 Wan2.2-5B、ActionDiT 为 1B、MemoryDiT 复制 VideoDiT（约 5B）；params 记组件规模，不估算总参"
+      },
+      {
+        "field": "training.data",
+        "quote": "We train a single multi-task policy across all nine tasks and evaluate over 100 trials per task (900 total) in the clean setting with seen instructions"
+      },
+      {
+        "field": "training.data",
+        "quote": "For each task, we collect 21 teleoperated demonstrations at 30 Hz and fine-tune our nine-task RMBench checkpoint"
+      },
+      {
+        "field": "training.compute",
+        "quote": "DuplexWAM uses K=16 compressed keyframes and updates all three experts with AdamW on eight GPUs (5% linear warm-up, cosine decay, 20 epochs)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "8 GPUs, bf16, DeepSpeed ZeRO-1"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "We use a head camera and two wrist cameras, with H=32 and H_e=24 at 15 Hz, giving a replanning interval of 1.6 s."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」15 Hz 为动作块执行/闭环重规划频率（H_e=24，间隔 1.6 s；每 chunk 32 步执行前 24 步）；单 GPU 重规划中位延迟 1.18 s；真机遥操作采集 30 Hz 非控制频率"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "DuplexWAM (ours, K=16 ) 1,264 1 M + 10 V+A 1.18 s"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "median wall-clock replanning latency on a single GPU"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On RMBench, a single co-trained DuplexWAM policy reaches 72.6% Avg-9 and ranks first on eight of nine tasks"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "A single nine-task DuplexWAM policy reaches 72.6% Avg-9, outperforming the strongest official baseline Mem-0 (42.0%) by 30.6 percentage points"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On single-item tasks M(1) , its 87.0% average exceeds Mem-0 (52.8%)"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "DuplexWAM succeeds in 18/20 and 16/20 trials, reaching 85.0% overall."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "all policies are fine-tuned on the same 21 demonstrations per task."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」项目页 Code 按钮 href=# 占位；GitHub 仅项目页仓库 Duplex-WAM/duplex-wam.github.io，HF 搜索为空；论文与官方入口均未见权重，记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」项目页 Code 按钮为占位 #，未指向代码仓库；GitHub 仅见项目页仓库，未见训练/推理代码；code 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」使用 RMBench 仿真示教与自采真机 21 条/任务示教，均未发布数据包；data 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code 按钮 href=# 占位，未指向仓库；项目页无 GitHub/HF 链接（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project Page: https://duplex-wam.github.io/"
+      }
+    ]
+  },
+  {
+    "id": "thinker-rsi",
+    "name": "Thinker-RSI",
+    "aliases": [
+      "Thinker-RSI: A Self-Improving Agentic Harness for Humanoid Robot"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "UBTECH（优必选）Thinker Team",
+    "released": "2026-12",
+    "venue": "arXiv 2612.18668",
+    "summary": "UBTECH 三系统 RSI 人形 agent，RoboDojo 90%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "S2 推理内核 GPT-6-Astra（high reasoning effort）；S1 技能含 pi_0.5 VLA、Thinker-VLA、Thinker-WM（A2V 预测）、Whole-Body VLA（VLA+运动跟踪解码器共享潜动作）、ARDY 动作生成 + GMR 重定向 + SONIC 跟踪；感知几何工具含 SAM 3 与深度",
+      "actionHead": "S2 选择候选与执行前缀，S1 技能落地：VLA 每候选 24 步动作、WAM 仅前向预测供复核、几何条件动作经 ARDY→GMR→臂 IK 生成任务条件参考；S0 实时控制器执行已批准前缀（SONIC 跟踪全身参考、臂/夹爪命令、双 bimanual IK 修正）",
+      "architecture": "三层 S2/S1/S0 统一 harness：S2 分解子目标、调用并复核 S1 技能、用实测反馈验证进度；S1 异构技能库（VLA、WAM、全身运动生成、感知几何工具）；S0 实时控制；双环 RSI——Harness RSI 用 Historical Memory Reuse（HMR）更新检查/恢复策略，Policy RSI 用执行记录训练 VLA 与 WAM；A2V 预测式动作复核 + 几何接地全身运动生成",
+      "params": "未公开（正文未披露 GPT-6-Astra、pi_0.5、Thinker-VLA/Thinker-WM、Whole-Body VLA 等参数量）"
+    },
+    "training": {
+      "data": "RoboDojo 10 任务 × 10 trials、RoboColiseum 5 任务 × 10 layouts、DexJoCo 6 任务 × 10 trials、SIMPLE 仿真，真机 UBTECH Walker C1 / Cruzr S2；另为不可靠子任务补采 rollout；双环 RSI 两任务的数据采集/验证/测试用不重叠布局",
+      "compute": "未公开（正文未报告 GPU 型号/数量与训练步数）；Policy RSI 在既有 VLA/WAM 检查点上用验证过的子任务段与动作-观测对更新，候选检查点经组件分与闭环任务双重验证后采纳"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "无统一闭环控制频率：S2 在 review points 调用而非每个控制周期，S0 为实时控制器；RoboDojo 每 episode 上限 60 次 Astra 调用；DexJoCo 成功 episode 均值 30.9 次 S2 调用 / 2.15M tokens；真机 Cruzr S2 单任务 355→60 次调用、60→7 min；不拿底层控制器频率冒充",
+      "benchmarks": [
+        {
+          "name": "RoboDojo（10 任务，10 trials/任务，100 trials）",
+          "metric": "成功率（SR）",
+          "value": "45%（45/100，+WAM RGB-D；S2+S1+S0 VLA 29%、S1+S0 VLA 25%、S2+S0 直接 Astra 13%）",
+          "note": "高推理强度；每 episode 上限 60 次 Astra 调用；成功 episode 均值 25.40 次 S2 调用 / 1.38M tokens"
+        },
+        {
+          "name": "RoboDojo 双任务（stack_bowls / pour_balls_into_vase，10 trials/任务）",
+          "metric": "成功率（SR）",
+          "value": "90%（18/20；RGB-D review 60% → +Harness RSI 80% → 双环 RSI 90%；基线 S1+S0 25%、S2+S0 20%）",
+          "note": "数据采集/验证/最终测试用不重叠布局；双环 RSI 后 S2 调用 27.42→21.00、tokens 1.40→0.58M"
+        },
+        {
+          "name": "RoboColiseum（5 任务 × 10 layouts = 50 trials）",
+          "metric": "成功率（SR）",
+          "value": "32%（16/50，+WAM RGB；trajectory review 14%、standalone VLA 18%、direct S2 0%）",
+          "note": "开发布局；native process score 44.13%（+Harness RSI 重试后 48.53%，任务成功仍 16/50）"
+        },
+        {
+          "name": "DexJoCo（6 任务，10 trials/任务，60 trials）",
+          "metric": "成功率（SR，任务均值）",
+          "value": "65.0%（39/60，+WAM RGB；VLA review 55.0%、S1+S0 50.0%、S2+S0 38.3%）",
+          "note": "Franka Panda + Allegro 手，MuJoCo rand_full；成功 episode 均值 30.9 次 S2 调用 / 2.15M tokens；HMR 失败重试恢复 7/21，加 Drift-Aware Review 13/21"
+        },
+        {
+          "name": "真机 Walker C1 长程 loco-manipulation（4 档累积任务，各 10 episodes）",
+          "metric": "成功率（全阶段完成）",
+          "value": "桌面 P&P 9/10；+转向接近篮子 9/10；+蹲取篮 7/10；完整长程（含搬运+清扫）2/10",
+          "note": "固定时限与重试预算；只统计全部阶段完成"
+        },
+        {
+          "name": "真机 Walker C1 混合控制（T1/T2/T3，50 trials）",
+          "metric": "成功率（SR）",
+          "value": "44%（22/50；T1 12/20、T2 7/20、T3 3/10；S1+S0 6% 3/50；10 次为 trial 内恢复）",
+          "note": "20 trials T1/T2 + 10 trials T3；S2 复核 + S1 技能 + S0"
+        },
+        {
+          "name": "真机 Cruzr S2 工件放置（20 trials）",
+          "metric": "成功率（SR）",
+          "value": "85%（17/20）",
+          "note": "S2+S1+S0；S2 tokens 10M→400k（-96%）、calls 355→60（-83%）、time 60→7 min（-88%）"
+        },
+        {
+          "name": "SIMPLE 仿真（XMovePick / BendPick / Mobile P&P）",
+          "metric": "成功率（3 任务均值）",
+          "value": "73.3%（10/10、6/10、6/10；pi_0.5 60.0%、DreamZero 73.3%、Psi_0 73.3%）",
+          "note": "公开基线为换算 k/10（非 10 次实测）；协议与上方 5 次 XMovePick 开发试验不同"
+        },
+        {
+          "name": "Walker C1 蹲姿参考跟踪（SONIC–MuJoCo，6 目标条件）",
+          "metric": "误差（均值）",
+          "value": "手腕参考位置 0.01 cm（Generation only 34.79）、执行位置 3.41 cm（36.33）、执行旋转 15.82°（49.12）；S0 预计算 IK 执行位置 2.11 cm/旋转 11.03° 更低",
+          "note": "每条件 5 个配对初始扰动；参考误差与执行误差分开报告"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.18668",
+      "github": "https://github.com/UBTECH-Robot/Thinker-RSI",
+      "hf": [],
+      "site": "https://thinkercosmos.ubtrobot.com/thinker-rsi/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.18668v3 [cs.AI] 15 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Thinker Team, UBTECH"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 agent 系统：三系统 S2/S1/S0 + 双环 RSI，归 EmbodiedAgent；有自身架构与多基准/真机成绩，非纯 harness 封装"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 agent 系统 Thinker-RSI，有自身三系统架构与双环 RSI，RoboDojo/RoboColiseum/DexJoCo/Walker C1/Cruzr S2 多组成绩；非纯训练技巧/综述/benchmark"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Thinker-RSI adopts a three-system architecture, integrating a reasoning agent (S2), a heterogeneous skill library (S1), and a real-time control system (S0)."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "At its core is a dual-loop recursive self-improvement mechanism: Harness RSI refines task strategies, skill orchestration, and recovery behaviors through accumulated experience"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Harness RSI uses Historical Memory Reuse (HMR) to retain relevant visual evidence and refine guidance for skill selection, progress verification, and failure recovery."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Policy RSI uses verified action segments to train the VLA and executed actions paired with subsequent observations to train the WAM."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "In Action-to-Video (A2V) mode, Thinker-WM [ 21 ] predicts scene changes for each proposal so that S2 can decide which action sequence to execute and how far to proceed."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "All configurations use S0 for low-level arm and gripper control. The pi_0.5 VLA [ 16 ] supplies commands in S1 + S0 , and GPT-6-Astra supplies commands in S2 + S0 ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "All configurations use S0, and all S2 configurations use GPT-6-Astra with high reasoning effort."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Thinker-VLA (S1) provides arm actions, and S0 executes them while SONIC controls the waist and legs."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Whole-Body VLA adopts a VLA policy coupled with a motion tracking decoder through a shared latent action space."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "ARDY [ 36 ] receives the language description, recent source-motion history, and sparse targets formed from scene constraints and retrieved poses."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The real-time controller (S0) executes the approved output, and the agent verifies progress from new observations."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "S0 executes the approved prefix and returns measured observations."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "In both VLA review configurations, S2 reviews three 24-step VLA proposals alongside current observations, selects a proposal, and decides how many steps to execute."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The motion decoder converts each latent action into whole-body joint references conditioned on the current robot state"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "S2 can continue with S1 when these checks pass or direct S0 to correct the motion through bimanual inverse kinematics (IK)."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未披露 GPT-6-Astra、pi_0.5、Thinker-VLA/Thinker-WM、Whole-Body VLA 等参数量，params 记未公开"
+      },
+      {
+        "field": "training.data",
+        "quote": "We run ten trials per configuration on each of ten RoboDojo tasks and five RoboColiseum tasks."
+      },
+      {
+        "field": "training.data",
+        "quote": "We assess Thinker-RSI on six DexJoCo tasks."
+      },
+      {
+        "field": "training.data",
+        "quote": "For dual-loop RSI on bowl stacking and ball pouring, data collection, checkpoint validation, and final testing use disjoint layouts."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报告训练 GPU 型号/数量与步数；Policy RSI 用验证过的子任务段与动作-观测对更新 VLA/WAM，候选经组件分与闭环任务双重验证后采纳"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Candidate VLA checkpoints are tested on subtask completion from matched starting states"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Here t indexes robot action steps; S2 is invoked at review points rather than at every control cycle."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」无统一闭环控制频率：S2 在 review points 调用而非每个控制周期，S0 为实时控制器；RoboDojo 每 episode 上限 60 次 Astra 调用；controlHz 记 null"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "RoboDojo uses high reasoning effort for S2 and limits each episode to 60 Astra calls and the benchmark’s task-specific execution budget."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Table 1 shows that RGB-D review achieves 45% success across ten tasks, compared with 25% for standalone VLA execution and 13% for direct Astra control."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Mean S2 calls 0.00 42.00 32.79 23.52 25.40"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Mean S2 tokens(M)0.00 0.69 1.18 1.15 1.38"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On stack_bowls and pour_balls_into_vase , Table 2 shows that Harness RSI raises success from 60% to 80% by refining HMR checks and recovery strategies."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "With both updates, Thinker-RSI achieves 90% success"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "reduces mean S2 calls from 27.42 to 21.00 and token usage from 1.40 to 0.58 million per successful episode."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Table 3 shows that +WAM (RGB) succeeds in 16/50 trials (32%), compared with 7/50 (14%) for trajectory review, 9/50 (18%) for standalone VLA, and 0/50 for direct S2 control."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "The mean process score rises from 28.0% to 44.13%."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Table 4 shows that the mean score rises from 44.13% to 48.53%"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Table 5 shows that +WAM (RGB) achieves 65.0% mean task success, compared with 55.0% for VLA review, 50.0% for S1 + S0, and 38.3% for S2 + S0."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Mean task success rate 50.0% 38.3% 55.0% 65.0%"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Table 9 reports 9/10 successes for tabletop P&P and 9/10 when the task also requires turning and approaching the basket."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "The robot succeeds in 7/10 trials when it must additionally squat, grasp the basket, and stand up."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "It completes the full sequence, including basket transport and sweeping, in 2/10 trials."
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "With S2 coordination, success rises from 3/20 to 12/20 on T1, from 0/20 to 7/20 on T2, and from 0/10 to 3/10 on T3."
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "S2 + S1 + S0 succeeds in 22 of 50 trials, with 10 successes involving recovery within the episode."
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "S1 + S0 succeeds in 3 of 50 trials."
+      },
+      {
+        "field": "perf.benchmarks[6]",
+        "quote": "S2 + S1 + S0 succeeds in 17 of 20 trials (85%), as reported in Table 14 ."
+      },
+      {
+        "field": "perf.benchmarks[6]",
+        "quote": "S2 tokens per task decrease from approximately 10M to 400k, S2 calls from 355 to 60, and completion time from approximately 60 to 7 minutes."
+      },
+      {
+        "field": "perf.benchmarks[7]",
+        "quote": "Thinker-RSI (WBC) 10/10 6/10 6/10 73.3%"
+      },
+      {
+        "field": "perf.benchmarks[7]",
+        "quote": "Table 8 reports SIMPLE [ 28 ] simulation results under a different protocol from the five XMovePick trials above."
+      },
+      {
+        "field": "perf.benchmarks[8]",
+        "quote": "Relative to Generation Only, our method reduces mean wrist reference error from 34.79 to 0.01 cm and executed wrist error from 36.33 to 3.41 cm."
+      },
+      {
+        "field": "perf.benchmarks[8]",
+        "quote": "Executed wrist rotation error also decreases from 49.12 to 15.82 degrees."
+      },
+      {
+        "field": "perf.benchmarks[8]",
+        "quote": "Our method instead achieves lower pelvis descent error (1.84 versus 7.71 cm) and lower mean hold drift (0.22 versus 0.30 cm)."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库 UBTECH-Robot/Thinker-RSI 仅 README（内容 Coming soon），无权重；HF 搜索为空；weights 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库仅 README 占位（Coming soon），无代码；项目页无仓库链接；code 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文未发布自建数据集（RoboDojo/RoboColiseum/DexJoCo 为第三方基准，真机数据自采未开源）；data 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "官方仓库 UBTECH-Robot/Thinker-RSI 仅 README，内容 Coming soon（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY-NC-SA 4.0"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project Page: https://thinkercosmos.ubtrobot.com/thinker-rsi/"
+      }
+    ]
+  },
+  {
+    "id": "sigma-0",
+    "name": "Σ-0",
+    "aliases": [
+      "Sigma-0",
+      "Σ-0: Learning Humanoid Dexterous Whole-Body Manipulation from Any Demonstration",
+      "Sigma-0: Learning Humanoid Dexterous Whole-Body Manipulation from Any Demonstration"
+    ],
+    "family": "VLA",
+    "org": "上海交通大学 / 北京航空航天大学 / 北京中关村学院 / 密歇根大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.18396",
+    "summary": "Σ-0 人形全身灵巧操作策略，公开数据零样本 65–100%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "冻结 V-JEPA 2.1 视觉编码器提取当前 RGB 特征 + ACT 式条件变分 Transformer 结合当前几何状态预测 chunk（推理时 latent 置零）；执行端为一次性微调的 ScaleBFM 全身控制器（四参考接口）+ 指尖手部 IK",
+      "actionHead": "策略从当前 RGB 与 achieved geometry 状态预测 100 步几何 chunk（头/根/双腕位姿 + 双手十指尖腕局部坐标），在 30 Hz 下由固定 ScaleBFM 控制器跟踪体参考、手部 IK 跟踪指尖（Inspire 6 命令→12 关节；Dex3 三指）；进度感知连续 chunk 执行（延迟裁剪、跨块混合、进度不足时延长执行比例）",
+      "architecture": "Σ-0：以 achieved geometry（头、根、双腕位姿 + 十指尖）为跨源共享动作空间，各源（不同控制器遥操作、人体捕获、公开数据）经前向运动学/人体跟踪统一标注；阶段 1 几何标注、阶段 2 ACT 式策略 + 场景空间指尖监督（抓放转换 5× 加权）、阶段 3 固定全身控制器 + 手 IK + 进度感知连续 chunk 执行；无需控制器特定 replay/硬件匹配",
+      "params": "未公开（正文未报告策略网络/编码器/控制器参数量；策略为冻结 V-JEPA 2.1 编码器 + ACT 式条件变分 Transformer，执行端为微调 ScaleBFM + 手 IK）"
+    },
+    "training": {
+      "data": "8 个真机 Unitree G1 全身灵巧任务、5 个示教源（SONIC、ScaleBridge、人类 Vision Pro 捕获、ω-HOME、Unitree G1 Dex3 Pouring）、2 种手型；本地每任务 D_0=50 SONIC、D_1=+100 人类、D_2=+50 ScaleBridge（200 episodes）；公开数据零样本任务 168–280 train episodes",
+      "compute": "未公开（正文未报告 GPU 型号/数量与训练步数）；ScaleBFM 在任务无关 UnifoLM 遥操作数据上微调一次；仿真四参考接口下平均全局位置误差 3.52 cm（左腕）/3.51 cm（右腕）"
+    },
+    "perf": {
+      "controlHz": 30,
+      "latencyMs": null,
+      "hzNote": "30 Hz 为动作块执行/策略预测频率（H=100 步 ≈ 3.3 s）；进度感知连续执行按时间戳裁掉过期前缀并跨块混合，进度不足时延长执行比例；正文未给推理延迟或固定重规划频率",
+      "benchmarks": [
+        {
+          "name": "真机 Unitree G1 本地三任务（D_2 数据池化，20 trials/任务）",
+          "metric": "成功率（SR，任务均值）",
+          "value": "ID 83.3%（Pick up a bottle 90%、Place a basket 100%、Pick up a bag 60%）；OOD 61.7%（70%、65%、50%）",
+          "note": "D_2 = 50 SONIC + 100 人类 + 50 ScaleBridge（200 episodes）；D_0 only ID 53.3% / OOD 8.3%；D_1 ID 61.7% / OOD 41.7%；基线 SONIC-native（仅 D_0）与 HAT"
+        },
+        {
+          "name": "真机 Unitree G1 公开数据零样本（5 任务，20 trials/任务）",
+          "metric": "成功率（SR）",
+          "value": "65–100%（Pour Water 65%、Classify Staplers 70%、Wipe Table 100%、Grab Fruit Bucket 65%、Move Table 70%；ω-HOME 四任务均值 76.3% vs SONIC-native 22.5%）",
+          "note": "无本地示教/微调；Pour Water 用 Dex3 手（其他 Inspire）；Classify Staplers 只评首阶段（放 stapler 入 bin）"
+        },
+        {
+          "name": "真机 Unitree G1 chunk 连续性消融（D_2 ID，bottle/basket，20 trials/格）",
+          "metric": "成功率（SR，两任务均值）",
+          "value": "95.0%（90%/100%，完整 Σ-0）vs 60.0%（50%/70%，w/o chunk continuity）；换第二 ScaleBFM tracker 不重训：90.0%（80%/100%）vs 55.0%（40%/70%）",
+          "note": "Table 3；相同策略与连续性参数不重训"
+        },
+        {
+          "name": "真机 Unitree G1 组件消融（bottle/basket/bag，20 trials/变体）",
+          "metric": "成功率（SR）",
+          "value": "完整 90%/100%/60%；w/o root 70%/10%/0%；w/o fingertips 20%/20%/0%；w/o geometry supervision 50%/40%/40%；w/o chunk continuity 50%/70%/50%",
+          "note": "Fig. 3(c) / Sec. 4.4；D_2（D_0-ID）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.18396",
+      "github": "https://github.com/shengyin1224/sigma0-humanoid",
+      "hf": [],
+      "site": "https://shengyin1224.github.io/sigma0-humanoid/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.18396v1 [cs.RO] 11 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Shanghai Jiao Tong University Beihang University"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Beijing Zhongguancun Academy University of Michigan"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名人形全身操作策略 Σ-0，从 RGB+几何状态预测全身几何 chunk 并闭环执行；按站内人形全身策略口径（SONIC/EgoHumanoid/WholeBodyVLA）归 VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名策略系统 Σ-0，有自身架构（achieved geometry 共享动作空间、V-JEPA 2.1+ACT 策略、几何监督、固定控制器+手 IK、进度感知 chunk 执行）与多组真机成绩；非纯训练技巧"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "To address this limitation, we present Sigma -0, which learns from achieved geometry: head, root, and wrist poses and ten fingertip positions"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Stage 2: an ACT-style policy with a frozen V-JEPA encoder predicts a 100-step geometric chunk from the current head image and geometric state."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Chunk replacement is deferred until played time reaches a minimum execution fraction"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "When replacement is permitted, we discard the new chunk’s stale prefix via observation timestamps"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Geometry supervision affects only training, not outputs or deployment (ablated in Sec. 4.4 )."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "a frozen V-JEPA 2.1 encoder [ 35 ] extracts features from the current RGB frame I_t , and an ACT-style conditional variational Transformer [ 36 ] combines them with r_t"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We fine-tune it once on task-agnostic real-robot UnifoLM teleoperation data [ 6 ] (disjoint from our evaluation tasks) to obtain our deployment controller (fine-tuned ScaleBFM)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Policies predict 100-step chunks at 30 Hz; our fine-tuned ScaleBFM controller tracks the body references, and hand IK tracks the fingertips (Sec. 3.3 )."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At deployment, a high-level policy (brain) pi predicts a chunk widehatr_t+1:t+H ( H=100 , ~ 3.3 s at 30 Hz) from I_t and r_t"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "For the five-finger Inspire hands, six commands uin[0,1]^6 map through a coupling g to twelve joints and through forward kinematics F to five fingertips."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "For training-free, low-latency execution that directly matches the supervised fingertip geometry, we solve hand IK in actuator space."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Chunk replacement is deferred until played time reaches a minimum execution fraction"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报告策略/编码器/控制器参数量；策略为冻结 V-JEPA 2.1 编码器 + ACT 式 CVA Transformer，执行端为微调 ScaleBFM + 手 IK；params 记未公开"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate data pooling, zero-shot public-data transfer, and component ablations across 8 real-world whole-body dexterous tasks"
+      },
+      {
+        "field": "training.data",
+        "quote": "5 demonstration sources (SONIC, ScaleBridge, human capture, and two public datasets), and 2 hand morphologies on a Unitree G1"
+      },
+      {
+        "field": "training.data",
+        "quote": "For each local task, we start with 50 SONIC episodes ( D_0 , 50 total), add 100 human demonstrations ( D_1 , 150 total)"
+      },
+      {
+        "field": "training.data",
+        "quote": "and add 50 ScaleBridge episodes ( D_2 , 200 total; Table 2 )."
+      },
+      {
+        "field": "training.data",
+        "quote": "Public sources are omega -HOME [ 5 ] and Unitree’s G1 Dex3 Pouring dataset [ 37 ]."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报告训练 GPU 型号/数量与训练步数；ScaleBFM 在任务无关 UnifoLM 遥操作数据上微调一次"
+      },
+      {
+        "field": "training.compute",
+        "quote": "train/val episodes: 280/31 for Pour Water , 180/20 for Classify Staplers , 168/19 for Wipe Table , 184/20 for Grab Fruit Bucket , and 180/20 for Move Table"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Policies predict 100-step chunks at 30 Hz; our fine-tuned ScaleBFM controller tracks the body references, and hand IK tracks the fingertips (Sec. 3.3 )."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」30 Hz 为动作块执行/策略预测频率（H=100 步 ≈ 3.3 s）；进度感知连续执行按时间戳裁前缀并跨块混合，进度不足时延长执行；正文未给推理延迟或固定重规划频率"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "At deployment, a high-level policy (brain) pi predicts a chunk widehatr_t+1:t+H ( H=100 , ~ 3.3 s at 30 Hz)"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On three local G1 tasks, adding human demonstrations and a second teleoperation source raises mean success from 53.3% to 83.3% in distribution"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "and from 8.3% to 61.7% on objects unseen in the initial teleoperation pool."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Sigma -0 (ours) 30 45 90 90 90 100 40 50 60 53.3 61.7 83.3"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Sigma -0 (ours) 0 45 70 25 55 65 0 25 50 8.3 41.7 61.7"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Each entry uses 20 trials; Avg. is the unweighted mean over tasks."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Policies trained entirely on public demonstrations achieve 65–100% success across five evaluated tasks, including the first stage of a longer sorting sequence."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On Wipe Table , Grab Fruit Bucket , and Move Table , Sigma -0 reaches 100%, 65%, and 70% vs. 20%, 30%, and 40% for SONIC-native (mean: 76.3% vs. 22.5%)."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "For Pour Water, we map the three Dex3 fingertips (thumb, index, middle) into the five-finger interface and execute with Dex3 hands, achieving 65% success on a second hand design."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Sigma -0 reaches 70% vs. 0% for SONIC-native."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Fine-tuned ScaleBFM (default) w/o chunk continuity 50 70 60.0 w/ chunk continuity ( Sigma -0) 90 100 95.0"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Same D_2 Sigma -0 policy and fixed chunk-continuity parameters executed without retraining on two ScaleBFM trackers with distinct fine-tuning recipes (20 trials/cell)."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "tabletop bottle grasping drops from 90% to 70%, while whole-body basket and bag collapse to 10% and 0%."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "cutting success to 20%, 20%, and 0%"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "cutting success to 50%, 40%, and 40%"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "bottle drops from 90% to 50%, basket from 100% to 70%"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "and bag from 60% to 50%."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」项目页所链仓库 shengyin1224/sigma0-humanoid 仅含项目页文件，无权重；HF 无官方模型；weights 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库仅含 index.html/app.js/styles.css/assets 项目页文件，无训练/推理代码；code 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」自采本地示教与人类捕获数据未发布；ω-HOME、Unitree G1 Dex3 Pouring 为第三方公开数据集；data 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "官方仓库 shengyin1224/sigma0-humanoid 仅项目页文件（index.html/app.js/styles.css/assets），无代码或权重（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project page: https://shengyin1224.github.io/sigma0-humanoid/"
+      }
+    ]
+  },
+  {
+    "id": "vta",
+    "name": "VTA",
+    "aliases": [
+      "Visual Thought Action",
+      "Visual Thought Action Model",
+      "VTA: Grounding Video Foundation Models for Generalizable Robot Manipulation",
+      "Visual Thought Action Model: Grounding Video Foundation Models for Generalizable Robot Manipulation"
+    ],
+    "family": "WAM",
+    "org": "字节跳动 Seed / 清华大学 / 北京大学 / 香港中文大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.19032",
+    "summary": "视觉规划+IDM+VLA 闭环，RoboTwin 83.8%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "MiniMax H3 FL2VA 视频生成骨干（50 层，width 5376，56 heads，~33B，冻结）+ rank-256 LoRA（0.525B，适配 50 主块 + 2 token-refiner 块）；IDM 专家（50 层，width 1024，8 heads，0.682B）；VLA 专家（50 层，width 2048，8 heads，~2B）；三专家以层对齐注意力交换信息；视觉编码器处理 ego+双腕三路观测",
+      "actionHead": "VLA 专家以并行 learned action queries 预测动作 chunk（每行对应一个动作步，双臂世界系目标位置+6D 旋转+夹爪命令），仅执行前 p_n 步后重观测；动作条件化于只读 plan memory 与实时观测；IDM 同时解码动作序列用于逆动力学监督与合成示教",
+      "architecture": "VTA：agentic planner 按语义子任务触发视频专家生成事件级视觉 thought；IDM 将视频 KV 编译为紧凑 layer-wise 动作接地 plan memory（与 VLA 联合训练，动作损失反传进 IDM）；VLA 专家结合 plan memory + 因果观测历史做高频闭环动作块预测；视频缓存编译后可释放；另支持多模态 ICL、视频相似度稠密奖励 PPO 与合成示教",
+      "params": "MiniMax H3 FL2VA 视频骨干 ~33B（冻结）+ 可训练 LoRA 0.525B；IDM 0.682B；VLA 专家 ~2B（机器人侧专家合计约 2.7B）；正文未汇总单一总参数量"
+    },
+    "training": {
+      "data": "RoboDojo-Open 约 20 h 官方仿真示教；真机 AgileX NERO 自采 13,000 条轨迹 / 约 20 h（三视角，30 Hz 动作）；下游合成示教 1,000 候选经 VLM 过滤保留 760 条 video-action 轨迹",
+      "compute": "未公开 GPU 型号/数量与总训练步数；Stage I 用 rank-256 LoRA（50 主块 + 2 token-refiner 块）；PPO 100 迭代 × 256 并行仿真环境、actor lr 1e-6；IDM 评测取 step 6,600"
+    },
+    "perf": {
+      "controlHz": 15,
+      "latencyMs": null,
+      "hzNote": "15 Hz 为闭环反馈频率（含观测编码与 VLA 动作预测）；真机协议记录机器人动作 30 Hz；视频生成 ~6 s、IDM 编译 ~200 ms 仅在语义边界执行；VLA 前向 27.0 ms（37.0 Hz，不含观测编码）；action chunk 长度 m_n 未给数值",
+      "benchmarks": [
+        {
+          "name": "RoboDojo-Open（8 任务，100 episodes/任务）",
+          "metric": "成功率（SR，任务宏平均）",
+          "value": "31.50%（VTA 含 RL；VTA w/o RL 7.00%、VLA-only 0.88%、WAM open-loop 3.88%、InternW0-Δ 10.17%）",
+          "note": "仅 ~20 h 目标本体适配；PPO 100 迭代 × 256 并行仿真环境；无额外具身预训练"
+        },
+        {
+          "name": "RoboDojo-Open 视频指令跟随（8 任务）",
+          "metric": "视频指令跟随（video IF，非任务成功率）",
+          "value": "88.13%（MiniMax H3 视频专家；BAGEL 0.75%、BAGEL+70k h 具身继续预训练 5.38%）",
+          "note": "GPT-6 评判 + 人工复核；评测生成计划而非物理完成"
+        },
+        {
+          "name": "RoboTwin 2.0（50 任务，100 trials/任务，Clean-to-Random）",
+          "metric": "成功率（SR）",
+          "value": "平均 85.08%（C2C 86.36% / C2R 83.80%；drop 2.56 pp；PatchWAM C2R 66.72%、Qwen-RobotManip-Context 69.40%）",
+          "note": "仅 clean 场景训练；C2R 为随机场景泛化"
+        },
+        {
+          "name": "真机 AgileX NERO 未见 5 任务（20 trials/任务；Astra 5 trials/任务）",
+          "metric": "成功率（SR）",
+          "value": "81%（Cube2Cup 90%、Cover Cube 60%、Cup2Basket 65%、General PnP 95%、Obstacle 95%；pi_0.5 14%、Fast-WAM 4%、Astra direct 84%）",
+          "note": "~20 h 目标本体适配、无任务微调；平均完成时间 ~25 s vs Astra ~15 min（~36× 加速）"
+        },
+        {
+          "name": "下游独立策略（合成示教微调，5 任务，25 trials/任务）",
+          "metric": "成功率（SR）",
+          "value": "76.0%（合成 760 条 video-action 轨迹微调后；微调前 8.0%；Five-task mean +68.0 pp）",
+          "note": "Table VIII；部署时不需要视频专家/IDM；合成 760/1,000 候选经 VLM 过滤"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.19032",
+      "github": null,
+      "hf": [],
+      "site": "https://visual-thought-action-model.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.19032v1 [cs.RO] 11 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "1 ByteDance Seed 2 Tsinghua University 3 Peking University 4 The Chinese University of Hong Kong"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名视频先验动作模型 VTA：MiniMax H3 视频专家做事件级视觉规划、IDM 编译动作记忆、VLA 专家闭环出动作；按站内「视频/世界模型输出动作」口径归 WAM"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名模型/框架 VTA，有自身架构（planner+H3 视频专家+IDM+VLA+动作接地 plan memory 联合训练）与 RoboDojo-Open/RoboTwin/真机成绩；非纯训练技巧/综述/benchmark"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce Visual Thought Action (VTA), an agentic framework that grounds pretrained video priors in robot manipulation through visual thought"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "An inverse dynamics model compiles each visual plan into compact, action-grounded memory, which a vision-language-action expert reuses for high-frequency feedback control."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "An agentic planner decomposes complex instructions into semantic subtasks and invokes a video expert to imagine each subtask as a complete visual event."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The experts maintain separate hidden states and exchange information through layer-aligned attention."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "During execution within an event, the complete feedback loop, including observation encoding, runs at 15 Hz"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "VTA adopts the MiniMax H3 FL2VA checkpoint as its video backbone [ 56 ] ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "H3-FL2VA video generator 50 5376 56 ~ 33B"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Video LoRA (rank 256) [ 29 ] 52 – – 0.525B"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "IDM 50 1024 8 0.682B"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "VLA expert (2B) 50 2048 8 ~ 2B"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The IDM and VLA use feed-forward dimensions of 3072 and 5120, respectively, with an attention head dimension of 128."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "For each arm, the IDM predicts a world-frame target position, a 6D rotation representation, and a gripper command."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The VLA predicts action chunks using parallel learned action queries, each responsible for one action row."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The robot executes the first p_nleq m_n actions, then acquires new observations and predicts another chunk using the same plan memory M_k ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At each feedback decision, only a prefix of the predicted chunk is executed before incorporating new observations and generating the next chunk."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未汇总单一总参数量；Table IX 给 H3-FL2VA ~33B（冻结）+LoRA 0.525B、IDM 0.682B、VLA 专家 ~2B（机器人侧专家合计约 2.7B）"
+      },
+      {
+        "field": "training.data",
+        "quote": "For RoboDojo-Open, we use approximately 20 hours of official simulation demonstrations."
+      },
+      {
+        "field": "training.data",
+        "quote": "For real-world experiments, we collect a separate dataset comprising 13,000 trajectories recorded from three camera views, totaling approximately 20 hours."
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate on the AgileX NERO platform [ 1 ] , using three camera views and robot actions at 30 Hz."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报告训练 GPU 型号/数量与总步数；Stage I rank-256 LoRA（50 主块+2 token-refiner 块）；PPO 100 迭代 × 256 并行仿真环境；IDM 评测取 step 6,600"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Stage I adapts the video expert using rank-256 LoRA applied to the fused QKV and output projections of the 50 main video blocks and two token-refiner blocks."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train the VLA executor for 100 PPO iterations using 256 parallel simulation environments and an actor learning rate of 10^-6 ."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Between planning boundaries, the feedback loop operates at 15 Hz, including observation encoding and VLA action prediction."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」15 Hz 为闭环反馈频率（含观测编码与 VLA 动作预测）；真机协议记录动作 30 Hz；视频生成 ~6 s、IDM 编译 ~200 ms 仅在语义边界；VLA 前向 27.0 ms（37 Hz，不含观测编码）"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "the complete feedback loop, including observation encoding, operates at 15 Hz"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "video generation ( ~ 6 s) and IDM compilation ( ~ 200 ms) are performed only at semantic boundaries"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "VLA forward latency (excluding observation encoding) from 105.0 to 27.0 ms ( 3.89x speedup)"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Mean task success increases to 31.50%, with Stack Blocks by Language and Classify Objects by Language improving from zero to 23% and 31%, respectively."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On RoboDojo-Open, a VLA-only policy achieves 0.88% mean success."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "VTA substantially outperforms InternW0- Delta [ 55 ] , a strong public baseline achieving 10.17% success ( Table I ) ."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "VTA 0 67.00 54.00 23.00 77.00 31.00 0.00 0.00 0.00 31.50"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "VTA video instruction following 0 100.00 97.00 100.00 93.00 96.00 87.00 32.00 100.00 88.13"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "H3 achieves 88.13% under the same target-embodiment adaptation protocol, without additional embodied pretraining"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Continued embodied pretraining improves BAGEL’s mean video IF rate from 0.75% to 5.38%."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "On RoboTwin 2.0, VTA is trained on clean scenes and achieves 83.80% success across 50 tasks under the Clean-to-Random (C2R) protocol"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "VTA (ours) 85.08 86.36 83.80 2.56"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "VTA achieves a mean success rate of 81% across the five unseen tasks, substantially outperforming pi_0.5 (14%) and Fast-WAM (4%) ( Table III )."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Astra direct control achieves a slightly higher success rate of 84%, but requires approximately 15 minutes per task."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "VTA achieves comparable success with an average completion time of only 25 seconds, yielding a ~ 36 x speedup."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "VTA (ours) 90 60 65 95 95 81 ~ 25 s"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "fine-tuning with synthetic demonstrations raises the downstream policy’s mean success from 8.0% to 76.0% across five tasks, with 25 trials per task."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Five-task mean 8.0 76.0 +68.0"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」项目页仅 arXiv/PDF 链接，无代码/权重入口；GitHub 搜索无官方仓库，HF 无 VTA 模型；weights 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」项目页仅 arXiv/Paper 链接，未见 Code/Weights 入口；GitHub/HF 搜索无官方发布；code 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练用约 20 h RoboDojo 官方仿真示教与自采真机 13,000 条轨迹均未发布；data 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "项目页仅提供 arXiv/Paper 链接，未见 Code/Weights 入口（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project page: https://visual-thought-action-model.github.io/"
+      }
+    ]
+  }
+]

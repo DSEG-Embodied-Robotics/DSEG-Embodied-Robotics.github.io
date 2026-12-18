@@ -1,0 +1,1000 @@
+{
+  "verified": [
+    {
+      "id": "super-visual-mimic",
+      "name": "Super Visual Mimic",
+      "aliases": [
+        "Super Visual Mimic: Learning Perceptive Humanoid Control in Hours"
+      ],
+      "family": "MotionControl",
+      "org": "Yale University / Massachusetts Institute of Technology / University of California San Diego",
+      "released": "2026-12",
+      "venue": "arXiv 2612.23596",
+      "summary": "单阶段可微世界模型练深度感知人形跑酷控制器，单卡7小时",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "地形感知可微世界模型：MLP 3×2048（输入状态、动作、仿真上下文与 48 个机体碰撞探针的 4 维地形特征）；视觉编码器 3 层 CNN(16/32/64)+128 维线性层；策略编码器与共享运动解码器 MLP 隐层 2048/1024/512/256，latent 32 维",
+        "actionHead": "视觉策略以 58×87 深度图、方向指令与 10 步本体历史为输入，经共享运动解码器输出 Unitree G1 29 关节位置目标；特权运动跟踪器以参考动作 g_t 为输入，两者共享解码器与特权 critic",
+        "architecture": "单阶段模型学习：并行采集→拟合地形感知可微世界模型→在 H=32 想象 rollout 上以解析策略梯度联合优化运动跟踪器与视觉策略；深度渲染 stop-gradient，视觉 latent 对齐运动 latent（β=0.1）；部署仅用深度编码器+运动解码器，无需参考动作",
+        "params": "未公开（正文给世界模型 MLP 3×2048、编码器/解码器 MLP 2048/1024/512/256、深度编码器 3 层 CNN 与 32 维 latent，未报总参数量）"
+      },
+      "training": {
+        "data": "主基准 16 类障碍跑酷：1,322 训练 clips（5.5 h）+296 留出 clips（1.3 h），其中 185 条含障碍；另用 PHP 五套公开动作数据做对照；每 clip 10 个地形变体（8 训练/2 测试）",
+        "compute": "单张 NVIDIA RTX PRO 6000 Blackwell（96 GB），4,096 并行环境；PHP5 20k 迭代约 1.6 h，Parkour16 90k 迭代约 6.9 h；对比 PHP 时 1.3–1.6 GPU-hours 完成 40/40 试验"
+      },
+      "perf": {
+        "controlHz": 50,
+        "latencyMs": null,
+        "hzNote": "「注」50 Hz 为 MuJoCo Warp 仿真闭环控制频率（物理步 5 ms，每步更新动作；Table 4 记 Control frequency 50 Hz）；真机尚未验证（官方仓库称结果 coming soon），60 Hz 动作生成/重采样不计入。",
+        "benchmarks": [
+          {
+            "name": "主基准：16 类障碍跑酷（185 条留出 clips，3 seeds 均值）",
+            "metric": "成功 trial 数（满分 185）",
+            "value": "166.7 / 185"
+          },
+          {
+            "name": "PHP 基准（5 个公开动作数据集，40 条留出 clips）",
+            "metric": "成功 trial 数",
+            "value": "40 / 40（1.3–1.6 GPU-hours）"
+          },
+          {
+            "name": "主基准训练效率（单卡 RTX PRO 6000，3 seeds 均值）",
+            "metric": "达到 166.7/185 的 GPU-hours",
+            "value": "7.6"
+          },
+          {
+            "name": "PHP 基准训练效率（原 PHP 基线 41 GPU-hours）",
+            "metric": "完成 40/40 的 GPU-hours",
+            "value": "1.3–1.6"
+          },
+          {
+            "name": "跨仿真器零样本迁移：MuJoCo C（185 条留出 clips）",
+            "metric": "成功 trial 数",
+            "value": "165.7 / 185"
+          },
+          {
+            "name": "跨仿真器零样本迁移：Genesis（185 条留出 clips）",
+            "metric": "成功 trial 数",
+            "value": "157.3 / 185"
+          },
+          {
+            "name": "跨仿真器零样本迁移：Isaac Sim（185 条留出 clips）",
+            "metric": "成功 trial 数",
+            "value": "138.3 / 185"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "open",
+        "data": "open",
+        "license": "Apache-2.0（代码，官方仓库 LICENSE）；数据归档许可未单独声明"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.23596",
+        "github": "https://github.com/SuperVisualMimic/SuperVisualMimic",
+        "hf": [],
+        "site": "https://supervisualmimic.github.io/"
+      },
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.23596v1 [cs.RO] 15 Dec 2026"
+        },
+        {
+          "field": "org",
+          "quote": "Affiliation: Yale University, New Haven, CT, USA"
+        },
+        {
+          "field": "org",
+          "quote": "Affiliation: Massachusetts Institute of Technology, Cambridge, MA, USA"
+        },
+        {
+          "field": "org",
+          "quote": "Affiliation: University of California San Diego, La Jolla, CA, USA"
+        },
+        {
+          "field": "family",
+          "quote": "「注」Super Visual Mimic 学习深度条件的人形全身跑酷控制器（可微世界模型+视觉策略），输出关节目标做闭环控制，归 MotionControl。"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "We extend the differentiable world model of SuperMimic with body-centric geometric features of the surrounding terrain, yielding a terrain-aware world model"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "we distribute P=48 probes at the centers of collision spheres and the endpoints of collision capsules."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "Architecture MLP with three hidden layers of 2,048 units, layer normalization, GELU"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "Encoder and decoder MLPs hidden layers of 2,048, 1,024, 512, and 256 units"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The motion tracker encodes the upcoming reference motion g_t , whereas the visual policy encodes the depth image I_t , directional command c_t , and proprioceptive history h_t ."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "we parameterize the privileged motion tracker and the visual policy with separate encoders and a shared motor decoder"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "We control a Unitree G1 humanoid with 29 actuated joints at 50 Hz."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "Rather than sequentially training and distilling privileged experts, we jointly learn a privileged motion tracker and a visual policy with a shared motor decoder."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "We therefore treat rendered depth images as stop-gradient inputs"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "Following the latent alignment scheme in SuperMimic ( Liao et al., 2026b ) , we regularize the visual latent toward the corresponding motion latent"
+        },
+        {
+          "field": "framework.params",
+          "quote": "「注」正文只给世界模型 MLP 3×2048、编码器/解码器 MLP 2048/1024/512/256、深度编码器 3 层 CNN 与 32 维 latent，未报总参数量；params 记未公开。"
+        },
+        {
+          "field": "training.data",
+          "quote": "The dataset consists of 1,322 training clips (5.5 hours) and 296 held-out clips (1.3 hours), of which 185 involve obstacle traversal."
+        },
+        {
+          "field": "training.data",
+          "quote": "We additionally use the five publicly available motion datasets from PHP ( Wu et al., 2026 ) for comparison with its training pipeline."
+        },
+        {
+          "field": "training.data",
+          "quote": "Training draws from variants 0 to 7; variants 8 and 9 are never used in training and are what scores are reported on.（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "training.compute",
+          "quote": "Unless otherwise specified, each training run uses 4,096 parallel environments on a single NVIDIA RTX PRO 6000 Blackwell GPU."
+        },
+        {
+          "field": "training.compute",
+          "quote": "With 7 hours of training on a single GPU, Super Visual Mimic learns a generalist perceptive controller"
+        },
+        {
+          "field": "training.compute",
+          "quote": "Parkour16 | 90,000 | 6.9 h（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "training.compute",
+          "quote": "PHP5 | 20,000 | 1.6 h（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "Control frequency 50 Hz"
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "We control a Unitree G1 humanoid with 29 actuated joints at 50 Hz."
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "「注」50 Hz 为 MuJoCo Warp 仿真闭环控制频率（物理步 5 ms，每步更新动作；Table 4 亦记 Control frequency 50 Hz）；真机尚未验证（官方仓库称结果 coming soon），不把 60 Hz 动作生成/重采样频率计入。"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "It reaches a score of 166.7 out of 185 in 7.6 GPU-hours, whereas both two-stage approaches remain below 130 after more than 10 GPU-hours."
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "As shown in Figure 4 , our method completes all 40 evaluation trials within 1.3–1.6 GPU-hours, matching the released PHP policy."
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "MuJoCo C 165.7 80.3 85.3"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "Genesis 157.3 80.0 77.3"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "Isaac Sim 138.3 72.3 66.0"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "No trained policy is distributed: uv run svm train makes one.（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "「注」2026-12-18 检索：官方仓库 SuperVisualMimic/SuperVisualMimic 与项目页未附训练好的策略权重，docs/DATA.md 写明 No trained policy is distributed；HF 未见模型，weights 记 unknown。"
+        },
+        {
+          "field": "openness.code",
+          "quote": "Apache 2.0 · Third-party notices（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "openness.data",
+          "quote": "fetches two archives of clips, checks each against its size and SHA-256, and unpacks them（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "openness.data",
+          "quote": "「注」官方仓库发布 parkour16（294 MB，1,322+296 clips）与 php5（42 MB，266+30 clips）数据归档供 svm download 下载；PHP 五套动作数据为第三方公开数据，data 记 open。"
+        },
+        {
+          "field": "openness.license",
+          "quote": "Apache 2.0 · Third-party notices（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "links.github",
+          "quote": "https://github.com/SuperVisualMimic/SuperVisualMimic（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "links.site",
+          "quote": "https://supervisualmimic.github.io/（来源：官方项目页，非论文正文）"
+        },
+        {
+          "field": "decision",
+          "quote": "「注」收录：具名系统 Super Visual Mimic，摘要明确 we introduce Super Visual Mimic, an efficient model-based learning framework，有自身架构（地形感知可微世界模型+共享解码器策略）及 185/40 试验与跨仿真器成绩；交付具名控制器，非纯训练技巧。"
+        }
+      ]
+    },
+    {
+      "id": "spotlight-wam",
+      "name": "Spotlight-WAM",
+      "aliases": [
+        "Spotlight-WAM: Interaction Grounding for Few-Shot Robot Manipulation"
+      ],
+      "family": "WAM",
+      "org": "Goertek Alpha Labs",
+      "released": "2026-12",
+      "venue": "arXiv 2612.22905",
+      "summary": "以主动目标SDF接地图为输入与预测目标的少样本WAM策略",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "Flex-π 多流 WAM（FastWAM/Flex-π 由 Wan-2.2-5B 视频预训练初始化；Spotlight-WAM 默认用 Flex-π†，另经 AGIBOT World-Beta 机器人预训练）；RGB + DINO + pointmap + 接地 SDF 流，冻结视频 VAE",
+        "actionHead": "条件流匹配联合生成动作块与未来视觉流（RGB/DINO/pointmap/未来接地图）；动作 token 单向注意当前与未来接地 token，视觉 token 不反向注意动作 token",
+        "architecture": "在 Flex-π 上增加交互接地流：当前主动目标 SDF 图经冻结视频 VAE 编码与流专属 patch embedding 作条件，未来 SDF 图与动作/其他未来流联合去噪；训练-free 估计器用 Qwen3.8-Flash-Next 拆子任务、Molmo2 指目标、SAM 2 跟踪掩码，腕视角由深度反投影",
+        "params": "未公开（正文只给骨干初始化 Wan-2.2-5B / Flex-π†，未报整体参数量）"
+      },
+      "training": {
+        "data": "LIBERO 40 任务（1/5/full-shot，消融 one-shot）；RoboTwin 47 双臂任务（1/5-shot，clean ID 与 held-out）；真机 TRLC-DK1 20 个双臂两阶段任务，每任务 1 条演示",
+        "compute": "未公开（正文未报训练算力、GPU 型号或训练时长）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "「注」正文未报闭环控制频率或单次推理延迟；仅说明接地估计器会引入运行时开销（主要耗时在 VLM 推理），未给具体数值，controlHz 记 null。",
+        "benchmarks": [
+          {
+            "name": "LIBERO one-shot（四 suite 平均，Fig 4；最强基线 79.0%）",
+            "metric": "成功率",
+            "value": "87.1%"
+          },
+          {
+            "name": "LIBERO one-shot 与 Mask-WAM 同条件（Table 1；Mask-WAM 64.5%）",
+            "metric": "成功率",
+            "value": "74.8%"
+          },
+          {
+            "name": "LIBERO one-shot，估计接地 + pointmap + 机器人预训练（Table 1）",
+            "metric": "成功率",
+            "value": "85.2%"
+          },
+          {
+            "name": "RoboTwin one-shot clean ID（Table 5）",
+            "metric": "成功率",
+            "value": "86.8%"
+          },
+          {
+            "name": "RoboTwin one-shot clean held-out（Table 5）",
+            "metric": "成功率",
+            "value": "41.4%"
+          },
+          {
+            "name": "RoboTwin five-shot clean ID（Table 5）",
+            "metric": "成功率",
+            "value": "92.6%"
+          },
+          {
+            "name": "RoboTwin five-shot clean held-out（Table 5）",
+            "metric": "成功率",
+            "value": "79.3%"
+          },
+          {
+            "name": "真机 TRLC-DK1 双臂两阶段任务（20 任务 one-shot，评测子集，每任务 10 试次；基线 33.3%）",
+            "metric": "成功率（两阶段均完成）",
+            "value": "56.7%"
+          },
+          {
+            "name": "真机 TRLC-DK1 双臂两阶段任务（20 任务 one-shot，评测子集，每任务 10 试次；基线 51.7%）",
+            "metric": "进度率（完成阶段比例）",
+            "value": "75.0%"
+          },
+          {
+            "name": "真机 OOD（未见红方块/红盘，10 试次；基线 0/10）",
+            "metric": "成功率",
+            "value": "10/10"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv 永久非独占许可（论文）；官方仓库未声明 LICENSE"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.22905",
+        "github": "https://github.com/GTK-LAB-SW/SpotlightWAM",
+        "hf": [],
+        "site": "https://gtk-lab-sw.github.io/SpotlightWAM/"
+      },
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.22905v1 [cs.RO] 14 Dec 2026"
+        },
+        {
+          "field": "org",
+          "quote": "Goertek Alpha Labs"
+        },
+        {
+          "field": "family",
+          "quote": "「注」Spotlight-WAM 自述为 WAM，输入主动目标 SDF 接地图并联合预测动作块与未来视觉流（含未来接地图），故归 WAM。"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "Building on the multi-stream WAM Flex- pi [ 58 ] , we implement interaction grounding as an additional visual stream, temporally aligned with the RGB and the streams of V_t ."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "FastWAM and Flex- pi are initialized from video-pretrained weights (Wan-2.2-5B)"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "unless otherwise specified, Spotlight-WAM shares the initialization of Flex- pi^dagger ."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The future maps are denoised jointly with the actions and the other future streams."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "At each denoising step, action tokens attend to the grounding tokens of the current and future maps, in the same way as to the other visual streams."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "The grounding map of each camera view is encoded by the frozen video VAE of the RGB stream and tokenized by a stream-specific patch embedding."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "We use Qwen3.8-Flash-Next [ 43 ] as the VLM, Molmo2 [ 9 ] for pointing and SAM 2 [ 45 ] for segmentation."
+        },
+        {
+          "field": "framework.params",
+          "quote": "「注」正文未报整体参数量；仅说明骨干初始化自 Wan-2.2-5B / Flex-π†，参数记未公开。"
+        },
+        {
+          "field": "training.data",
+          "quote": "with 40 single-arm tasks in four suites, we post-train with one demonstration per task (one-shot), five demonstrations per task (five-shot), and the full training set."
+        },
+        {
+          "field": "training.data",
+          "quote": "All ablations are one-shot."
+        },
+        {
+          "field": "training.data",
+          "quote": "On RoboTwin [ 8 ] with 47 bimanual tasks, we evaluate one-shot and five-shot policies in clean scenes, in-distribution and held-out set."
+        },
+        {
+          "field": "training.data",
+          "quote": "We post-train each policy on 20 bimanual two-stage tasks with one demonstration per task, and evaluate a subset of them on the TRLC-DK1 robot"
+        },
+        {
+          "field": "training.compute",
+          "quote": "「注」正文未报训练算力、GPU 型号或训练时长，training.compute 记未公开。"
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "「注」正文未报闭环控制频率或单次推理延迟；仅说明接地估计器会引入运行时开销（主要耗时在 VLM 推理），未给具体数值，controlHz 记 null。"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "Spotlight-WAM achieves the highest success in all three settings, with the largest margin in the one-shot setting (87.1% vs. 79.0% for the strongest baseline)."
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "Mask-WAM x 76.0 78.0 59.0 45.0 64.5 Spotlight-WAM x 83.0 92.0 79.0 45.0 74.8"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "Spotlight-WAM ∗ ✓ 83.0 96.0 91.0 71.0 85.2"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "Spotlight-WAM 86.8 41.4 92.6 79.3"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "Spotlight-WAM improves the success rate (both stages completed) over Flex- pi^dagger from 33.3% to 56.7%, and the progress rate (fraction of stages completed) from 51.7% to 75.0%."
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "Spotlight-WAM moves the red cube and completes all ten ."
+        },
+        {
+          "field": "openness.weights",
+          "quote": "「注」2026-12-18 检索：官方仓库 GTK-LAB-SW/SpotlightWAM 仅含 README 与图片，写明代码与预训练模型待论文接收后放出；HF 未见权重，weights 记 unknown。"
+        },
+        {
+          "field": "openness.code",
+          "quote": "The code and pretrained models will be released when the paper is accepted.（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "openness.data",
+          "quote": "「注」训练数据为 LIBERO / RoboTwin 公开基准与真机 TRLC-DK1 自采演示；作者未发布数据包，data 记 unknown。"
+        },
+        {
+          "field": "openness.license",
+          "quote": "「注」论文为 arXiv 永久非独占许可；官方仓库未声明 LICENSE，权重与代码尚未发布。"
+        },
+        {
+          "field": "links.github",
+          "quote": "https://github.com/GTK-LAB-SW/SpotlightWAM（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "links.site",
+          "quote": "https://gtk-lab-sw.github.io/SpotlightWAM/（来源：官方仓库 README，非论文正文）"
+        },
+        {
+          "field": "decision",
+          "quote": "「注」收录：具名 WAM 策略 Spotlight-WAM，有架构（Flex-π 多流+接地 SDF 流+训练-free 估计器）与 LIBERO/RoboTwin/真机成绩；虽以接地先验为卖点，但作为具名策略发布，非纯加模块论文。"
+        }
+      ]
+    },
+    {
+      "id": "scalemore",
+      "name": "ScaleMore",
+      "aliases": [
+        "ScaleMore: Scaling Object Motion Representations for Robotic Manipulation"
+      ],
+      "family": "WAM",
+      "org": "The Hong Kong Polytechnic University (vLAR Group) / Astribot",
+      "released": "2026-12",
+      "venue": "arXiv 2612.22658",
+      "summary": "物体中心3D运动潜变量预训练，与动作专家联合建模的WAM",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "冻结 3D 基础模型 DVLT（12 步 recurrent，768 维 patch 特征）；PaliGemma VLM（π0.5 初始化）提供视觉-语言上下文；运动/动作专家均为 18 层 Transformer，隐宽分别 2816（2.8B）与 1024",
+        "actionHead": "运动专家与动作专家共享 Transformer 架构、不同参数，以 flow matching 分别预测未来物体运动 token 与动作块；两专家经双向注意力交互；动作专家由 π0.5 初始化，RoboTwin 预测 50 步动作块并执行前 20 步后重规划，LIBERO 预测 10 步并执行整块",
+        "architecture": "三阶段：1) 运动 tokenizer（冻结 DVLT 时空特征 + 6 块 Transformer 物体查询编码器输出每帧 K=4 个 1024 维运动 token，2 块辅助解码器重建 3D 点轨迹）；2) 冻结 tokenizer，在 548.6K 轨迹上预训练运动专家；3) 与 π0.5 动作专家联合运动-动作后训练（λ=0.1）",
+        "params": "运动专家默认 2.8B（2,848.6M；Table 18 另有 0.2B/0.4B/0.9B/5.8B 缩放配置）；动作专家与 PaliGemma VLM 初始化自 π0.5，总参数量未公开"
+      },
+      "training": {
+        "data": "预训练语料 548.6K 条操作轨迹、14 个子集（EgoDex、Xperience、DROID、HD-EPIC、HOI4D、TACO、HOT3D、AgiBot、Bridge、RoboMIND、RoboTwin、LIBERO、RoboCasa 等）；下游 RoboTwin 50 任务×50 演示、LIBERO 1,693 演示、RoboCasa24 24 任务×50 演示、真机 4 任务×400 演示",
+        "compute": "未公开（正文未报总训练算力/GPU 型号；仅报单张 A800 上的推理延迟）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": 210.8,
+        "hzNote": "「注」正文未报闭环控制频率；单张 A800、batch=1、3 相机、10 步去噪下，2.8B 配置生成 50 步动作块平均 210.8 ms（π0.5 为 86.7 ms）；RoboTwin/RoboCasa/真机执行前 20 步后重规划，LIBERO 执行整块，均未给控制频率。",
+        "benchmarks": [
+          {
+            "name": "RoboTwin 2.0 in-domain（Table 1）",
+            "metric": "成功率",
+            "value": "86.68%"
+          },
+          {
+            "name": "RoboTwin 2.0 out-of-domain（Table 1）",
+            "metric": "成功率",
+            "value": "61.24%"
+          },
+          {
+            "name": "RoboTwin 2.0 平均（in+out-of-domain，Table 1）",
+            "metric": "成功率",
+            "value": "73.96%"
+          },
+          {
+            "name": "LIBERO in-domain（四 suite，Table 2）",
+            "metric": "成功率",
+            "value": "98.8%"
+          },
+          {
+            "name": "LIBERO-Plus out-of-domain（零样本迁移，Table 2）",
+            "metric": "成功率",
+            "value": "90.0%"
+          },
+          {
+            "name": "RoboCasa24（24 任务，Table 3）",
+            "metric": "成功率",
+            "value": "70.7%"
+          },
+          {
+            "name": "真机 Astribot S1 四任务平均（Table 4）",
+            "metric": "成功率",
+            "value": "62.50%"
+          },
+          {
+            "name": "3D 物体轨迹预测：RoboTwin 2.0 OOD（Table 20）",
+            "metric": "ADE (m)",
+            "value": "0.0745"
+          },
+          {
+            "name": "3D 物体轨迹预测：RoboTwin 2.0 OOD（Table 20）",
+            "metric": "FDE (m)",
+            "value": "0.1153"
+          },
+          {
+            "name": "3D 物体轨迹预测：EgoDex test（Table 20）",
+            "metric": "ADE (m)",
+            "value": "0.0883"
+          },
+          {
+            "name": "3D 物体轨迹预测：EgoDex test（Table 20）",
+            "metric": "FDE (m)",
+            "value": "0.1164"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv 永久非独占许可（论文）；官方项目页未声明代码/权重许可"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.22658",
+        "github": null,
+        "hf": [],
+        "site": "https://vlar-group.github.io/ScaleMore.html"
+      },
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.22658v1 [cs.RO] 14 Dec 2026"
+        },
+        {
+          "field": "org",
+          "quote": "Affiliation: vLAR Group, The Hong Kong Polytechnic University"
+        },
+        {
+          "field": "org",
+          "quote": "Affiliation: Astribot"
+        },
+        {
+          "field": "family",
+          "quote": "「注」ScaleMore 以物体中心 3D 运动潜变量为未来预测目标并与动作专家联合建模，属 WAM；动作专家初始化自 π0.5。"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "Adopting the recurrent DVLT framework [ 10 ] , we freeze the pretrained backbone"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "the motion and action experts share the same Transformer architecture with different parameters and hidden widths of 2816 and 1024"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "conditioning on the flow timestep tau and the vision-language context boldsymbolc from the PaliGemma VLM backbone"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "Following pi_0.5 [ 7 ] , both experts operate within a flow-matching framework"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "the two experts interact across all 18 Transformer blocks via bidirectional attention over boldsymbolc and concatenated motion-action tokens"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "At inference time, the policy predicts an action chunk of 50 steps and executes the first 20 steps before replanning."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "Our ScaleMore comprises three learning stages."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "we train a motion tokenizer to convert raw manipulation videos into spatiotemporal and object-centric motion representations"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "with this tokenizer frozen, we scale up a motion expert across multi-source videos to forecast future object motion latents from initial visual and language cues"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "Lastly, we jointly post-train the motion expert with an action expert, so they can inform each other and benefit downstream manipulation"
+        },
+        {
+          "field": "framework.params",
+          "quote": "we adopt the 2.8B version in main experiments."
+        },
+        {
+          "field": "framework.params",
+          "quote": "2.8B 2848.6 2816 11264"
+        },
+        {
+          "field": "framework.params",
+          "quote": "「注」运动专家默认 2.8B（Table 18 记 2848.6M）；动作专家与 PaliGemma VLM 初始化自 π0.5，tokenizer 另计，总参数量正文未公开。"
+        },
+        {
+          "field": "training.data",
+          "quote": "we pretrain boldsymbolmathcalG_M on a curated dataset comprising over 548.6K manipulation trajectories from human demonstrations"
+        },
+        {
+          "field": "training.data",
+          "quote": "we post-train a single model on 1,693 filtered demonstrations pooled from all four suites"
+        },
+        {
+          "field": "training.data",
+          "quote": "We follow Cosmos Policy [ 30 ] to conduct post-training using our pretrained model on 50 demonstrations per task across 24 tasks"
+        },
+        {
+          "field": "training.data",
+          "quote": "For each task, we collect 400 demonstrations for post-training and conduct 24 evaluation trials covering multiple task variations."
+        },
+        {
+          "field": "training.data",
+          "quote": "We post-train the model on 50 demonstrations per task and evaluate it across 100 trials per task under the standard clean environment configuration."
+        },
+        {
+          "field": "training.data",
+          "quote": "Table 7 summarizes the 14 source subsets in our motion corpus, covering human demonstrations, real-world robot trajectories, and simulated rollouts."
+        },
+        {
+          "field": "training.compute",
+          "quote": "「注」正文未报总训练算力或 GPU 型号；只报单张 A800 的推理延迟，training.compute 记未公开。"
+        },
+        {
+          "field": "perf.latencyMs",
+          "quote": "The 2.8B configuration generates a 50-step action chunk in 210.8 ms on average, compared with 86.7 ms for pi_0.5 ."
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "「注」正文未报闭环控制频率；单张 A800、batch=1、3 相机、10 步去噪下，2.8B 配置生成 50 步动作块平均 210.8 ms（π0.5 为 86.7 ms）；RoboTwin/RoboCasa/真机执行前 20 步后重规划，LIBERO 执行整块，均未给控制频率。"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "For the in-domain evaluation, ScaleMore reaches 86.68%, outperforming the best baselines by around 2%."
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "The advantage is more pronounced in the out-of-domain setting, where ScaleMore achieves 61.24% compared with 46.00% for pi_0.5 and 41.80% for 4D-WAM"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "leading to a significant improvement in success rate from 61.65% to 73.96% on average."
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "ScaleMore (Ours) 98.8 90.0"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "where ScaleMore achieves a 90.0% success rate, surpassing the best baseline by a large margin."
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "ScaleMore establishes a new state-of-the-art success rate of 70.7% on RoboCasa24, outperforming the best VLA baseline at 54.0% and the WAM baseline at 67.1% by clear margins."
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "mean 11.46 45.83 62.50"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "ScaleMore (2.8B) 0.0745 0.1153"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "ScaleMore (2.8B) 0.0883 0.1164"
+        },
+        {
+          "field": "openness.code",
+          "quote": "Code (Coming Soon)（来源：官方项目页，非论文正文）"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "「注」2026-12-18 检索：项目页标注 Code (Coming Soon)，vLAR-group GitHub 与 Hugging Face 均未见 ScaleMore 仓库/权重，weights 记 unknown。"
+        },
+        {
+          "field": "openness.data",
+          "quote": "「注」预训练语料来自 14 个公开/第三方数据集，下游为公开仿真基准与自采真机演示；作者未发布数据包，data 记 unknown。"
+        },
+        {
+          "field": "openness.license",
+          "quote": "「注」论文为 arXiv 永久非独占许可；官方项目页未声明代码/权重许可。"
+        },
+        {
+          "field": "links.site",
+          "quote": "https://vlar-group.github.io/ScaleMore.html（来源：官方项目页，非论文正文）"
+        },
+        {
+          "field": "decision",
+          "quote": "「注」收录：具名系统 ScaleMore，摘要 we introduce ScaleMore, a new framework 并描述自身三阶段架构（运动 tokenizer+运动专家+动作专家）与 RoboTwin/LIBERO/RoboCasa/真机成绩及缩放律；非纯加模块论文。"
+        }
+      ]
+    },
+    {
+      "id": "driversi",
+      "name": "DriveRSI",
+      "aliases": [
+        "DriveRSI: Recursive Self-Improvement of World Action Models for End-to-end Autonomous Driving",
+        "DriveRSI-Scale"
+      ],
+      "family": "WAM",
+      "org": "The University of Hong Kong / University of Science and Technology of China / Fudan University",
+      "released": "2026-12",
+      "venue": "arXiv 2612.22613",
+      "summary": "单WAM统一策略/模拟器/评估器，用失败集递归自改进的驾驶模型",
+      "confidence": "high",
+      "framework": {
+        "backbone": "MoT 单 WAM：30 个 block，policy/simulator/evaluator 各持独立 Transformer 权重，共享 24 头×128 维联合注意力空间与 Wan2.2 VAE 编码器；simulator 7.18B 由 Wan2.2-TI2V-5B（NAVSIM 微调）初始化，policy 1.76B、evaluator 0.82B 由其 block 初始化；导航指令 UMT5 编码、自车状态 MLP",
+        "actionHead": "policy 以 flow matching 10 步 Euler 生成 4 s 轨迹（8 个 2 Hz 航点 (Δx,Δy,Δψ)）；simulator 以 5 步 flow matching 想象前视相机 VAE latent；evaluator 6 个打分头预测 NAVSIM 六项子分（NC/DAC/TTC/EP/DDC/C）；推理只生成动作、不解码视频",
+        "architecture": "统一策略/模拟器/评估器于一个 MoT，用因果掩码联合注意力（动作不看未来、未来看动作、评估器看候选与想象未来）；递归自改进循环：Failure Mining 探测训练场景失败集 → Joint Post-Training 用 Flow-GRPO 训练 policy LoRA（共识优势：评估器认可才保留正优势）并联合训练 evaluator，逐轮重选失败集、提高探索强度 η",
+        "params": "9.9B 总参数（simulator 7.18B + policy 1.76B + evaluator 0.82B + 共享条件编码器 0.14B）；policy LoRA rank 16（31.5M 参数）"
+      },
+      "training": {
+        "data": "NAVSIM navtrain 103,288 场景（navtest 12,146 评测）；另用 SimScale 合成场景（由 navtrain 日志生成、与 navtest/navhard 无重叠）；HUGSIM prechallenge345 零样本闭环评测",
+        "compute": "8 张 80 GB GPU；预训练约 32 小时（stage1 16k 步 + stage2 2k 步），每轮后训练约半天到一天"
+      },
+      "perf": {
+        "controlHz": 4,
+        "latencyMs": 650,
+        "hzNote": "「注」HUGSIM 闭环评测每 0.25 s 调用一次模型（4 Hz 闭环重规划），输出 4 s 轨迹（8 个 2 Hz 航点）由 HUGSIM 控制器跟踪；2 Hz 为航点间隔、非闭环控制频率；NAVSIM 为开环评测；单次规划 0.65 s（A100, batch=1, bf16）。",
+        "benchmarks": [
+          {
+            "name": "NAVSIM navtest（v1，单轨迹）— DriveRSI",
+            "metric": "PDMS",
+            "value": "92.0"
+          },
+          {
+            "name": "NAVSIM navtest（v1，单轨迹）— DriveRSI-Scale",
+            "metric": "PDMS",
+            "value": "92.1"
+          },
+          {
+            "name": "NAVSIM navtest（v1，best-of-8）— DriveRSI-Scale",
+            "metric": "PDMS",
+            "value": "92.2"
+          },
+          {
+            "name": "NAVSIM navtest（v2）— DriveRSI",
+            "metric": "EPDMS",
+            "value": "91.7"
+          },
+          {
+            "name": "NAVSIM navtest（v2）— DriveRSI-Scale",
+            "metric": "EPDMS",
+            "value": "91.8"
+          },
+          {
+            "name": "NAVSIM navhard（two-stage）— DriveRSI",
+            "metric": "EPDMS",
+            "value": "36.4"
+          },
+          {
+            "name": "NAVSIM navhard（two-stage）— DriveRSI-Scale",
+            "metric": "EPDMS",
+            "value": "40.1"
+          },
+          {
+            "name": "HUGSIM prechallenge345 零样本闭环 — DriveRSI",
+            "metric": "HD-Score",
+            "value": "38.8"
+          },
+          {
+            "name": "HUGSIM prechallenge345 零样本闭环 — DriveRSI-Scale",
+            "metric": "HD-Score",
+            "value": "45.1"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "partial",
+        "license": "Apache-2.0（代码，官方仓库）；checkpoint 为非商业研究许可（HF 模型卡）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.22613",
+        "github": "https://github.com/DriveRSI/DriveRSI",
+        "hf": [
+          "DriveRSI/DriveRSI"
+        ],
+        "site": "https://driversi.github.io/"
+      },
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.22613v1 [cs.CV] 14 Dec 2026"
+        },
+        {
+          "field": "org",
+          "quote": "Affiliation: The University of Hong Kong"
+        },
+        {
+          "field": "org",
+          "quote": "Affiliation: University of Science and Technology of China"
+        },
+        {
+          "field": "org",
+          "quote": "Affiliation: Fudan University"
+        },
+        {
+          "field": "family",
+          "quote": "「注」DriveRSI 为驾驶世界动作模型（单 WAM 同时输出自车轨迹与未来相机 latent），归 WAM。"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "DriveRSI adopts a mixture-of-transformers (MoT) architecture [ 36 ] , where the three roles have their own Transformer weights and share a VAE encoder [ 57 ] ."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "The simulator’s weights (7.18B parameters) start from a Wan2.2-TI2V-5B [ 57 ] model fine-tuned on NAVSIM [ 54 ]"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "Each of the 30 blocks applies AdaLN conditioned on the noise level, a masked joint self-attention, cross-attention layers that attend to the ego state and the navigation command"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "the joint self-attention, each role projects its tokens with its own query, key and value weights into one shared attention space of 24 heads of 128 dimensions."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "The navigation command is encoded by UMT5 [ 7 ] and the ego state (speed, acceleration and the past four poses) by an MLP."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "Actions and future video are generated via flow matching [ 39 ]"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The model takes the front-view camera image as its observation and outputs a 4 s trajectory of eight waypoints at 2 Hz"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "using 10 steps for actions and 5 for video."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "DriveRSI improves itself iteratively through a failure-set-driven two-step process: Failure Mining and Joint Post-Training ."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "it first probes the model on the training scenes and collects those on which it still fails, and then post-trains the policy on these scenes with Group Relative Policy Optimization"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "(i) Actions do not attend to the future : the policy requires no imagined future, and single-trajectory inference generates no video."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "(ii) The future attends to the action : the simulator is action-conditioned and predicts the future that each trajectory leads to."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "(iii) Value tokens attend to all tokens : in every layer, the evaluator attends to the action and video tokens and evaluates a trajectory together with the future it leads to."
+        },
+        {
+          "field": "framework.params",
+          "quote": "The simulator, the policy and the evaluator have 7.18B, 1.76B and 0.82B parameters."
+        },
+        {
+          "field": "framework.params",
+          "quote": "with the shared condition encoders (0.14B), the model has 9.9B parameters in total."
+        },
+        {
+          "field": "framework.params",
+          "quote": "The policy’s LoRA has rank 16 and alpha=32 on all attention projections of the policy’s weights (31.5M parameters)"
+        },
+        {
+          "field": "training.data",
+          "quote": "On NAVSIM [ 9 , 4 ] , we train on navtrain (103,288 scenes) and test on navtest (12,146 scenes), reporting PDMS (v1) and EPDMS (v2)"
+        },
+        {
+          "field": "training.data",
+          "quote": "the final model is also trained on the planner-based synthetic scenes of SimScale [ 58 ] , which are generated from navtrain logs and share no log with navtest or navhard"
+        },
+        {
+          "field": "training.compute",
+          "quote": "All training runs on 8 GPUs with 80 GB of memory each; pre-training takes about 32 hours and each post-training round about half a day to a day."
+        },
+        {
+          "field": "training.compute",
+          "quote": "In the first stage (16k steps), the WAM, AC-WM and VM modes are mixed"
+        },
+        {
+          "field": "training.compute",
+          "quote": "In the second stage (2k steps)"
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "Every 0.25 s, HUGSIM renders the camera images, which we resize to the NAVSIM resolution"
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "the model receives them together with the ego state and the navigation command, and outputs a 4 s trajectory, which HUGSIM’s controller tracks until the next step."
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "Every 0.25 s, HUGSIM renders the camera images, which we resize to the NAVSIM resolution"
+        },
+        {
+          "field": "perf.latencyMs",
+          "quote": "On one A100 GPU with batch size 1 and bfloat16 precision, the model takes 0.65 s per plan with the single trajectory, which generates only the action, and 1.9 s with best-of-8"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "DriveRSI 98.6 99.2 96.1 100.0 86.1 92.0"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "DriveRSI-Scale 98.6 99.3 96.1 100.0 86.4 92.1"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "DriveRSI-Scale (best-of-8) 98.6 99.4 96.1 100.0 86.6 92.2"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "DriveRSI Ours 91.7 36.4"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "DriveRSI-Scale Ours 91.8 40.1"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "DriveRSI 38.8 82.0 54.6 19.1 10.1 50.2"
+        },
+        {
+          "field": "perf.benchmark",
+          "quote": "DriveRSI-Scale 45.1 87.3 66.4 24.8 9.4 55.1"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "Checkpoints of DriveRSI: Recursive Self-Improvement of World Action Models for End-to-end Autonomous Driving.（来源：官方模型卡，非论文正文）"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "「注」2026-12-18 检索：HF 模型页 DriveRSI/DriveRSI 提供 6 个 .pt checkpoint 与 video_init/（非商业研究许可），weights 记 open。"
+        },
+        {
+          "field": "openness.code",
+          "quote": "The code is released under the Apache License 2.0.（来源：官方模型卡，非论文正文）"
+        },
+        {
+          "field": "openness.code",
+          "quote": "「注」官方仓库 DriveRSI/DriveRSI 含训练/评测代码与 Apache-2.0 LICENSE，code 记 open。"
+        },
+        {
+          "field": "openness.data",
+          "quote": "「注」训练用 NAVSIM navtrain/navtest 与 SimScale 合成场景（公开/第三方数据，作者仅提供处理脚本与 SIMSCALE_DATA 接口，未随仓库发布数据包）；data 记 partial。"
+        },
+        {
+          "field": "openness.license",
+          "quote": "「注」代码为 Apache-2.0（官方仓库）；checkpoint 为非商业研究许可（HF 模型卡 license_name: non-commercial-research）。"
+        },
+        {
+          "field": "links.github",
+          "quote": "https://github.com/DriveRSI/DriveRSI（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "links.hf",
+          "quote": "https://huggingface.co/DriveRSI/DriveRSI（来源：官方模型卡，非论文正文）"
+        },
+        {
+          "field": "links.site",
+          "quote": "https://driversi.github.io/（来源：官方项目页，非论文正文）"
+        },
+        {
+          "field": "decision",
+          "quote": "「注」收录：具名系统 DriveRSI，有自建 MoT WAM 架构（policy/simulator/evaluator 三角色，9.9B）与 NAVSIM/HUGSIM 成绩及开放权重；非在现成 checkpoint 上做自改进的纯方法论文。"
+        }
+      ]
+    }
+  ]
+}
