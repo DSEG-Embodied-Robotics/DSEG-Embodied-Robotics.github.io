@@ -1,0 +1,242 @@
+[
+  {
+    "id": "web-vla",
+    "name": "Web-VLA",
+    "aliases": [
+      "Web-VLA: Pretraining Generalist Vision-Language-Action Models on In-the-Wild Internet Videos"
+    ],
+    "family": "VLA",
+    "org": "北京大学 / 字节跳动 / 加州大学伯克利分校",
+    "released": "2026-12",
+    "venue": "arXiv 2612.25745",
+    "summary": "85K小时互联网视频预训练通用VLA，RoboTwin C2R 76.22%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "PaliGemma-2 3B 视觉-语言模型（SigLIP 视觉编码器 + Gemma 语言主干）；架构沿用并扩展 VITRA；总参数 3.17B（含 SigLIP 视觉编码器）",
+      "actionHead": "单个共享 DiT-Base 扩散动作专家：以 Cognition Token 隐状态、212-D 统一本体状态、7 个离散接口嵌入 e 与有效性掩码为条件，输出 H×192 连续动作块；Stage 3 预测 H=50、执行 H_exec=16，20 步 DDIM + CFG 1.0；Stage 1/2 训练 H=16、100 扩散步",
+      "architecture": "统一跨本体 VLA：PaliGemma-2 3B VLM + 单共享 DiT-Base 动作专家；统一 212-D 状态 / 192-D 动作空间（人类双手、单臂/双臂关节、末端执行器、夹爪、多指灵巧手槽位），仅靠结构化语言指令、7 个接口嵌入 e 与有效性掩码 M_t 区分本体；三阶段训练：85K 小时 Internet 视频动作预训练 → 8,852 小时异构数据 mid-training → Astra 引导多源 RSI 后训练",
+      "params": "3.17B（含 SigLIP 视觉编码器；PaliGemma-2 3B + 单共享 DiT-Base 动作专家）"
+    },
+    "training": {
+      "data": "Stage 1：从 150 万小时原始 Internet 视频蒸馏 85,242.59 小时 / 41,872,748 episodes 的 3D 手部动作监督数据（63.5% 第三人称）；Stage 2：8,852.26 小时开源数据（第一视角人类视频 30%、真机轨迹 40%、仿真 20%）+ 10% Stage 1 回放；Stage 3：RoboTwin 2.0 每任务 50 条 Clean 示范（共 2,500 条）+ 检索辅助数据；真机 PiPER 每任务 50 条、Sharpa 每任务 100 条 ID 示范",
+      "compute": "未公开 GPU-hours；Stage 1/2 预算约 180B / 100B VLM tokens，global batch 4,096 / 2,048（Table 8）；Stage 3 多源预特化 16×A800-40GB 100k steps，目标 Clean 微调 8×A800-40GB 100k steps（Table 9）"
+    },
+    "perf": {
+      "controlHz": 30,
+      "latencyMs": null,
+      "hzNote": "「注」30 Hz 为真机平台闭环控制频率（Table 11「Control Rate & Interface」：30 Hz control，下发绝对关节目标）；RoboTwin 仿真侧未报闭环控制频率；动作块 H=50、20 步 DDIM rollout 执行 H_exec=16 步，不折算为控制频率；单次推理延迟未公开",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0 Clean（50 任务 × 100 rollouts，C2C）",
+          "metric": "成功率",
+          "value": "85.10%"
+        },
+        {
+          "name": "RoboTwin 2.0 Random（50 任务 × 100 rollouts，C2R）",
+          "metric": "成功率",
+          "value": "76.22%（评估的 VLA 方法中排名第一；从零训练基线 38.80%）"
+        },
+        {
+          "name": "RoboTwin 2.0 总体平均（Clean + Random）",
+          "metric": "成功率",
+          "value": "80.66%"
+        },
+        {
+          "name": "真机 OOD：PiPER 双臂平行夹爪（5 任务 × 3 扰动轴 × 20 trials）",
+          "metric": "OOD 平均成功率",
+          "value": "67.0%（pi_0.5 53.3%；Unseen Objects 70.0 / Table Texture 65.0 / Lighting Shift 66.0）"
+        },
+        {
+          "name": "真机 OOD：Sharpa 双臂灵巧手（3 任务 × 3 扰动轴 × 20 trials）",
+          "metric": "OOD 平均成功率",
+          "value": "56.7%（pi_0.5 38.9%；Unseen Objects 56.7 / Table Texture 60.0 / Lighting Shift 53.3）"
+        },
+        {
+          "name": "RoboTwin 2.0 C2R 消融（Table 2，50 任务平均）",
+          "metric": "成功率",
+          "value": "From Scratch 38.80% / Stage 2 Only 53.76% / Stage 1 Only 54.24% / Stage 1+2 65.02% / Ego Only 57.06% / w/o Stage 2 Replay 68.44% / Web-VLA Full 76.22%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "partial",
+      "data": "unknown",
+      "license": "Apache-2.0（GitHub 代码仓库与 HF 模型卡）；论文 arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.25745",
+      "github": "https://github.com/fffstrong/webvla-robotwin",
+      "hf": [
+        "fffstrong/weights"
+      ],
+      "site": "https://fffstrong.github.io/Web-VLA/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.25745v1 [cs.RO] 16 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：北京大学（Peking University）/ 字节跳动（ByteDance）/ 加州大学伯克利分校（UC Berkeley）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 VLA：具名端到端视觉-语言-动作策略 Web-VLA，PaliGemma-2 3B + 单共享 DiT-Base 扩散动作专家直接输出连续动作块，归 VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名通用 VLA 模型 Web-VLA（3.17B，PaliGemma-2 3B + 单共享 DiT-Base），有完整架构、RoboTwin 2.0 C2R 76.22% 与真机 OOD 成绩，且官方已开权重；非纯训练技巧/加模块"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Coupling a PaliGemma-2 3B vision-language backbone with a single shared DiT-Base diffusion action expert, Web-VLA accommodates human hands and heterogeneous robot embodiments"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we build our policy architecture upon VITRA ( Li et al., 2025 ) , coupling a PaliGemma-2 3B ( Steiner et al., 2024 ) vision-language model (VLM) backbone"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "projected via an MLP to predict a future continuous action chunk of horizon H"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy predicts H=50 -step action chunks—supervising 14-DoF bimanual joint slots for target robot trajectories"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "executes H_exec=16 steps per 20-step DDIM rollout with classifier-free guidance (CFG) scale 1.0 ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "action chunks are generated via iterative DDIM ( Song et al., 2021 ) denoising"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we extend the unified human-robot state-action formulation of VITRA ( Li et al., 2025 ) into a broader multi-embodiment layout"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "all embodiments share a single set of PaliGemma-2 and DiT-Base parameters and append a learnable Cognition Token to the VLM input sequence"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Web-VLA adopts a three-stage training paradigm: action pretraining on the 85K-hour Internet corpus"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "heterogeneous mid-training on open-source egocentric human, real-robot, and simulation trajectories to bridge toward physical robot control"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "downstream adaptation via agent-guided recursive self-improvement (RSI) that iteratively optimizes multi-source fine-tuning mixtures from task feedback"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Across both stages, all 3.17B model parameters, including the SigLIP visual encoder, are unfrozen using DeepSpeed ZeRO-2"
+      },
+      {
+        "field": "framework.params",
+        "quote": "SigLIP Visual Encoder Unfrozen (Full Fine-Tuning, 3.17B params)"
+      },
+      {
+        "field": "training.data",
+        "quote": "to distill 85K hours of pretraining data with explicit action supervision from 1.5M hours of raw footage"
+      },
+      {
+        "field": "training.data",
+        "quote": "41,872,748 complete episodes, totaling 85,242.59 hours at 30 FPS"
+      },
+      {
+        "field": "training.data",
+        "quote": "we collect 20,061.77 hours of open-source multi-domain data and retain 8,852.26 hours for mid-training"
+      },
+      {
+        "field": "training.data",
+        "quote": "combining 8,852 hours of curated open-source data—egocentric human videos (30%), real-robot trajectories (40%), and simulation trajectories (20%)"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Total Training Budget (VLM Tokens) ~ 180B ~ 100B"
+      },
+      {
+        "field": "training.compute",
+        "quote": "we first pre-specialize the policy on the Astra-selected multi-source mixture for 100k steps on 16 GPUs"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Single-Run Train / Eval Hardware 16xA800-40GB / 16xL20 8xA800-40GB / 16xL20"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Control Rate & Interface 30 Hz control: absolute arm joint targets from relative chunks and binary gripper commands"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」30 Hz 取自 Table 11 真机 Control Rate & Interface；RoboTwin 仿真侧未报闭环频率，单次推理延迟未公开"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Web-VLA attains 85.10% under Clean, 76.22% under Random (C2R), and 80.66% in overall Average"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Web-VLA achieves a 76.22% mean success rate on RoboTwin 2.0 C2R—ranking first among evaluated VLA methods"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "From Scratch – – – 38.80"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "averaging 67.0% on PiPER and 56.7% on Sharpa (+13.7 and +17.8 percentage points)"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Average 51.0 70.0 54.0 65.0 55.0 66.0 53.3 67.0"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Average 31.7 56.7 41.7 60.0 43.3 53.3 38.9 56.7"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "Stage 1 + Stage 2 Ego+Exo 10% Replay – 65.02"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "Web-VLA (Full) Ego+Exo 10% Replay ✓ 76.22"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方 HF 模型 fffstrong/weights 含 sft_before/pytorch_model.pt 与 sft_after/checkpoints/pytorch_model.pt，weights 判 open（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 fffstrong/webvla-robotwin 含 Web_VLA 模型、SFT 训练与 RoboTwin 评测代码（Apache-2.0）；项目页 Code 指向的 fffstrong/webvla 为 404，预训练/数据策展管线未见发布，code 判 partial（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」85K 小时 Internet 语料与 41.87M episodes 未在 HF 或官方仓库发布（fffstrong 无数据集）；Stage 2 使用 Ego4D、EPIC-Kitchens、DROID 等第三方开源数据，data 判 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」官方代码仓库 LICENSE 与 HF 模型卡均标 Apache-2.0；论文页为 arXiv.org perpetual non-exclusive license（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」官方项目页 https://fffstrong.github.io/Web-VLA/；官方仓库 https://github.com/fffstrong/webvla-robotwin；权重 https://huggingface.co/fffstrong/weights（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」官方代码仓库为 https://github.com/fffstrong/webvla-robotwin（post-training + 评测）；项目页另指向的 https://github.com/fffstrong/webvla 实测 404（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.hf",
+        "quote": "「注」权重位于 https://huggingface.co/fffstrong/weights（sft_before / sft_after）（来源：官方模型卡，非论文正文）"
+      }
+    ]
+  }
+]

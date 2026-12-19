@@ -1,0 +1,180 @@
+[
+  {
+    "id": "artvla",
+    "name": "ArtVLA",
+    "aliases": [
+      "Reasoning, Planning, Action: Physical-structured reasoning and dynamic planning for Articulated Object Manipulation Policy Learning"
+    ],
+    "family": "VLA",
+    "org": "University of Arizona / University of North Texas",
+    "released": "2026-12",
+    "venue": "arXiv 2612.21448",
+    "framework": {
+      "backbone": "Qwen2.5-VL-3B 视觉语言骨干（沿用 OpenVLA-OFT 架构）；输入 3 视角图像、语言指令与本体状态",
+      "actionHead": "OFT 式 MLP 动作头，并行回归 H 步连续归一化末端执行器动作；Transformer 隐状态直连动作头",
+      "architecture": "先做结构化关节推理（部件/可动/把手掩码 + 关节类型 + 运动/径向方向），再用未来关节角偏移构造动态几何流，经 reprogramming cross-attention 注入 Qwen2.5-VL 上下文，统一自回归 Transformer 出动作块；推理分两阶段（先预测动态规划，再预测动作块）",
+      "params": "3B（Qwen2.5-VL-3B 视觉语言骨干，不含任务头；LoRA rank 32）"
+    },
+    "training": {
+      "data": "RoboCasa365-4arti：微波炉、烤箱门、小烤箱门、冰箱抽屉 4 任务各 100 集（50 开/50 关，均值 174 帧）；PartNet-Mani：30 个 PartNet-Mobility 物体、614 集（431 Seen / 183 Unseen），均值 236 帧，20 Hz；均为仿真，7-DoF Panda + 左/右/腕三视角",
+      "compute": "未公开（正文只报 90K/150K 训练步数、LoRA rank 32 与学习率，未报 GPU 型号/卡数）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "正文未报闭环控制频率或推理延迟；20 Hz 仅为 RoboCasa365-4arti / PartNet-Mani 的数据录制与仿真回放指令频率，策略推理为两阶段（先预测动态规划，再预测动作块）",
+      "benchmarks": [
+        {
+          "name": "RoboCasa365-4arti（Seen）",
+          "metric": "成功率",
+          "value": "78.3%"
+        },
+        {
+          "name": "RoboCasa365-4arti（Unseen，Layout+Style OOD）",
+          "metric": "成功率",
+          "value": "62.5%"
+        },
+        {
+          "name": "RoboCasa365-4arti（Avg）",
+          "metric": "成功率",
+          "value": "72.9%"
+        },
+        {
+          "name": "PartNet-Mani（Seen）",
+          "metric": "成功率",
+          "value": "51.7%"
+        },
+        {
+          "name": "PartNet-Mani（Unseen）",
+          "metric": "成功率",
+          "value": "47.0%"
+        },
+        {
+          "name": "PartNet-Mani（Avg）",
+          "metric": "成功率",
+          "value": "50.3%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "partial",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.21448",
+      "github": null,
+      "hf": [],
+      "site": "https://art-vla.github.io/"
+    },
+    "summary": "关节推理+动态规划 VLA，RoboCasa365-4arti 均 72.9%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "judgment",
+        "quote": "「注」收录判定：摘要明确「we introduce ArtVLA, a VLA framework」，正文给出自身架构（关节推理 + 动态规划 + 统一自回归 Transformer）及 RoboCasa365-4arti、PartNet-Mani 绝对成功率，属具名 VLA 模型发布"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.21448v1 [cs.CV] 14 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: University of Arizona, US"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: University of North Texas, US"
+      },
+      {
+        "field": "params",
+        "quote": "ArtVLA (Qwen2.5-VL-3B) ~ 3B 78.3 0.83 62.5 0.70 72.9 0.79"
+      },
+      {
+        "field": "params",
+        "quote": "Params. denotes the parameter count of the vision-language backbone and excludes task-specific heads."
+      },
+      {
+        "field": "backbone",
+        "quote": "Our policy follows OpenVLA-OFT [ 19 ] , using Qwen2.5-VL-3B [ 1 ] as the vision-language backbone."
+      },
+      {
+        "field": "actionHead",
+        "quote": "predicts a chunk of H future actions in parallel. An MLP action head maps the corresponding Transformer hidden states to continuous normalized end-effector actions."
+      },
+      {
+        "field": "architecture",
+        "quote": "ArtVLA represents the predicted articulation semantics, physical parameters, and future dynamic geometry as an explicit intermediate articulation plan."
+      },
+      {
+        "field": "architecture",
+        "quote": "we introduce ArtVLA, a VLA framework that improves the success rate and robustness of articulated-object manipulation policies."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Seen set success rises from 64.8% to 78.3% and Unseen set success from 48.5% to 62.5% on RoboCasa365-4arti"
+      },
+      {
+        "field": "benchmark",
+        "quote": "and from 37.6% to 51.7% and from 32.2% to 47.0% on PartNet-Mani, with reach norm moving in the same direction."
+      },
+      {
+        "field": "benchmark",
+        "quote": "ArtVLA (Qwen2.5-VL-3B) ~ 3B 51.7 0.64 47.0 0.60 50.3 0.63"
+      },
+      {
+        "field": "hz",
+        "quote": "We use left, right, and wrist cameras at 20 Hz."
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」20 Hz 为 RoboCasa365-4arti / PartNet-Mani 的数据录制与仿真回放指令频率，不是闭环策略控制频率；正文未报推理频率或延迟，推理为两阶段（先预测动态规划，再预测动作块）"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We select four RoboCasa365 [ 30 ] tasks involving opening and closing a microwave, oven door, toaster-oven door, and fridge drawer."
+      },
+      {
+        "field": "trainingData",
+        "quote": "PartNet-Mani contains 30 objects, scaled to a height of 0.60 m: 22 storage-furniture items, 7 tables, and a trash can."
+      },
+      {
+        "field": "trainingData",
+        "quote": "The released split comprises 614 episodes recorded at 20 Hz, with a mean length of 236 frames (11.8 s)."
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "For baseline comparisons, we train for 90K steps on RoboCasa365-4arti and 150K on PartNet-Mani."
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "Our proposed method uses LoRA (fixed rank 32) fine-tuning with an OFT-style training strategy [ 19 ]."
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "「注」正文未报 GPU 型号与卡数，只报训练步数（90K / 150K）与 LoRA rank 32，compute 记未公开"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文称 released split / released PartNet-Mani set 含 614 集，但正文与官方项目页均未给数据下载链接，data 降级为 partial"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方项目页 https://art-vla.github.io/ 与 GitHub 仓库 Exuan148/ArtVLA、art-vla/art-vla.github.io 仅含项目页，未发布训练/推理代码，code 记 unknown（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文、官方项目页与 Hugging Face 均未找到 ArtVLA 权重，weights 记 unknown"
+      },
+      {
+        "field": "site",
+        "quote": "「注」官方项目页 https://art-vla.github.io/（来自官方仓库/项目页，非论文正文）"
+      }
+    ]
+  }
+]

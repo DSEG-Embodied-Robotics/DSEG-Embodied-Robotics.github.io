@@ -1,0 +1,489 @@
+[
+  {
+    "id": "meo-wm",
+    "name": "MEO-WM",
+    "aliases": [
+      "Multi-view Efficiency-Oriented World Model",
+      "MEO-WM: Multi-view Efficiency-Oriented World Model for Better Zero-Shot Robotic Planning"
+    ],
+    "family": "WorldModel",
+    "org": "Meta Reality Labs / University of Michigan",
+    "released": "2026-12",
+    "venue": "arXiv 2612.29441",
+    "summary": "多视角潜世界模型：200随机场景抓取61.5%，真机插销80%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结 V-JEPA-2.1 ViT-L 视觉编码器（256×256 输入，每视角 256 个 token，仅用最后一层输出）；预测器 P 为 24 层 block-causal ViT-L（hidden 1024、16 头，1 层 compressor + 22 层 processor + 1 层 decompressor，另加 64 个可训练 query token）",
+      "actionHead": "不直接输出动作：在冻结 V-JEPA 表征空间预测三视角未来 latent，CEM（每步 10 迭代 × 300 候选、单步 horizon）最小化 latent L1 目标能量并执行首个动作后重规划；DVW 仅在推理时动态重加权三视角误差",
+      "architecture": "多视角动作条件潜世界模型：左/右/腕三视角独立编码后，与 7 维末端位姿、7 维动作及 64 个 query token 拼接；compressor 把视觉信息聚合进 query token，22 层 processor 只处理 query/state/action（视觉 token 走 skip 旁路），decompressor 更新视觉 token 并预测所有视角未来表征；训练用 teacher-forcing + K 步自回归 rollout 的 L1 目标；DVW 用决策树分类器把腕视角权重在 (1,1,1) 与 (1,1,5) 间切换以规划 U 形任务",
+      "params": "未公开（正文与附录均未报总参数量；仅说明冻结 V-JEPA-2.1 ViT-L 编码器，训练 24 层 ViT-L 预测器与 64 个 query token）"
+    },
+    "training": {
+      "data": "DROID 训练划分（76k 轨迹 / 564 场景 / 86 任务 / 350 小时，95% 训练约 72.2K 轨迹、5% 验证约 3.8K；三视角左/右/腕；每轨迹采样 1.75 s 窗口、帧间隔 0.25 s）；仿真用 Sim-Evals/IsaacSim；真机 Franka FR3 + Robotiq 三相机",
+      "compute": "4 节点 × 8 张 H200，每 GPU batch 16（总 batch 512），300 epochs × 300 steps/epoch；Adam 最大 lr 1e-4，weight decay 0.002"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率；Table 4 的 246 ms 是 A100 上 300 候选批处理的单次 predictor 前向耗时（87.8 GFLOPs），非单样本或整步规划延迟；每步 CEM 10 迭代 × 300 采样；DROID 的 15 Hz 为数据记录频率，非控制频率",
+      "benchmarks": [
+        {
+          "name": "DROID 一步动作预测（100 条验证轨迹）",
+          "metric": "L1 误差（位置/旋转/夹爪）",
+          "value": "位置 0.0087、旋转 0.0480、夹爪 0.0410；87.8 GFLOPs、246 ms（A100，300 候选批处理）",
+          "note": "1-view V-JEPA-AC：163 GFLOPs、410 ms，误差 0.0108 / 0.0840 / 0.2345；naive 3-view V-JEPA-AC-3V：527 GFLOPs、1485 ms，误差 0.0068 / 0.0280 / 0.0591；MEO-WM 在位置与夹爪的误差×计算权衡上最佳，旋转第二"
+        },
+        {
+          "name": "仿真抓取（IsaacSim/Sim-Evals；3 固定任务各 10 trials + 200 随机场景各 1 episode）",
+          "metric": "成功率",
+          "value": "Grasp large cube 100%；Grasp rotated banana 80%；Grasp hidden banana 100%；200 随机场景 61.5%",
+          "note": "V-JEPA-AC：70% / 0% / 0% / 13%；正文称 200 随机场景相对提升 48.5 个百分点"
+        },
+        {
+          "name": "真机 Franka FR3（Table 2；短程与深度混淆各 5 trials，长程与插销各 10 trials）",
+          "metric": "成功率",
+          "value": "Short-range 1 100%；Depth-aligned 100%；Long-range 70%；Peg insertion 80%",
+          "note": "V-JEPA-AC：100% / 0% / 10% / 0%；六角插销孔仅比销宽 0.2 英寸"
+        },
+        {
+          "name": "U 形抓取-移动任务（Table 3；每任务 10 trials）",
+          "metric": "成功率",
+          "value": "MEO-WM+DVW：仿真抓方块 60%、仿真抓香蕉 80%、真机抓菠萝 70%",
+          "note": "MEO-WM 无 DVW：20% / 0% / 0%；V-JEPA-AC 三项均 0%；仅给最终目标视角，无子目标"
+        },
+        {
+          "name": "计算效率（单次 predictor 前向，A100，300 候选批处理）",
+          "metric": "GFLOPs / 延迟",
+          "value": "87.8 GFLOPs / 246 ms",
+          "note": "V-JEPA-AC 1-view 163 GFLOPs / 410 ms；naive 3-view V-JEPA-AC-3V 527 GFLOPs / 1485 ms；约 6× 低于 naive 三视角、约 2× 低于单视角"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.29441",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.29441v1 [cs.CV] 17 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：Meta Reality Labs 与 University of Michigan（Yiwei Lyu 等 9 人；Yiwei Lyu 标注 Work done at Meta）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WorldModel：MEO-WM 在冻结 V-JEPA 表征空间预测多视角未来 latent，不直接输出动作；动作由 CEM 规划器优化候选序列并执行首动作，故不归 WAM/VLA。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名多视角潜世界模型 MEO-WM，有自身架构（V-JEPA-2.1 编码器 + 三层 token-efficient predictor + DVW）与正文成绩（200 随机场景 61.5%、真机插销 80%、U 形任务 60–80%）；非纯方法改进、综述或 benchmark。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Like the original V-JEPA-AC predictor, P consists of 24 block-causal ViT-L layers, with dense attention within each timestep and causal attention across timesteps."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "a single-layer compressor P_C , which aggregates information from the visual tokens into a compact set of query tokens"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "a 22-layer processor P_p , which processes only the query, state, and action tokens while the visual tokens bypass these layers"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "a single-layer decompressor P_D , which updates the bypassed visual tokens using the processed representations to produce the final predictions."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "the encoder E was a pre-trained ViT-L V-JEPA 2.1 target encoder ( Mur-Labadia et al., 2026 ) trained for 256x256 inputs."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "there are 768 input visual tokens per timestep (3 camera views, 256 visual tokens from each camera view)."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "we use the Cross-Entropy Method (CEM) ( Rubinstein, 1997 ) to approximately minimize this energy over candidate action sequences, execute only the first action"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "For each planning step, all evaluated models use 10 CEM iterations with 300 sampled candidate actions per iteration."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "an efficient action-conditioned V-JEPA-based world model that jointly predicts future representations of multiple camera views using a computationally efficient predictor"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "MEO-WM adapts V-JEPA-AC ( Assran et al., 2025 ) ’s training pipeline to support 3 input views."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we can dynamically first assign higher weights to the wrist-view camera so that the planned actions are less dominated by left/right views and thus less greedy"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The encoder is frozen throughout the training process, and only the efficient predictor and trainable query tokens are trained."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文与附录均未报告总参数量；仅给出 24 层 ViT-L 预测器与 64 个 query token 的结构，params 写未公开"
+      },
+      {
+        "field": "training.data",
+        "quote": "comprising approximately 76K demonstration trajectories and 350 hours of robot interaction data, collected across 564 scenes and 86 tasks in 52 buildings."
+      },
+      {
+        "field": "training.data",
+        "quote": "During training, we randomly sample a 1.75-second interval from each trajectory and take frames 0.25s apart as each timestep (8 timesteps total)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train on 4 nodes with 8 H200 GPUs each, with batch size 16 on each GPU (512 total batch size across all GPUs)."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "including computation in FLOPs and wall-clock time measured on one Nvidia A100 GPU for one forward pass with 300 predictions batched"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」未公开闭环控制频率；246 ms 为 A100 上 300 候选批处理的单次 predictor 前向耗时，非单样本或整步规划延迟；DROID 15 Hz 为数据记录频率"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "MEO-WM 87.8 246 0.0087 0.77 0.0480 4.21 0.0410 3.60"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "VJEPA-AC 163 410 0.0108 1.76 0.0840 13.69 0.2345 38.22"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "VJEPA-AC-3V 527 1485 0.0068 3.57 0.0280 14.76 0.0591 31.15"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Grasp different objects from 200 randomly generated scenes Precise gripper position and rotation control 13% 61.5%"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "MEO-WM achieved a 100% success rate while 1-view V-JEPA-AC only achieved 70% success rate on this relatively simple task."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "MEO-WM achieved an 80% success rate while 1-view V-JEPA-AC was never successful."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "MEO-WM achieved a 100% success rate while 1-view V-JEPA-AC was never successful, which was expected as the banana is hidden inside the box"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "MEO-WM achieved a 100% success rate while 1-view V-JEPA-AC was never successful. This experiment clearly shows the importance of multi-view input on depth perception."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "MEO-WM demonstrates greater reliability over longer manipulation trajectories, achieving a 70% success rate compared with 10% for V-JEPA-AC."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "V-JEPA-AC fails in all trials, whereas MEO-WM achieves an 80% success rate"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "MEO-WM with DVW achieved a 60% success rate and MEO-WM without DVW was successful 20% of the time, while single-view V-JEPA-AC baseline was never successful."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "MEO-WM with DVW achieved an 80% success rate, while 1-view V-JEPA-AC and MEO-WM without DVW were never successful."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "MEO-WM with DVW achieved a 70% success rate, while 1-view V-JEPA-AC and MEO-WM without DVW were never successful."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "MEO-WM reduces predictor FLOPs by approximately 6x relative to this naive extension and is almost 2 x less compute than the single-view V-JEPA-AC baseline."
+      },
+      {
+        "field": "openness",
+        "quote": "「注」2026-12-19 检索 arXiv 正文、arXiv abs 页与网络（Google/HF/GitHub）：正文与附录未给项目页或代码链接，HF 模型搜索与 GitHub 仓库搜索均未见 MEO-WM 官方发布物；权重/代码/数据记 unknown（未见公开）。"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "phystate",
+    "name": "PhyState",
+    "aliases": [
+      "PhyState: From RGB to Physics-Grounded 4D Latent World Models"
+    ],
+    "family": "WorldModel",
+    "org": "Stability AI / University of Illinois Urbana-Champaign",
+    "released": "2026-12",
+    "venue": "arXiv 2612.28870",
+    "summary": "4D物理潜世界模型：DROID点预测1.30cm，匹配PointWorld-L",
+    "confidence": "high",
+    "framework": {
+      "backbone": "4D 微调的 DINOv3 ViT-L/16 编码器（16×16 特征网格，32 通道瓶颈由 top-32 PCA 初始化）+ 10 层 4D query decoder（由 OpenD4RT 最后 10 块初始化）；动力学模型为 MIRA 式扩散 Transformer（Kubric 相机条件版 13 块 / 宽 1152 / 16 头，314M；机器人版 465M，双向时序注意力 + ControlNet 前 6 块）",
+      "actionHead": "不直接输出动作：在 16×16×32 latent 上用 flow matching 自回归（Kubric，6 帧滑窗）或联合生成（机器人，10 帧）未来 latent，4D query decoder 从预测 latent 读出 3D 点轨迹、速度、可见性与碰撞概率；真机绳操作由 MPC 在每步 48 个候选夹爪轨迹中选预测 Chamfer 距离最小者（共 9 个规划步）",
+      "architecture": "两阶段 4D 物理潜世界模型：tokenizer（DINOv3 编码器 + 32 通道瓶颈 + 4D query decoder）把每帧编成紧凑 latent 并解码 3D 位置/速度/可见性/碰撞；dynamics 以 conditional flow matching 预测未来 latent（Kubric 用相对相机位姿经 AdaLN 调制、自回归 rollout；机器人用夹爪运动渲染的 12 通道 hint map 经 ControlNet 注入，双向时序注意力一次生成 10 帧）；物理量从预测 latent 用同一 4D 解码器读出，RGB 解码器 416M 仅用于可视化与 FID",
+      "params": "动力学模型 314M（Kubric 相机条件版）/ 465M（DROID 机器人版）；tokenizer 709M（含微调 DINOv3 ViT-L/16 编码器 + 32 通道瓶颈 + 405M 4D query decoder）；RGB 解码器 416M（仅可视化/FID）"
+    },
+    "training": {
+      "data": "Kubric MOVi-F 合成数据 31k 场景（29.5k 训练 / 1,500 验证，24 帧 12 fps，256×256，相机移动）；DROID PointWorld 发布版 590k 训练 clips（1.18M 相机视角）+ 51k 测试 clips，另加 PGND 的 paperbag/rope/sloth 集（19k 训练视角）；真机绳操作 10 trials/模型",
+      "compute": "16 张 H200 GPU；Kubric tokenizer 60k steps、dynamics 19 epochs（39.4k steps）；机器人 tokenizer 157k steps、dynamics 8 epochs（37.2k steps）；未报总 GPU-hours"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率与推理延迟；真机 MPC 每步采样 48 个候选、共 9 个规划步，预测未来 10 帧；DROID 片段以 7.5 Hz 抽取（11 帧），Kubric 为 24 帧 12 fps；正文未报控制频率或单次前向耗时",
+      "benchmarks": [
+        {
+          "name": "Kubric MOVi-F 世界模型 rollout（1,500 验证场景，3 seeds）",
+          "metric": "物理预测（Track APD↑ / Velocity Dir↓ / |a−g|↓ / Collision±1↑ / Rigidity↑ / Merge↓ / FID↓）",
+          "value": "APD 47.2；Dir 13.0°；|a−g| 2.56 m/s²；Collision±1 72.2%；Rigidity 58.4%；Merge 1.64%；FID 69.2",
+          "note": "同规模 video-latent 基线：43.5 / 13.9 / 3.04 / 70.4 / 45.3 / 2.96 / 90.4；4B Cosmos-Edge：53.7 / 9.1 / 1.95 / 81.0 / 58.2 / 2.19 / 58.1；PhyState 全指标优于 video-latent，刚性匹配 Cosmos-Edge 且合并更少"
+        },
+        {
+          "name": "PointWorld-DROID 3D 点流预测（6,966 测试 clips，预测未来 10 帧）",
+          "metric": "3D 误差 cm（All / Static / Moving）",
+          "value": "1.30 / 0.88 / 1.91 cm（465M 世界模型 + 709M tokenizer）",
+          "note": "PointWorld-L（RGB-D 输入，1.29B）：1.30 / 1.21 / 1.71；PointWorld-S（353M）：1.63 / 1.46 / 1.99；video-latent 基线（465M+705M）：1.65 / 0.94 / 2.31；PhyState 仅输入单帧 RGB + 夹爪条件"
+        },
+        {
+          "name": "真机绳操作 MPC（10 trials/模型，按最终 Chamfer 距离阈值）",
+          "metric": "成功率",
+          "value": "未公开（正文仅 Fig. 9 曲线；每个距离阈值均高于 video-latent 基线）",
+          "note": "每步 48 个候选夹爪轨迹、共 9 个规划步，预测未来 10 帧；正文未给具体成功率数值"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "Stability AI Community License（代码与 dynamics.pt）；tokenizer.pt 含 DINOv3 权重（DINOv3 License）；rgb_decoder.pt 为 CC BY-NC 4.0；论文 CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.28870",
+      "github": "https://github.com/yuqunw/PhyState",
+      "hf": [
+        "yuqun/PhyState"
+      ],
+      "site": "https://phystate.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.28870v1 [cs.CV] 17 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：Stability AI 与 University of Illinois Urbana-Champaign（Yuqun Wu 等 9 人）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WorldModel：PhyState 预测未来 3D 点轨迹、速度与碰撞等物理量，不直接输出动作；真机控制由外部 MPC 规划器采样候选夹爪轨迹并选优，故不归 WAM/VLA。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 4D 物理潜世界模型 PhyState，有完整架构（4D 微调 DINOv3 tokenizer + flow-matching 动力学 + 4D query decoder）与正文成绩（Kubric 物理指标、PointWorld-DROID 1.30 cm、真机 MPC）；非纯方法改进、综述或 benchmark。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Unless stated otherwise, PhyState uses a DINOv3 encoder finetuned with mathcalL_tok , and Sec. 4.1 compares the alternatives."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "In the finetuned regime, the encoder and bottleneck are trained end-to-end, so the latent itself adapts to the 4D and physical objectives."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The transformer has 10 layers, initialized from the last 10 blocks of a pretrained OpenD4RT [ 33 ] encoder."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Dynamics model. Adapted from MIRA [ 15 ] , the 314M-parameter base model has 13 blocks (width 1152, 16 heads) operating on the 16x 16 latent grid."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The 465M-parameter robot model switches temporal attention to bidirectional and adds a trainable ControlNet [ 49 ] copy of the first 6 base blocks"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We forecast the scene in a latent space and decode physical quantities from all latents."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Given a goal rope configuration, at each of 9 planning steps the planner samples 48 candidate gripper trajectories, predicts the resulting rope points with the world model"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the gripper grasps the rope at one of 6 sampled points, lifts it by 1 cm, and moves it along one of 8 straight-line directions in the table plane over the 10 predicted frames."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present PhyState, a world model that forecasts the physics-grounded 4D future from RGB."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Instead of predicting pixels, PhyState predicts where things will be in 3D, how fast they move, and when they collide."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A tokenizer encodes each frame into a compact latent state built on pretrained visual representations, and decodes that state into physical predictions"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We train the dynamics model as a conditional flow-matching model"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "the 12-channel hint map encodes occupancy (1), depth (1), forward/backward image-space and depth motion (6), gripper opening (1), and camera-frame surface normals (3)."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we generate all future frames jointly with bidirectional temporal attention, conditioned on the clean first frame."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The RGB decoder is the ViT-XL decoder of RAE [ 53 , 36 ] with 28 layers (416M parameters), initialized from the released decoder for DINOv3-L."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Following D4RT [ 47 ] , the 405M-parameter decoder comprises two modules:"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The RGB decoder is the ViT-XL decoder of RAE [ 53 , 36 ] with 28 layers (416M parameters)"
+      },
+      {
+        "field": "framework.params",
+        "quote": "PhyState (Ours) RGB 465M + 709M 1.30 0.88 1.91"
+      },
+      {
+        "field": "training.data",
+        "quote": "We render 31k scenes similar to MOVi-F with Kubric [ 13 ] (29.5k for training, 1,500 for validation)."
+      },
+      {
+        "field": "training.data",
+        "quote": "We use the released split, with 590k training clips (1.18M camera views) and 51k test clips"
+      },
+      {
+        "field": "training.data",
+        "quote": "add the paperbag, rope, and sloth sets of PGND [ 48 ] (4 cameras, 19k training camera views)"
+      },
+      {
+        "field": "training.data",
+        "quote": "We run 10 trials per model and report the success rate as a function of the final Chamfer distance to the goal."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Runs use 16 H200 GPUs."
+      },
+      {
+        "field": "training.compute",
+        "quote": "19 epochs (39.4k steps)"
+      },
+      {
+        "field": "training.compute",
+        "quote": "8 epochs (37.2k steps)"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Each scene has 24 frames at 12 fps and 256x 256 resolution."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "A clip has 11 frames at 7.5 Hz."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」未公开闭环控制频率与推理延迟；真机 MPC 共 9 个规划步、每步 48 候选、预测 10 帧；7.5 Hz 为 DROID 片段采样频率，非控制频率"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Video-latent 43.5 13.9 3.04 70.4 45.3 2.96 90.4"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "PhyState (Ours) 47.2 13.0 2.56 72.2 58.4 1.64 69.2"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Cosmos-Edge † 53.7 9.1 1.95 81.0 58.2 2.19 58.1"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "PhyState matches its rigidity and merges fewer objects."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Our DINOv3 world model matches PointWorld-L overall (1.30 cm) and outperforms PointWorld-S on every split, given a single RGB image and gripper conditions as model inputs."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "PointWorld-S [ 16 ] RGB-D 353M 1.63 1.46 1.99"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "PointWorld-L [ 16 ] RGB-D 1.29B 1.30 1.21 1.71"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Video-latent baseline RGB 465M + 705M 1.65 0.94 2.31"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "PhyState (Ours) RGB 465M + 709M 1.30 0.88 1.91"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "As a result, the DINOv3 world model reaches a higher success rate at every threshold."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "We run 10 trials per model and report the success rate as a function of the final Chamfer distance to the goal."
+      },
+      {
+        "field": "openness",
+        "quote": "Each model is a directory with `tokenizer.pt` (DINOv3 ViT-L/16 encoder, 32-channel bottleneck, 4D decoder), `dynamics.pt` (world model) and `rgb_decoder.pt`（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness",
+        "quote": "`phystate/` | the model: tokenizer, world model, samplers, RGB decoder, `PhyState` loader, 4D viewer（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness",
+        "quote": "For DROID we distribute only the clip list; the DROID and PointWorld-DROID data keep their own terms.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness",
+        "quote": "`kubric_eval/` | Kubric evaluation set: the 1,500 held-out Kubric MOVi-F scenes with a moving camera ... 7.6 GB | CC BY-SA 4.0（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "license",
+        "quote": "The code and the world-model weights (`dynamics.pt`) are released under the Stability AI Community License（来源：官方仓库，非论文正文）"
+      }
+    ]
+  }
+]

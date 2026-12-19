@@ -1,0 +1,643 @@
+[
+  {
+    "id": "egocraft",
+    "name": "EgoCraft",
+    "aliases": [
+      "EgoCraft: A Recipe for Turning Human Experience into Robot Skills",
+      "EgoCraft-4B-Base"
+    ],
+    "family": "VLA",
+    "org": "AgiBot / 清华大学 / 北京航空航天大学 / 上海交通大学 / 中国科学院 / Maniformer",
+    "released": "2026-12",
+    "venue": "arXiv 2612.29351",
+    "summary": "10 万小时人类视频预训练 VLA：仿真 58.56%，真机零样本 41.0%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Qwen3.5-VL-4B 共享条件主干（保留原生自回归语言头做 embodied VQA）；冻结 DINOv3-ViT-S 编码未来头视角视觉潜目标",
+      "actionHead": "流匹配 Joint DiT（约 300M，8 个 block：每块 4 层 cross-attn + 1 层 joint self-attn），联合去噪 H=30、52 维动作 chunk 与未来 DINOv3 视觉潜；推理时调用真实 state/action 编码器",
+      "architecture": "统一 VLA 预训练框架：>10 万小时第一视角人类视频 + 约 1 万小时 AgiBot G02 遥操作 + 6 个公开数据集；联合优化动作流匹配、未来视觉预测、embodied VQA 三目标，并用 supervision-aware sample routing 按样本可用监督分流",
+      "params": "约 4B 级：Qwen3.5-VL-4B 主干 + 约 300M Joint DiT（官方权重名 EgoCraft-4B-Base，HF safetensors 统计 5.6B；论文未汇总总参数量）"
+    },
+    "training": {
+      "data": ">100K 小时第一视角人类视频 + 约 10K 小时 AgiBot G02 遥操作（SP-90D 夹爪 / 20-DoF WUJI 灵巧手）+ EgoDex、DROID、Fractal、BridgeData V2、GenieSim、LIBERO；共 14.79M episodes，另生成 33.18M embodied QA pairs",
+      "compute": "预训练 150,000 optimizer steps，8 节点共 64 张 NVIDIA H200，global batch 128；RoboCasa365 微调 2 节点共 16 张 H200、50,000 steps；真机评测用 AgiBot G02"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开：正文只说明轨迹重采样到 30 Hz、动作 chunk H=30（对应 1 秒控制时域）；未报闭环控制频率、单次推理延迟或重规划步长，30 Hz 为动作表示采样率而非实测闭环频率",
+      "benchmarks": [
+        {
+          "name": "RoboCasa365 50-task benchmark（Atomic-Seen 18 / Composite-Seen 16 / Composite-Unseen 16）",
+          "metric": "成功率",
+          "value": "Overall 58.56%（Atomic-Seen 81.44% / Composite-Seen 58.88% / Composite-Unseen 32.50%）"
+        },
+        {
+          "name": "RoboCasa-GR1-Tabletop（24 tasks）",
+          "metric": "成功率",
+          "value": "Overall 87.08%（Rearrangement 89.89%；超 R²-WAM 2.41%、WorldBridge 4.33%）"
+        },
+        {
+          "name": "真机 AgiBot G02 零样本 100 任务（500 trials，100K 小时 checkpoint）",
+          "metric": "成功率（full-task SR）",
+          "value": "41.0%（30K 小时 35.4%；100 任务中 66 项至少成功 1 次；抓取失败 95/500）"
+        },
+        {
+          "name": "真机 G02 few-shot 适应 4 任务（每任务 25 trials）",
+          "metric": "成功率（full-task SR）",
+          "value": "100 demos 均值 76%（50 demos 49%，已超 100-demo pi_0.5 42%；25 demos 34%）"
+        },
+        {
+          "name": "真机 G02 20-DoF 灵巧手 6 任务（每任务 25 trials，共 150）",
+          "metric": "成功率（full-task SR）",
+          "value": "71.3%（pi_0.5 31.3%；partial-completion 76.0 vs 39.7）"
+        },
+        {
+          "name": "真机 G02 长程 4 任务（8–9 阶段，每任务 10 trials，共 40）",
+          "metric": "任务进度分 / 成功率",
+          "value": "任务进度 72.6/100（pi_0.5 22.6）；full-task SR 30%（12/40）vs 5%（2/40）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0（官方代码仓库与 HF 模型）；论文 CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.29351",
+      "github": "https://github.com/AgibotTech/EgoCraft",
+      "hf": [
+        "agibot-world/EgoCraft-4B-Base"
+      ],
+      "site": "https://egocraft-research.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.29351v1 [cs.RO] 17 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位（论文 Contributors and Affiliations）：1 AgiBot、2 清华大学、3 北京航空航天大学、4 上海交通大学、5 中国科学院、6 Maniformer"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 VLA 模型（EgoCraft），有完整架构与仿真/真机成绩，归 VLA；虽联合预测未来视觉潜，但主体是输出动作的策略，不归 WAM"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we introduce EgoCraft, a vision–language–action (VLA) model pre-trained on over 100,000 hours of egocentric human videos."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "EgoCraft couples a multimodal conditioning backbone with a flow-matching Joint DiT (§ 4.1 ), optimizes three joint objectives (§ 4.2 )"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "routes each sample inside mixed batches according to the signals it reliably provides (§ 4.3 )."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Qwen3.5-VL-4B [ 19 ] serves as the shared conditioning backbone."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we encode the future head frame with a frozen DINOv3-ViT-S encoder [ 38 ] phi to form the latent visual target"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The Joint DiT [ 39 ] jointly denoises an action chunk A_t=[a_t,dots,a_t+H-1]inmathbbR^Hx 52 ( H=30 ) and the future visual features z_t+Delta via flow matching [ 40 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The network stacks eight blocks, each comprising four cross-attention layers followed by one joint self-attention layer"
+      },
+      {
+        "field": "framework.params",
+        "quote": "EgoCraft combines three components (Fig. 6 ): a vision–language conditioning backbone, a frozen visual target encoder, and a Joint DiT with approximately 300M parameters."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」官方 HF 模型页 agibot-world/EgoCraft-4B-Base 的 safetensors 统计总参数 5,595,808,820（约 5.6B）；论文未汇总总参数量（来源：HF 模型卡，非论文正文）"
+      },
+      {
+        "field": "training.data",
+        "quote": "the pre-training corpus combines over 100K hours of human egocentric recordings with real-robot demonstrations and public real-world and simulation datasets."
+      },
+      {
+        "field": "training.data",
+        "quote": "Together, these sources contain 14.79M episodes, where an episode denotes a recorded manipulation sequence."
+      },
+      {
+        "field": "training.data",
+        "quote": "we additionally generate 33.18M embodied question–answer pairs from the collected data to support semantic understanding and spatial grounding."
+      },
+      {
+        "field": "training.data",
+        "quote": "we complement the egocentric data with approximately 10K hours of teleoperated demonstrations on AgiBot G02."
+      },
+      {
+        "field": "training.data",
+        "quote": "these include EgoDex [ 10 ] for human manipulation; DROID [ 5 ] , Fractal [ 1 ] , and BridgeData V2 [ 32 ] for robot manipulation on other embodiments"
+      },
+      {
+        "field": "training.data",
+        "quote": "and GenieSim [ 33 ] and LIBERO [ 34 ] for simulated manipulation."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We perform model training for 150,000 optimizer steps, using eight nodes with 64 NVIDIA H200 GPUs and a global batch size of 128."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We fine-tune on all 24,000 demonstrations for 50,000 optimizer steps, using two nodes with 16 NVIDIA H200 GPUs and a global batch size of 256."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "We resample trajectories to 30 Hz and form action chunks of H=30 steps, corresponding to a one-second control horizon."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」正文只说明轨迹重采样到 30 Hz、动作 chunk H=30（对应 1 秒控制时域）；未报闭环控制频率、单次推理延迟或重规划步长，30 Hz 为动作表示采样率而非实测闭环频率"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "EgoCraft leads the compared methods on all three task groups in Tab. 7 . It achieves 81.44% success on Atomic-Seen and 58.88% on Composite-Seen"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Across all 50 tasks, the overall SR is 58.56%, exceeding these two methods by 1.16% and 3.56%, respectively."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "As shown in Tab. 6 , our method achieves an overall SR of 87.08%, exceeding R 2 -WAM by 2.41% and WorldBridge by 4.33%."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Notably, our method achieves an SR of 89.89% on the Rearrangement suite, substantially outperforming R 2 -WAM (86.33%)."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Solved tasks grow from 57 to 66 of 100 and overall full-task SR rises from 35.4% to 41.0% (Fig. 9 (a, b))."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "mean full-task SR improves monotonically with demonstration count, more than doubling from 34% at 25 demonstrations to 76% at 100 without saturating."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "At 50 demonstrations, EgoCraft reaches 49% mean SR, already exceeding every 100-demonstration baseline ( pi_0.5 at 42%, OpenWAM at 38%, and LDA at 3%)."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "EgoCraft reaches 71.3% overall full-task SR (76.0 partial-completion score), more than doubling pi_0.5 at 31.3% SR (39.7 score)"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "EgoCraft achieves higher task progress scores on all four tasks and higher full-task SR on three, scoring 72.6 out of 100 overall versus 22.6 for pi_0.5"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "raising full-task SR from 5% (2/40) to 30% (12/40)"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code https://github.com/AgibotTech/EgoCraft"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Apache License 2.0；官方仓库含 configs / egocraft / scripts / tests，README 提供 LeRobot 数据微调流程（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Models https://huggingface.co/agibot-world/EgoCraft-4B-Base"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "This repository contains the base checkpoint for fine-tuning on your own robots and tasks.（来源：HF 模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」HF 模型页 agibot-world/EgoCraft-4B-Base 已发布完整预训练基座（model.safetensors 5,595,808,820 参数，约 5.6B；含 VLM 主干 + Joint DiT）；README 称其为 base checkpoint，论文中的任务后训练权重未见公开，weights 判 open（基座开放）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库与 HF 模型页仅发布代码与 base 权重，未见 100K 小时第一视角语料或 33M VQA 数据下载；所用 EgoDex/DROID/Fractal/BridgeData/GenieSim/LIBERO 为第三方公开数据集，data 判 unknown"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project page https://egocraft-research.github.io/"
+      }
+    ]
+  },
+  {
+    "id": "native-rua",
+    "name": "Native-RUA",
+    "aliases": [
+      "Native-RUA: Learning to Use Robots Beyond Action Policies",
+      "Native-RUA-9B"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "Riemann Dynamics / 香港中文大学（CUHK）/ 上海交通大学（SJTU）/ 清华大学（THU）/ 南洋理工大学（NTU）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.28879",
+    "summary": "9B 原生 RUA：写 Python 子目标，RoboDojo 51.3%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Qwen3.5-9B（BF16，32k 上下文；冻结 ViT，仅更新视觉 projector 与语言主干；vLLM 部署，RoboDojo/RoboTwin T=0.0、LIBERO T=1.0）",
+      "actionHead": "输出可执行 Python subgoal 代码，在持久化沙箱中调用任务无关的标定机器人原语（2D 坐标网格定位→多视角 3D 锚点、物体相对 3D 轨迹、guarded motion/grasp）；事件边界返回新 RGB 观测与结构化回执，而非直接出动作 chunk",
+      "architecture": "Native robot-use agent 模型：因子化 3D 空间定位 + 物体相对 3D 轨迹建模 + 事件有界执行与情景记忆（状态版本化 3D 锚点、持久沙箱变量、32k 有界上下文）；三阶段训练 CPT → SFT → 多轮在线 GRPO + 巩固 SFT；无外部感知模块/深度/任务专用技能",
+      "params": "9B（Qwen3.5-9B；HF 权重统计 9.4B）"
+    },
+    "training": {
+      "data": "机器人轨迹 + 多教师探索（DeepSeek-V4.1-Flash / GPT-6.2 / Gemini 4 Carbon）构建的多轮纯 RGB 轨迹；训练语料含 RoboDojo、RoboTwin 2.0、LIBERO 与 127k CoT VQA；官方发布 NativeRUA-Dataset",
+      "compute": "未公开总卡时；三阶段 CPT/SFT/在线 GRPO；消融在 64×A800 上评测，推理用单张 RTX 5090；草稿模型在 4×A800 上适配 28 分钟"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": 750,
+      "hzNote": "未报闭环控制频率；单次量化模型调用 0.75 s（混合 FP4/FP8，RTX 5090，1,009.7 tok/s）、FP8 0.88 s/次；每个 LIBERO episode 约 4.6–4.9 轮，按子目标/物理事件触发多轮决策而非固定频率",
+      "benchmarks": [
+        {
+          "name": "RoboDojo（42 双臂任务，3 seeds / 6,300 eps）",
+          "metric": "成功率（SR）/ Score",
+          "value": "51.3% SR / 59.8 Score（5 维含 Open；去 Open 52.9% / 61.7；Gen 41.6 / Prec 66.5 / Long 46.8 / Mem 56.6 / Open 44.8）"
+        },
+        {
+          "name": "RoboTwin 2.0（50 双臂任务，10,000 eps，clean-only 训练）",
+          "metric": "成功率（SR）",
+          "value": "Clean 70.8% / Rand 55.6% / Avg 63.2%"
+        },
+        {
+          "name": "LIBERO 系列（19,930 eps：LIBERO 2k + LIBERO-PRO 7.9k + LIBERO-Plus 10k）",
+          "metric": "成功率（SR）",
+          "value": "LIBERO 95.8%（Spatial 95.4 / Object 99.2 / Goal 95.8 / Long 92.6）；LIBERO-PRO 74.2%；LIBERO-Plus 83.3%；三项均值 84.4%"
+        },
+        {
+          "name": "真机双臂 Tianji Marvin M6（14-DoF，4 项纯 RGB 闭环演示）",
+          "metric": "定性演示（未报成功率）",
+          "value": "Cat Drawing（28 笔，5 批视觉检查点）、Cover Blocks（10 轮，记忆顺序）、Cap Pen（2 段会话 146 动作）、Tic-Tac-Toe（7 轮对真人获胜）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "Apache-2.0（代码、模型与数据集）；论文 CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.28879",
+      "github": "https://github.com/WZDTHU/NativeRUA",
+      "hf": [
+        "Good-Fellow/NativeRUA-9B-CPT",
+        "Good-Fellow/NativeRUA-9B-Libero",
+        "Good-Fellow/NativeRUA-9B-RoboDojo",
+        "Good-Fellow/NativeRUA-9B-RoboTwin"
+      ],
+      "site": "https://wzdthu.github.io/NativeRUA/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.28879v1 [cs.RO] 17 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位（论文首页）：1 Riemann Dynamics、2 CUHK（香港中文大学）、3 SJTU（上海交通大学）、4 THU（清华大学）、5 NTU（南洋理工大学）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 RUA / 机器人使用智能体模型（Native-RUA-9B）：单一 VLM 写 Python 子目标并闭环执行，有完整架构与三基准成绩，按 RUA 归 EmbodiedAgent"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present Native-RUA , a native robot-use agent model that unifies calibrated 3D grounding, online reasoning, and closed-loop control within a single open-weight VLM."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "From RGB views and robot state, the VLM writes 3D-anchored Python subgoals with guarded motion and grasp checks."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Guarded execution returns fresh observations and structured receipts at subgoal completion or motion anomalies."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We instantiate Native-RUA with Qwen3.5-9B [ 79 ] across all three simulation benchmarks (RoboDojo, RoboTwin 2.0, and LIBERO) as well as physical robot deployment."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we use bfloat16 precision with a 32k context length, freezing the ViT vision encoder throughout and updating only the visual projector and language backbone."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "checkpoints are served via vLLM with explicit thinking enabled, using greedy decoding ( T=0.0 ) on RoboDojo and RoboTwin 2.0 and official sampling ( T=1.0 ) on LIBERO."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Under fixed turn, time, and step budgets, the open-weight VLM outputs either an executable Python cell or a termination call."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Each cell runs in an isolated persistent sandbox that retains computed 3D anchors and variables across turns without accessing private simulator states or task evaluators."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Evaluations under official benchmark protocols demonstrate strong performance across all three suites with a 9B backbone"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」Qwen3.5-9B 主干；HF 模型页 numParameters 9,409,813,744（约 9.4B）（来源：HF 模型卡，非论文正文）"
+      },
+      {
+        "field": "training.data",
+        "quote": "train the VLM to use general robot primitives through continual pre-training, supervised fine-tuning (SFT), and iterative online reinforcement learning with consolidation SFT."
+      },
+      {
+        "field": "training.data",
+        "quote": "Multi-teacher exploration collects multi-turn pure-RGB rollouts across DeepSeek-V4.1-Flash [ 18 ] , GPT-6.2 [ 72 ] , and Gemini 4 Carbon [ 27 ]"
+      },
+      {
+        "field": "training.data",
+        "quote": "Stage 1 continual pre-training over cross-benchmark robot code trajectories co-trained with 127k embodied-relevant general visual question answering (VQA) samples"
+      },
+      {
+        "field": "training.compute",
+        "quote": "We evaluate Qwen3.5-9B ablation variants trained from standard LIBERO with RGB views on a fixed 64 x A800 setup at T=1.0 ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We adapt a 7-token block draft model for 28 minutes on four A800 GPUs over 6,862 self-generated calls from the disjoint training pool"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报主训练总 GPU 型号与卡时；仅报消融固定 64×A800 评测、草稿模型 4×A800 适配 28 分钟、推理单张 RTX 5090，总卡时写未公开"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Moreover, Native-RUA-9B runs at 0.75 s per quantized model call ( > 1,000 tok/s on LIBERO) on a single RTX 5090 and operates on pure-RGB physical hardware without depth sensors"
+      },
+      {
+        "field": "perf.latencyMs",
+        "quote": "lifts throughput to 810.0 tok/s in FP8 (0.88 s per call, 10.9 GB VRAM) and 1,009.7 tok/s ( 11.0x ) in mixed FP4/FP8 (0.75 s per call, 8.3 GB VRAM)."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "subgoal code over 3D anchors finishes in 4.7–4.9 turns within a 32k context"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」未报闭环控制频率；0.75 s 为单次量化模型调用延迟（混合 FP4/FP8，RTX 5090，1,009.7 tok/s），FP8 0.88 s/次；按子目标/物理事件触发多轮决策（LIBERO 平均约 4.6–4.9 轮）"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Native-RUA-9B achieves 51.3% SR / 59.8 Score ( 51.25+-0.32% / 59.83+-0.12 across 3 seeds) across all five dimensions and 52.9% SR / 61.7 Score excluding Open"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "41.6 66.5 46.8 56.6 44.8 52.9 / 61.7 51.3 / 59.8"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Native-RUA-9B reaches 70.8% on Clean , 55.6% on Randomized , and the highest full-suite average of 63.2%"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Native-RUA-9B achieves 95.8% on LIBERO, 74.2% on four-axis LIBERO-PRO, and 83.3% on LIBERO-Plus, reaching the highest three-benchmark average of 84.4%"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "95.4 99.2 95.8 92.6 95.8 74.2 83.3 84.4"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "To validate pure-RGB closed-loop control beyond simulation, Figure 4 showcases four qualitative closed-loop demonstrations on a 14-DoF Tianji Marvin M6 manipulator"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "It then traces all 28 strokes across five visual-checkpoint batches"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "In a single continuous 10-turn Native-RUA session (612 synchronized RGB frame groups)"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "789 synchronized RGB frame groups and 146 verified actions across two consecutive sessions"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Over seven alternating turns ( X5 to O1 to X9 to O8 to X4 to O3 to X6 )"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "completes the winning row 6–5–4 on Move 7"
+      },
+      {
+        "field": "openness.code",
+        "quote": "github.com/WZDTHU/NativeRUA"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Apache-2.0；官方仓库含 src / projects / prompts / scripts / tools / run.py，README 提供训练与评测入口（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "huggingface.co/collections/Good-Fellow/nativerua"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Good-Fellow/NativeRUA-9B-CPT、-Libero、-RoboDojo、-RoboTwin 四个 BF16 checkpoint，各 9.4B 参数，公开可下载（来源：HF 模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」HF 数据集 Good-Fellow/NativeRUA-Dataset 公开，标注 Apache-2.0、arxiv:2612.28879，README 称其为 Native-RUA 的完整开源训练语料（来源：HF 模型卡，非论文正文）"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project Page: https://wzdthu.github.io/NativeRUA/（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "graph2act-vla",
+    "name": "Graph2Act-VLA",
+    "aliases": [
+      "Graph2Act-VLA: Enhancing Long-Horizon Manipulation with Object-Centric Graph Representations of Stage Goals"
+    ],
+    "family": "VLA",
+    "org": "中国科学技术大学（USTC）/ 苏州高等研究院 / 苏州人工智能实验室",
+    "released": "2026-12",
+    "venue": "arXiv 2612.28606",
+    "summary": "π0.5 加目标图与粗运动引导的 VLA：仿真 62.4%，真机 73.5%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "PaliGemma 3B VLM 主干（27 层视觉编码器 hidden 1152；18 层语言 Transformer hidden 2048），与 300M Action Expert 一同从预训练 π0.5 初始化；总参数 2.92B",
+      "actionHead": "300M Action Expert（18 层、hidden 1024，GQA），流匹配同步生成 K=15 个 3D 粗运动引导（CMG）航点与 H=10 步 dense action chunk（每次策略调用 10 步 Euler 积分）；部署只执行 action chunk，CMG 仅作引导；CMG→action 有向注意力耦合",
+      "architecture": "在 π0.5 上扩展的长程 VLA：Object-Slot Goal Prediction（OSGP，8.4M）从策略上下文预测 Subgoal Object-State Graph（节点=目标物体位置、边=成对空间关系）并编码为中间 token；训练期 Object-Wise Graph Encoder（0.35M MPNN）+ 几何解码器（1.57M）提供槽对齐监督；辅以语义子任务分支；CMG 把物体级目标转成粗 3D 运动引导",
+      "params": "2.92B（PaliGemma 3B + 300M Action Expert；另有 OSGP 8.4M、Object-Wise Graph Encoder 0.35M、Geometric Decoder 1.57M）"
+    },
+    "training": {
+      "data": "7 个仿真任务（5 个 RLBench 任务，含 2 个自建长程任务；2 个 VLABench 任务）+ 4 个真机长程任务（Franka Research 3 三项、14-DoF AgileX 双臂一项）；真机每任务 100 条遥操作演示；RLBench 每任务 50 trials、VLABench 每任务 100 trials、真机每任务 50 trials",
+      "compute": "联合训练用 4×NVIDIA A100-SXM4 80GB；RLBench / Franka / AgileX 各 60,000 步、VLABench 20,000 步，global batch 16；推理用 RTX 4090（仿真）/ RTX 5090（真机）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开：正文与附录未报闭环控制频率、单次推理延迟或重规划步长；仅说明每次策略调用联合积分 10 步 Euler，action horizon=10（RLBench/VLABench/Franka/AgileX），推理用 RTX 4090（仿真）/ RTX 5090（真机）",
+      "benchmarks": [
+        {
+          "name": "仿真 7 任务（5 RLBench + 2 VLABench）",
+          "metric": "成功率（SR）",
+          "value": "均值 62.4%（长程 2 任务 46.0%、短程 5 任务 69.0%；超 ACoT-VLA 9.7 个百分点）；VLABench Track 1 83.0% / Track 2 76.0%"
+        },
+        {
+          "name": "真机 4 项长程任务（3 Franka + 1 AgileX，每任务 50 trials）",
+          "metric": "成功率（SR）",
+          "value": "均值 73.5%（Diamond 70%、Ordered Diagonal 74%、Block-Bridge 62%、Conveyor 88%；pi_0.5 23.5%、Subgoal Image 51.0%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv 永久非独占许可"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.28606",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.28606v1 [cs.RO] 17 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位（论文首页）：中国科学技术大学人工智能与数据科学学院、计算机科学与技术学院、苏州高等研究院、苏州人工智能实验室"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 VLA 模型（Graph2Act-VLA），有完整架构与仿真/真机成绩，归 VLA；核心是 OSGP 目标图 + CMG 粗运动引导"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we propose Graph2Act-VLA , a VLA model that learns object-centric stage goals to guide coarse-to-fine action generation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we represent each stage goal as a Subgoal Object-State Graph, where nodes encode target object positions and edges capture pairwise spatial relations"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "An Object-Slot Goal Prediction (OSGP) module encodes these structured goals into intermediate tokens for VLA policy conditioning."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a Coarse Motion Guidance (CMG) module in the action expert predicts coarse 3D waypoints towards the stage goal, which guide fine-grained action chunk generation."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We build Graph2Act-VLA on pi_0.5 , using a PaliGemma 3B VLM backbone and a 300M-parameter Action Expert. Both are initialized from the pretrained pi_0.5 checkpoint."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "PaliGemma 3B, initialized from pi_0.5"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The shared Action Expert f_AE jointly predicts both velocity fields from the condition prefix, noisy states, and shared flow time under a block-triangular attention mask"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The robot executes only A_t , with CMG serving as guidance during action generation (Algorithm 1 )."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Total parameters 2.92B"
+      },
+      {
+        "field": "framework.params",
+        "quote": "We build Graph2Act-VLA on pi_0.5 , using a PaliGemma 3B VLM backbone and a 300M-parameter Action Expert."
+      },
+      {
+        "field": "training.data",
+        "quote": "For simulation, we use only official RLBench [ 12 ] and VLABench [ 27 ] assets and demonstrations."
+      },
+      {
+        "field": "training.data",
+        "quote": "Real-world training data comprise 100 teleoperated demonstrations per task on Franka and AgileX"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate four long-horizon tasks on Franka and AgileX over 50 trials per task (Fig. 3 )."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Each run uses four NVIDIA A100-SXM4 GPUs with 80 GB of memory each."
+      },
+      {
+        "field": "training.compute",
+        "quote": "RLBench Abs EEF 10 16 60,000 VLABench Abs EEF 10 16 20,000 Franka Abs EEF 10 16 60,000 AgileX Abs Joint 10 16 60,000"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "At each policy call, the CMG and action streams are integrated jointly with ten Euler steps (Algorithm 1 ), and only the dense action chunk is sent to the robot controller."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Simulation rollouts run policy inference on an NVIDIA GeForce RTX 4090 GPU, and both real-world platforms use an off-board workstation with an NVIDIA GeForce RTX 5090 GPU."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」正文与附录未报闭环控制频率、单次推理延迟或重规划步长；action horizon=10（RLBench/VLABench/Franka/AgileX），每次策略调用 10 步 Euler 积分"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Across the two tasks, Graph2Act-VLA achieved a mean S.R. of 46.0%, exceeding pi_0.5 by 23.0 percentage points and the strongest baseline, ACoT-VLA, by 8.0 points (Tab. 1 )."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Across the five tasks, Graph2Act-VLA achieved a mean S.R. of 69.0%, exceeding pi_0.5 by 29.2 percentage points and the strongest baseline, ACoT-VLA, by 10.4 points (Tab. 1 )."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Over all seven simulation tasks, its mean S.R. was 62.4%, exceeding ACoT-VLA by 9.7 points."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On the two VLABench tasks, its mean S.R. was 83.0% on Track 1 and 76.0% on Track 2"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "40.0 52.0 46.0 66.0 88.0 32.0 81.0 78.0 69.0 62.4"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Graph2Act-VLA achieved a mean S.R. of 73.5% across the four real-world tasks, exceeding pi_0.5 by 50.0 percentage points and the strongest baseline, Subgoal Image, by 22.5 points"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "86 82 74 70 70 +- 6.5 84 82 76 74 74 +- 6.3 88 72 68 62 62 +- 6.9 98 90 88 88 +- 4.6 73.5"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」正文与附录未给出代码仓库或项目页；GitHub 检索 Graph2Act / Graph2Act-VLA 无官方仓库，code 判 unknown"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」正文与官方入口未给出权重或 HF 模型页；HF 检索 Graph2Act 无结果，weights 判 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」仿真用官方 RLBench/VLABench 资产与演示，真机为自采 100 条/任务遥操作演示，均未发布；data 判 unknown"
+      }
+    ]
+  }
+]

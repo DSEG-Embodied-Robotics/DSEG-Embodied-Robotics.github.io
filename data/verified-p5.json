@@ -1,0 +1,220 @@
+[
+  {
+    "id": "etherwm",
+    "name": "EtherWM",
+    "aliases": [
+      "EtherWM: Large Video Models for Minute-Long Robot World Modeling"
+    ],
+    "family": "WorldModel",
+    "org": "清华大学 / 华中科技大学 / 香港城市大学（东莞） / 北京交通大学 / 中国科学院大学 / 萨塞克斯大学 / 中国人民大学 / 北京航空航天大学 / 北京智源人工智能研究院 / 北京通用人工智能研究院 / TensorWell",
+    "released": "2026-12",
+    "venue": "arXiv 2612.26939",
+    "summary": "33B视频模型适配的分钟级机器人世界模型，110s PSNR 20.2dB",
+    "confidence": "high",
+    "framework": {
+      "backbone": "冻结 33B MiniMax-H3 视频主干（H3-VisualVAE：24 通道、16× 空间压缩、4× 时间压缩）+ LoRA 与动作/视角条件适配器；轻量 Motion Tower（历史编码器 + 动作调制 + 差分头）",
+      "actionHead": "不直接输出机器人动作：以初始图像 + 记录的机器人执行轨迹为条件自回归预测未来视频（每块 K=5 个 latent 时间位，对齐 17 个执行状态；尾块 K=2 对齐 5 个）；下游以候选轨迹重排接入 pi_0.5 闭环执行",
+      "architecture": "非对称双塔：Motion Tower 每块预测 K 个 latent 增量，与 H3 干净视频估计的时序差分歧义出解析去噪修正 Δv=-sα_ψ∇_W E；学习强度门控与 LoRA/记忆读写器联合训练，主干冻结；H1 短期参考（≤360 token）+ H2 长期归档（≤2,016 token）+ 生成前缀训练支撑分钟级自回归",
+      "params": "33B MiniMax-H3（冻结）+ LoRA/条件适配器；Motion Tower 参数量未公开（论文只称 lightweight）"
+    },
+    "training": {
+      "data": "DROID 1.0.1 + AgiBot World Beta（7:2:1 划分）；RoboTwin 2.0 微调用于 WorldArena；长程评测 200 条 ≥110 s（100 DROID + 100 AgiBot）",
+      "compute": "32×A800 80GB，序列并行 2，有效 batch 16；Motion Tower 预热 1,000 步 + 联合训练 20,000 步；AdamW，LoRA lr 2e-6 / MT lr 1e-4"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "世界模型，不直接输出动作做闭环控制：以 15 FPS 视频离线自回归预测；真机仅用其预测结果对 pi_0.5 候选轨迹重排，正文未报闭环控制频率或单次推理延迟",
+      "benchmarks": [
+        {
+          "name": "110 秒长程预测（200 held-out episodes，DROID+AgiBot，90–110 s 窗口）",
+          "metric": "PSNR / LPIPS / Trajectory Accuracy",
+          "value": "20.2 dB / 0.18 / 66.0（MiniWorld 17.6 dB / 0.28 / 57.0）",
+          "note": "前 0–30 s 窗口领先 0.6 dB 与 2 分，末窗扩大到 2.6 dB 与 9 分；无真视频重置"
+        },
+        {
+          "name": "DROID + AgiBot 8,654 held-out episodes（matched trajectory）",
+          "metric": "PSNR / SSIM / LPIPS / FVD / Trajectory Accuracy",
+          "value": "21.98 dB / 0.802 / 0.096 / 98.0435 / 63.51",
+          "note": "matched 配对；跨 episode 迁移 TA 61.02（drop 2.49），MiniWorld 62.32→43.65（drop 18.67）"
+        },
+        {
+          "name": "WorldArena（RoboTwin 2.0，50 任务 500 episodes）",
+          "metric": "7 项指标（0–100，WorldArena 归一化后 ×100）",
+          "value": "7 项中 5 项领先；Trajectory Acc. 67.38、Action Following 12.35、Instruction Following 84.62、Interaction Quality 76.83、Photometric Consistency 57.21",
+          "note": "最佳基线 BWM：Trajectory Acc. 64.36、Instruction Following 82.48、Interaction Quality 73.76；Action Following 最佳基线 IRASim 5.26；Depth Acc. 97.19、Semantic Alignment 89.54 落后 BWM（97.56 / 90.59）"
+        },
+        {
+          "name": "WorldOracle（AgiBot G2，单视角）",
+          "metric": "WorldOracle-Core / WorldOracle-Long",
+          "value": "81.79 / 74.40",
+          "note": "对比 Pelican-Sim 2.0：Core 78.73（+3.06）、Long 69.74（+4.66）"
+        },
+        {
+          "name": "真机 Franka + pi_0.5 候选轨迹重排（20 cloth / 24 cleanup trials）",
+          "metric": "任务成功率",
+          "value": "Cloth placement 60.0%（12/20）；Tabletop cleanup 58.3%（14/24）",
+          "note": "MiniWorld 35.0%（7/20）/ 33.3%（8/24）；两项均 +25 个百分点"
+        },
+        {
+          "name": "真机 AgiBot Genie G1 + pi_0.5 候选轨迹重排（20 banana / 24 apple trials）",
+          "metric": "任务成功率",
+          "value": "Banana placement 65.0%（13/20）；Apple placement 58.3%（14/24）",
+          "note": "MiniWorld 45.0%（9/20）/ 41.7%（10/24）；分别 +20.0 / +16.7 个百分点"
+        },
+        {
+          "name": "时序动作-交互一致性（50 条 matched episodes，人工核验）",
+          "metric": "联合 verified pass rate（动作+交互均通过）",
+          "value": "72%（36/50）",
+          "note": "MiniWorld 42%（21/50）；动作通过率 86% vs 62%、交互 78% vs 50%；不可核验 2 vs 3 条计入分母"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.26939",
+      "github": null,
+      "hf": [],
+      "site": "https://etherwm.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.26939v2 [cs.RO] 17 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位（论文首页编号列表）：THU 清华、HUST 华中科大、CityUHK (DG) 香港城大（东莞）、BJTU 北交大、UCAS 国科大、Sussex、RUC 人大、BUAA 北航、BAAI、BIGAI、TensorWell"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WorldModel：EtherWM 以初始图像+执行轨迹自回归预测未来视频，不直接输出动作；真机实验仅用其预测结果做候选轨迹重排（pi_0.5 执行），故不归 WAM/VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名世界模型 EtherWM，有自身架构（Motion Tower + 解析流修正 + H1/H2 双时域记忆）与 110 s 长程/WorldArena/真机重排成绩；非纯方法改进、综述或 benchmark"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We keep the pretrained MiniMax-H3 [ 15 ] , H3-VisualVAE, and text encoder frozen and adapt H3 through LoRA [ 7 ] and trainable action and view conditioning."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Given an initial image and recorded execution trajectories, we target minute-scale autoregressive prediction with MiniMax-H3 [ 15 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The system ranks candidate trajectories by their predicted outcomes, executes the selected trajectory, and updates the next decision with new robot observations."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce EtherWM , an asymmetric two-tower framework that adapts MiniMax-H3 [ 15 ] to minute-scale robot video prediction ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The Motion Tower (MT) predicts K latent increment fields once per continuation chunk from recent history H , the recorded trajectory A , and both memory banks"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Transition disagreement with H3’s clean-video estimate yields an analytic denoising correction with learned strength."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Shared short-term references, a long-term archive, and generated-prefix training sustain this process across autoregressive chunks."
+      },
+      {
+        "field": "framework.params",
+        "quote": "We train MT, the correction gate, and H3 LoRA and action/view adapters while keeping the pretrained 33B backbone, H3-VisualVAE, and text encoder frozen."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」Motion Tower 参数量正文未公开（只称 lightweight）；总参数以冻结 33B MiniMax-H3 为主，LoRA 与适配器参数量未公开"
+      },
+      {
+        "field": "training.data",
+        "quote": "We train on DROID 1.0.1 [ 11 ] and AgiBot World Beta [ 2 ] , using a 7:2:1 train/validation/test split."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training uses 32 A800 GPUs with 80 GB per GPU, sequence parallelism of two, and an effective batch size of 16."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We initialize from an action-conditioned H3 checkpoint, warm up the Motion Tower for 1,000 steps, and then train jointly for 20,000 steps."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "We sample videos at 15 FPS and resize them to 480x 640 (height x width)."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」世界模型不直接闭环控制；正文只给 15 FPS 视频采样与 32 步 Euler 采样，未报闭环控制频率或单次推理延迟；真机候选轨迹重排循环的频率未公开"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "In the final 90–110-second window, EtherWM retains 20.2 dB PSNR, 0.18 LPIPS, and 66.0 Trajectory Accuracy, versus MiniWorld’s 17.6 dB, 0.28, and 57.0."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "EtherWM achieves 21.98 dB PSNR, 0.802 SSIM, 0.096 LPIPS, 98.0435 FVD, and 63.51 Trajectory Accuracy."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "EtherWM drops from 63.51 to 61.02 after transfer, a 2.49-point decrease versus MiniWorld’s 18.67 (Table 3 )."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "EtherWM leads on five of seven metrics on RoboTwin 2.0 [ 3 , 17 ] ."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "EtherWM attains an Action Following score of 12.35, which measures output diversity across different instructions and is 2.35 times the strongest baseline (IRASim, 5.26)."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Trajectory Acc. 67.38 64.36 (BWM) Action Following 12.35 5.26 (IRASim)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On AgiBot G2, EtherWM achieves the highest reported single-view scores on both Core and Long (Figure 8 )."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Its lead over Pelican-Sim 2.0 grows from 3.06 points over the first 30 seconds ( 81.79 vs. 78.73) to 4.66 points over complete episodes ( 74.40 vs. 69.74)."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Table 13 summarizes 20 cloth-placement trials and 24 cleanup trials per model. EtherWM raises success by 25 percentage points on both tasks."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "MiniWorld 7/20 (35.0%) 8/24 (33.3%) EtherWM 12/20 (60.0%) 14/24 (58.3%)"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "EtherWM raises success from 45.0% to 65.0% on banana placement and from 41.7% to 58.3% on apple placement, gains of 20.0 and 16.7 percentage points, respectively."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "As shown in Table 12 , EtherWM achieves action and interaction verified pass rates of 86% and 78%, compared with 62% and 50% for MiniWorld"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "The joint verified pass rate increases from 42% to 72%"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」官方项目页 etherwm.github.io 将 Code / Checkpoints / Datasets 标为 TODO（Coming soon），未找到 EtherWM 官方 GitHub 仓库或 Hugging Face 模型页；论文引用的 MiniMax-H3 仓库是冻结主干，非 EtherWM 发布物"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  }
+]

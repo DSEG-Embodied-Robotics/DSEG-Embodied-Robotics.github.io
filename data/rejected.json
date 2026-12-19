@@ -413,5 +413,80 @@
     "id": "2612.20948",
     "date": "2026-12-18",
     "reason": "R²-WAM：冻结 WAM 上的结构化 adapter 复用/精调（PEFT/加模块）"
+  },
+  {
+    "id": "2612.29037",
+    "date": "2026-12-19",
+    "reason": "DirectAct：单次前向预测动作 chunk 的训练/推理方法，保留原架构，加速/训练目标改进"
+  },
+  {
+    "id": "2612.28177",
+    "date": "2026-12-19",
+    "reason": "Gae-WAM：保留 ImageWAM 骨干，加两个训练期几何辅助头、推理移除，加模块"
+  },
+  {
+    "id": "2612.28589",
+    "date": "2026-12-19",
+    "reason": "ReSoccer：人在回路递归改进训练循环，无具名模型架构"
+  },
+  {
+    "id": "2612.28315",
+    "date": "2026-12-19",
+    "reason": "Unsupervised Discovery of Kinematics-Regularized Action Abstractions：变分技能发现框架"
+  },
+  {
+    "id": "2612.28310",
+    "date": "2026-12-19",
+    "reason": "PianoDream：可微世界模型 RL 算法+理论，无独立模型/权重发布"
+  },
+  {
+    "id": "2612.28265",
+    "date": "2026-12-19",
+    "reason": "Act, Observe, Evolve：dynamics-grounded Real2Sim2Real 框架，无具名模型"
+  },
+  {
+    "id": "2612.27404",
+    "date": "2026-12-19",
+    "reason": "COOK-E：长程厨房人机协作 HRC benchmark，无独立策略发布"
+  },
+  {
+    "id": "2612.25728",
+    "date": "2026-12-19",
+    "reason": "ADAPT-M：CVAE 自适应先验 action head + 残差精调，复用现成 VLA，加模块"
+  },
+  {
+    "id": "2612.27229",
+    "date": "2026-12-19",
+    "reason": "Cardea：冻结 Fast-WAM 上加 imagination gate，加模块/门控"
+  },
+  {
+    "id": "2612.25700",
+    "date": "2026-12-19",
+    "reason": "WMsysID：系统辨识框架，复用现成可微世界模型与 SuperMimic 策略"
+  },
+  {
+    "id": "2612.24864",
+    "date": "2026-12-19",
+    "reason": "ExTra：冻结 pi_0.5 上加 1.02M 扭矩残差模块，加模块"
+  },
+  {
+    "id": "2612.24470",
+    "date": "2026-12-19",
+    "reason": "Knowing Where to Go：层次化 VLM 规划器 + 冻结 VLA 的空间表征方法/分析"
+  },
+  {
+    "id": "2612.24082",
+    "date": "2026-12-19",
+    "reason": "From Visual Priors to Actions：无具名模型，架构/方法研究"
+  },
+  {
+    "id": "2612.24279",
+    "date": "2026-12-19",
+    "reason": "Agent-Guided Ensemble Planning：nuReasoning 冠军方案，基于现成 Alpamayo 1.5"
+  },
+  {
+    "id": "2612.19747",
+    "date": "2026-12-19",
+    "reason": "ForensicWorld：图像篡改取证（非具身），冻结 localizer 上的残差世界模型方法"
   }
 ]

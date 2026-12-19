@@ -1,0 +1,293 @@
+[
+  {
+    "id": "gowam",
+    "name": "GoWAM",
+    "aliases": [
+      "Goal-aware World Action Model",
+      "GoWAM: World Action Models with Subgoal Imagination"
+    ],
+    "family": "WAM",
+    "org": "四川大学 / 浙江大学 / GigaAI",
+    "released": "2026-12",
+    "venue": "arXiv 2612.28160",
+    "summary": "目标感知 WAM：LIBERO-Plus 78.7%、真机 90%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Wan2.2-TI2V-5B 视频专家（冻结 Wan VAE；文本条件经预训练 text embedding 注入）+ MoT 架构动作专家 ActionDiT；无额外 VLM 主干",
+      "actionHead": "MoT ActionDiT 动作专家与视频专家共享注意力/条件，以 flow matching 联合训练；推理 10 步去噪直接输出动作 chunk（无需历史记忆/未来视频生成）",
+      "architecture": "目标感知世界动作模型：训练期联合预测短时程未来帧与子任务完成帧（子目标想象），子任务结构化历史记忆经额外交叉注意力分支注入两个专家，并以视频-动作联合自蒸馏把记忆条件知识迁移到无记忆学生；推理只用当前观测、本体状态与指令",
+      "params": "未公开（视频专家为 Wan2.2-TI2V-5B，5B；动作专家 ActionDiT 参数量正文未报告）"
+    },
+    "training": {
+      "data": "LIBERO-Plus、RoboDojo 仿真演示；真机 PiperX 三任务 Microwave（4 子任务）、Stack Plates（2 子任务）、Pack Handbag（20 子任务），各 20 trials × 3 条件；子任务完成帧由 Codex 辅助标注",
+      "compute": "未公开总 GPU 时；全部实验用 NVIDIA A800 GPU；Table 7：LIBERO-Plus 21,350 steps / 8 GPU，RoboDojo 145,010 steps / 32 GPU；10 epochs、global batch 128"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": 187.6,
+      "hzNote": "未公开闭环控制频率；真机三任务平均推理延迟 187.6 ms（Table 11；pi_0.5 170.5 ms、Fast-WAM 188.8 ms），chunk 执行步数未公开，controlHz 留 null",
+      "benchmarks": [
+        {
+          "name": "LIBERO-Plus（7 类扰动零样本）",
+          "metric": "成功率",
+          "value": "78.7%（Camera 56.2 / Robot 76.8 / Language 93.2 / Light 95.2 / Background 68.4 / Noise 81.0 / Layout 82.2）"
+        },
+        {
+          "name": "LIBERO-Plus（4 个任务套件）",
+          "metric": "成功率",
+          "value": "78.72%（Spatial 87.18 / Object 85.70 / Goal 72.83 / Long 69.75）"
+        },
+        {
+          "name": "RoboDojo（5 类能力平均，无机器人数据预训练）",
+          "metric": "Score / 成功率",
+          "value": "平均分 10.64 / 成功率 7.25%（Generalization 9.43/6.00、Precision 15.46/11.00、Long-Horizon 22.36/13.75、Memory 5.37/5.00、Open 0.60/0.50）"
+        },
+        {
+          "name": "真机三任务（Microwave / Stack Plates / Pack Handbag，各 20 trials × 3 条件）",
+          "metric": "成功率",
+          "value": "总体 90%（Microwave 100% / Stack Plates 100% / Pack Handbag 70%；吞吐 76 / 122 / 24 次每小时）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（代码仓库）；论文 CC BY 4.0；HF 权重未单列许可"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.28160",
+      "github": "https://github.com/Go-WAM/GoWAM",
+      "hf": [
+        "WhitemainJoey/GoWAM"
+      ],
+      "site": "https://go-wam.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.28160v1 [cs.RO] 17 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Sichuan University"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Zhejiang University"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: GigaAI"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 WAM：联合预测未来视频帧与动作并直接输出动作 chunk，归 WAM"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名模型 GoWAM（goal-aware World Action Model），有自身架构（子目标想象+子任务历史记忆+视频-动作自蒸馏）与 LIBERO-Plus/RoboDojo/真机成绩；官方代码与 HF 权重已开放"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」官方仓库致谢写明 GoWAM builds on FastWAM 代码库；但论文以独立具名模型发布，含自有架构与 LIBERO-Plus/RoboDojo/真机成绩及独立 checkpoint，按模型发布收录"
+      },
+      {
+        "field": "decision",
+        "quote": "GoWAM builds on FastWAM, LIBERO-Plus, RoboDojo, and XPolicyLab.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We propose GoWAM, a goal-aware world action model designed to enhance long-horizon manipulation through subgoal imagination."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "GoWAM comprises three key components. First, subgoal-guided visual supervision trains the model to jointly predict short-horizon future frames and the subtask completion state"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "By jointly predicting short-horizon future frames and subtask completion states, GoWAM complements local dynamics prediction with goal-directed visual supervision."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We further incorporate subtask-structured historical memory to capture task progress and joint video–action self-distillation"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The projected memory tokens are injected into each DiT block through an additional cross-attention branch parallel to the pretrained text cross-attention."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We initialize the memory key projection from the pretrained text key projection and zero-initialize the memory value projection"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "GoWAM employs Wan2.2-TI2V-5B as the video expert and a MoT-based ActionDiT as the action expert."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "GoWAM uses the Wan VAE, text encoder, and tokenizer during inference.（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "GoWAM employs Wan2.2-TI2V-5B as the video expert and a MoT-based ActionDiT as the action expert."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At inference, GoWAM uses 10 denoising steps and takes only the current visual observation, proprioceptive state, and task instruction as inputs"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Both passes use identical noise and flow timesteps for video and action prediction and are supervised by the corresponding ground-truth velocities, with flow-matching losses"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At inference, GoWAM directly predicts action chunks from o_t and ell , without requiring historical memory, auxiliary subtask text, or explicit future frame and subgoal generation."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报告总参数量：视频专家为 Wan2.2-TI2V-5B（5B），动作专家 ActionDiT 参数量未公开；params 记未公开，不估算"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate GoWAM on LIBERO-Plus [11] and RoboDojo [8], which assess complementary aspects of robotic manipulation."
+      },
+      {
+        "field": "training.data",
+        "quote": "We further evaluate GoWAM on a real-world robotic platform equipped with PiperX robotic arms."
+      },
+      {
+        "field": "training.data",
+        "quote": "We use a Codex-assisted annotation pipeline to segment robot demonstrations into semantically meaningful subtasks."
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate all methods under standard, position-generalization, and environmental-generalization conditions"
+      },
+      {
+        "field": "training.data",
+        "quote": "reporting task success rates over 20 trials per task under each condition."
+      },
+      {
+        "field": "training.compute",
+        "quote": "All experiments are conducted on NVIDIA A800 GPUs."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Table 7 : Training and inference configurations across simulation benchmarks and real-world manipulation tasks."
+      },
+      {
+        "field": "training.compute",
+        "quote": "All experiments use 10 training epochs and a global batch size of 128."
+      },
+      {
+        "field": "training.compute",
+        "quote": "LIBERO-Plus 21,350 8 4x 4 2 224x 448 8/7 32 10 8"
+      },
+      {
+        "field": "training.compute",
+        "quote": "RoboDojo 145,010 32 4x 1 3 256x 416 16/16 32 24 8"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」未公开闭环控制频率；论文仅报告真机三任务平均推理延迟 187.6 ms（Table 11），未给控制频率或 chunk 执行步数，controlHz 留 null"
+      },
+      {
+        "field": "perf.latencyMs",
+        "quote": "GoWAM achieves an average latency of 187.6 ms, slightly higher than pi_0.5 (170.5 ms) but comparable to Fast-WAM (188.8 ms)."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」187.6 ms 为真机三任务平均推理延迟（pi_0.5 170.5 ms、Fast-WAM 188.8 ms）；未公开闭环控制频率，故 controlHz 留 null"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Among methods without prior embodied robot-data pre-training, GoWAM achieves the highest overall success rate of 78.7%"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "GoWAM 56.2 76.8 93.2 95.2 68.4 81.0 82.2 78.7"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "checkmark checkmark checkmark 87.18 85.70 72.83 69.75 78.72"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "joint video–action self-distillation improves success to 78.72%, achieving the best results on Object, Goal, and Long tasks."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "GoWAM achieves the best overall performance among methods without prior embodied robot-data pre-training, with an average score of 10.64 and a success rate of 7.25%."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "GoWAM 9.43 / 6.00 15.46 / 11.00 22.36 / 13.75 5.37 / 5.00 0.60 / 0.50 10.64 / 7.25"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Across three real-world manipulation tasks, GoWAM achieves 90% overall success."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "On Microwave and Stack Plates, GoWAM achieves a 100% success rate, with throughputs of 76 and 122 successful completions per hour, respectively."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "where GoWAM achieves a 70% success rate, compared with 10% for Fast-WAM and 20% for pi_0.5."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Its throughput also reaches 24 successful completions per hour, four times that of pi_0.5."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Both checkpoints and their normalization statistics are hosted in WhitemainJoey/GoWAM.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "This repository hosts the LIBERO-Plus and RoboDojo checkpoints, along with their normalization statistics and evaluation metadata.（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "This repository provides GoWAM model code, training recipes, and evaluation tools for LIBERO-Plus and RoboDojo.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "This repository uses the MIT License.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "Training uses LeRobot trajectories, subtask annotations, normalization statistics, and cached text embeddings.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "The guides include pinned dataset revisions, annotation examples, and the environment variables used by the training recipes.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」使用公开 LIBERO-Plus / RoboDojo 数据集（LeRobot 轨迹）；真机三任务数据与完整子任务标注未单独发布，仓库仅给数据准备与标注示例，data 判 partial"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "openness.license",
+        "quote": "This repository uses the MIT License.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/Go-WAM/GoWAM（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.hf",
+        "quote": "https://huggingface.co/WhitemainJoey/GoWAM（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project Page: https://go-wam.github.io/"
+      }
+    ]
+  }
+]

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18",
-  "count": 352,
+  "generatedAt": "2026-12-19",
+  "count": 365,
   "entries": {
     "abot-n0": {
       "sha256": "a12e5c9dfe29b669",
@@ -76,6 +76,11 @@
       "sha256": "43b874e84c560950",
       "evidence": 15,
       "benchmarks": 3
+    },
+    "artvla": {
+      "sha256": "a8f38661c324df25",
+      "evidence": 26,
+      "benchmarks": 6
     },
     "aspa": {
       "sha256": "355848e8f3a2d844",
@@ -397,6 +402,11 @@
       "evidence": 32,
       "benchmarks": 9
     },
+    "egocraft": {
+      "sha256": "59ee5539fafc73de",
+      "evidence": 39,
+      "benchmarks": 6
+    },
     "egohumanoid": {
       "sha256": "252ecde5bed71c97",
       "evidence": 11,
@@ -431,6 +441,11 @@
       "sha256": "a60bc41ca353bd25",
       "evidence": 21,
       "benchmarks": 9
+    },
+    "etherwm": {
+      "sha256": "68df0c3fc07bee37",
+      "evidence": 33,
+      "benchmarks": 7
     },
     "evo-1": {
       "sha256": "778e34696879be71",
@@ -496,6 +511,11 @@
       "sha256": "4ebb44a3691c9584",
       "evidence": 18,
       "benchmarks": 10
+    },
+    "gaf-wam": {
+      "sha256": "d7c263ae1c0bc716",
+      "evidence": 60,
+      "benchmarks": 4
     },
     "galadrive": {
       "sha256": "3d5a6a69d2a268fa",
@@ -567,6 +587,11 @@
       "evidence": 13,
       "benchmarks": 3
     },
+    "gowam": {
+      "sha256": "06940a54d0c67a34",
+      "evidence": 56,
+      "benchmarks": 4
+    },
     "gr-2": {
       "sha256": "21148813f807729f",
       "evidence": 13,
@@ -580,6 +605,11 @@
     "gradient-fidelity-wm-bptt": {
       "sha256": "f44021841d0f46c6",
       "evidence": 12,
+      "benchmarks": 2
+    },
+    "graph2act-vla": {
+      "sha256": "46f518e4c2aed75b",
+      "evidence": 31,
       "benchmarks": 2
     },
     "graspgen": {
@@ -606,6 +636,11 @@
       "sha256": "43bf5c1e77102b2f",
       "evidence": 16,
       "benchmarks": 6
+    },
+    "grimodex": {
+      "sha256": "41dd5c4864493617",
+      "evidence": 36,
+      "benchmarks": 2
     },
     "gripworld": {
       "sha256": "7dda71a9ff28f57c",
@@ -897,6 +932,11 @@
       "evidence": 6,
       "benchmarks": 3
     },
+    "meo-wm": {
+      "sha256": "a4508b41e69f71f0",
+      "evidence": 38,
+      "benchmarks": 5
+    },
     "mind-v": {
       "sha256": "29bf8f7b2c0a504a",
       "evidence": 12,
@@ -981,6 +1021,11 @@
       "sha256": "e29df8f4849d077d",
       "evidence": 11,
       "benchmarks": 2
+    },
+    "native-rua": {
+      "sha256": "c7aa48f4c7baafd3",
+      "evidence": 40,
+      "benchmarks": 4
     },
     "nativemem": {
       "sha256": "fc1a17ab0267a5e9",
@@ -1121,6 +1166,11 @@
       "sha256": "3cc7c6ee7dfc2e43",
       "evidence": 12,
       "benchmarks": 0
+    },
+    "phystate": {
+      "sha256": "9bf156dbf6efbbb4",
+      "evidence": 49,
+      "benchmarks": 3
     },
     "pi0": {
       "sha256": "74ca552b725959be",
@@ -1407,6 +1457,11 @@
       "evidence": 26,
       "benchmarks": 3
     },
+    "spikewam-ntu": {
+      "sha256": "e14da6e63f384f37",
+      "evidence": 52,
+      "benchmarks": 4
+    },
     "spotlight-wam": {
       "sha256": "b8d62b8fe27abfb6",
       "evidence": 30,
@@ -1451,6 +1506,11 @@
       "sha256": "8edc4e10d18b79c5",
       "evidence": 12,
       "benchmarks": 3
+    },
+    "swiftwam": {
+      "sha256": "931ece0bd6ba61c8",
+      "evidence": 66,
+      "benchmarks": 4
     },
     "teamegowam": {
       "sha256": "5a74809b85970df8",
@@ -1671,6 +1731,11 @@
       "sha256": "13548a7177b0e9bd",
       "evidence": 31,
       "benchmarks": 3
+    },
+    "web-vla": {
+      "sha256": "c171910328dc5be0",
+      "evidence": 41,
+      "benchmarks": 6
     },
     "wevo": {
       "sha256": "de3540eb5e6f5026",
