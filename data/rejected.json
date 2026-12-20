@@ -488,5 +488,75 @@
     "id": "2612.19747",
     "date": "2026-12-19",
     "reason": "ForensicWorld：图像篡改取证（非具身），冻结 localizer 上的残差世界模型方法"
+  },
+  {
+    "id": "2612.24638",
+    "date": "2026-12-20",
+    "reason": "Learning Motion Priors：无具名模型，三阶段训练/蒸馏框架（运动编码器+跨条件潜蒸馏+可微世界模型梯度+路径增广），纯方法改进"
+  },
+  {
+    "id": "2612.23821",
+    "date": "2026-12-20",
+    "reason": "XRetarget：跨机器人运动重定向（retargeting）方法/管线，输出重定向参考而非模型/策略/控制器"
+  },
+  {
+    "id": "2612.24836",
+    "date": "2026-12-20",
+    "reason": "AMiND：在 Fast-WAM 上加 agentic KV 记忆控制（冻结 VLM agent 与视频专家，仅微调 action expert+嵌入+检测器），host 架构不变，属记忆控制方法/加模块，无独立模型发布"
+  },
+  {
+    "id": "2612.29267",
+    "date": "2026-12-20",
+    "reason": "MA-BPTT：多智能体 RL 训练算法（可微世界模型 + BPTT），非独立模型"
+  },
+  {
+    "id": "2612.28003",
+    "date": "2026-12-20",
+    "reason": "KART：冻结 Alpamayo 2 Edge 上加 4.1M 低秩 KV adapter，加模块/适配"
+  },
+  {
+    "id": "2612.27954",
+    "date": "2026-12-20",
+    "reason": "PALM：一阶 multiple shooting 规划求解器（基于 DINO-WM），纯规划方法"
+  },
+  {
+    "id": "2612.27334",
+    "date": "2026-12-20",
+    "reason": "ToyBlocks：接触丰富块操作仿真框架，非模型"
+  },
+  {
+    "id": "2612.25949",
+    "date": "2026-12-20",
+    "reason": "ProBE：task-agnostic probing 的 VLA 无演示适配方法，训练/适配方法"
+  },
+  {
+    "id": "2612.26909",
+    "date": "2026-12-20",
+    "reason": "Knowing Is Not Acting：围绕 pi_0.5 表征探针与闭环控制的实证分析"
+  },
+  {
+    "id": "2612.26675",
+    "date": "2026-12-20",
+    "reason": "ReOPD：RL + on-policy 蒸馏后训练方法，无独立具名模型"
+  },
+  {
+    "id": "2612.26579",
+    "date": "2026-12-20",
+    "reason": "WM-MPPI：潜世界模型 + MPPI 运动规划框架，无独立具名模型/控制器"
+  },
+  {
+    "id": "2612.26362",
+    "date": "2026-12-20",
+    "reason": "EventGate：事件门控框架，InteractFormer 为 SlotFormer 加交互加权模块"
+  },
+  {
+    "id": "2612.20769",
+    "date": "2026-12-20",
+    "reason": "Learning Contact-Guided Blind Navigation：分层 teacher-student 训练框架/策略方法，无具名模型"
+  },
+  {
+    "id": "2612.21962",
+    "date": "2026-12-20",
+    "reason": "Revisiting Exo2Ego：单步 vs 多步系统对比/分析 + 自建数据集，无具名模型"
   }
 ]

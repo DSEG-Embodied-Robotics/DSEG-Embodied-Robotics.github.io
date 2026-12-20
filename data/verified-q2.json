@@ -1,0 +1,217 @@
+[
+  {
+    "id": "trustintervene",
+    "name": "TrustIntervene",
+    "aliases": [
+      "TrustIntervene: Certified Interventions via World Modeling for Real-Robot Agentic Reinforcement Learning",
+      "TrustIntervene / RoleWorld"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "Central South University（中南大学）/ Nanyang Technological University（南洋理工大学）/ Nanjing University（南京大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.26920",
+    "summary": "RoleWorld 认证干预的闭环具身 Agent，真机 93.8%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "RoleWorld 世界模型：基于 Cosmos-Predict2.5-2B 微调（Wan VAE + 动作条件 DiT，4 步动作块）；进度头 V_psi 取冻结 DiT 第 6/13/20 层 token 做跨帧交叉注意力；角色掩码由 SAM 2 + Cutie 生成，输入为任务角色 mask–depth 表示",
+      "actionHead": "不直接输出连续动作：L1 进度恢复技能链（阶段识别/夹爪控制/运动目标/动作映射，最小二乘映射 J 的伪逆给出修正并保持 h=4 步）；L2 沿最近演示的 IK 航点回退；L3 人工接管；底层 RL 策略 π_θ 仍由 RLPD 训练",
+      "architecture": "闭环 agentic 干预：RoleWorld 预测任务角色 mask–depth 与进度 → 进度停滞/下降触发干预 → L1 提议修正 → RoleWorld 想象 h 步后的进度与角色关系并认证（二者任一改善才执行，否则拒绝转 L2）→ 演示关系记忆库 + training-free 分层技能；L2 无需认证",
+      "params": "未公开（RoleWorld 基于 Cosmos-Predict2.5-2B 微调，2B 为基座规模；进度头/MLP 与微调后总参数量未报）"
+    },
+    "training": {
+      "data": "LIBERO 预训练 + 真机每任务 30 条演示微调；真机 6 任务各 30 条 demo，并加入时间反转窗口增强；平台为 Franka Research 3",
+      "compute": "未公开（论文未报 GPU 型号/数量与训练时长）"
+    },
+    "perf": {
+      "controlHz": 4,
+      "hzNote": "4 Hz 为动作步率：RoleWorld 一次预测 4 帧=1 秒（Four actions span one second at 4 Hz），L1 修正保持 h=4 步；论文未单独报告 agent 触发/认证的单次推理耗时与额外决策频率",
+      "benchmarks": [
+        {
+          "name": "六项真机操作任务（Pushing Drawer / Cube Insertion / Wipe Whiteboard / Pick / Pick & Place / Assembly）平均",
+          "metric": "任务成功率（SR）",
+          "value": "93.8%（HIL-SERL 82.3%，UniIntervene 89.6%）；分任务 100.0 / 100.0 / 100.0 / 93.8 / 87.5 / 81.3%"
+        },
+        {
+          "name": "同上六项真机任务 · 人工干预率（HIR）",
+          "metric": "人工干预率（HIR，越低越好）",
+          "value": "平均 13.6%（UniIntervene 22.6%，HIL-SERL 39.5%）；分任务 12.0 / 11.9 / 15.6 / 13.1 / 10.8 / 18.1%"
+        },
+        {
+          "name": "真机在线 rollout 上的 RoleWorld 预测（6 任务，mask–depth + LIBERO warm-up）",
+          "metric": "IoU / 位置误差 / 方向余弦 / ΔPSNR",
+          "value": "IoU 75.3%、Pos. 2.99 px、Dir. 0.88、ΔPSNR 2.28 dB（PSNR 26.43 dB、LPIPS 0.062）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.26920",
+      "site": "https://liuzeyi25.github.io/TrustIntervene-website/",
+      "github": null,
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.26920v1 [cs.RO] 16 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Central South University"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Nanyang Technological University"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Nanjing University"
+      },
+      {
+        "field": "family",
+        "quote": "「注」TrustIntervene 是闭环干预 agent 系统：训练-free 分层技能（L1/L2/L3）+ 演示关系记忆库 + RoleWorld 认证，动作落在干预修正与回退航点上；RoleWorld 是其世界模型组件，整体按 agent 系统归 EmbodiedAgent。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "RoleWorld builds on Cosmos Predict 2.5 [ 2 ] and encodes X_t into a latent e_t=E_omega(X_t) ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "In Cosmos-Predict2.5-2B [ 2 ] , the Wan VAE encodes the current frame as one latent and the next four frames as a second latent predicted by the DiT."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The progress head in Eq. 4 compresses tokens from frozen DiT blocks 6, 13, and 20 for each frame and view."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "On the robot, SAM 2 [ 29 ] segments reference frames for each task. Cutie [ 7 ] retains these frames in memory and propagates their masks."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The agent acts on the 3D role positions read out by RoleWorld, and all of them are training-free."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A linear map J , fit on mathcalR by least squares, relates h steps of actions to the camera-frame displacement of the moving role, and its pseudo-inverse J^+ yields the correction"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "It interpolates a 3D path from the current end-effector position p_t to the demonstrated path, converts the remaining waypoints into joint targets by inverse kinematics"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "As in HIL-SERL, the operator can take over anytime, and L3 takes the highest authority."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We propose TrustIntervene, a closed-loop agentic intervention framework in which a hierarchical policy proposes corrections and a world model certifies them before execution."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Specifically, we train RoleWorld, an action-conditioned world model that imagines the future as task-role masks with metric depth and estimates task progress."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The agent collects these demonstrated relations and motions from mathcalD_demo into a memory bank"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "During the RL rollouts, the agent monitors the progress v_t=V_psi(e_0,e_t) of the real observations and triggers an intervention when progress stagnates over last m steps"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "RoleWorld applies Eq. 3 over its h steps and reads out the imagined progress hatv_t+h and relation hatd_t+h by Eqs. 6 and Eq. 7 ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The correction is certified if either quantity improves"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A correction is rejected when neither quantity improves."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」RoleWorld 基于 Cosmos-Predict2.5-2B 微调，2B 为基座规模；论文未报告进度头/MLP 与微调后总参数量，params 记未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "For each task, we collect 30 demo trajectories and store them in mathcalD_demo for world modeling and early-stage RL stabilization."
+      },
+      {
+        "field": "training.data",
+        "quote": "We pre-train RoleWorld on LIBERO [ 19 ] and adapt it to the real robot with a few collected demonstrations."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报告训练 GPU 型号/数量与训练时长，compute 记未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Four actions span one second at 4 Hz."
+      },
+      {
+        "field": "hzNote",
+        "quote": "The correction is held for h=4 steps."
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」4 Hz 为动作步率（RoleWorld 4 帧=1 秒、L1 修正保持 4 步）；正文未报认证/想象的单次推理耗时与额外决策频率。"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "TrustIntervene achieves the highest 93.8% task success rate and reduces the human intervention rate by 9.0%"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "SR(%)uparrow TrustIntervene 100.0 100.0 100.0 93.8 87.5 81.3 93.8"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "HIL-SERL 93.8 87.5 81.3 81.3 75.0 75.0 82.3"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "UniIntervene 100.0 93.8 93.8 87.5 81.3 81.3 89.6"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "HIR(%)downarrow TrustIntervene 12.0 11.9 15.6 13.1 10.8 18.1 13.6"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "UniIntervene 18.4 22.1 18.8 23.5 21.0 31.5 22.6"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "RoleWorld predicts the task roles with an IoU of 75.3% and follows actions more closely."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "The imagined motion aligns with the real one at 0.88 cosine similarity, and its Delta PSNR reaches 2.28 dB"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文、arXiv 页面与官方项目页均未给出权重/checkpoint 链接，GitHub/Hugging Face 检索未见官方发布，weights 判 unknown（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文正文与官方项目页只列 arXiv、视频与 BibTeX，未见代码仓库；GitHub 仅见项目网站仓库，code 判 unknown（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」正文称每任务自采 30 条演示用于世界建模与 RL 稳定化，但未给出数据集发布入口，外部检索未见公开，data 判 unknown（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  }
+]

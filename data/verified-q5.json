@@ -1,0 +1,268 @@
+[
+  {
+    "id": "streamst-wm",
+    "name": "StreamST-WM",
+    "aliases": [
+      "StreamST-WM: Streaming Spatial-Temporal World Model",
+      "Fast World Models Without Losing Sight of Objects"
+    ],
+    "family": "WorldModel",
+    "org": "浙江大学软件学院 / 北京理工大学计算机学院",
+    "released": "2026-12",
+    "venue": "arXiv 2612.20875",
+    "summary": "2.71M 物体中心 JEPA 世界模型，遮挡 PushT 59.3%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "自建 2D 残差 FPN 缓存 (2+1)D 多尺度金字塔（C_2–C_4，stride 2/4/8，宽 w=96）+ 1.81M 分词器；无预训练视觉主干，测试时仅用原始 RGB，不用 DINOv2/SAM 2",
+      "actionHead": "世界模型本身不出动作：给定候选动作块 a_t:t+H-1，单次前向预测 H 步未来对象 token，再由 30×300 CEM 规划选动作（H=5，动作块 5，frameskip=5）",
+      "architecture": "物体中心 JEPA 世界模型：缓存 (2+1)D 金字塔分词器把每个物体跟踪为像素对齐 tube 并读出 61D 外观-几何-矩 token；因子化并行预测器用 O(T+S) 时序+槽位注意力一次前向预测整个 H 步；GPU 上 K! 查表做精确槽位匹配",
+      "params": "2.71M（分词器 1.81M + 预测器 0.90M＝0.65M 核心 + 0.25M 适配器；FP32 11MB）"
+    },
+    "training": {
+      "data": "PushT（clean 18,685 episodes；occluded 2,000 episodes）、OGBench Cube-Double（500 episodes）、MOVi-C（9,737 训练 / 250 验证视频，11 slots）；分词器离线用模拟器掩码或 SAM 2.1 无提示伪掩码监督",
+      "compute": "分词器 4,000 步（warmup 400，batch 8，AdamW lr 3e-4，bf16 AMP）；预测器 PushT 30 epochs / OGBench 50 epochs，batch 256；训练 GPU 未公开，评测/测速在单张 RTX 3060 Ti"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": 15.2,
+      "hzNote": "未给闭环控制频率：单次 CEM 迭代 15.2 ms（65.7 Hz，RTX 3060 Ti，S=300、H=5），完整 30 次迭代规划 ≤0.46 s（6 slots 时 ≤0.55 s）；PushT 设 frameskip=5、动作块 5、H=5，正文只报迭代/整段规划耗时",
+      "benchmarks": [
+        {
+          "name": "PushT（Clean / Occluded 垂直遮挡条；闭环 CEM）",
+          "metric": "成功率 SR",
+          "value": "Clean 87.3%（131/150）；Occluded 59.3±5.7%（178/300）；SAM 2 伪掩码 48.0%（120/250）",
+          "note": "Clean：C-JEPA 88.7%（26.4M）、LeWM 94.0%、Fast-JEPA 90.0%；Occluded：VideoSAUR+C-JEPA 35.3%、LeWM 16.0%、Fast-JEPA 18.0%、ViT-MaskSup-WM 51.3±3.8%、Single-Scale C_4 52.7±5.1%；遮挡条覆盖 12% 帧宽、平均遮住 T 块约 1/3"
+        },
+        {
+          "name": "OGBench Cube-Double（20 步开环 rollout，100 验证 episode / 4,800 starts）",
+          "metric": "3D 立方体位置误差 cm（越低越好）/ R²",
+          "value": "20 步误差 3.18 cm（静态探针 1.74 cm；z 误差 1.21 cm；R²=0.900）",
+          "note": "ViT-MaskSup-WM 3.53 cm、LeWM 8.91 cm、VideoSAUR+C-JEPA 15.23 cm、Fast-JEPA 65.01 cm；30 episode 闭环 replay 13.3%（4/30，H=5）/ 23.3%（7/30，H=10），作者称样本噪声大不具区分度"
+        },
+        {
+          "name": "MOVi-C（物体发现与 10 步 3D 预测；11 slots）",
+          "metric": "FG-ARI / 视频 mBO / 图像 mBO / 10 步 F1 / 深度误差",
+          "value": "73.6 / 64.0 / 68.9 / 0.770 / 1.40（StreamST-WM-L 4.80M：78.2 / 68.7 / 72.3 / 0.796 / 1.41）",
+          "note": "分词器 1.81M；同监督 ViT-MaskSup 对照 23.19M：72.0 / 58.1 / 59.6 / – / 1.33；VideoSAUR（C-JEPA pipeline）26.30M：44.7 / 23.8 / 33.2 / 0.770 / 1.03"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.20875",
+      "github": null,
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.20875v1 [cs.LG] 13 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：浙江大学软件学院（Xingdong Li、Junyu Chen、Jiaxiang Zhou、Fangming Zhao、Ziming Zhao）与北京理工大学计算机学院（Xiaofei Yue）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WorldModel：StreamST-WM 只预测未来对象 token 与规划代价，动作由外部 CEM 规划器搜索，自身不直接输出动作，故不归 WAM/VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名世界模型 StreamST-WM，有完整架构（缓存金字塔分词器 + 因子化单次预测器 + GPU 槽位匹配）、2.71M 参数与 PushT/OGBench/MOVi-C 成绩；非加模块/训练技巧/纯分析或加速论文"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "introduces StreamST-WM ( Streaming Spatial-Temporal World Model ), a 2.7 M world model built on a cached multi-scale pyramid ( Lin et al., 2017 ) ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "the cached (2+1) D pyramid in Figure 3 (a) passes only the new frame I_t through a 2D residual FPN ( C_2 – C_4 , strides 2,4,8 ; width w=96 )"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "At test time and during closed-loop planning, every StreamST-WM variant runs purely from raw RGB video , without simulator masks, SAM 2 inference, or pretrained DINOv2 weights."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "a planner such as the Cross-Entropy Method (CEM) ( Rubinstein, 1999 ) uses it to simulate many candidate action sequences and execute the best."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "PushT ( Chi et al., 2023 ) asks a pusher to move a T-shaped block onto a goal pose, and we solve it by closed-loop CEM planning."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "rolls out actions a_t:t+H-1 into hatz_t+1:t+H , and plans via CEM by minimizing slot-matched distance to z^* ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A feature-pyramid tokenizer follows each object as a pixel-aligned tube and summarizes it into a compact appearance-and-geometry token"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a factorized single-pass predictor with causal and permutation-equivariant attention (§ 2.2 ), and exact on-GPU slot matching without host-CPU synchronization (§ 2.3 )."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "To forecast all H future steps in one forward pass, each future object and proprioceptive slot starts from the last observed embedding plus a linear identity projection"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Each slot tracks one object as a pixel-aligned tube behind the occluder and feeds a compact token into the single-pass predictor and GPU matcher."
+      },
+      {
+        "field": "framework.params",
+        "quote": "StreamST-WM ( 2.71 M, 11 MB FP32; Appendix A )"
+      },
+      {
+        "field": "framework.params",
+        "quote": "With 2.71 M parameters, the model is also 7 to 10 times smaller than the three baselines."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The 1.81 M tokenizer is trained offline by minimizing a matched-tube loss over either simulator masks or prompt-free SAM 2 ( Ravi et al., 2025 ) pseudo-masks"
+      },
+      {
+        "field": "framework.params",
+        "quote": "the 0.90 M parallel predictor in Figure 3 (d) ( 0.65 M core plus adapter)"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Factorized Single-Pass World Model ( 0.25 M Adapter + 0.65 M Predictor)"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Figure 3 : Unified Architecture of StreamST-WM ( 2.71 M Default)."
+      },
+      {
+        "field": "training.data",
+        "quote": "Clean PushT models train on 18,685 episodes"
+      },
+      {
+        "field": "training.data",
+        "quote": "Unless stated otherwise, models evaluated under occlusion are trained on the same set of 2,000 occluded episodes."
+      },
+      {
+        "field": "training.data",
+        "quote": "OGBench Cube-Double ( Park et al., 2025 ) moves to 3D manipulation of two cubes, with all models trained on the same 500 episodes."
+      },
+      {
+        "field": "training.data",
+        "quote": "Experiments in Table 4 use the full Kubric MOVi - C split ( 9,737 training and 250 validation videos) with 11 slots and 10 -step 3D forecasting."
+      },
+      {
+        "field": "training.compute",
+        "quote": "4,000 steps (PushT 2k / OGBench), warmup 400 , batch 8"
+      },
+      {
+        "field": "training.compute",
+        "quote": "30 epochs, K=4 , frameskip =5 , T_h=1 , H=5 ( ACTION_SHOOTING=1 )"
+      },
+      {
+        "field": "training.compute",
+        "quote": "50 epochs, K=4 , frameskip =1 , T_h=3 , H=5 , num_masked_slots =1"
+      },
+      {
+        "field": "training.compute",
+        "quote": "AdamW ( lr=3x10^-4 , wd=0.05 , cosine), bf16 AMP"
+      },
+      {
+        "field": "training.compute",
+        "quote": "AdamW (pred/act lr=5x10^-4 , proprio lr=1x10^-4 ), batch 256"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文只给单次 CEM 迭代 15.2 ms（65.7 Hz）与完整规划 ≤0.46 s，未给闭环控制频率，controlHz 留 null"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "StreamST-WM evaluates one CEM iteration in 15.2 ms, about 31 times faster than VideoSAUR+C-JEPA and three times faster than LeWM"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "so a full plan takes under half a second where the slot-based baseline needs 14 s."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Single pass (ours) 15.2 ms ( 65.7 Hz) 87.3% (131/150)"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "300 samples, 30 iters, H=5 , action block 5 , goal offset 25"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "All timings are taken on one RTX 3060 Ti."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Among object-centric models, StreamST-WM reaches 87.3% success, on par with the 9.7 times larger C-JEPA at 88.7% and well ahead of the other slot-based variants."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "our 61D token and single-pass predictor lift the two hatched controls to 51.3% and 52.7% , and the pyramid adds the final 7 to 8 points to reach 59.3% across three trainings."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "raises occluded PushT from 51.3% to 59.3% ( 48.0% with SAM 2)"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "the single-run SAM 2 model solves 120/250 episodes ( 48.0% )"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "VideoSAUR+C-JEPA reaches 35.3% by keeping the block in its own slot."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "retraining LeWM and Fast-JEPA recovers only 16.0% and 18.0%"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Across open-loop horizons of 2 , 6 , 10 , and 20 environment steps, cube position error grows smoothly from 2.03 to 2.20 , 2.45 , and 3.18 cm for StreamST-WM"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Exploratory closed-loop replay on 30 episodes does not reliably separate methods"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On true validation frames, the linear probe for StreamST-WM also achieves tighter height error ( 0.48 vs. 0.69 cm), yaw error ( 5.98^circ vs. 9.84^circ ), and R^2 ( 0.977 vs. 0.951"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "the pyramid is slightly ahead of the frozen DINOv2 control in FG-ARI and raises video mBO from 58.1 to 64.0 and image mBO from 59.6 to 68.9"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "StreamST-WM 1.81 73.6 64.0 68.9 0.770 1.40"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "StreamST-WM -L 4.80 78.2 68.7 72.3 0.796 1.41"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文与 arXiv 页面均未给出官方仓库/HF 权重链接，外部检索亦未见官方发布入口，weights 判 unknown"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文正文与 arXiv 页面均未给出官方代码仓库链接，外部检索亦未见官方发布入口，code 判 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练/评测使用公开 PushT、OGBench、MOVi-C 基准，未发布自建数据集，data 判 unknown"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  }
+]

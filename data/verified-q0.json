@@ -1,0 +1,200 @@
+[
+  {
+    "id": "pelican-sim-2",
+    "name": "Pelican-Sim 2.0",
+    "aliases": ["Pelican-Sim 2.0: A Unified World Model Simulator for Open-World Embodied Interaction"],
+    "family": "WorldModel",
+    "org": "北京人形机器人创新中心（X-Humanoid）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.28983",
+    "summary": "三流 DiT 统一世界模型仿真器，跨导航驾驶操作四榜领先",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Cosmos-Predict2.5 视频生成模型初始化 RGB DiT；Mixture-of-Transformers 三流 DiT（RGB、waypoint、manipulation 三个专家），共享视频 VAE 编码器；两个动作专家从 Stage 1 的 RGB checkpoint 线性插值初始化",
+      "actionHead": "无独立动作头：以视觉动作视频为控制接口（waypoint action video 表示导航/驾驶轨迹、manipulation action video 为相机对齐骨架），与 RGB 帧同步输入；模型预测未来 RGB 视频，支持图像条件视频预测、动作条件仿真、联合观测-动作预测、视频到动作迁移四种条件模式；执行轨迹仍需单独映射为机器人指令",
+      "architecture": "统一世界模型仿真器：可组合视觉动作表示 + 三流 DiT（任务掩码联合自注意力，两个动作专家只与 RGB 专家通信，RGB 可在层间转传信息）+ 三阶段渐进跨域训练（视觉动力学→单控制 grounding→移动操作组合交互）+ Agentic Keyframe Memory（AKM：视觉-语言 agent 维护场景/物体记录，按指令与视角检索最多 4 个历史 keyframe，经门控注意力注入 RGB 专家）",
+      "params": "未公开（论文未报总参数量；RGB 主干为 Cosmos-Predict2.5，未注明 2B 或 14B 规格）"
+    },
+    "training": {
+      "data": "多源异构数据：操作（RealSource World、RoboMIND、AgiBot World、RoboTwin、LIBERO、ManiSkill、RoboCasa、AgiBot DexHand）、导航（ReplicaCAD、HSSD 渲染轨迹）、驾驶（Waymo Open Dataset for End-to-End Driving）、移动操作（BEHAVIOR-1K）",
+      "compute": "未公开（正文未报训练 GPU 型号/数量或训练时长）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "「注」世界模型/仿真器只预测未来视觉结果，不直接输出动作做闭环控制；正文未报闭环控制频率或单次推理延迟，controlHz 置 null",
+      "benchmarks": [
+        {
+          "name": "WorldOracle（AgiBot G2 与 YAM，5 项设置）",
+          "metric": "SV Score（PSC/KIAF/ISA 均值，越高越好）",
+          "value": "AgiBot G2：Core 78.73 / Policy 73.14 / Long 69.74；YAM：Core 78.45 / Long 63.74（5 项均第一，较最强基线 +5.53~+10.53）",
+          "note": "分数来自官方 leaderboard；SV Score 为 physical state correctness (PSC)、key interaction area fidelity (KIAF)、interaction spatial alignment (ISA) 的均值"
+        },
+        {
+          "name": "HTEWorld（多轮指令跟随与状态连续性，300 条轨迹）",
+          "metric": "EWMScore（16 项 WorldArena 指标均值）",
+          "value": "64.50（WEM Wan2.2 61.48，+3.02；16 项中 15 项第一）",
+          "note": "基线分数来自 Lin et al. (2026, Table 1)；EWMScore 为 16 项归一化 WorldArena 指标的算术平均"
+        },
+        {
+          "name": "WorldSimProbe（RoboTwin T1–T4）",
+          "metric": "RMFA / Overall Score",
+          "value": "T1 36.90 / T2 79.30 / T3 76.67 / T4 56.63；Overall 62.38（LingBot-VA 57.00）",
+          "note": "T2/T3 用 RMFA；Overall 为 T1–T4 均值；官方 leaderboard 各 track 单独排名"
+        },
+        {
+          "name": "TriWorldBench（500 episodes / 50 双手机械臂任务）",
+          "metric": "tri-view consistency / task alignment / TWB-Score",
+          "value": "tri-view consistency 87.68（1/79）、task alignment 87.65（1/79）、TWB-Score 69.66（总榜第 14）",
+          "note": "分数来自官方 leaderboard；TWB-Score 综合 6 维度 19 项指标"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "Apache-2.0（官方仓库 LICENSE 与 HF 模型卡）；论文 arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.28983",
+      "github": "https://github.com/Open-X-Humanoid/Pelican-Sim2.0",
+      "site": "https://zoushilong1024.github.io/Pelican-Sim2.0/",
+      "hf": ["https://huggingface.co/ShilongZou/Pelican-Sim2.0"]
+    },
+    "evidence": [
+      { "field": "family", "quote": "「注」收录判定：发布具名世界模型 Pelican-Sim 2.0（三流 DiT + AKM），有完整架构与四个 benchmark 成绩；虽名为 world model simulator，但本质是预测未来视觉结果的生成式世界模型（非物理/渲染仿真器），归 WorldModel" },
+      { "field": "released", "quote": "arXiv:2612.28983v1 [cs.RO] 17 Dec 2026" },
+      { "field": "framework.architecture", "quote": "We introduce Pelican-Sim 2.0 , a unified world model simulator with composable visual controls." },
+      { "field": "framework.backbone", "quote": "The RGB DiT uses the Cosmos-Predict2.5 architecture ( NVIDIA et al., 2026b ) ." },
+      { "field": "framework.backbone", "quote": "our Tri-stream DiT uses a Mixture-of-Transformers architecture ( Liang et al., 2024 ) in which task-masked attention connects specialized RGB, waypoint, and manipulation experts." },
+      { "field": "framework.backbone", "quote": "We initialize the RGB DiT from Cosmos-Predict2.5 ( NVIDIA et al., 2026b ) and train it on general and embodied videos." },
+      { "field": "framework.actionHead", "quote": "We represent global movement and local manipulation as composable visual action videos and model their coupled consequences with a three-stream diffusion transformer." },
+      { "field": "framework.actionHead", "quote": "we encode global base movement as a waypoint action video and local arm articulation as a manipulation action video , both temporally aligned with RGB observations." },
+      { "field": "framework.actionHead", "quote": "this unified backbone supports four conditional prediction modes: image-conditioned video prediction, action-conditioned simulation" },
+      { "field": "framework.architecture", "quote": "Agentic Keyframe Memory (AKM) module retrieves earlier views of relevant scenes and objects to guide generation beyond the recent observation window." },
+      { "field": "framework.architecture", "quote": "A three-stage training strategy progressively adapts visual dynamics to general and embodied videos, learns factorized controls through cross-domain multi-task supervision" },
+      { "field": "framework.architecture", "quote": "Given initial visual observations along with actions or task instructions, Pelican-Sim 2.0 predicts future visual rollouts" },
+      { "field": "framework.params", "quote": "「注」论文正文未报总参数量；RGB 主干为 Cosmos-Predict2.5（论文未注明 2B 或 14B 规格），params 写未公开" },
+      { "field": "trainingData", "quote": "Training data span unlabeled videos ( Gao et al., 2026 ) , path-only navigation or driving datasets, and arm-only manipulation demonstrations" },
+      { "field": "compute", "quote": "「注」正文未报训练 GPU 型号/数量或训练时长，training.compute 写未公开" },
+      { "field": "hzNote", "quote": "「注」世界模型/仿真器只预测未来视觉结果，不直接输出动作做闭环控制；正文未报闭环控制频率或单次推理延迟，controlHz 置 null" },
+      { "field": "benchmark", "quote": "Pelican-Sim 2.0 achieves the highest SV Score among the methods in Table 3 across all five settings, outperforming the strongest listed baselines by 5.53–10.53 points." },
+      { "field": "benchmark", "quote": "Pelican-Sim 2.0 (Ours) 83.76 68.26 84.18 78.73 (+5.53) 77.94 62.22 79.28 73.14 (+10.53) 68.91 60.12 80.20 69.74 (+7.17)" },
+      { "field": "benchmark", "quote": "Pelican-Sim 2.0 (Ours) 82.49 71.43 81.44 78.45 (+9.24) 63.56 56.45 71.19 63.74 (+9.01)" },
+      { "field": "benchmark", "quote": "Pelican-Sim 2.0 achieves an EWMScore of 64.50, surpassing WEM (Wan2.2) by 3.02 points and leading on 15 of 16 metrics." },
+      { "field": "benchmark", "quote": "On WorldSimProbe, it averages 62.38 across RoboTwin T1–T4 ( Li et al., 2026 , +5.38 over LingBot-VA;) , with RMFA scores of 79.30 on T2 and 76.67 on T3." },
+      { "field": "benchmark", "quote": "Pelican-Sim 2.0 (Ours) 36.90 79.30 76.67 56.63 62.38" },
+      { "field": "benchmark", "quote": "Pelican-Sim 2.0 ranks first among 79 submissions in tri-view consistency (87.68) and task alignment (87.65), with an overall TWB-Score of 69.66." },
+      { "field": "benchmark", "quote": "Pelican-Sim 2.0 (Ours) 87.68 ∗ 87.65 ∗ 59.23 49.62 64.25 37.25 69.66" },
+      { "field": "openness.code", "quote": "We will release our training code and model weights." },
+      { "field": "openness.code", "quote": "We will release our code, model weights, and evaluation scripts to support future research." },
+      { "field": "openness.code", "quote": "Github Repo: github.com/Open-X-Humanoid/Pelican-Sim2.0" },
+      { "field": "openness.code", "quote": "「注」官方仓库 https://github.com/Open-X-Humanoid/Pelican-Sim2.0 已公开，但仅有 README/assets/LICENSE、未见训练或推理代码；论文称 will release，code 记 partial" },
+      { "field": "openness.weights", "quote": "Hugging Face: huggingface.co/ShilongZou/Pelican-Sim2.0" },
+      { "field": "openness.weights", "quote": "「注」官方 HF 模型页 https://huggingface.co/ShilongZou/Pelican-Sim2.0 仅有 README.md、无权重文件；论文称 We will release our training code and model weights，weights 记 unknown（未见公开）" },
+      { "field": "openness.data", "quote": "「注」训练使用 RealSource World、RoboMIND、AgiBot World、RoboTwin、LIBERO、ManiSkill、RoboCasa、ReplicaCAD、HSSD、Waymo 等公开数据，未给本项目数据发布入口，data 记 unknown" },
+      { "field": "license", "quote": "License: arXiv.org perpetual non-exclusive license" },
+      { "field": "license", "quote": "「注」官方仓库 LICENSE 与 HF 模型卡均为 Apache-2.0；论文为 arXiv.org perpetual non-exclusive license" },
+      { "field": "links.github", "quote": "「注」https://github.com/Open-X-Humanoid/Pelican-Sim2.0（官方仓库，可访问；仅 README/assets/LICENSE，代码未发布）" },
+      { "field": "links.hf", "quote": "「注」https://huggingface.co/ShilongZou/Pelican-Sim2.0（官方 HF 模型页，可访问；仅 README.md，无权重文件）" },
+      { "field": "links.site", "quote": "「注」https://zoushilong1024.github.io/Pelican-Sim2.0/（官方项目页，可访问）" }
+    ]
+  },
+  {
+    "id": "dewm",
+    "name": "DeWM",
+    "aliases": ["DeWM: Decoupled Latent World Model", "Decoupled Latent Dynamics for Reconstruction-Free World Models"],
+    "family": "WorldModel",
+    "org": "中山大学 / 香港中文大学（深圳）/ 西安电子科技大学 / Sunnymist World",
+    "released": "2026-12",
+    "venue": "arXiv 2612.28582",
+    "summary": "解耦任务状态与空间细节的双分支潜世界模型，规划平均成功率 76.05%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "共享 ViT-Tiny 视觉编码器（6.71M 参数，16×16=256 patch token），将 [CLS] token 投影为 192 维 task-state 组件、将 4×4 平均池化后的 patch token 投影为 128 维 spatial-detail 组件；动作编码器 E_a 两支共享",
+      "actionHead": "无动作头：以动作序列为条件预测未来潜状态；两个独立参数化的动作条件潜速度场网络（各 6 层 causal Transformer，隐维 192/128，后接两层 MLP）经 K 步 Euler 积分得到下一潜状态；部署时用 CEM 规划（300 候选、30 次迭代、H=5 动作块）优化动作序列",
+      "architecture": "JEPA 式重建无关潜世界模型：功能解耦潜表示（task-state 捕获宏观任务进展，spatial-detail 保留局部几何与事件敏感变化）；Task-State Evolution Branch 偏过程速度匹配，Spatial-Detail Transition Branch 偏积分结果匹配，另加独立 SigReg 正则；推理期用系数 η 调权实现 Event–Evolution Planning Modes（η=0 演化优先 / η=0.25 平衡默认 / η=1 事件增强）",
+      "params": "26.62M 总参数（视觉编码器 6.71M + 预测器 19.48M）；对比 LeWM 18.03M、DINO-WM 41.75M"
+    },
+    "training": {
+      "data": "Two-Room、Push-T、OGBench Cube/Scene、DeepMind Control（Reacher/Finger/Humanoid）；每任务 6 seeds × 50 episodes = 300 评测 episodes",
+      "compute": "未公开（正文未报训练 GPU 型号/数量或训练时长；仅延迟测量在单张 RTX 4090 上）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "「注」世界模型 + CEM 规划，不直接闭环控制；正文未报闭环控制频率，仅在 Fig. 5 给出 RTX 4090 上单动作平均延迟曲线（含视觉编码与规划搜索），正文未给具体数值",
+      "benchmarks": [
+        {
+          "name": "Push-T（300 episodes）",
+          "metric": "成功率（SR）",
+          "value": "93.67%（LeWM 84.67%，+9.00pp；SD-JEPA 91.33%）",
+          "note": "CEM 规划器；每任务 6 seeds × 50 episodes"
+        },
+        {
+          "name": "OGBench Cube（300 episodes）",
+          "metric": "成功率（SR）",
+          "value": "86.00%（LeWM 67.33%，Sub-JEPA 76.33%；DINO-WM 86.00%）"
+        },
+        {
+          "name": "OGBench Scene（300 episodes）",
+          "metric": "成功率（SR）",
+          "value": "58.33%（最高；DINO-WM 54.33%，LeWM 49.67%）"
+        },
+        {
+          "name": "Two-Room / DeepMind Control（Reacher、Finger、Humanoid，各 300 episodes）",
+          "metric": "成功率（SR）",
+          "value": "Two-Room 99.00%；Reacher 85.00% / Finger 90.00% / Humanoid 20.33%",
+          "note": "Reacher/Finger 为对比世界模型中最佳；Two-Room DINO-WM 100.00%"
+        },
+        {
+          "name": "7 任务平均（Two-Room、Push-T、OGBench Cube/Scene、DMC Reacher/Finger/Humanoid）",
+          "metric": "成功率（SR）",
+          "value": "76.05%（Sub-JEPA 71.71%，DINO-WM 71.48%，LeWM 67.95%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）；未见官方仓库 LICENSE"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.28582"
+    },
+    "evidence": [
+      { "field": "family", "quote": "「注」收录判定：发布具名世界模型 DeWM（功能解耦潜表示 + 双分支速度场预测器），有完整架构与 7 任务规划成绩，非纯方法改进；只预测未来潜状态用于规划，归 WorldModel" },
+      { "field": "released", "quote": "arXiv:2612.28582v1 [cs.CV] 17 Dec 2026" },
+      { "field": "framework.architecture", "quote": "We propose DeWM ( De coupled Latent W orld M odel), a reconstruction-free world model designed to organize the predictive factors into functionally distinct latent components" },
+      { "field": "framework.architecture", "quote": "DeWM functionally decomposes the predictive latent state into a task-state component and a spatial-detail component." },
+      { "field": "framework.architecture", "quote": "The former captures smooth macroscopic task progression, whereas the latter preserves local geometric relations and event-sensitive spatial changes." },
+      { "field": "framework.backbone", "quote": "In this paper, we use ViT-Tiny as the visual encoder, yielding a 16x 16 grid of 256 patch tokens." },
+      { "field": "framework.actionHead", "quote": "DeWM introduces a component-specialized predictor comprising two separate latent velocity-field branches." },
+      { "field": "framework.actionHead", "quote": "The Task-State Evolution Branch places greater emphasis on velocity matching to capture smooth task evolution" },
+      { "field": "framework.actionHead", "quote": "Each velocity-field network comprises 6 causal Transformer blocks, following a two-layer MLP to map its output back to the corresponding latent dimension." },
+      { "field": "framework.actionHead", "quote": "we optimize the final action sequence A^* using the Cross-Entropy Method (CEM)." },
+      { "field": "framework.architecture", "quote": "we define three planning modes: an Evolution-Focused Mode with eta=0 , an Event-Enhanced Mode with eta=1 , and a Balanced Mode with eta=0.25" },
+      { "field": "framework.architecture", "quote": "A scalar coefficient modulates the contribution of the spatial-detail component, allowing the planner to operate under different preferences" },
+      { "field": "framework.params", "quote": "DeWM 6.71 19.48 26.62 DeWM(Single) 6.71 21.39 28.10" },
+      { "field": "framework.params", "quote": "DeWM (Single) denotes a single-branch variant that concatenates the 192-dimensional task-state and 128-dimensional spatial-detail features" },
+      { "field": "trainingData", "quote": "We evaluate DeWM across different control regimes, covering navigation, manipulation, and continuous control." },
+      { "field": "compute", "quote": "「注」正文未报训练 GPU 型号/数量或训练时长；仅在延迟测量处说明用单张 RTX 4090，training.compute 写未公开" },
+      { "field": "hzNote", "quote": "「注」世界模型 + CEM 规划，不直接闭环控制；正文未报闭环控制频率，仅在 Fig. 5 给出 RTX 4090 上单动作平均延迟曲线（含视觉编码与规划搜索），正文未给具体数值" },
+      { "field": "hzNote", "quote": "For latency measurements, all methods are evaluated on a single NVIDIA RTX 4090 GPU." },
+      { "field": "hzNote", "quote": "The reported latency is calculated by dividing the complete CEM execution time" },
+      { "field": "benchmark", "quote": "On event-centric tasks such as Push-T , DeWM achieves a success rate of 93.67%, outperforming LeWM by 9.00 percentage points." },
+      { "field": "benchmark", "quote": "On Cube , it improves upon LeWM and Sub-JEPA by 18.67 and 9.67 percentage points respectively, while matching the performance of DINO-WM." },
+      { "field": "benchmark", "quote": "On the more challenging Scene task, DeWM achieves the highest success rate of 58.33%." },
+      { "field": "benchmark", "quote": "DeWM achieves the best results among the compared world models on Reacher and Finger" },
+      { "field": "benchmark", "quote": "DeWM (Ours) 99.00 93.67 86.00 58.33 85.00 90.00 20.33 76.05" },
+      { "field": "benchmark", "quote": "For each method and task, we run 50 episodes per seed, yielding 300 evaluation episodes in total." },
+      { "field": "benchmark", "quote": "All world-model baselines are evaluated using the same CEM planner and identical planning hyperparameters." },
+      { "field": "benchmark", "quote": "For all tasks, we use a planning horizon of H=5 action blocks, with each block comprising 5 primitive actions." },
+      { "field": "openness.weights", "quote": "「注」论文正文与 arXiv 页面均未给出官方仓库/HF 权重链接，外部检索亦未见官方发布入口，weights 判 unknown" },
+      { "field": "openness.code", "quote": "「注」论文正文与 arXiv 页面均未给出代码仓库或项目页链接，外部检索亦未见官方代码发布，code 判 unknown" },
+      { "field": "openness.data", "quote": "「注」使用 Two-Room、Push-T、OGBench、DeepMind Control 等公开 benchmark，未给本项目数据发布入口，data 判 unknown" },
+      { "field": "license", "quote": "License: CC BY 4.0" },
+      { "field": "license", "quote": "「注」论文为 CC BY 4.0；未见官方仓库 LICENSE" }
+    ]
+  }
+]

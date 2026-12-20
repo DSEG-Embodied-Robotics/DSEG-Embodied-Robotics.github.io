@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-19",
-  "count": 365,
+  "generatedAt": "2026-12-20",
+  "count": 372,
   "entries": {
     "abot-n0": {
       "sha256": "a12e5c9dfe29b669",
@@ -272,6 +272,11 @@
       "evidence": 6,
       "benchmarks": 2
     },
+    "dawn": {
+      "sha256": "99c0816bf12fe275",
+      "evidence": 74,
+      "benchmarks": 5
+    },
     "demavla": {
       "sha256": "db2add5ba9f848fc",
       "evidence": 12,
@@ -286,6 +291,11 @@
       "sha256": "4b91202d7498e1ab",
       "evidence": 10,
       "benchmarks": 3
+    },
+    "dewm": {
+      "sha256": "80334fa1295795cf",
+      "evidence": 32,
+      "benchmarks": 5
     },
     "dexic": {
       "sha256": "0b9ea31bce16b20b",
@@ -1152,6 +1162,11 @@
       "evidence": 8,
       "benchmarks": 3
     },
+    "pelican-sim-2": {
+      "sha256": "cf1f3abc4e4a983a",
+      "evidence": 36,
+      "benchmarks": 4
+    },
     "perceptive-whole-body-loco-manipulation": {
       "sha256": "4307854bc4887ccd",
       "evidence": 11,
@@ -1237,6 +1252,11 @@
       "evidence": 8,
       "benchmarks": 5
     },
+    "ragevla-2": {
+      "sha256": "4d0b398f8e88f3f8",
+      "evidence": 49,
+      "benchmarks": 3
+    },
     "rdt-1b": {
       "sha256": "0bbfa96fe70e73ff",
       "evidence": 16,
@@ -1286,6 +1306,11 @@
       "sha256": "e692bcd5c2a65d23",
       "evidence": 7,
       "benchmarks": 0
+    },
+    "roboprm": {
+      "sha256": "ab8ad3f81eb0932c",
+      "evidence": 62,
+      "benchmarks": 6
     },
     "robota-rsi": {
       "sha256": "51f78820ccc1ad28",
@@ -1482,6 +1507,11 @@
       "evidence": 5,
       "benchmarks": 2
     },
+    "streamst-wm": {
+      "sha256": "121ed70a0c89f58e",
+      "evidence": 51,
+      "benchmarks": 3
+    },
     "string": {
       "sha256": "64da0b1c9c13ba21",
       "evidence": 8,
@@ -1546,6 +1576,11 @@
       "sha256": "c926e1253201511a",
       "evidence": 12,
       "benchmarks": 2
+    },
+    "trustintervene": {
+      "sha256": "323b799ee00958a2",
+      "evidence": 39,
+      "benchmarks": 3
     },
     "tsv": {
       "sha256": "6a5271c070b572a8",

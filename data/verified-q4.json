@@ -1,0 +1,596 @@
+[
+  {
+    "id": "roboprm",
+    "name": "RoboPRM",
+    "aliases": [
+      "Robotics Progress Ranking Model (RoboPRM)",
+      "Knowing How Far Is Not Knowing Which Way: Robotics Progress Ranking Model for Test-Time Steering"
+    ],
+    "family": "Perception",
+    "org": "Boston University / Google DeepMind / Waymo / Google",
+    "released": "2026-12",
+    "venue": "arXiv 2612.23627",
+    "summary": "进度排序模型：局部排序 0.907，闭环成功率最高 +7.2 点",
+    "confidence": "high",
+    "framework": {
+      "backbone": "双变体：(i) VLM 版基于 Qwen3-VL，插入可学习 progress/ranking query token，LoRA 微调、视觉编码器冻结；(ii) Q-Former 版用冻结 V-JEPA 2.1 ViT-B 视频编码器 + all-MiniLM-L12-v2 文本编码器",
+      "actionHead": "不直接出动作：在 test-time steering 每个决策步对 K 个候选 rollout 输出全局进度分 P∈[0,1] 与局部排序分 R∈ℝ，供 best-of-N 选动作执行；两个 MLP 头分别解出 P 与 R",
+      "architecture": "RoboPRM 进度/排序双头模型：progress query 只看指令与历史，ranking query 额外看候选 rollout；联合优化全局进度回归（成功示范时间归一化进度 + 错配指令置零）与反事实 rollout 上的成对偏好排序损失；训练数据从示范中间状态分叉、多尺度扰动动作合成反事实 rollout，按模拟器子目标结果打标签；单一模型可即插即用引导不同策略",
+      "params": "Q-Former 版总参数 136.1M（可训 15.9M：Q-Former + 两个 MLP 头；冻结 V-JEPA 2.1 ViT-B + MiniLM）；VLM 版总参数 4.51B（可训 72.6M：LoRA 适配器 + query token 嵌入 + 两个头；视觉编码器冻结）"
+    },
+    "training": {
+      "data": "LIBERO-Long/Goal/Object/Spatial 40 任务示范 + 反事实 rollout：1,501 个分叉组共 19,237 条；RoboTwin 2.0 干净场景示范扰动：3,780 组共 49,805 条；不用策略生成的轨迹；输入 4 帧历史 + 8 帧 rollout",
+      "compute": "未公开训练硬件；Table 5：Q-Former 版 12,000 steps / batch 64，VLM 版 2,000 steps / batch 32，AdamW、cosine 调度；推理计时用单张 RTX 6000 Ada"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率：RoboPRM 非闭环控制器、不输出动作，只在每个决策步为 K 个候选 rollout 打分（K=8、lookahead 50 步）；Table 10 单次决策打分耗时 Q-Former 0.38 s / VLM 0.88 s（单张 RTX 6000 Ada），仿真 rollout 另约 5 s/决策",
+      "benchmarks": [
+        {
+          "name": "LIBERO 反事实 rollout 局部排序（8,031 对；pi_0.5 189 条成功轨迹算 VOC）",
+          "metric": "局部 pairwise accuracy",
+          "value": "0.907（Robometer 0.750；较最佳现有进度模型 +15.7 点；VOC 0.966）",
+          "note": "Table 4 Q-Former Full：VOC 0.966 / Pair acc. 0.907 / LIBERO-Long 92.8%；VLM Full：0.969 / 0.900 / 92.2%"
+        },
+        {
+          "name": "LIBERO-Long 闭环成功率（500 trials，3 seeds，K=8）",
+          "metric": "成功率",
+          "value": "pi_0 86.4%→92.8%（+6.4）；pi_0.5 94.9%→96.3%（+1.4）",
+          "note": null
+        },
+        {
+          "name": "LIBERO-Plus Long（2,519 perturbed trials，3 seeds，K=8）",
+          "metric": "成功率",
+          "value": "pi_0 66.0%→73.2%（+7.2）；pi_0.5 81.3%→83.2%（+1.9）",
+          "note": null
+        },
+        {
+          "name": "RoboTwin 2.0（1,000 trials each clean / clean-to-random，3 seeds，K=8）",
+          "metric": "成功率",
+          "value": "pi_0.5 clean 71.7%→78.1%、random 43.6%→47.5%、avg 57.7%→62.8%；X-VLA clean 76.2%→77.8%、random 27.9%→31.4%、avg 52.0%→54.6%",
+          "note": null
+        },
+        {
+          "name": "RoboTwin 2.0 五任务 steering Motus（WAM，1 seed）",
+          "metric": "平均成功率",
+          "value": "53.0%→65.0%（模拟 rollout）；想象 rollout 54.6%",
+          "note": null
+        },
+        {
+          "name": "RoboChallenge stack_bowls 真机视频（293 对成功/失败 rollout）",
+          "metric": "pairwise accuracy（2.0 s 窗口）",
+          "value": "70%（VLM 版仅用 RoboTwin 2.0 数据微调；零样本 58%）",
+          "note": null
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.23627",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "sources": [
+      "https://arxiv.org/abs/2612.23627"
+    ],
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.23627v1 [cs.RO] 15 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位（论文 Affiliation 行）：Boston University、Google DeepMind、Waymo、Google"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名进度/排序模型 RoboPRM（Robotics Progress Ranking Model），有双变体架构、参数量与局部排序/闭环成绩，但不输出动作，归 Perception（进度/价值估计模块），不归 VLA/WAM"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we introduce Robotics Progress Ranking Model (RoboPRM), an architecture-agnostic framework unifying global progress estimation with fine-grained local candidate ranking."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Both variants follow the same design, shown in Fig. 4 b: progress queries attend to the instruction and the history, ranking queries additionally attend to the candidate rollout"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "two MLP heads decode them into the global progress and the local ranking score, respectively."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Our objective combines global progress regression with local preference ranking"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The ranking score is comparable only within a group, while the progress loss supplies the absolute estimate of how far the task has advanced."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we therefore branch from intermediate demonstration states and perturb actions across multiple scales to synthesize counterfactual rollouts labeled by simulator subgoal outcomes."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The progress loss regresses the time-normalized progress of successful demonstrations and drives the prediction to zero under a mismatched instruction"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we build on Qwen3-VL [ 3 ] and insert learnable query tokens into its input sequence: a progress token after each history frame and a single ranking token after the rollout frames."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We fine-tune the language model with LoRA [ 24 ] and keep the vision encoder frozen."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We therefore design a lightweight variant that operates on features from two frozen encoders: V-JEPA 2.1 [ 45 ] for the observations and MiniLM [ 57 , 50 ] for the instruction."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A Q-Former-style network with two sets of learnable queries extracts information from these features through cross-attention"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "「注」不直接出动作：作为 test-time steering 打分器，在每步对 K 个候选 rollout 输出全局进度分 P∈[0,1] 与局部排序分 R∈ℝ，供 best-of-N 选动作执行"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The two MLP heads decode the hidden states of these tokens."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Only the Q-Former and two MLP heads are trained."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The progress model phi scores each rollout, and the policy executes the first E actions of the highest-scored candidate"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Total parameters (incl. frozen) 136.1M 4.51B Trainable parameters 15.9M 72.6M"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The adapters, the embeddings of the progress and ranking query tokens, and the two heads are trained, 72.6M parameters in total, and the vision encoder stays frozen."
+      },
+      {
+        "field": "training.data",
+        "quote": "For LIBERO, our counterfactual construction across the 40 tasks of LIBERO-Long, Goal, Object, and Spatial yields 1,501 branching groups totaling 19,237 rollouts"
+      },
+      {
+        "field": "training.data",
+        "quote": "for RoboTwin 2.0, perturbing demonstrations in clean scenes produces 3,780 groups totaling 49,805 rollouts."
+      },
+      {
+        "field": "training.data",
+        "quote": "We optimize the progress regression loss on the publicly released expert demonstrations and the preference ranking loss on these counterfactual rollouts."
+      },
+      {
+        "field": "training.data",
+        "quote": "We train a RoboPRM per benchmark using in-domain expert demonstrations and their simulated counterfactual rollouts, without any policy-generated trajectories."
+      },
+      {
+        "field": "training.data",
+        "quote": "Both variants take as input four history frames and eight rollout frames evenly sampled over the action candidates’ lookahead horizon."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training steps 12,000 2,000 Batch size 64 32"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Optimizer AdamW AdamW"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Learning-rate schedule cosine cosine"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」训练硬件未公开；Table 5 给两变体超参（Q-Former 12,000 steps/batch 64，VLM 2,000 steps/batch 32，AdamW、cosine 调度）；推理计时用单张 RTX 6000 Ada"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The Q-Former variant scores the candidates of a decision in 0.38 s, about one third of the time of Robometer."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The VLM variant and Robometer share the same backbone and take 0.88 s and 1.12 s, respectively."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Simulating and rendering the eight candidates for 50 steps takes about 5 s per decision"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」非闭环控制器、不输出动作：只在每个决策步为 K 个候选 rollout 打分（K=8、lookahead 50 步、单张 RTX 6000 Ada），闭环控制频率取决于被引导策略，未公开"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Our RoboPRM, in contrast, maintains a high VOC while raising local pairwise accuracy to 0.907."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "RoboPRM improves local ranking accuracy over the best existing progress model by 15.7 points on LIBERO"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "pairwise accuracy on 8,031 pairs of counterfactual rollouts constructed from demonstrations held out from our training."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "RoboReward and Robometer reach nearly the same VOC, yet they diverge in local pairwise ranking accuracy (0.601 vs. 0.750)"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "+ Ours (Q-Former) Full 0.966 0.907 92.8"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "+ Ours (VLM) Full 0.969 0.900 92.2"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "In the in-domain settings, RoboPRM raises pi_0 from 86.4% to 92.8% on LIBERO-Long in Tab. 1 and lifts pi_0.5 from 71.7% to 78.1% on RoboTwin 2.0 clean scenes in Tab. 2 ."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "pi_0 86.4 46.5 82.8 75.2 71.6 69.4 47.0 80.9 66.0"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "pi_0.5 94.9 51.8 95.7 95.2 83.8 93.1 73.4 87.1 81.3"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "+ Ours 96.3 uparrow 1.4 54.3 uparrow 2.5 97.0 uparrow 1.3 96.5 uparrow 1.3 85.7 uparrow 1.9"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "94.3 uparrow 1.2 76.8 uparrow 3.4 88.2 uparrow 1.1 83.2 uparrow 1.9"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "RoboPRM lifts pi_0 from 66.0% to 73.2% overall on the LIBERO-Plus perturbations, such as viewpoint, lighting, and background changes"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "also yields consistent gains in the randomized scenes of RoboTwin 2.0."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "+ Ours 92.8 uparrow 6.4 53.0 uparrow 6.5 87.5 uparrow 4.7 84.8 uparrow 9.6 77.7 uparrow 6.1 78.6 uparrow 9.2 54.8 uparrow 7.8 87.6 uparrow 6.7 73.2 uparrow 7.2"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "In the in-domain settings, RoboPRM raises pi_0 from 86.4% to 92.8% on LIBERO-Long in Tab. 1 and lifts pi_0.5 from 71.7% to 78.1% on RoboTwin 2.0 clean scenes in Tab. 2 ."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "X-VLA 76.2 27.9 52.0"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "+ Ours 77.8 uparrow 1.6 31.4 uparrow 3.5 54.6 uparrow 2.6"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "pi_0.5 71.7 43.6 57.7"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "+ Ours 78.1 uparrow 6.4 47.5 uparrow 3.9 62.8 uparrow 5.1"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "As shown in Tab. 3 , steering with simulated rollouts raises its average success rate from 53.0% to 65.0%"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "whereas steering with its own imagined rollouts boosts the unsteered policy only marginally."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Average 53.0 54.6 65.0"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "the VLM variant fine-tuned only on RoboTwin 2.0 data prefers the successful rollout in 70% of the comparisons within a 2.0 s window"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "compared with 58% for the same VLM zero-shot before fine-tuning"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We will release the code for reproducibility."
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文称将开源代码但未给链接；截至 2026-12-20 在 GitHub/HF 未检索到 RoboPRM 官方仓库或代码，code 判 unknown"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」未见官方仓库、HF 模型卡或权重发布；论文仅给两变体结构与参数量，weights 判 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练用公开 LIBERO/RoboTwin 2.0 专家示范与自建反事实 rollout（LIBERO 19,237 条 / RoboTwin 49,805 条）；未见 rollout 数据发布，data 判 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "ragevla-2",
+    "name": "RageVLA 2.0",
+    "aliases": [
+      "RageVLA 2.0",
+      "“Subtask Is All You Need” (and some more): A Subtask-Conditioned Control DiT for Robot Manipulation on VLABench"
+    ],
+    "family": "VLA",
+    "org": "ragento.ai",
+    "released": "2026-12",
+    "venue": "arXiv 2612.20742",
+    "summary": "VLM 规划 + 10Hz Control DiT，VLABench 70.3%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "规划器：Gemini 4 Hydrogen 托管 VLM（每 episode 一次；限流时由 Gemini 3.8 Flash 兜底，可换 Qwen4-35B-A3B）；Control DiT 编码器：冻结 C-RADIOv4（图像 patch，0.50B）+ SigLIP 2（文本，0.71B）；感知：冻结 Depth Anything 3（1.7B）、SAM 3（0.86B）、LLMDet（0.34B）、CoTracker3（25M）",
+      "actionHead": "Control DiT：perception aligner（16 层、宽 768，约 0.14B）→ 68 个 query token → action aligner（14 层，约 0.10B，不看图像 patch）→ action DiT（6 blocks，66M，流匹配，10 Euler 步）出 16 个夹爪位姿 chunk（位置 + 6-D 旋转，相对当前夹爪系）+ 夹爪指令；10 Hz，执行前 8 个（0.8 s）经 IK；预测末端位姿而非关节角",
+      "architecture": "分层系统 RageVLA 2.0：托管 VLM 每 episode 从首帧+指令写 typed plan（11 种 step kind，只给对象/目的地名、绝不写坐标）；感知把名字绑定到 3D 位置；Control DiT 只接收 subtask（step kind、两个短语、两个位置）执行、永不看原始指令；机器人状态规则判定 subtask 结束；仅 Control DiT 训练，其余模型全部冻结按发布版使用",
+      "params": "Control DiT 训练 390.5M，测试路径约 0.3B（perception aligner 0.14B + action aligner 0.10B + action DiT 66M）；冻结编码器/感知约 4.1B（编码器 1.2B + 感知 2.9B），合计约 4.4B 不含托管规划器"
+    },
+    "training": {
+      "data": "VLABench 发布示范及扩展；约 8,000 条生成失败/恢复/扰动数据；自建 Franka Panda 程序化生成器；RoboCasa365、MimicGen、ManiSkill、LIBERO、robomimic；VLABench 测试集不入索引",
+      "compute": "单张 NVIDIA L40（48 GB），batch 128，AdamW + EMA，约 27 rows/s，6.4M rows 约 65 小时；规划 2,460 episodes 成本 $35.79（约 $0.015/episode）"
+    },
+    "perf": {
+      "controlHz": 10,
+      "latencyMs": null,
+      "hzNote": "10 Hz 为闭环控制频率：Control DiT 每次预测 16 个夹爪位姿 chunk、执行前 8 个（0.8 s 运动）经 IK 下发；规划器每 episode 只调用一次，规划调用不占控制环；CoTracker3 以 2 Hz 跟踪手持物体",
+      "benchmarks": [
+        {
+          "name": "VLABench 全测试集（2,460 episodes，1 rollout/episode）",
+          "metric": "成功率",
+          "value": "70.3%（1,730/2,460；T1 78.4% / T2 69.1% / T3 67.8% / T4 69.2% / T6 67.0%）",
+          "note": "前最佳 62.5%（Gnomon4D），+7.8 点 / +12.5% 相对；in-distribution 上 Gnomon4D 84.0%、OpenWAM-Alpha 83.4% 高于本系统 78.4%；对比结果均为 arXiv 预印本"
+        },
+        {
+          "name": "VLABench 四个泛化 track 平均（T2/T3/T4/T6）",
+          "metric": "成功率",
+          "value": "68.3%（Gnomon4D 57.2%、Xiaomi-Robotics-1 55.0%）",
+          "note": null
+        },
+        {
+          "name": "VLABench 换开源规划器 Qwen4-35B-A3B（W4A16，2,460 episodes）",
+          "metric": "成功率",
+          "value": "59.0%（1,451/2,460；Gemini 4 Hydrogen 70.3%）",
+          "note": null
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.20742",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "sources": [
+      "https://arxiv.org/abs/2612.20742"
+    ],
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.20742v2 [cs.RO] 17 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：Amrit Lal Singh、Smarak Kanjilal 均属 ragento.ai（论文 Affiliation 行）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名系统 RageVLA 2.0（分层 VLA）：托管 VLM 每 episode 规划一次 + 感知 + 训练型 Control DiT 闭环控制器，有完整架构与 VLABench 成绩；规划器不在控制环内、无工具调用循环，归 VLA 而非 EmbodiedAgent"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a list of steps (a kind, an object id and, when needed, a destination id) drawn from eleven kinds."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Exactly one is trained: Control DiT."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We call the system RageVLA 2.0."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We separate the two kinds of work. A large vision-language model does the knowledge work, once per episode, and a small trained controller does the action work."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The interface between the planner and the rest carries no free text and no coordinates from the planner, only names and image points that perception resolves into positions"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Control DiT executes one subtask at a time and never receives the original instruction, and a rule on the robot’s state decides when the subtask has ended (Fig. 1 )."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Nothing outside the controller is trained or fine-tuned: the controller has about 0.3 B trained parameters on its test-time path"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A frontier vision-language model, prompted with a short library of training examples, does the knowledge work once per episode"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The planner is Gemini 4 Hydrogen [ 37 ] , a hosted vision-language model, run with high thinking, high media resolution and temperature 0."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Two frozen encoders turn these into features: C-RADIOv4 [ 32 ] for image patches and SigLIP 2 [ 33 ] for words."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Perception assembled from existing models (Depth Anything 3, SAM 3, LLMDet and CoTracker3) binds each name to a 3-D position."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "If the primary model blocks a request or is rate limited, a second hosted model (Gemini 3.8 Flash) answers; this happened for 48 of the 2,460 episodes."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action DiT (6 blocks, 66 M parameters with its modulation layers) is a flow-matching transformer that cross-attends to the action aligner’s tokens"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "It produces a chunk of 16 gripper poses at 10 Hz (position and a 6-D rotation, relative to the current gripper frame) and a gripper command, with 10 Euler steps"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the first 8 poses are executed through inverse kinematics."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The perception aligner (16 layers, width 768, about 0.14 B parameters with its wrist reader) reads wrist patches, the scene view, the previous wrist frame and the phrases"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action aligner (14 layers, about 0.10 B) never sees an image patch."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Control DiT predicts the pose of the end effector, a position and a 6-D rotation relative to the current gripper frame, plus a gripper command, and never joint angles."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Control DiT has 390.5 M trained parameters."
+      },
+      {
+        "field": "framework.params",
+        "quote": "which leaves about 0.3 B trained parameters (perception aligner 0.14 B, action aligner 0.10 B, action DiT 66 M) on the path of every controller call."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The frozen models add about 4.1 B: the two encoders 1.2 B and the perception models 2.9 B (Table III ), about 4.4 B in all without the planner."
+      },
+      {
+        "field": "training.data",
+        "quote": "Control DiT is trained on VLABench’s released demonstrations and extensions; about 8,000 episodes of generated failure, recovery and disturbance data on VLABench scenes"
+      },
+      {
+        "field": "training.data",
+        "quote": "our procedural generator on a Franka Panda arm; and RoboCasa365, MimicGen, ManiSkill, LIBERO and robomimic data."
+      },
+      {
+        "field": "training.data",
+        "quote": "VLABench’s test episodes are never in the index."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training used a single NVIDIA L40 (48 GB) with batch size 128, AdamW, an exponential moving average of the weights and linear learning-rate decay, at about 27 rows per second."
+      },
+      {
+        "field": "training.compute",
+        "quote": "The cited checkpoint is the average at 6.4 M rows, about 65 hours on that GPU."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Planning all 2,460 episodes cost $35.79 at list prices (about $0.015 per episode)."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "It produces a chunk of 16 gripper poses at 10 Hz (position and a 6-D rotation, relative to the current gripper frame) and a gripper command, with 10 Euler steps"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The planning call happens before the first motion, so the 10 Hz control loop never waits for it."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "One call covers a chunk of 8 executed poses, 0.8 s of motion."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "During the episode CoTracker3 [ 31 ] follows held objects at 2 Hz, and the slot of a held object is taken from the tracker."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」10 Hz 为闭环控制频率（Control DiT 每次出 16 个夹爪位姿 chunk、执行前 8 个 = 0.8 s 运动，经 IK 下发）；规划器每 episode 只调用一次、不占控制环；CoTracker3 跟踪 2 Hz"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "RageVLA 2.0 succeeds in 1,730 of 2,460 episodes (70.3%) (Table IV)."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On the full VLABench test [ 12 ] the system succeeds in 1,730 of 2,460 episodes (70.3%), a new state of the art on the benchmark"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Over all five tracks the average is 70.3%, against 62.5 for Gnomon4D and 59.1 for Xiaomi-Robotics-1, a margin of 7.8 points, or 12.5% relative to the previous best."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On in-distribution scenes the order reverses: Gnomon4D (84.0%) and OpenWAM-Alpha (83.4%) are ahead of our 78.4%."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "All compared results are arXiv preprints, like ours, and have not been peer reviewed."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "T1 in-distribution 500 392 78.4 T2 cross-category 460 318 69.1 T3 common sense 500 339 67.8 T4 semantic instruction 500 346 69.2 T6 unseen texture 500 335 67.0 All 2,460 1,730 70.3"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Averaged over the four generalisation tracks (cross-category, common sense, semantic instruction and unseen texture), RageVLA 2.0 reaches 68.3%"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "against 57.2% for Gnomon4D [ 27 ] and 55.0% for Xiaomi-Robotics-1 [ 5 ]"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "an open-weights planner, Qwen4-35B-A3B [ 39 ] (served as a quantised copy with 4-bit weights and 16-bit activations), succeeds in 1,451 of 2,460 episodes (59.0%)"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "That is 279 episodes below Gemini 4 Hydrogen (1,730)"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文未给代码仓库/链接；截至 2026-12-20 检索 GitHub/HF 未找到 RageVLA 2.0 官方实现；作者 GitHub 的 amrit-lal-singh/RageVLA-1 对应前作 RageVLA（LIBERO）论文，非本文 Control DiT/VLABench 代码；code 判 unknown"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」未见 RageVLA 2.0 权重或 HF 模型卡；规划器为托管 Gemini 4 Hydrogen（未开源），Control DiT 权重未公开；weights 判 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练数据为 VLABench 公开示范/扩展 + 自生成失败恢复数据 + RoboCasa365/MimicGen/ManiSkill/LIBERO/robomimic；自建数据与生成器未发布；data 判 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  }
+]
