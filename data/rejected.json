@@ -558,5 +558,55 @@
     "id": "2612.21962",
     "date": "2026-12-20",
     "reason": "Revisiting Exo2Ego：单步 vs 多步系统对比/分析 + 自建数据集，无具名模型"
+  },
+  {
+    "id": "2612.29375",
+    "date": "2026-12-21",
+    "reason": "WAMology：大规模 WAM 设计消融研究，WAMology-1 是训练 recipe，分析论文"
+  },
+  {
+    "id": "2612.29141",
+    "date": "2026-12-21",
+    "reason": "Spec-WAM：training-free 投机推理加速框架，复用预训练 WAM"
+  },
+  {
+    "id": "2612.28200",
+    "date": "2026-12-21",
+    "reason": "ST-ICL：在 pi_0.5 上加两个训练期注意力目标 + 自建 benchmark，纯方法改进"
+  },
+  {
+    "id": "2612.27445",
+    "date": "2026-12-21",
+    "reason": "ContrastFlow：test-time 注意力对比引导方法，无新架构"
+  },
+  {
+    "id": "2612.27170",
+    "date": "2026-12-21",
+    "reason": "L1FT：一步去噪微调 recipe，保留原架构，非新模型"
+  },
+  {
+    "id": "2612.24777",
+    "date": "2026-12-21",
+    "reason": "SLAP：视频生成模型语义潜后训练管线 + IDM 推理"
+  },
+  {
+    "id": "2612.24271",
+    "date": "2026-12-21",
+    "reason": "DRAWAM：在 Fast-WAM 等骨干上加对齐模块/训练目标"
+  },
+  {
+    "id": "2612.24268",
+    "date": "2026-12-21",
+    "reason": "WMH：training-free 执行时域选择方法，复用 Motus/Cosmos-Policy"
+  },
+  {
+    "id": "2612.21930",
+    "date": "2026-12-21",
+    "reason": "InSpatio-R2S2R：开源 Real-to-Sim-to-Real 系统/仿真资产与数据管线，非新模型"
+  },
+  {
+    "id": "2612.21654",
+    "date": "2026-12-21",
+    "reason": "WAMU：9 个既有 WAM 变体的受控对比研究，无具名模型发布"
   }
 ]

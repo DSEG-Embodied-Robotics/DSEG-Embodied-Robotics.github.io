@@ -1,10 +1,10 @@
 # 数据来源与核对记录
 
-- 数据版本：**2026-12-20**
+- 数据版本：**2026-12-21**
 - 收录窗口：2022-01-01 ~ 2026-12-04
-- 条目：**372** 条
-- 带正文引用：**372/372**　高可信度：**184**
-- 有参数量：192　有控制频率：128　有 benchmark 成绩：368
+- 条目：**373** 条
+- 带正文引用：**373/373**　高可信度：**185**
+- 有参数量：193　有控制频率：128　有 benchmark 成绩：369
 
 ## 怎么核的
 
@@ -271,6 +271,7 @@
 [RDT2](https://arxiv.org/abs/2602.03310) | VLA | 2026-02 | Tsinghua University | 7B VLM + 400M 动作专家 | 未公开 | 真机 Cloth Folding（衣物折叠，成功率） 77% | 未公开 / 未公开 | 18 | medium
 [ReconVLA](https://arxiv.org/abs/2508.10333) | VLA | 2025-08 | HKUST(GZ) / Westlake University / Zhejiang University / Monash University | 7B（LLaVA-7b / Qwen2-7b） | 未公开 | CALVIN ABC→D（5/5 连续任务成功率） 64.1% | open / open | 13 | medium
 [RefWAM](https://arxiv.org/abs/2612.03827) | WAM | 2026-12 | Joule Leap · 北京大学 · 西安电子科技大学 · 中国矿业大学 · 天津大学 | 未公开 | 未公开 | LIBERO-Plus（Overall） 75.0% | 未公开 / 未公开 | 9 | medium
+[ReWAM](https://arxiv.org/abs/2612.22746) | WAM | 2026-12 | 西湖大学 / Afari Intelligent Drive | 698M（MoT–DDT 395M + 视觉编码器 303M；不含 RAE 解码器）；RAE 解码器仅用于可视化隐式表征 | 未公开 | NAVSIM v1 navtest（IWE / ETI-cache） 91.6 / 91.6 | open / open | 68 | high
 [Rho](https://arxiv.org/abs/2609.38164) | VLA | 2026-09 | Microsoft Research | 5B（VLM 4.68B + 动作专家 542M） | 18 Hz | LIBERO（适配后 Rho-base，四 suite 平均） 97.9% | open / open | 14 | high
 [RISE](https://arxiv.org/abs/2602.11075) | VLA | 2026-02 | 香港中文大学 / Kinetix AI / 香港大学 / 上海创智学院 / 地平线 / 清华大学（OpenDriveLab） | 未公开 | 30 Hz | 真机 Dynamic Brick Sorting 85.00% / 9.78（π0.5 35.00% / 8.28） | partial / open | 10 | medium
 [RLPF](https://arxiv.org/abs/2506.12769) | VLA | 2025-06 | 北京大学 / BeingBeyond | 7B（LLaMA2-7B 主干） | 50 Hz | CMU 测试集动作跟踪（IsaacGym / MuJoCo） 0.95 / 0.75（Base Model 0.43 / 0.43） | 未公开 / 未公开 | 11 | high
@@ -7780,6 +7781,85 @@ arXiv:2601.03782v1 [cs.RO] 07 Jan 2026
 - **weights** — “「注」检索未见 RefWAM 官方仓库或 HF 模型页；论文只写 will be open-sourced upon acceptance，判 unknown”
 - **code** — “「注」论文承诺接受后开源代码/数据，当前未见官方仓库，判 unknown”
 - **data** — “「注」JouleClaw 数据集与硬件图纸承诺接受后开源，当前未见官方发布，判 unknown”
+
+### ReWAM（`rewam`）
+
+- 论文：https://arxiv.org/abs/2612.22746
+- 机构 / 发布：西湖大学 / Afari Intelligent Drive · 2026-12
+- 框架：MoT–DDT 扩散架构：世界专家 10×1024 编码器 + 2×1536 解码器，动作专家 10×512 + 2×1024；默认世界表征为冻结 DINOv3 ViT-L/16（另支持 V-JEPA 2.1 等 9 种表征），隐式表征用 RAE ViT 解码器可视化 + 流匹配动作专家输出 3-D 动作头（1D RoPE 编码时间），与未来世界 token 联合去噪；ETI-cache 训练时把世界预测监督引向动作生成，推理仅动作分支、不生成未来世界
+- 参数量：698M（MoT–DDT 395M + 视觉编码器 303M；不含 RAE 解码器）；RAE 解码器仅用于可视化隐式表征　速度：未公开　训练数据：NAVSIM navtrain（IDM 30k steps；WM 先 nuPlan train 60k 再 navtrain 8k；WAM navtrain 30k）；三任务 2 Hz 视频，IDM 1/8 帧、WM/WAM 4/8 帧
+- 开源：权重 open / 代码 open / 数据 partial / 许可 Apache-2.0（HF 模型卡）；论文 CC BY 4.0；GitHub 仓库未见 LICENSE 文件
+- 来源：<https://arxiv.org/abs/2612.22746> · <https://github.com/AFARI-Research/ReWAM>
+
+正文核对：
+- **released** — “arXiv:2612.22746v1 [cs.CV] 14 Dec 2026”
+- **org** — “1 Westlake University 2 Afari Intelligent Drive”
+- **family** — “「注」具名驾驶世界动作模型（WAM）：联合预测未来世界潜变量与 4 s 轨迹并输出规划动作，归 WAM”
+- **decision** — “「注」收录：虽名为统一分析框架，但发布具名驾驶 WAM 家族 ReWAM（IWE / ETI-cache），有自身架构（MoT–DDT 双专家扩散、698M、DINOv3）与绝对成绩（NAVSIM v1 91.6 PDMS、v2 91.7 EPDMS、navhard 39.3 EPDMS），官方仓库 2026-12-15 发布代码与权重，属模型发布”
+- **decision** — “We propose ReWAM, a unified framework for studying how world representations shape planning.”
+- **framework.architecture** — “ReWAM treats visual-encoder latents as world representations in a common architecture for inverse dynamics modeling (IDM), action-conditioned world modeling (WM)”
+- **framework.architecture** — “To model world and action together, we extend the deep encoder and shallow decoder into parallel MoT experts”
+- **framework.architecture** — “The same backbone yields IDM, WM, and WAM through task-specific tokens, masks, and losses”
+- **framework.architecture** — “execute-then-imagine (ETI), which directs world-dynamics supervision to action generation during training while retaining action-only inference”
+- **framework.backbone** — “Unless otherwise specified, we use DINOv3 as the default world representation for ReWAM throughout the remainder of this paper.”
+- **framework.backbone** — “we use frozen pretrained visual encoders and keep the MoT configuration fixed across the IDM, WM, and WAM variants”
+- **framework.backbone** — “For implicit latents such as DINOv3 and V-JEPA 2.1, an optional RAE-style ViT decoder maps predicted world tokens to video frames”
+- **framework.actionHead** — “The world and action experts predict clean future latents and normalized trajectories, respectively.”
+- **framework.actionHead** — “where noisy world and action tokens interact again before separate heads predict future latents and trajectories.”
+- **framework.actionHead** — “Action tokens use one-dimensional rotary position embeddings (1D RoPE) to encode temporal order.”
+- **framework.params** — “ReWAM (IWE) 698M 214ms”
+- **framework.params** — “ReWAM (ETI-cache) 698M 59ms”
+- **framework.params** — “Parameter counts include the visual encoder and all modules used by the planning path, but exclude the RAE decoder.”
+- **framework.params** — “MoT–DDT 395M 303M 214ms 91.6 39.3”
+- **training.data** — “We train each IDM on the NAVSIM ( Dauner et al., 2024 ) navtrain split and evaluate action recovery from video on navtest .”
+- **training.data** — “WM pretrain nuPlan train 4 / 8 frames actions, ego state, command”
+- **training.data** — “WAM NAVSIM navtrain 4 / 8 frames historical actions, ego state, command”
+- **training.compute** — “Batch sizes are per GPU, and all stages use 8 NVIDIA A100 GPUs.”
+- **training.compute** — “RAE decoder nuPlan train 120k 32 1x 10^-4 from scratch”
+- **training.compute** — “WM pretrain nuPlan train 60k 16 2x 10^-4 from scratch”
+- **training.compute** — “WAM NAVSIM navtrain 30k 16 2x 10^-4 NAVSIM WM”
+- **training.compute** — “IDM NAVSIM navtrain 30k 16 2x 10^-4 from scratch”
+- **perf.controlHz** — “「注」正文未报闭环控制频率；三任务只说明 2 Hz 视频采样、4 s 轨迹（8 帧），HUGSIM 闭环评测仅称每步执行预测轨迹后返回新观测；2 Hz 为航点/采样间隔，不当作控制频率，controlHz 留空”
+- **perf.controlHz** — “The rollout advances in 30 two-second steps with a fixed “straight” command and uses no future ground-truth frames, actions, or ego states.”
+- **perf.controlHz** — “All three tasks sample video at 2 Hz, using the front camera ( CAM_F0 ) for image-based representations and all eight cameras for BEV.”
+- **perf.controlHz** — “It predicts a four-second trajectory, and the WM uses the first two seconds to generate the corresponding world latents.”
+- **perf.controlHz** — “In both chains, WAM proposes four seconds of motion and replans every two seconds.（来源：官方仓库，非论文正文）”
+- **perf.latency** — “Latency is measured for the complete planning path, including the visual encoder, with batch size 1 in bfloat16 on a single NVIDIA A100 GPU.”
+- **perf.latency** — “Latency (ms) downarrow 214ms 286ms 59ms 59ms 60ms 59ms”
+- **perf.hzNote** — “「注」正文未报闭环控制频率：2 Hz 仅为视频采样/航点间隔，HUGSIM 闭环仅称每步执行预测轨迹后返回新观测，故 controlHz 留空；59 ms 为 ETI-cache 单次规划延迟（A100, batch=1, bf16，不含 RAE 解码器），IWE 为 214 ms；附录 A.7 长程 rollout 每 2 s 重规划一次”
+- **perf.benchmarks[0]** — “ReWAM achieves strong planning performance, reaching 91.6 PDMS on navtest and 39.3 EPDMS on navhard .”
+- **perf.benchmarks[0]** — “ReWAM (IWE) Front C 99.2 98.6 97.4 100.0 84.7 91.6”
+- **perf.benchmarks[0]** — “ReWAM (ETI-cache) Front C 99.2 98.6 96.8 100.0 85.2 91.6”
+- **perf.benchmarks[1]** — “ReWAM (IWE) 99.1 98.6 99.8 99.9 87.6 98.8 98.5 98.3 87.1 91.7”
+- **perf.benchmarks[1]** — “ReWAM (ETI-cache) 99.2 98.6 99.7 99.9 87.1 98.8 98.3 98.3 88.2 91.7”
+- **perf.benchmarks[1]** — “With effective representation selection, ETI reaches 91.6 PDMS on NAVSIM v1, 91.7 EPDMS on NAVSIM v2, and 37.8 EPDMS on navhard”
+- **perf.benchmarks[2]** — “PDMS (v1) uparrow 91.6 91.5 88.4 90.9 91.2 91.6 EPDMS (v2) uparrow 91.7 91.5 88.7 91.2 91.3 91.7 EPDMS (navhard) uparrow 39.3 38.4 30.6 35.9 36.2 37.8”
+- **perf.benchmarks[2]** — “ReWAM (ETI-cache) 698M 59ms S1 97.2 94.9 99.9 99.6 84.0 97.3 98.7 97.8 78.7 37.8”
+- **perf.benchmarks[2]** — “ReWAM achieves strong planning performance, reaching 91.6 PDMS on navtest and 39.3 EPDMS on navhard .”
+- **perf.benchmarks[3]** — “ReWAM 66.31 95.14 59.11 75.46 55.40 55.07 77.21 51.65 29.44 13.58 42.46”
+- **perf.benchmarks[3]** — “Table 23: Zero-shot closed-loop driving on HUGSIM. All scores use a 0–100 scale, and higher is better.”
+- **perf.benchmarks[4]** — “ReWAM 0.12 0.32 0.64 0.36 0.00 0.00 0.04 0.01 0.55 1.23 2.12 1.30 0.95 1.56 2.42 1.64”
+- **perf.benchmarks[4]** — “Table 7: Zero-shot planning on nuScenes and Bench2Drive (CARLA).”
+- **perf.benchmarks[4]** — “ReWAM outperforms prior WAM methods in both average L2 error and collision rate on each domain, with particularly large margins on nuScenes.”
+- **perf.benchmarks[5]** — “ReWAM 0.12 0.32 0.64 0.36 0.00 0.00 0.04 0.01 0.55 1.23 2.12 1.30 0.95 1.56 2.42 1.64”
+- **perf.benchmarks[5]** — “Table 7: Zero-shot planning on nuScenes and Bench2Drive (CARLA).”
+- **openness.weights** — “「注」HF tracywei/ReWAM 公开 wam_dinov3.pt、wam_dinov3_eti_cache.pt、wm_dinov3.pt、rae_dinov3.pt 等 9 个文件；官方仓库 2026-12-15 称 Code and pretrained weights released；weights 记 open”
+- **openness.weights** — “2026-12-15 — Code and pretrained weights released.（来源：官方仓库，非论文正文）”
+- **openness.weights** — “Each `.pt` file contains model tensors or latent statistics of ReWAM variants.（来源：官方模型卡，非论文正文）”
+- **openness.weights** — “wam_dinov3.pt | DINOv3 WAM, 30K（来源：官方模型卡，非论文正文）”
+- **openness.code** — “Code is publicly available on GitHub.”
+- **openness.code** — “「注」官方仓库 AFARI-Research/ReWAM 含 configs/、scripts/、tools/、docs/ 与权重下载/评测说明；code 记 open”
+- **openness.code** — “In this repository, we use DINOv3 and V-JEPA 2.1 as examples to show how the ReWAM framework works with ViT-style image and video encoders, respectively.（来源：官方仓库，非论文正文）”
+- **openness.data** — “「注」训练/评测用公开 NAVSIM navtrain/navtest 与 nuPlan（WM 预训练），官方仓库仅给数据准备指南与配置、未随仓库分发数据包；data 记 partial”
+- **openness.data** — “The 2 Hz WAM trains and evaluates directly on the unpacked NAVSIM logs and sensor blobs.（来源：官方仓库，非论文正文）”
+- **openness.data** — “We train each IDM on the NAVSIM ( Dauner et al., 2024 ) navtrain split and evaluate action recovery from video on navtest .”
+- **openness.license** — “License: CC BY 4.0”
+- **openness.license** — “license: apache-2.0（来源：官方模型卡，非论文正文）”
+- **openness.license** — “「注」GitHub 仓库 AFARI-Research/ReWAM 未见 LICENSE 文件（404）；HF 模型卡声明 apache-2.0；论文为 CC BY 4.0”
+- **venue** — “Our paper is accepted to ICLR 2027 with ratings of 4/3/3.（来源：官方仓库，非论文正文）”
+- **links.github** — “https://github.com/AFARI-Research/ReWAM”
+- **links.hf** — “https://huggingface.co/tracywei/ReWAM”
+- **links.site** — “Project Page https://wswdx.github.io/ReWAM/”
 
 ### Rho（`rho`）
 
