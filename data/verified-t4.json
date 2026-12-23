@@ -1,0 +1,482 @@
+[
+  {
+    "id": "phidrive",
+    "name": "PhiDrive",
+    "aliases": [
+      "PhiDrive: Learning to Drive with Physics-Inspired Risk Potentials"
+    ],
+    "family": "VLA",
+    "org": "北京理工大学 / 北京师范大学-香港浸会大学联合国际学院 / 清华大学 / 哈尔滨工业大学 / 北京大学 / 空军特色医学中心",
+    "released": "2026-12",
+    "venue": "arXiv 2612.32028",
+    "summary": "Qwen2.5-VL-3B 驾驶 VLA，NAVSIM 92.84 PDMS",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Qwen2.5-VL-3B 视觉记忆（S×2048）；Stage 2 在语言注意力投影加 rank-16、scale-32 LoRA，视觉编码器与基础语言权重冻结；风险头从视觉记忆经 32 个锚定 query 预测参与者源属性",
+      "actionHead": "条件流匹配专家：width-1024、24 层，8 个轨迹 token，自注意力 + 对视觉/场记忆 cross-attention，flow-time/ego-state AdaLN；10 步均匀 Euler 从高斯噪声生成 8 个未来位姿（0.5 s 间隔、4 s 时域）",
+      "architecture": "四阶段驾驶 VLA：①风险头从视觉记忆预测参与者位置/速度/尺寸/强度，可微渲染为 8×100×100 各向异性风险势场；②用势场值/空间差分/源属性监督 + LoRA 适配视觉记忆；③场编码器（8 切片作通道、10×10 patch、2 层 width-256 Transformer→100×512 场记忆）与视觉记忆拼接，条件化流专家做轨迹模仿；④冻结风险表征，用 Risk-GRPO 驾驶奖励精修规划器注意力",
+      "params": "未公开总参数量：主干 Qwen2.5-VL-3B + LoRA（rank 16）；场编码器 2 层 width-256；流专家 width-1024、24 层；风险头 32 锚定 query；视觉编码器冻结"
+    },
+    "training": {
+      "data": "NAVSIM navtrain + OpenScene：风险表征学习约 671K 样本；轨迹模仿 85,109 navtrain 场景；评测 12,146 navtest 场景（三前向相机 + ego 状态）",
+      "compute": "NVIDIA A800 GPU；具体训练超参论文称将在后续版本给出（未公开）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "「注」正文未报闭环控制频率或单次推理延迟：规划输出 0.5 s 间隔、4 s 时域 8 个位姿，非控制频率；训练用 A800，设置称后续版本给出；故 controlHz 留空",
+      "benchmarks": [
+        {
+          "name": "NAVSIM v1 navtest（12,146 场景）",
+          "metric": "PDMS",
+          "value": "92.84（PhiDrive + Risk-GRPO；SFT 92.18）",
+          "note": "Table 1(a)，0–100；NC 98.52 / DAC 96.45 / EP 92.4 / TTC 95.7 / C 99.98；对比 Qwen-Drive-1.0-RL 90.7、SimWAM 91.5、ReCogDrive 90.8"
+        },
+        {
+          "name": "NAVSIM v2 navtest（12,146 场景）",
+          "metric": "EPDMS",
+          "value": "86.29",
+          "note": "Table 1(b)；对比 SGDrive-2B 86.2、DriveVLA-W0 86.1、DiffusionDriveV2 85.5"
+        },
+        {
+          "name": "1,298 个基线定义的困难场景（no-risk SFT PDMS <70）",
+          "metric": "PDMS 均值",
+          "value": "64.73（No-risk SFT 33.16 → Risk SFT 61.74 → Risk-GRPO 64.73）",
+          "note": "Risk SFT 较 no-risk SFT +28.58 绝对点（86.2% 为相对提升，非绝对成功率）；Risk-GRPO 再 +2.98；另有 1,319 场景队列 Source attributes 53.02 / Potential field 57.32"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.32028",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.32028v1 [cs.CV] 19 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Beijing Institute of Technology  Beijing Normal-Hong Kong Baptist University  Tsinghua University"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Harbin Institute of Technology  Peking University  Air Force Medical Center"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 VLA：具名驾驶视觉-语言-动作框架，Qwen2.5-VL-3B 视觉记忆 + 风险势场 + 流匹配动作专家输出 4 s 轨迹；非 WAM（不预测未来视频/世界）、非纯世界模型、非运控"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名框架 PhiDrive，有完整自身架构（风险头/可微势场渲染/场编码器/条件流专家/Risk-GRPO）与 NAVSIM v1 92.84 PDMS、v2 86.29 EPDMS 绝对成绩；非纯加模块/训练技巧/benchmark/数据集"
+      },
+      {
+        "field": "decision",
+        "quote": "we propose PhiDrive, a vision-language-action framework that learns traffic risk potentials before learning driving actions."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "PhiDrive couples Qwen2.5-VL-3B [ 8 ] with a conditional flow expert through four-stage training ( Fig. 3 )."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "jointly updates it with rank-16, scale-32 LoRA [ 9 ] in language-attention projections, keeping the vision encoder and base language weights frozen."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The width-1024, 24-block expert uses eight trajectory tokens, self-attention across poses, cross-attention to M , and flow-time/ego-state adaptive layer normalization [ 19 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Inference uses ten uniform Euler updates from Gaussian noise, then restores physical coordinates (details in a later version)."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The risk head reads M_v and e through 32 anchored queries in an 8x 4 layout, predicting position offsets, velocity, size, and sigmoid strength."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A field encoder converts them into spatially indexed memory M_f for a conditional flow expert."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The field encoder treats eight slices as channels and forms nonoverlapping 10x 10 spatial patches."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Risk-GRPO updates rank-16, scale-32 LoRA in planner self- and cross-attention, connecting trajectory tokens to visual and field context."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Tokens receive learned 100x 256 positional embeddings, pass through two width-256 Transformer layers, and project to M_finmathbbR^100x 512 ."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」总参数量未公开；正文只给分项：Qwen2.5-VL-3B 主干 + LoRA rank-16、场编码器 2 层 width-256、流专家 width-1024/24 层、风险头 32 锚定 query"
+      },
+      {
+        "field": "training.data",
+        "quote": "Risk representation learning uses approximately 671K NAVSIM navtrain and OpenScene samples."
+      },
+      {
+        "field": "training.data",
+        "quote": "Trajectory imitation trains the field encoder and expert on 85,109 navtrain scenes, conditioning actions on risk-adapted visual memory and temporal potential memory."
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate 12,146 navtest scenes with v1 PDMS and v2 EPDMS [ 33 ] ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training uses NVIDIA A800 GPUs; settings will be provided in a later version."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未报闭环控制频率或单次推理延迟：规划输出 0.5 s 间隔、4 s 时域 8 个位姿，非控制频率；训练用 A800，设置称后续版本给出；故 controlHz 留空"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "PhiDrive achieves 92.84 PDMS on v1 and 86.29 EPDMS with v2 metrics."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Under the same v1 protocol, Risk-GRPO improves risk SFT from 92.18 to 92.84, with gains in all five subscores."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "PhiDrive (+ Risk-GRPO) 3 x C 98.52 96.45 92.4 95.7 99.98 92.84"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "PhiDrive achieves 92.84 PDMS with NAVSIM v1 evaluation and 86.29 EPDMS using v2 metrics."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "PhiDrive 97.88 96.50 98.18 99.65 91.05 97.75 92.33 98.10 72.22 86.29"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "on 1,298 baseline-defined difficult scenes, mean PDMS improves by 86.2% before reward refinement"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Mean PDMS on 1,298 fixed scenes with no-risk SFT PDMS below 70: 33.16, 61.74, and 64.73."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "The SFT configuration difference is +28.58 points (86.2% relative); Risk-GRPO adds 2.98."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文与 arXiv abs 页均无官方仓库/HF 链接；检索 GitHub（PhiDrive、Risk-GRPO、Physics-Inspired Risk Potentials）与 Hugging Face 均无结果；weights 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」正文/项目页均未见代码仓库或项目页（arXiv abs 无 code 链接，phidrive.github.io 返回 404）；GitHub 检索无结果；code 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」使用公开 NAVSIM navtrain/navtest 与 OpenScene（第三方），未发布自有数据包或参与者标注；data 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "teachable-robot",
+    "name": "The Teachable Robot",
+    "aliases": [
+      "The Teachable Robot: Tactile process memory and structure transfer expertise via a sense of success"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "慕尼黑工业大学 MIRMI / 慕尼黑工业大学机器人与系统智能教席 / 穆罕默德·本·扎耶德人工智能大学（MBZUAI）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.30564",
+    "summary": "触觉过程记忆机器人：6 工艺 16 试样成功率 92%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "规划器给出工艺结构：本文由人担任 planner（论文称使用 VLM 将来会用的接口）；机器人侧无 VLM/LLM 主干；执行平台为 7 关节力矩控制 Franka Research Robot",
+      "actionHead": "统一力-阻抗控制器（1 kHz 力矩环）执行每个基本操作；触觉过程记忆把 36 通道交互历史（L=500，BiLSTM 编码器 + 完成检测器）转为边界证据，转移流调度器输出各 BO 权威权重（和为 1）并连续混合命令",
+      "architecture": "五部分：交互通道（36 通道 1 kHz 测量）、基本操作（BO）工艺图 G_p（人给规划）、触觉过程记忆（每 BO 循环编码器 + 每完成事件一个检测器，异步边界推理）、转移流调度（连续权威混合）、统一力-阻抗控制器；每工艺一个模型，新试样不重训，仅按触觉完成证据推进",
+      "params": "每个触觉过程记忆模型 N_par≈1.5×10^5（约 15 万），N_step 5×10^2–4×10^3；每完成事件一个检测器；无端到端大模型；Franka Research Robot 7 关节"
+    },
+    "training": {
+      "data": "每基本操作平均 7.4 min 机器人示教记录（1 kHz、36 通道；检测器窗口 L=500、每 10 样本评估）；每工艺只用 1 个教学试样（如 plug-usb、peg-short、hex 6.20、vein phantom、planar），其余试样为迁移测试",
+      "compute": "未公开 GPU；每 BO 记忆模型 N_par≈1.5×10^5、N_step 5×10^2–4×10^3；比逐物体 LoRA 微调 VLA 少 5–6 个数量级训练量"
+    },
+    "perf": {
+      "controlHz": 1000,
+      "latencyMs": null,
+      "hzNote": "1 kHz 为力-阻抗控制器与转移流调度器的闭环力矩环频率（S12：controller runs at 1 kHz）；完成事件边界推理异步运行（检测器每 N_s=10 个样本评估一次，约 100 Hz，L=500 窗口）",
+      "benchmarks": [
+        {
+          "name": "自建 6 类接触密集工艺 × 16 试样 × 125 试次（factory-level level V）",
+          "metric": "成功率（单位验收）",
+          "value": "92%（115/125；95% Wilson 86–96%）",
+          "note": "plugging 18/20、insertion 19/20、screwing 29/30、injection 20/20、wiping 5/5；每工艺一个模型、16 试样不重训；位置阈值消融 0–40%；wiping 仅 5 次试次、试样摆放未系统变化（来源：官方项目页，非论文正文）"
+        },
+        {
+          "name": "同 criterion VLA 基线（pi_0 / pi_0.5 / SmolVLA，各 20 trials/task）",
+          "metric": "成功率（严格标准）",
+          "value": "插塞 0/60（各 0/20）；擦白板 1/20、7/20、2/20",
+          "note": "VLA 每任务 30k steps、50 示教 LoRA 微调；不检测完成、90 s 时限后按 level III/IV 评分，与本文 level V 定义不同；pi_0.6 为已发表 level I/II 参考"
+        },
+        {
+          "name": "执行吞吐（按工艺，成功件/分钟）",
+          "metric": "吞吐（件/分钟）",
+          "value": "1.18–8.91（screwing 8.91、injection 6.73、unscrewing 5.32、insertion 1.48、plugging 1.18）",
+          "note": "mean completion time 6.51 s（screwing）到 45.61 s（plugging）；wiping 1.64 m/min；wiping 仅 5 次试次、试样摆放未系统变化（来源：官方项目页，非论文正文）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0（代码包 LICENSE；GUI 为 GPLv3）；论文 arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.30564",
+      "github": null,
+      "hf": [],
+      "site": "https://kubrakaracan.github.io/teachable-robot/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.30564v2 [cs.RO] 21 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: MIRMI, Technical University of Munich (TUM),Hessstrasse 134, Munich, 80797, Germany"
+      },
+      {
+        "field": "org",
+        "quote": "Mohamed Bin Zayed University of Artificial Intelligence"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 EmbodiedAgent：系统以工艺图规划（planner，本文由人担任）+ 触觉过程记忆（每 BO 编码器/每事件完成检测器）+ 转移流调度组成规划/记忆型具身系统；非 VLA/世界模型，也非可微世界模型解析梯度运控，故不归 MotionControl"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名机器人系统 The Teachable Robot，有完整架构（36 通道交互、工艺图、触觉过程记忆 BiLSTM 检测器、转移流调度、统一力-阻抗控制器）与绝对成绩（6 工艺 16 试样 125 试次 92%，VLA 基线 0/60 插塞），非纯方法/综述/benchmark/数据集"
+      },
+      {
+        "field": "decision",
+        "quote": "Here, we present the Teachable Robot, a robot that an expert teaches directly and that stores the taught expertise as a process structure and a tactile process memory."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A planner selects the process and hands over its structure; here the planner was a person, using the interface a vision–language model would use."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A person supplied the process graph and so acted as the planner."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The Teachable Robot runs on a torque-controlled Franka Research Robot with seven joints [ 19 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A unified force–impedance controller [ 70 , 18 ] executes every BO on the physical robot."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The force–impedance controller and the transition-flow scheduler run in the 1 kHz torque loop on the measured robot state, the Jacobian, and the inertia."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Transition-flow scheduling passes command authority between neighboring BOs."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "It has five parts."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Interaction channels record the interaction between robot and environment as a time series."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A process graph of Basic Operations (BOs) organizes the manipulation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Tactile process memory estimates progress from the recent history."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A model consists of the process graph G_p , its basic operations (BOs) with their tactile memory encoders and completion readouts, one detector per completion event"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Every detector reads the full 36-channel interaction sample over the horizon L=500 of Eq. 5 (Table S2)."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Each BO has a detector trained on its demonstrations, whose boundary evidence says that the contact interaction is complete."
+      },
+      {
+        "field": "framework.params",
+        "quote": "For one tactile process memory model, N_par=1.5x 10^5 and N_step between 5x 10^2 and 4x 10^3 , giving N^work_memory between 7.5x 10^7 and 6x 10^8"
+      },
+      {
+        "field": "training.data",
+        "quote": "Teaching took 7.4 min of robot recordings per basic operation on average."
+      },
+      {
+        "field": "training.data",
+        "quote": "The expert guides it through a process on one teaching specimen, in a small set of recorded demonstrations per basic operation"
+      },
+      {
+        "field": "training.data",
+        "quote": "Each recording holds the interaction sample at 1 kHz ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Fitting the memory of one BO took five to six orders of magnitude less training work than fine-tuning a VLA policy to one object (Fig. 2 E)."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The controller runs at 1 kHz , and all measurements are recorded synchronously."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The force–impedance controller and the transition-flow scheduler run in the 1 kHz torque loop on the measured robot state, the Jacobian, and the inertia."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Boundary inference costs O(Ln_h^2) per evaluation, which does not reliably fit into 1 ms ."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Every detector reads the full 36-channel interaction sample with L=500 and evaluates every N_s=10 samples."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "one model per process, a fixed process graph with one completion detector per event, succeeded in 92% of 125 trials on 16 specimens of six contact-rich processes."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Across the six processes, the Teachable Robot succeeded in 115 of 125 trials (92%; 95% Wilson interval 86–96%) under the factory-level criterion (Fig. 6 B)."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Screwing succeeded in 29 of 30 trials (10/10 on hex 6.12, 9/10 on hex 6.20, and 10/10 on wood TX10.12 screws), insertion in 19 of 20"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "plugging in 18 of 20 (10/10 for USB and 8/10 for Ethernet)"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Injection succeeded in all 20 trials, 10 each on muscle and vein specimens."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Wiping succeeded in all five trials, on planar, curved, inclined, and disturbed surfaces."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Replacing tactile process memory with position thresholds cut success from 92% to 0 to 40%."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Three fine-tuned frontier vision-language-action models, scored against the same criterion, seated no plug in 60 trials."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Surprisingly, under the strict criterion, none of the three fine-tuned VLA policies seated a plug, with 0 of 20 trials each and 0 of 60 in total (95% interval 0–6%)."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On wiping, pi_0 succeeded in 1 of 20 trials, SmolVLA in 2 of 20, and pi_0.5 in 7 of 20 (35%)."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "We fine-tuned pi_0 [ 7 ] , pi_0.5 [ 6 ] , and SmolVLA [ 72 ] , each with LoRA [ 26 ] , for 30 000 steps on 50 demonstrations per task."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "The VLA policies do not detect task completion, so each of their trials ended at a 90 s time limit and was scored afterwards at levels III and IV"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "The Teachable Robot and the ablation were scored at level V of the success definitions above."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Per minute of execution time, the Teachable Robot completed 8.91 screws, 6.73 injections, 5.32 unscrewed screws, 1.48 insertions, and 1.18 plugs (Fig. 6 E)."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "was 6.51 s for screwing, 8.91 s for injection, 9.03 s for unscrewing, 38.59 s for insertion, and 45.61 s for plugging."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "It wiped 1.64 m of toolpath per minute, or 39.9 m in 24.3 min ."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方项目页代码包 teachable_robot_code.zip（HTTP 200，6.2 MB，370 文件）含训练好的完成检测器权重 src/detection_models/models/lstm_*.pt 与 human_safety_*.pt；weights 记 open（指触觉检测器权重，非端到端策略 checkpoint）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "the completion detectors with their trained models, the training scripts, the controllers, and the scripts behind the paper's analyses.（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "The code repository, analysis scripts, core data, and representative videos supporting the findings of this work are available on our website"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方项目页提供代码 zip 直接下载（teachable_robot_code.zip，HTTP 200），含 GUI、机器人节点、6 个检测器脚本、训练脚本、5 个控制器、分析脚本与 LICENSE；GitHub 仓库链接仍为 [REPO_URL] 占位；code 记 open"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Download the code (zip, 10 MB)（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "GitHub repository: [REPO_URL]（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Status: release candidate. This folder was curated from a larger lab workspace. It is not yet verified to build end to end（来源：官方代码包 README，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文称 core data 在项目页，但项目页数据集下载链接为 [DATASET_URL]、Zenodo DOI 为占位；代码包仅 6.2 MB 未含 735 MB 的 187 条 CSV；data 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "Download the dataset (zip, 250 MB) 735 MB of CSV unpacked · hosted on [Zenodo, DOI]（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "openness.license",
+        "quote": "Apache License Version 2.0（来源：官方代码包 LICENSE，非论文正文）"
+      },
+      {
+        "field": "links.site",
+        "quote": "available on our website ( https://kubrakaracan.github.io/teachable-robot/ )."
+      }
+    ]
+  }
+]

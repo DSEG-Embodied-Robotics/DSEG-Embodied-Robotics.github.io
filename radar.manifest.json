@@ -1,7 +1,12 @@
 {
-  "generatedAt": "2026-12-22",
-  "count": 373,
+  "generatedAt": "2026-12-23",
+  "count": 390,
   "entries": {
+    "a2-vla": {
+      "sha256": "cf2917581bcdd75a",
+      "evidence": 31,
+      "benchmarks": 2
+    },
     "abot-n0": {
       "sha256": "a12e5c9dfe29b669",
       "evidence": 14,
@@ -257,9 +262,19 @@
       "evidence": 42,
       "benchmarks": 6
     },
+    "cpar": {
+      "sha256": "85a26686b1286f3c",
+      "evidence": 23,
+      "benchmarks": 4
+    },
     "cross-terrain-vla": {
       "sha256": "69dd1fe39ed5b6e2",
       "evidence": 27,
+      "benchmarks": 4
+    },
+    "crossmemvla": {
+      "sha256": "769eead87d0da100",
+      "evidence": 36,
       "benchmarks": 4
     },
     "cuebridge-wam": {
@@ -352,6 +367,11 @@
       "evidence": 7,
       "benchmarks": 2
     },
+    "dr-jepa": {
+      "sha256": "8939c2b667ae5821",
+      "evidence": 28,
+      "benchmarks": 8
+    },
     "dreamdojo": {
       "sha256": "9721b57bcd7bcb83",
       "evidence": 10,
@@ -382,10 +402,20 @@
       "evidence": 47,
       "benchmarks": 9
     },
+    "drivetutor": {
+      "sha256": "8ee761ef8a4d18cd",
+      "evidence": 55,
+      "benchmarks": 5
+    },
     "duplexwam": {
       "sha256": "8e74b334b7742a46",
       "evidence": 38,
       "benchmarks": 2
+    },
+    "dyflow": {
+      "sha256": "da268863bfbbeb1e",
+      "evidence": 26,
+      "benchmarks": 3
     },
     "dynaflow-plus": {
       "sha256": "2516b53b6af64042",
@@ -471,6 +501,11 @@
       "sha256": "61c9a04104ce4213",
       "evidence": 13,
       "benchmarks": 3
+    },
+    "exodyn": {
+      "sha256": "54e80b0dbf4aebf7",
+      "evidence": 23,
+      "benchmarks": 4
     },
     "far-1": {
       "sha256": "bbaee35348e0a2b6",
@@ -1082,6 +1117,11 @@
       "evidence": 13,
       "benchmarks": 2
     },
+    "notevla": {
+      "sha256": "acf797b69cfcf31d",
+      "evidence": 31,
+      "benchmarks": 3
+    },
     "nvidia-cosmos": {
       "sha256": "34112a013340eda4",
       "evidence": 15,
@@ -1142,6 +1182,11 @@
       "evidence": 9,
       "benchmarks": 3
     },
+    "paris": {
+      "sha256": "d42eee31da3ac3b6",
+      "evidence": 59,
+      "benchmarks": 4
+    },
     "particleformer": {
       "sha256": "c71ebf96eeb481e2",
       "evidence": 12,
@@ -1170,6 +1215,11 @@
     "perceptive-whole-body-loco-manipulation": {
       "sha256": "4307854bc4887ccd",
       "evidence": 11,
+      "benchmarks": 3
+    },
+    "phidrive": {
+      "sha256": "e4c89de27fca403c",
+      "evidence": 33,
       "benchmarks": 3
     },
     "phycoder": {
@@ -1206,6 +1256,11 @@
       "sha256": "66c591cf6778d83e",
       "evidence": 13,
       "benchmarks": 3
+    },
+    "plato": {
+      "sha256": "134ba258652928a5",
+      "evidence": 77,
+      "benchmarks": 6
     },
     "pointworld": {
       "sha256": "ca93dc8b5dfa85a5",
@@ -1337,6 +1392,11 @@
       "evidence": 26,
       "benchmarks": 4
     },
+    "rolt": {
+      "sha256": "f2e0667477b69822",
+      "evidence": 22,
+      "benchmarks": 5
+    },
     "roma": {
       "sha256": "68a10fd76c27fcf7",
       "evidence": 8,
@@ -1390,6 +1450,11 @@
     "sana-robot": {
       "sha256": "a8faa8585cd189d6",
       "evidence": 12,
+      "benchmarks": 5
+    },
+    "saros": {
+      "sha256": "6d94f2aaab8a2d7c",
+      "evidence": 32,
       "benchmarks": 5
     },
     "saycan": {
@@ -1497,6 +1562,11 @@
       "evidence": 30,
       "benchmarks": 10
     },
+    "statevla": {
+      "sha256": "20d021ebfba49fde",
+      "evidence": 64,
+      "benchmarks": 4
+    },
     "statewam": {
       "sha256": "e5c1ba8a7d25031d",
       "evidence": 21,
@@ -1546,6 +1616,16 @@
       "sha256": "931ece0bd6ba61c8",
       "evidence": 66,
       "benchmarks": 4
+    },
+    "target-vla": {
+      "sha256": "6b1a5f1f4a6c0ea9",
+      "evidence": 46,
+      "benchmarks": 6
+    },
+    "teachable-robot": {
+      "sha256": "329d3adeec2b41ec",
+      "evidence": 56,
+      "benchmarks": 3
     },
     "teamegowam": {
       "sha256": "5a74809b85970df8",
@@ -1771,6 +1851,11 @@
       "sha256": "13548a7177b0e9bd",
       "evidence": 31,
       "benchmarks": 3
+    },
+    "weavepace": {
+      "sha256": "317ccb2438ced058",
+      "evidence": 40,
+      "benchmarks": 6
     },
     "web-vla": {
       "sha256": "c171910328dc5be0",

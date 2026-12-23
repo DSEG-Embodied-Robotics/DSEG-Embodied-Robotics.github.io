@@ -1,0 +1,493 @@
+[
+  {
+    "id": "crossmemvla",
+    "name": "CrossMemVLA",
+    "aliases": [
+      "CrossMemVLA: Anchor-Event Memory Coupling for Vision-Language-Action Models"
+    ],
+    "family": "VLA",
+    "org": "Linkerbot EvoLabs / 北京航空航天大学 / 东南大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.30283",
+    "summary": "锚点-事件双向记忆耦合VLA，RMBench 83.2%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "π0.5 动作策略（由预训练 pi_0.5 权重初始化）；视觉锚点记忆用冻结 SigLIP 特征",
+      "actionHead": "沿用并微调 π0.5 动作策略：共享视觉证据 + 多时域事件预测分布作为有界前缀条件，预测 36 步动作 chunk",
+      "architecture": "双记忆双向耦合：视觉锚点记忆学关键帧选择+紧凑局部编码（最多 8 锚点×64 候选），语义事件记忆存 phase–status 记录；进度感知查询检索局部证据，检索证据反哺事件识别/多时域预测；二者以有界前缀共同条件动作生成（最多 260 memory tokens）；三阶段训练（Anchor→Event+retriever→动作策略）",
+      "params": "未公开（正文未报参数量；动作策略由 π0.5 初始化）"
+    },
+    "training": {
+      "data": "RMBench / RoboTwin-MeM 每任务 45 条示范训记忆模块、5 条选 checkpoint；真机 3 任务各录 150/150/250 条示范（30 Hz）",
+      "compute": "8× NVIDIA RTX PRO 5000（72 GB），global batch 256；Anchor 50k 步 + Event/retriever 50k 步 + 动作策略 40k 步"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未公开闭环控制频率；正文仅说明真机示范以 30 Hz 录制、策略预测 36 步动作 chunk，未给推理/控制频率。",
+      "benchmarks": [
+        {
+          "name": "RMBench（9 个官方任务，各 100 trials）",
+          "metric": "成功率",
+          "value": "平均 83.2%（749/900；EventVLA (VA) 67.8%）"
+        },
+        {
+          "name": "RoboTwin-MeM（8 任务）",
+          "metric": "成功率",
+          "value": "平均 84.0%（EventVLA (VA+KEM) 75.2%）"
+        },
+        {
+          "name": "真机双臂平台（3 任务，各 50 trials）",
+          "metric": "成功率",
+          "value": "平均 70.7%（106/150；EventVLA 44.0%；π0.5 1.3%）"
+        },
+        {
+          "name": "RMBench 十任务消融（9 官方 + Place Block Mat，各 100 trials）",
+          "metric": "成功率",
+          "value": "完整模型 84.9%（849/1000）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开（论文 arXiv.org perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.30283"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.30283v1 [cs.RO] 18 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: 1 Linkerbot EvoLabs 2 Beihang University 3 Southeast University"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名记忆增强 VLA：以视觉锚点记忆+语义事件记忆双向耦合条件 π0.5 动作策略并端到端输出动作，归 VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：发布具名 VLA 模型 CrossMemVLA，有完整自身架构（锚点/事件双记忆+双向耦合+有界前缀条件）与绝对成绩（RMBench 83.2%、RoboTwin-MeM 84.0%、真机 70.7%）；非纯训练技巧或 benchmark"
+      },
+      {
+        "field": "decision",
+        "quote": "we introduce CrossMemVLA, a sparse predictive memory framework that augments pretrained vision–language–action (VLA) models through anchor–event memory coupling."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We initialize the action policy with pretrained pi_0.5 weights and follow the staged training procedure in Sec. III-D ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Summary queries aggregate frozen SigLIP features from the current main view into a same-frame summary Z_i for observation retention scoring."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Shared visual evidence and event prediction distributions jointly condition VLA action generation through bounded-length prefixes."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "With both memory modules frozen, we fine-tune the action policy for 40,000 steps to predict 36-step action chunks."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "CrossMemVLA couples visual memory of spatial details with semantic memory of confirmed progress (Fig. 2 )."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Visual anchor memory jointly learns keyframe selection and compact visual encoding, storing local candidate features paired with summaries of their source frames."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Semantic event memory represents execution history as phase–status records and combines this history with current observations to construct progress-aware queries."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The coupling mechanism is bidirectional: progress-aware queries guide dynamic selection of relevant local features within stored anchors"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "selected visual evidence is fused with event history for current event recognition and multi-horizon future event prediction."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The policy receives 32 visual tokens per valid anchor and one event token for each of four temporal offsets ( 0,1,5,36 frames)"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "for a maximum of 260 memory tokens regardless of episode length."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Anchor Memory stores up to eight anchors, each with 64 local candidates."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Event Memory stores up to 32 phase–status records."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报告模型总参数量；动作策略由预训练 π0.5 初始化，论文未给出 π0.5 或 CrossMemVLA 的参数量。"
+      },
+      {
+        "field": "training.data",
+        "quote": "For each task, we use 45 demonstrations to train the memory modules and reserve five for checkpoint selection."
+      },
+      {
+        "field": "training.data",
+        "quote": "For the three tasks, we record 150, 150, and 250 demonstrations, respectively, at 30 Hz ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "All three stages use eight NVIDIA RTX PRO 5000 GPUs (72 GB each) and a global batch size of 256."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train Anchor from scratch for 50,000 steps."
+      },
+      {
+        "field": "training.compute",
+        "quote": "With Anchor frozen, we jointly train Event and the local retriever from scratch for 50,000 steps."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」未公开闭环控制频率；正文仅说明真机示范以 30 Hz 录制、策略预测 36 步动作 chunk，未给推理/控制频率，controlHz 留空。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "For the three tasks, we record 150, 150, and 250 demonstrations, respectively, at 30 Hz ."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "As shown in Table I , CrossMemVLA achieves a mean success rate of 83.2% (749/900), 15.4 percentage points above the 67.8% reported for EventVLA (VA) [ 14 ] ."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "CrossMemVLA achieves 84.0%, outperforming EventVLA (VA+KEM) by 8.8 percentage points."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "CrossMemVLA achieves a mean success rate of 70.7% (106/150 trials), compared with 44.0% for EventVLA and 1.3% for pi_0.5 (Table IV )."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "The full model succeeds in all 100 additional trials, bringing the ten-task mean to 84.9% (849/1,000)."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文未提及代码/权重发布计划；未检索到 CrossMemVLA 官方仓库、项目页或 HF 模型卡，weights 记 unknown。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」GitHub/HF 检索无 CrossMemVLA 官方仓库或模型卡，论文正文亦未给仓库链接，code 记 unknown。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」RMBench、RoboTwin-MeM 为第三方 benchmark，论文未发布自采真机数据，data 记 unknown。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」论文许可为 arXiv.org perpetual non-exclusive license；未检索到官方代码仓库，故无仓库 LICENSE。"
+      },
+      {
+        "field": "links.paper",
+        "quote": "https://arxiv.org/abs/2612.30283"
+      }
+    ]
+  },
+  {
+    "id": "drivetutor",
+    "name": "DriveTutor",
+    "aliases": [
+      "Harnessing Frontier Models for Closed-Loop Driving"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "Torc Robotics / Mila / 蒙特利尔大学 / 慕尼黑工业大学 / 普林斯顿大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.30158",
+    "summary": "前沿模型驾驶教师：失败驱动技能自演化+蒸馏2B VLA",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Claude Opus 5.5（冻结多模态基础模型，主实验教师）；跨基座迁移另测 Claude Sonnet 5.5 / GPT Sol / Qwen3.8-27B；学生为 ReCogDrive 2B VLM",
+      "actionHead": "教师每步输出 3 s 航点序列 u_t 与推理说明 c_t，经 harness 校验后交仿真控制器（HUGSIM iLQR / AlpaSim 非线性 MPC）执行首步并闭环重规划；学生 VLA 直接预测未来 4 s 轨迹段",
+      "architecture": "三层闭环：①Driving Teacher：冻结前沿 MLLM 经 10 项驾驶技能 harness 逐步重规划；②Failure-Driven Skill Optimization：失败归因→假设生成/评审/Elo 排序→配对实验→准入（人在回路审批），技能库自演化；③Teacher Distillation：教师轨迹+决策时推理蒸馏进 2B VLA 学生，部署时移除教师与 harness",
+      "params": "教师 Claude Opus 5.5 参数量未公开（API 冻结模型）；学生 ReCogDrive 2B VLM（no diffusion planner）"
+    },
+    "training": {
+      "data": "HUGSIM dev 265 / test 155 场景；AlpaSim dev 100 / test 441；HUGSIM 教师每场景 3 次 rollout + 失败场景 rewind；AlpaSim 600 场景（100 dev + 500 随机）；学生用 DriveTutor 轨迹段微调 ReCogDrive（H 1 epoch / A 3 epochs）",
+      "compute": "教师 Claude Opus 5.5 API 调用成本未报；Qwen3.8-27B 迁移实验单卡 A100 80 GB + vLLM，关思考每步约 15 s"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未公开模型推理频率；闭环重规划步频由仿真器决定：HUGSIM 4 Hz、AlpaSim 2 Hz（每步 3 s 轨迹、0.5 s 航点）；Qwen3.8-27B 关闭思考时每步约 15 s（开启思考 160–270 s）。",
+      "benchmarks": [
+        {
+          "name": "HUGSIM 留出测试集（155 场景，闭环 HD-Score；教师 Claude Opus 5.5 + 完整技能库）",
+          "metric": "CL-HD / 完成率",
+          "value": "69.0 / 65.3%（actions-only 基线 27.9 / 15.8%）"
+        },
+        {
+          "name": "HUGSIM 留出测试集（155 场景；学生 ReCogDrive 2B 蒸馏，含推理标签）",
+          "metric": "CL-HD",
+          "value": "51.2（基座 27.4；仅日志人类驾驶 18.2；无推理标签 41.2）"
+        },
+        {
+          "name": "AlpaSim（441 留出 NuRec 场景，场景得分；教师 / 学生）",
+          "metric": "场景得分",
+          "value": "教师 68.3；学生 63.6（基座 53.9；人类日志 60.2；Alpamayo 2 Super 54.1）"
+        },
+        {
+          "name": "HUGSIM 技能累积消融（155 场景）",
+          "metric": "CL-HD 增益 / 完成率",
+          "value": "完整技能库 +41.1 CL-HD（27.9→69.0）；完成率 15.8%→65.3%（4.1×）"
+        },
+        {
+          "name": "技能库跨基座迁移（HUGSIM 155 场景，无 rewind）",
+          "metric": "CL-HD",
+          "value": "Opus 5.5 54.7 / Sonnet 5.5 54.5 / GPT Sol 46.9 / Qwen3.8-27B 42.1（actions-only 27.9 / 27.4 / 28.8 / 24.8）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开（仓库暂无 LICENSE；论文 arXiv.org perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.30158",
+      "github": "https://github.com/torc-ai/DriveTutor",
+      "site": "https://torc-ai.github.io/DriveTutor/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.30158v1 [cs.AI] 18 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Torc Robotics Affiliation: Mila Affiliation: Université de Montréal"
+      },
+      {
+        "field": "org",
+        "quote": "「注」另含 Technical University of Munich、Zuse Institute Berlin、Princeton University（正文署名）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」按任务性质归类：驾驶场景的技能/工具调用型具身智能体（agentic driving harness），归 EmbodiedAgent"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：发布具名 agent 系统 DriveTutor（冻结前沿 MLLM + 10 项技能 harness + 失败驱动技能自演化 + 教师蒸馏 2B VLA 学生），有架构与 HUGSIM/AlpaSim 闭环绝对成绩，非纯 harness 封装/训练方法"
+      },
+      {
+        "field": "decision",
+        "quote": "Our framework, DriveTutor, equips a frontier model with generalized driving skills to reason about difficult situations and execute trajectories in closed-loop simulation."
+      },
+      {
+        "field": "decision",
+        "quote": "an agentic driving harness built on top of a multimodal foundation model which serves as a general-purpose solver for challenging scenarios that lack expert trajectories."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We build DriveTutor by optimizing the skill library provided to a frozen multimodal foundation model (in our experiments, we use Claude Opus 5.5 [ 1 ] )"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We test three closed-weight LLMs: Claude Opus 5.5, Claude Sonnet 5.5 [ 1 ] , and GPT Sol [ 38 ] , and one open-weight model, Qwen3.8-27B [ 39 ] ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We used this data to fine-tune ReCogDrive [ 26 ] (2B-parameter VLM only, no diffusion planner) using Eq. ( 13 )"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Conditioned on mathcalK , it predicts a waypoint sequence u_t and a short textual reasoning caption c_t :"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The harness collects and validates the 3-second plan u_t predicted by pi_mathcalK from x_t and passes it to the simulator’s controller."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The simulator’s controller (iLQR in HUGSIM, nonlinear MPC in AlpaSim) executes the first step of u_t , and then replans at the next step t+1 ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A student with parameters theta predicts a trajectory haty_theta(tildex) and, if supported, a distribution p_theta(cmidtildex) over explanations."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "These teacher rollouts tau_mathcalK_star(z) are then broken down into 4 s executed trajectory segments y_t , forming the corresponding segment datasets mathcalD_teach^e ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "At each iteration, failures are identified, and new hypotheses to address them are proposed. Those which are ranked most promising are then evaluated as skills."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "DriveTutor , a driving teacher that equips a multimodal foundation model with skills discovered from its failures through agent-proposed, human-approved experiments"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The agent uses the harness to drive through environments, generating expert trajectories with reasoning annotations."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Distilling these demonstrations into a compact vision-language-action (VLA) policy transfers the resulting behavior to an efficient model."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The DriveTutor harness has ten skills, described below."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The teacher’s model weights remain fixed; skill discovery changes only the skill set mathcalK available through its harness."
+      },
+      {
+        "field": "framework.params",
+        "quote": "We used this data to fine-tune ReCogDrive [ 26 ] (2B-parameter VLM only, no diffusion planner) using Eq. ( 13 )"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」教师为冻结的 Claude Opus 5.5（API 多模态基础模型），正文未给参数量；学生为 2B ReCogDrive VLM。"
+      },
+      {
+        "field": "training.data",
+        "quote": "HUGSIM is composed of 420 usable scenarios, each of which is a different situation taking place in one of 81 underlying scenes."
+      },
+      {
+        "field": "training.data",
+        "quote": "For HUGSIM, mathcalZ_teach^H=mathcalZ_dev^H : the teacher runs on each scenario three times in full"
+      },
+      {
+        "field": "training.data",
+        "quote": "For AlpaSim, mathcalZ_teach^A contains 600 scenarios from the curated train split (1,761 scenes): the 100 scenarios in mathcalZ^A_dev plus 500 randomly sampled ones."
+      },
+      {
+        "field": "training.data",
+        "quote": "We used this data to fine-tune ReCogDrive [ 26 ] (2B-parameter VLM only, no diffusion planner) using Eq. ( 13 )"
+      },
+      {
+        "field": "training.data",
+        "quote": "training for 1 epoch on mathcalD_teach^H and 3 epochs on mathcalD_teach^A ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "It runs at full precision on one NVIDIA A100 80 GB GPU with vLLM on the simulator’s machine, with thinking disabled (thinking raised the time per step from 15 s to 160–270 s)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」教师 Claude Opus 5.5 通过 API 调用，正文未报训练/推理成本或 GPU 时；仅 Qwen3.8-27B 迁移实验报单卡 A100 80 GB + vLLM。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」未公开模型推理频率；HUGSIM 4 Hz / AlpaSim 2 Hz 为仿真闭环重规划步频（每步 3 s 轨迹、0.5 s 航点），不当作模型推理 Hz，controlHz 留空。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "HUGSIM runs at 4 Hz and AlpaSim runs at 2 Hz. In both, u_t is of duration 3 s , with 0.5 s waypoint spacing."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "It runs at full precision on one NVIDIA A100 80 GB GPU with vLLM on the simulator’s machine, with thinking disabled (thinking raised the time per step from 15 s to 160–270 s)."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "The DriveTutor harness enables Claude Opus 5.5 to improve from 15.8% to 65.3% completion rate on a held-out subset of HUGSIM, and from 27.9 to 69.0 in HD-Score"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Evaluation is done on the held-out test set of HUGSIM in closed loop"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Fine-tuning ReCogDrive on DriveTutor’s expert trajectories and reasoning captions yields 51.2 HD-Score, versus 18.2 when fine-tuning on logged human driving."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "The student model, trained on mathcalD_teach^H , improves its closed-loop HD-Score from 27.4 to 51.2."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Adding reasoning labels further benefits the student, improving its HD-Score by 10.0 points (41.2 to 51.2) when trained on decision-time reasoning traces."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "On AlpaSim, teacher (68.3) and student (63.6) outperform the 10B and 34B Alpamayo models (57.2 and 54.1)."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Table 3 shows the fine-tuned student also improving its AlpaSim scene score by 18% (53.9 → 63.6) and outperforming the model fine-tuned on logged human driving (63.6 vs. 60.2)."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Ablations showing that each discovered skill improves closed-loop performance, together adding 41.1 HD-Score points over an actions-only harness."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Overall, the skills in mathcalK lead to a 2.5x increase in closed-loop HD-Score, and a 4.1x increase in completion rate."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Skills raise CL-HD by about 27 points for the Claude models (26.8 for Opus, 27.1 for Sonnet) and by 17–18 points for the others (18.1 for GPT Sol, 17.3 for Qwen3.8-27B)"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "With skills, Qwen3.8-27B reaches 42.1 CL-HD and 36.8% completion, above every model without skills."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库 Release Plan 将 DriveTutor harness/skills、教师演示数据、学生训练代码与 checkpoints 均标为 TBA；尚未发布权重，weights 记 unknown。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "DriveTutor is a harness of driving skills that can be used with any multimodal LLM to generate demonstrations for difficult scenarios.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 https://github.com/torc-ai/DriveTutor 当前仅含 README.md 与 assets/，Release Plan 标 harness/skills、数据、学生代码与权重 TBA；code 记 partial。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」教师演示数据（轨迹与推理）与学生训练数据未发布（README Release Plan 标 TBA）；data 记 unknown。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」官方仓库未见 LICENSE 文件；论文为 arXiv.org perpetual non-exclusive license。"
+      },
+      {
+        "field": "links.paper",
+        "quote": "https://arxiv.org/abs/2612.30158"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/torc-ai/DriveTutor"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」官方仓库可访问，当前仅 README.md 与 assets/（Release Plan 标 TBA）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://torc-ai.github.io/DriveTutor/"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」官方项目页可访问（含 Paper / Supplementary / arXiv / Code / Rollouts 入口）"
+      }
+    ]
+  }
+]

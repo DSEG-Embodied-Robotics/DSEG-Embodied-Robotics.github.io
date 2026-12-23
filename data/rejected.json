@@ -623,5 +623,60 @@
     "id": "2612.30045",
     "date": "2026-12-22",
     "reason": "TacFRS：冻结 VLA 外挂 7.52M 触觉修订解码器，插件框架/加模块"
+  },
+  {
+    "id": "2612.35138",
+    "date": "2026-12-23",
+    "reason": "A Cross-Embodiment Agent for Humanoid Loco-Manipulation：用现成 GPT-6.3 Astra 跑 10 个 benchmark 的评测/失败分析，无具名新模型"
+  },
+  {
+    "id": "2612.35054",
+    "date": "2026-12-23",
+    "reason": "Action Error Is Not Consequence：闭环 reverse water-filling 记忆分配方法，无具名模型"
+  },
+  {
+    "id": "2612.34118",
+    "date": "2026-12-23",
+    "reason": "HATSUNE：在线 VLA 适配框架（pi_0.5 上 LoRA + 残差编辑），适配/训练方法"
+  },
+  {
+    "id": "2612.34096",
+    "date": "2026-12-23",
+    "reason": "WeaveMem：VLA 流式视觉记忆模块（DynEx + DynSelect），加模块"
+  },
+  {
+    "id": "2612.33271",
+    "date": "2026-12-23",
+    "reason": "MatVLA：冻结 pi_0.5 上加 LoRA adapter/属性头与推理期力引导，加模块"
+  },
+  {
+    "id": "2612.32128",
+    "date": "2026-12-23",
+    "reason": "Ego-LAM：潜动作对齐报告，仅重建 MSE，无策略/闭环成绩"
+  },
+  {
+    "id": "2612.30686",
+    "date": "2026-12-23",
+    "reason": "Flow-GRO：条件源动作头即插即用模块（迁移到 pi_0.5），加模块"
+  },
+  {
+    "id": "2612.30528",
+    "date": "2026-12-23",
+    "reason": "ReCo：持续 VLA 学习的适配器/记忆单元训练方法（SER+FAC）"
+  },
+  {
+    "id": "2612.30211",
+    "date": "2026-12-23",
+    "reason": "R²-VLA：冻结 VLM 与动作头的后训练表征修复框架，39.54M 辅助参数"
+  },
+  {
+    "id": "2612.29869",
+    "date": "2026-12-23",
+    "reason": "DexPrism：训练框架，pi_0.5 加训练期未来监督与轻量残差 adapter，推理移除"
+  },
+  {
+    "id": "2612.29539",
+    "date": "2026-12-23",
+    "reason": "STAGE-WAM：持续学习分层生成式回放方法，复用 Cosmos Policy 不改架构"
   }
 ]

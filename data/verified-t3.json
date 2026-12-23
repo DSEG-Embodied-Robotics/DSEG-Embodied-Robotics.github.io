@@ -1,0 +1,633 @@
+[
+  {
+    "id": "notevla",
+    "name": "NoteVLA",
+    "aliases": [
+      "NoteVLA: Vision Language Models That Take Notes for Non-Markovian Manipulation Tasks"
+    ],
+    "family": "VLA",
+    "org": "哈尔滨工业大学 / 香港大学 / 香港科技大学（广州）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.33253",
+    "summary": "π0.5 笔记记忆 VLA：RoboMemArena 58.5%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "π0.5（PaliGemma VLM + 流匹配动作专家），全参数微调",
+      "actionHead": "沿用 π0.5 的 flow-matching action head：每个 action chunk 查询一次，VLM 同时预测结构化语言记忆 token，动作专家预测动作块",
+      "architecture": "短时记忆：SAM 3 在线跟踪任务物体，把上一 action chunk 的物体轨迹叠在首帧图像；长时记忆：三级结构化语言记忆（Action 物体运动 / Subtask 清单 / Task 终止），由离散文本编辑更新并回灌下一步；可选外部 VLM agent 在子任务完成时对比前后帧审计并回退重试",
+      "params": "未公开（沿用 π0.5 主干；正文未披露参数量）"
+    },
+    "training": {
+      "data": "RoboMemArena 26 任务（每任务 100 条演示）+ LIBERO-Mem 10 任务（每任务 100 条演示）；真机 Dobot 三任务各 50 条 GELLO 遥操作演示；记忆标签由子任务分段自动生成",
+      "compute": "未公开（正文未报 GPU/训练步数/时长；每个 benchmark 单策略、单随机种子微调）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开：正文未报闭环控制频率、推理延迟或 action chunk 长度 H；策略每个 action chunk 查询一次（once per action chunk of H timesteps），记忆由 VLM 解码、动作专家只 attend 输入，记忆更新从下一步生效",
+      "benchmarks": [
+        {
+          "name": "RoboMemArena（26 个记忆依赖任务，每任务 10 trials）",
+          "metric": "平均任务成功率（TSR）",
+          "value": "58.5%（外部 VLM agent 审计 64.6%；pi_0.5 21.5%，较 pi_0.5 +37.0 pp、较 MemoryVLA +43.5 pp、较 FrameSamp+Modul +12.3 pp）",
+          "note": "子任务完成率 CSR 75.8%（FrameSamp+Modul 63.9%）；加外部 agent 后 CSR 78.9%，260 trials 中提前宣布完成由 37 降至 11；每任务 10 trials"
+        },
+        {
+          "name": "LIBERO-Mem（10 个记忆依赖任务 T1–T10，每任务 60 trials）",
+          "metric": "平均成功率（SR）",
+          "value": "93.0%（pi_0.5 65.2%、MemoryVLA 49.5%、ActMem-VLA 80.8%）",
+          "note": "每任务 60 trials（3 个评测种子 × 20）；T1–T8 最高，T9 最难 80.0%；外部 agent 审计 T7–T10"
+        },
+        {
+          "name": "真机 Dobot 三任务（Cup counting / Bowl swap / Lift 3 times，各 20 trials）",
+          "metric": "成功率（SR）",
+          "value": "65% / 70% / 90%（pi_0.5 25% / 0% / 0%）",
+          "note": "每任务 50 条 GELLO 遥操作演示，NoteVLA 与 pi_0.5 各微调一个独立策略；20 trials/任务"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）；项目页未见代码/权重入口"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.33253",
+      "github": null,
+      "hf": [],
+      "site": "https://notevla-proj.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.33253v1 [cs.CV] 20 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Thanks: 1 Harbin Institute of Technology, Harbin, China."
+      },
+      {
+        "field": "org",
+        "quote": "Department of Mechanical Engineering, The University of Hong Kong (HKU), Hong Kong SAR, China."
+      },
+      {
+        "field": "org",
+        "quote": "The Hong Kong University of Science and Technology (Guangzhou), Guangzhou, China."
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 VLA 模型 NoteVLA：在 π0.5 上全参数微调，引入物体轨迹短时记忆 + 三级结构化语言长时记忆，联合输出动作与记忆，归 VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：we introduce NoteVLA, a framework... 有自身架构（双时间尺度可读笔记记忆 + 可选外部 agent 审计）与 RoboMemArena/LIBERO-Mem/真机成绩，非纯加模块/benchmark"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "In this work, we introduce NoteVLA, a framework that enables VLAs to actively “take notes” over long horizons by decoupling memory across timescales and modalities."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "this memory consists of two complementary components: i). a short-term memory that captures recent object motion as trajectories annotated on the current image"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "NoteVLA then progressively updates a three-level structured language memory from recording object motions (Action), checklist progress (Subtask) to termination status (Task)."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "whenever the policy marks as completed a subtask that involves picking, placing, or opening, an off-the-shelf VLM agent compares the observations before and after the subtask"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We instantiate NoteVLA with pi_0.5 [23], which couples a VLM with a flow-matching action expert, and query the policy once per action chunk of H timesteps."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "NoteVLA is built on pi_0.5 [23], and all of its parameters are fine-tuned with the objective of Eq. (4)."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the VLM predicts the new structured language memory and the action expert predicts the action chunk, and no additional module is introduced at inference except the object tracker."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未披露参数量，仅说明 NoteVLA 基于 pi_0.5 且全参数微调；π0.5 参数量未在本文给出，判未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate NoteVLA on two simulation benchmarks: RoboMemArena [17] with 26 memory-dependent manipulation tasks, and LIBERO-Mem [6] with ten memory-dependent manipulation tasks"
+      },
+      {
+        "field": "training.data",
+        "quote": "For each task, we collect 50 demonstrations and fine-tune a separate policy for NoteVLA and for pi_0.5 , and evaluate each method with 20 trials."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未披露 GPU 型号/数量、训练步数或时长；仅说明每个 benchmark 用单策略、单随机种子微调（one random seed）。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未报闭环控制频率、推理延迟或 action chunk 长度 H；策略每个 action chunk 查询一次（once per action chunk of H timesteps），记忆由 VLM 解码、动作专家只 attend 输入，更新从下一步生效。"
+      },
+      {
+        "field": "benchmark",
+        "quote": "improving average success rates from 21.5% to 58.5% (64.6% with external agent verification) across 26 tasks on RoboMemArena"
+      },
+      {
+        "field": "benchmark",
+        "quote": "NoteVLA achieves an average success rate of 58.5% across the 26 tasks, outperforming pi_0.5 and MemoryVLA by 37.0 and 43.5 percentage points"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Its subtask completion rate also reaches 75.8%, compared with 63.9% for FrameSamp+Modul"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On LIBERO-Mem, NoteVLA achieves an average success rate of 93.0% across the ten tasks, compared with 80.8% for ActMem-VLA, 65.2% for pi_0.5 , and 49.5% for MemoryVLA"
+      },
+      {
+        "field": "benchmark",
+        "quote": "pi_0.5 succeeds in 25% of the trials of cup counting and in none of the trials of the other two tasks, whereas NoteVLA achieves 65%, 70%, and 90%, respectively."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Success rate (%) over 20 trials per task."
+      },
+      {
+        "field": "links.site",
+        "quote": "Project website: https://notevla-proj.github.io/ ."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」项目页 https://notevla-proj.github.io/ 标注 Anonymous submission，仅含摘要/方法/视频，未见代码或权重入口；GitHub 与 Hugging Face 检索未见官方发布，weights/code/data 均记 unknown（未见公开）。"
+      },
+      {
+        "field": "benchmark",
+        "quote": "it improves the average success rate from 58.5% to 64.6% and the subtask completion rate from 75.8% to 78.9%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "reducing the trials in which the policy declares the task complete prematurely from 37 to 11 out of 260."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On LIBERO-Mem, we run 60 trials per task (20 for each of three evaluation seeds)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "while T9 remains the most difficult task for NoteVLA (80.0%)."
+      },
+      {
+        "field": "training.data",
+        "quote": "The demonstrations are collected with a GELLO [28] leader-follower teleoperation device."
+      }
+    ]
+  },
+  {
+    "id": "target-vla",
+    "name": "TARGET-VLA",
+    "aliases": [
+      "TARGET-VLA: Mask-Guided Visual Retrieval for Robotic Manipulation"
+    ],
+    "family": "VLA",
+    "org": "复旦大学 / 微软亚洲研究院 / 字节跳动 Seed",
+    "released": "2026-12",
+    "venue": "arXiv 2612.32937",
+    "summary": "掩码引导检索的 1.83B VLA，LIBERO 99.1%、真机 83.3%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Florence-2-large 编码器（去掉语言解码器，输出 VLM token）；冻结 SAM3（facebook/sam3）与 DA3-base（depth-anything/da3-base）作视觉特征源",
+      "actionHead": "DiT 动作专家（24 层 Transformer、hidden 1024、16 头）；10 步 Euler 流匹配去噪，预测动作块（EEF 6D 旋转位姿；AgileX 为关节角）",
+      "architecture": "Mask-Guided Query Transformer（MGQT）：SAM3 软掩码转成 query-to-feature 交叉注意力 logits 的加性偏置；SAM3 分支联合聚合物体与末端区域，DA3 分支分实体流聚合特征与预测深度；检索到的 64 SAM3 + 40 DA3 token 与 VLM、机器人状态 token 拼接后条件化动作专家",
+      "params": "约 1.83B（其中 0.89B 可训练）；SAM3 与 DA3-Base 冻结"
+    },
+    "training": {
+      "data": "五个仿真 benchmark：SIMPLER WidowX、CALVIN D→D / ABC→D、LIBERO、LIBERO-Plus（零样本）、RoboDojo（含视觉记忆）；真机 AgileX 三任务 613 条演示（Cup Hanging 121、Block-to-Drawer 306、Fruit-to-Plate 186）；无 robot-action pretraining",
+      "compute": "8×A100 80GB（RoboDojo 用 8×A800 80GB），BF16 + gradient checkpointing，global batch 256（RoboDojo 64）；各 benchmark 训练 50k–145k 步"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": 85.3,
+      "hzNote": "未公开闭环控制频率；RTX 4090 三视角 + 50 步动作块、10 步去噪、torch.compile 下单次前向 85.3±0.6 ms（峰值显存 4.5 GB；w/o Guidance 80.7 ms、Baseline 56.0 ms、pi_0.5 参考 63.7 ms）；各 benchmark 执行视界 H_exec=10/16/20/30（AgileX 为 30）",
+      "benchmarks": [
+        {
+          "name": "LIBERO 四套件（Spatial / Object / Goal / Long）",
+          "metric": "成功率（SR，Avg）",
+          "value": "99.1%（Spatial 99.0 / Object 100.0 / Goal 99.6 / Long 97.8）",
+          "note": "无 robot-action pretraining；Table 7"
+        },
+        {
+          "name": "SIMPLER WidowX（4 任务）",
+          "metric": "成功率（SR，Avg）",
+          "value": "99.0%（Put Spoon 100.0 / Put Carrot 95.8 / Stack Block 100.0 / Put Eggplant 100.0）",
+          "note": "Table 4"
+        },
+        {
+          "name": "LIBERO-Plus 零样本（7 类扰动）",
+          "metric": "成功率（SR，count-weighted Avg）",
+          "value": "88.8%（最强基线 3DThinkVLA 81.0%，+7.8 pp；Cam. 89.7 / Robot 64.8 / Lang. 89.7 / Light 99.5 / Backgr. 99.2 / Noise 96.4 / Layout 87.9）",
+          "note": "LIBERO 训练策略零样本迁移；相机视角扰动 +15.4 pp、物体布局 +8.1 pp"
+        },
+        {
+          "name": "CALVIN（ABC→D / D→D）",
+          "metric": "平均任务链长度（0–5）",
+          "value": "4.68（ABC→D）/ 4.36（D→D）",
+          "note": "各 1,000 条任务链；超 pi_0.5 0.55（ABC→D）"
+        },
+        {
+          "name": "RoboDojo（视觉记忆，46 任务配置 / 1,700 layouts）",
+          "metric": "任务进度 Score / 成功率 SR（Avg w/o Open）",
+          "value": "Score 28.16 / SR 20.96%（145k EMA checkpoint）",
+          "note": "Avg (w/o Open)；Open 另含 8 任务 400 layouts，仅 3 次成功"
+        },
+        {
+          "name": "真机 AgileX 三任务（Cup Hanging / Block-to-Drawer / Fruit-to-Plate）",
+          "metric": "成功率（SR，任务平均）",
+          "value": "83.3%（70.0% / 86.7% / 93.3%；pi_0.5 70.6%）",
+          "note": "20/30/30 trials；位置偏移 Cup-position shift 53.3%（8/15）、未见水果 83.3%（20/24）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license；项目页标注 Code Pending / Models Pending"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.32937",
+      "github": null,
+      "hf": [],
+      "site": "https://zhiyingdu.github.io/target-vla-page/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.32937v1 [cs.CV] 20 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Fudan University Microsoft Research Asia ByteDance Seed"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 VLA 模型 TARGET-VLA：自有 1.83B 参数架构（Florence-2 编码器 + 冻结 SAM3/DA3 掩码引导检索 MGQT + DiT 动作专家），非冻结策略外挂，归 VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：完整 VLA 模型发布（自研 MGQT + 动作专家，约 1.83B 参数，从零训练、无 robot-action pretraining），有 CALVIN/LIBERO/LIBERO-Plus/SIMPLER/RoboDojo/真机成绩"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we introduce TARGET-VLA , a vision–language–action (VLA) framework that integrates dense visual features into action prediction through task-guided retrieval."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A mask-guided query transformer (MGQT) uses the masks to guide aggregation of SAM3 segmentation and DA3 depth features."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Its SAM3 branch aggregates features jointly over object and end-effector regions, while its DA3 branch uses separate entity streams for features and predicted depth"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The resulting SAM3 and DA3 tokens are concatenated with VLM and robot-state tokens to condition the action expert, which predicts action chunks."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We initialize the vision-language backbone from florence-community/Florence-2-large , remove its language decoder, and use the encoder outputs as VLM tokens"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "SAM3 and DA3 are initialized from facebook/sam3 and depth-anything/da3-base , respectively, and remain frozen throughout training."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert uses a DiT architecture with 24 Transformer blocks, a hidden dimension of 1,024, and 16 attention heads."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Starting from Gaussian action noise, we take 10 explicit Euler steps"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The full model contains approximately 1.83B parameters, of which 0.89B are trainable."
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate TARGET-VLA across five simulation benchmarks and three real-world manipulation tasks."
+      },
+      {
+        "field": "training.data",
+        "quote": "The demonstration dataset contains 121 Cup Hanging trajectories, 306 Block-to-Drawer trajectories, and 186 Fruit-to-Plate trajectories."
+      },
+      {
+        "field": "training.data",
+        "quote": "train a DiT action expert from scratch on the corresponding task-training data, without initialization from a robot-action-pretrained policy."
+      },
+      {
+        "field": "training.compute",
+        "quote": "The default setup uses eight 80 GB NVIDIA A100 GPUs with a global batch size of 256 (32 per GPU)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "RoboDojo uses eight 80 GB NVIDIA A800 GPUs with a global batch size of 64 (eight per GPU)."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未报闭环控制频率；仅报 RTX 4090 三视角 + 50 步动作块、10 步去噪、torch.compile 下 TARGET-VLA 单次前向 85.3±0.6 ms（峰值显存 4.5 GB，pi_0.5 参考 63.7 ms）；各 benchmark H_exec=10/16/20/30。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Table 11 reports inference cost on an RTX 4090."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "TARGET-VLA 85.3+- 0.6 4.5"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Without robot-action pretraining, TARGET-VLA reaches 99.1% success on LIBERO, 99.0% on SIMPLER WidowX, and 88.8% in zero-shot transfer to LIBERO-Plus."
+      },
+      {
+        "field": "benchmark",
+        "quote": "TARGET-VLA 99.0 100.0 99.6 97.8 99.1"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Its average task-chain length is 4.36 on CALVIN D rightarrow D and 4.68 on ABC rightarrow D."
+      },
+      {
+        "field": "benchmark",
+        "quote": "TARGET-VLA achieves the highest overall success rate among the compared perception-enhanced methods, reaching 88.8%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "exceeding the strongest baseline, 3DThinkVLA, by 7.8 percentage points"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On RoboDojo, the visual-memory policy evaluated with the 145k exponential moving average (EMA) checkpoint achieves a success rate of 20.96% and a task-progress score of 28.16"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across the three AgileX tasks, it achieves the highest observed success among the evaluated methods on each task, averaging 83.3% versus 70.6% for pi_0.5 ."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Cup Hanging 55.0(11/20)35.0(7/20)45.0(9/20)70.0(14/20)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Block-to-Drawer 73.3(22/30)60.0(18/30)63.3(19/30)86.7(26/30)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Fruit-to-Plate 83.3(25/30)76.7(23/30)80.0(24/30)93.3(28/30)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Cup-position shift 40.0(6/15)20.0(3/15)13.3(2/15)53.3(8/15)Unseen fruit 70.8(17/24)37.5(9/24)54.2(13/24)83.3(20/24)"
+      },
+      {
+        "field": "links.site",
+        "quote": "0 0 footnotetext: Open-source project; see our project page for code and model."
+      },
+      {
+        "field": "links.site",
+        "quote": "项目页 https://zhiyingdu.github.io/target-vla-page/ 的 Code 与 Models 均标 Pending（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」项目页 https://zhiyingdu.github.io/target-vla-page/ 的 Code 与 Models 链接均标 Pending，未放代码/权重；GitHub 与 Hugging Face 检索未见官方 TARGET-VLA 模型卡，weights/code/data 均记 unknown（未见公开）。"
+      },
+      {
+        "field": "benchmark",
+        "quote": "TARGET-VLA 100.0 95.8 100.0 100.0 99.0"
+      },
+      {
+        "field": "benchmark",
+        "quote": "TARGET-VLA 89.7 64.8 89.7 99.5 99.2 96.4 87.9 88.8"
+      },
+      {
+        "field": "benchmark",
+        "quote": "3DThinkVLA 73.8 64.5 78.0 98.4 94.8 84.7 81.5 81.0"
+      },
+      {
+        "field": "benchmark",
+        "quote": "with the largest gains under camera-view changes (+15.4 percentage points) and object-layout changes (+8.1 points)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "These exceed the reported pi_0.5 results by 0.55 in task-chain length and 3.1 percentage points in success, respectively."
+      },
+      {
+        "field": "benchmark",
+        "quote": "evaluated on the same 1,000 CALVIN ABC rightarrow D task chains."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Open adds eight tasks and 400 layouts, with three successes."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Each method is evaluated on 20 Cup Hanging trials, 30 Block-to-Drawer trials, and 30 Fruit-to-Plate trials"
+      },
+      {
+        "field": "training.compute",
+        "quote": "AgileX real world 50k 30 30"
+      },
+      {
+        "field": "training.compute",
+        "quote": "RoboDojo uses the 145k EMA checkpoint from a 150k-step schedule."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "LIBERO 100k 16 16"
+      }
+    ]
+  },
+  {
+    "id": "a2-vla",
+    "name": "A2-VLA",
+    "aliases": [
+      "A2-VLA: Ambiguity-Awareness for Vision-Language-Action Policies",
+      "Ambiguity-Aware Vision-Language-Action"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "多伦多大学 ASBLab（机械与工业工程系）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.32655（投稿 RA-L）",
+    "summary": "冻结 π0.5 的歧义感知规划架构，RoboLab-120 41.7%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "规划器 VLM：GPT-6（AAP 的歧义消解与目标推断）；开放词表检测 OWLv2（阈值 τ_OWL=0.20）；执行策略为冻结 π0.5 VLA",
+      "actionHead": "冻结 π0.5 VLA 生成单动作或动作块，送各机械臂低层关节与夹爪控制器（动作视界取决于冻结 VLA）；A2-VLA 不修改策略参数 θ",
+      "architecture": "Ambiguity-Aware Planner（AAP）三模块 + 冻结 VLA：①AIM 用 VLM 推断任务/目标，并以 VLM 场景理解 + OWLv2 双模型核验，把干扰物写入排除指令；②VDIM 用局部背景中值修复干扰物框，生成目标条件观测；③SIM 检测子任务完成、回退初始位姿并重新调用 AAP 处理多目标序列",
+      "params": "未公开（冻结 π0.5 与规划 VLM GPT-6 参数量均未披露）"
+    },
+    "training": {
+      "data": "无训练（zero-shot，VLA 与外部组件均不微调）；仿真 RoboLab-120 全 120 任务 vague 指令（64 simple / 39 moderate / 17 complex）；真机双 i2RT YAM 机械臂 3 任务各 10 trials",
+      "compute": "不适用（zero-shot；推理工作站 NVIDIA RTX 4090 + Intel i9-13900KF + 32GB RAM）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开：正文未报闭环控制频率或推理延迟；方法在初始与每个子任务完成时调用 VLM 规划/检测/修复，冻结 VLA 按动作块或单动作生成动作",
+      "benchmarks": [
+        {
+          "name": "RoboLab-120（120 任务，vague 指令）",
+          "metric": "成功率 SR / 归一化任务分 NTS",
+          "value": "SR 41.70% / NTS 0.578（π0.5 15.20%/0.281、GR00T N1.7 5.40%/0.140、AmbResVLM 19.20%/0.360、BYOVLA 20.00%/0.324）",
+          "note": "Simple 54.7%/0.641、Moderate 28.2%/0.453、Complex 23.5%/0.629；与四基线 SR/NTS 差异均 p_Holm<0.001"
+        },
+        {
+          "name": "真机双 i2RT YAM 机械臂三任务（各 10 trials）",
+          "metric": "成功率 SR / 归一化任务分 NTS",
+          "value": "Banana-Passing 60.0%/0.700、Toy-Storage 80.0%/0.850、Cup-Packing 60.0%/0.670（AmbResVLM 与 BYOVLA 均 10%/30%/20%）",
+          "note": "3 任务 × 10 trials = 30 配对 trials；同用冻结 π0.5；NTS 基线：AmbResVLM 0.150/0.350/0.260、BYOVLA 0.150/0.400/0.280"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv 2612.32655（投稿 IEEE RA-L）；项目页仅链接 arXiv"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.32655",
+      "github": null,
+      "hf": [],
+      "site": "https://a2vla.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "「注」arXiv 2612.32655（cs.RO）提交于 2026-12-19（arXiv abs 页 Submitted on 19 Dec 2026）；PDF 正文未印 arXiv 戳，released 取 2026-12。"
+      },
+      {
+        "field": "org",
+        "quote": "Autonomous Systems and Biomechatronics Laboratory (ASBLab), Department of Mechanical and Industrial Engineering, University of Toronto"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名零样本架构 A2-VLA：Ambiguity-Aware Planner（AIM+VDIM+SIM）规划 + 冻结 π0.5 执行，属规划/agent 系统，归 EmbodiedAgent"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：we introduce A2-VLA, a zero-shot architecture... 有自身架构（AAP 三模块 + 冻结 VLA）与 RoboLab-120/真机成绩；虽不训练新权重，但为完整具名规划系统，按 EmbodiedAgent 收录"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "1) an Ambiguity-Aware Planner (AAP), which jointly addresses ambiguity in natural-language instructions and visual observations, and 2) a Frozen VLA Policy"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The AAP consists of three modules: 1) the Ambiguity Interpretation Module (AIM), 2) the Visual Distractor Inpainting Module (VDIM), and 3) the Subtask Isolation Module (SIM)."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The dual-model target-verification submodule evaluates whether the candidate target object is visually supported using two complementary checks: 1) a VLM scene-understanding check"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "replaces the pixels of each padded bounding box with the median RGB value of the surrounding border pixels."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The SIM executes a multi-object instruction as a sequence of isolated object-level subtasks, each subtask consists of a manipulation of one target object to its intended location."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "GPT-6 [31] was used as the VLM for the AAP as it has achieved the highest performance on multimodal reasoning"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "used the same frozen 𝜋0.5 policy, which achieved higher SR and NTS than GR00T N1.7"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "is a single control action or an action chunk, depending on the action horizon of the frozen VLA."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The Frozen VLA Policy preserves the pretrained visuomotor capabilities of the VLA"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未披露参数量：冻结 π0.5 与规划 VLM（GPT-6）均未给参数量，判未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluated all 120 tasks and analyzed Success Rate (SR) and Normalized Task Score (NTS) performance by task difficulty: 64 simple, 39 moderate, and 17 complex tasks"
+      },
+      {
+        "field": "training.data",
+        "quote": "Each method was evaluated for 10 trials per task with results in Table VI."
+      },
+      {
+        "field": "training.compute",
+        "quote": "All methods were run on a workstation with an NVIDIA RTX 4090 GPU, an Intel Core i9-13900KF CPU and 32GB RAM."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未报闭环控制频率或推理延迟；方法在初始与每个子任务完成时调用 VLM/检测/修复，冻结 VLA 按动作块或单动作生成动作。"
+      },
+      {
+        "field": "benchmark",
+        "quote": "TABLE II: COMPARISON OF 𝐴2-VLA WITH SOTA BASELINE METHODS ON THE ROBOLAB-120"
+      },
+      {
+        "field": "benchmark",
+        "quote": "𝜋0.5 15.20% 0.281 GR00T N1.7 5.40% 0.140 AmbResVLM 19.20% 0.360 BYOVLA 20.00% 0.324"
+      },
+      {
+        "field": "benchmark",
+        "quote": "𝑨𝟐-VLA 41.70% 0.578"
+      },
+      {
+        "field": "benchmark",
+        "quote": "TABLE VI: PERFORMANCE OF 𝐴2-VLA ON REAL-WORLD EXPERIMENTS"
+      },
+      {
+        "field": "benchmark",
+        "quote": "AmbResVLM 10.0% 0.150 30.0% 0.350 20.0% 0.260 BYOVLA 10.0% 0.150 30.0% 0.400 20.0% 0.280"
+      },
+      {
+        "field": "benchmark",
+        "quote": "𝑨𝟐-VLA 60.0% 0.700 80.0% 0.850 60.0% 0.670"
+      },
+      {
+        "field": "links.site",
+        "quote": "Our project page can be found at https://a2vla.github.io/."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」项目页 https://a2vla.github.io/ 仅链接 arXiv，无代码/权重入口；GitHub 与 Hugging Face 检索未见官方发布，weights/code/data 均记 unknown（未见公开）。"
+      },
+      {
+        "field": "pdf",
+        "quote": "「注」arXiv HTML（2612.32655 与 v1）及 ar5iv 均只返回摘要页，extract.mjs 仅得摘要；正文引文取自 arXiv PDF 逐字原文并回灌 data/cache/2612.32655.full.txt，架构/实验/成绩均在 PDF 正文可复核。"
+      },
+      {
+        "field": "benchmark",
+        "quote": "𝑨𝟐-VLA 54.7% 0.641 28.2% 0.453 23.5% 0.629"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Post-hoc two-sided Wilcoxon signed-rank tests with Holm correction found statistically higher SR and NTS for 𝐴2-VLA than all four comparison methods (𝑝Holm < 0.001)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across the 30 paired real-world trials, a Friedman test found statistically significant differences among the three methods for both SR"
+      },
+      {
+        "field": "training.data",
+        "quote": "all methods used the same frozen VLA policy 𝜋0.5 [36]."
+      }
+    ]
+  }
+]

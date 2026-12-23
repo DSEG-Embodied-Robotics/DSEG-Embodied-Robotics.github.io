@@ -1,0 +1,152 @@
+{
+  "verified": [
+    {
+      "id": "rolt",
+      "name": "RoLT",
+      "aliases": ["Robot Learning with Text"],
+      "family": "VLA",
+      "org": "Meta",
+      "released": "2026-12",
+      "venue": "arXiv 2612.30082",
+      "summary": "标准 VLM 纯文本输出动作的机器人策略，LIBERO 均分 99.1%",
+      "confidence": "high",
+      "framework": {
+        "backbone": "Qwen3.5-4B 标准 VLM 主干；另训练 0.8B 版本（Qwen3.5-0.8B）",
+        "actionHead": "无独立动作头/动作专家/特殊动作 token：VLM 自回归直接输出纯文本动作，标准 SFT 交叉熵训练",
+        "architecture": "单 VLM 主干直接出文本动作；RDP 稀疏关键点+线性插值表示动作（输出长度缩短 5×+），输入 2 个时间步图像；vLLM/DFlash/streaming + plan-while-execute 隐藏规划时延、消除机器人空转",
+        "params": "主模型 4B（Qwen3.5-4B）；另训练 0.8B 版本（Qwen3.5-0.8B）"
+      },
+      "training": {
+        "data": "LIBERO、RoboTwin 2.0、RoboCasa-GR1 分别单数据集训练（无协同训练/机器人预训练）；LIBERO 预测末端位姿变化，RoboTwin/RoboCasa-GR1 预测关节角变化",
+        "compute": "4–8 张 GB300；plan-after-execute 训练 7/1/1 epoch（LIBERO/RoboTwin 2.0/RoboCasa-GR1），plan-while-execute 版本再以 0.3× 预算微调"
+      },
+      "perf": {
+        "controlHz": 20,
+        "latencyMs": null,
+        "hzNote": "plan-while-execute 消除规划空转后的最大控制率：LIBERO 20 Hz；摘要口径三基准 15–20 Hz，正文另称不加 plan-while-execute 时约 15 Hz（未逐项列出 RoboTwin 2.0 / RoboCasa-GR1 的最大值）；单卡 H100，vLLM+streaming+DFlash，规划空转 <100 ms",
+        "benchmarks": [
+          { "name": "LIBERO（四套件均分，plan-while-execute）", "metric": "成功率", "value": "99.1%（Spatial 99.0 / Object 99.8 / Goal 99.4 / Long 98.0）" },
+          { "name": "RoboTwin 2.0 clean（plan-while-execute）", "metric": "成功率", "value": "89.3%" },
+          { "name": "RoboTwin 2.0 random（plan-while-execute）", "metric": "成功率", "value": "88.4%" },
+          { "name": "RoboCasa-GR1（plan-while-execute）", "metric": "成功率", "value": "61.0%" },
+          { "name": "LIBERO（0.8B 版本，四套件均分）", "metric": "成功率", "value": "98.1%" }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "open",
+        "data": "unknown",
+        "license": "CC BY-NC 4.0（官方仓库 LICENSE）；论文 CC BY-NC-SA 4.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.30082",
+        "github": "https://github.com/facebookresearch/RoLT",
+        "hf": []
+      },
+      "evidence": [
+        { "field": "framework.backbone", "quote": "Unless otherwise stated, we use Qwen3.5-4B ( Yang et al., 2025 ) as the main VLM backbone." },
+        { "field": "framework.backbone", "quote": "Ours (0.8B) uses Qwen3.5-0.8B as the backbone, which is the same as EASG for fair comparison." },
+        { "field": "framework.actionHead", "quote": "No complex VLA designs such as special action tokens or action heads are required." },
+        { "field": "framework.actionHead", "quote": "It is trained with standard SFT, i.e., text supervisions and cross entropy — fully compatible with VLM mix-data training." },
+        { "field": "framework.architecture", "quote": "RoLT directly outputs robot actions as plain text ." },
+        { "field": "framework.architecture", "quote": "RDP effectively removes task irrelevant details in dense action labels and shortens the output sequence length by 5x+." },
+        { "field": "framework.architecture", "quote": "For simplicity, we use 2 time-step visual inputs in RoLT" },
+        { "field": "framework.architecture", "quote": "Instead of starting the current action chunk planning after the previous chunk is fully executed, we overlap several steps ( 2 in here) of action execution and planning" },
+        { "field": "framework.params", "quote": "Unless otherwise stated, we use Qwen3.5-4B ( Yang et al., 2025 ) as the main VLM backbone." },
+        { "field": "perf.controlHz", "quote": "achieving max control rates (15-20Hz) on all three benchmarks." },
+        { "field": "perf.controlHz", "quote": "Adding our plan-while-execute strategy further removes the remaining robot idle time, achieving the max control rate of 20Hz." },
+        { "field": "perf.hzNote", "quote": "These techniques already reduce the per-chunk robot idle time to less than 100ms, achieving a 15Hz control rate in practice." },
+        { "field": "perf.benchmarks", "quote": "With standard VLM training, RoLT achieves 99.1%, 88.9% and 61.0% success rates on LIBERO, RoboTwin 2.0 and RoboCasa-GR1" },
+        { "field": "perf.benchmarks", "quote": "RoLT (plan-while-execute) achieves 89.3%, 88.4% and 61.0% success rates respectively on RoboTwin 2.0 clean, RoboTwin 2.0 random and Robocasa-GR1" },
+        { "field": "perf.benchmarks", "quote": "Ours (Plan-while-execute) No 99.0 99.8 99.4 98.0 99.1" },
+        { "field": "perf.benchmarks", "quote": "Ours (0.8B) No 98.8 99.6 98.6 95.4 98.1" },
+        { "field": "openness.code", "quote": "bash scripts/train.sh libero # LIBERO bash scripts/eval.sh libero（来源：官方仓库，非论文正文）" },
+        { "field": "openness.weights", "quote": "Models: coming soon（来源：官方仓库，非论文正文）" },
+        { "field": "openness.data", "quote": "「注」正文与官方仓库均未提供作者自建训练数据/轨迹的发布入口（仅使用 LIBERO、RoboTwin 2.0、RoboCasa-GR1 公开基准），data 记 unknown" },
+        { "field": "openness.license", "quote": "RoLT is CC BY-NC 4.0 licensed, as found in the LICENSE file.（来源：官方仓库，非论文正文）" },
+        { "field": "license", "quote": "License: CC BY-NC-SA 4.0" },
+        { "field": "released", "quote": "arXiv:2612.30082v1 [cs.RO] 18 Dec 2026" }
+      ]
+    },
+    {
+      "id": "exodyn",
+      "name": "ExoDyn",
+      "aliases": ["Hyper-Dynamic Robot Manipulation"],
+      "family": "VLA",
+      "org": "加州大学欧文分校（UC Irvine）",
+      "released": "2026-12",
+      "venue": "arXiv 2612.29536",
+      "summary": "外生运动扩散+RL actor 的超动态操作策略，真机接球 64.5%",
+      "confidence": "high",
+      "framework": {
+        "backbone": "无 VLM；场景动力学为 MDM 式运动扩散 Transformer（6 层/宽 256/4 头）；actor 为 MLP（隐层 512-256-128，ELU）+ 观测归一化；感知用 Intel RealSense D435 30 Hz + 微调 YOLO11s/YOLO11x 检测器与深度投影",
+        "actionHead": "actor 输出 6 个关节位置目标（Bottle Handover 为双臂各 6 关节目标 + 夹爪指令），经 PD 控制器带重力前馈跟踪；100 Hz 闭环",
+        "architecture": "ExoDyn 解耦视运动学习：机器人关机录制的物体运动训练运动扩散模型学外生场景动力学；软回放把采样运动以引导力注入 MuJoCo（接触前跟随、接触后物理接管）；PPO 在仿真中训练 actor，部署时 actor 冻结并接机载检测器，无需人类遥操作示范",
+        "params": "未公开（正文只给 actor/critic MLP 隐层 512-256-128 与运动扩散 Transformer 6 层/宽 256/4 头，未报总参数量）"
+      },
+      "training": {
+        "data": "每任务机器人关机录制约 5 分钟物体运动（200 次抛球 / 322 s 光剑 209 次挥击 / 20 次行走）；RL 在 MuJoCo+mjlab 中训练，不使用人类遥操作示范",
+        "compute": "运动扩散：球 40k 步、光剑 12k 步；PPO 4096 环境并行，约 2–4 小时/任务（单张 RTX PRO 6000 Blackwell）"
+      },
+      "perf": {
+        "controlHz": 100,
+        "latencyMs": null,
+        "hzNote": "部署 actor 在 RTX 5090 上以 100 Hz 闭环运行，接收相机 30 Hz 检测器的最新检测（含 age）；30 Hz 为相机/检测帧率、2 ms 为物理步长、PD 控制器跟踪关节目标，均不计为控制频率",
+        "benchmarks": [
+          { "name": "真机 Ball Catch（100 次抛球，6 m 外）", "metric": "成功率（半成功计 0.5）", "value": "64.5%（半成功 37.0% / 全成功 46.0%）" },
+          { "name": "真机 Saber Defense（约 3 分钟挥击）", "metric": "成功率", "value": "80.1%" },
+          { "name": "真机 Bottle Handover（50 次行走递瓶）", "metric": "成功率", "value": "94.0%" },
+          { "name": "仿真 MuJoCo（Ball Catch / Saber Defense / Bottle Handover）", "metric": "成功率", "value": "76.4% / 56.5% / 78.8%" }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "论文 CC BY-NC-SA 4.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.29536",
+        "site": "https://exodyn-robot.github.io/",
+        "hf": []
+      },
+      "evidence": [
+        { "field": "framework.backbone", "quote": "A denoiser D_theta , a transformer built on MDM [ 16 , 39 ] , receives a noised segment barx^k_n at diffusion step n and predicts the clean segment" },
+        { "field": "framework.backbone", "quote": "Denoiser transformer, 6 layers, width 256, 4 heads, predicts the clean segment" },
+        { "field": "framework.backbone", "quote": "Each method sees the scene through the robot’s head camera, an Intel RealSense D435, which gives color and depth at 640x 480 pixels and 30Hz" },
+        { "field": "framework.backbone", "quote": "A YOLO11 detector [ 20 ] , fine-tuned for the ball and the lightsaber and used off the shelf for the bottle, finds the object in each image." },
+        { "field": "framework.actionHead", "quote": "actor and critic are MLPs with hidden sizes 512, 256, 128, ELU activations, and observation normalization, and the critic also receives the true object state" },
+        { "field": "framework.actionHead", "quote": "The trained actor runs at 100Hz and receives the latest detections, each with its age, from the detector running at the camera’s 30Hz ." },
+        { "field": "framework.architecture", "quote": "We build ExoDyn: a diffusion model trained on the recordings generates new object motion, the simulator moves the object along it until contact and then lets physics take over" },
+        { "field": "framework.architecture", "quote": "We formulate the tasks we study as control under an exogenous process, which gives the factorization that the rest of the method implements." },
+        { "field": "framework.params", "quote": "actor and critic are MLPs with hidden sizes 512, 256, 128, ELU activations, and observation normalization" },
+        { "field": "framework.params", "quote": "Denoiser transformer, 6 layers, width 256, 4 heads, predicts the clean segment" },
+        { "field": "perf.controlHz", "quote": "ExoDyn’s policy runs at 100Hz on an NVIDIA RTX 5090." },
+        { "field": "perf.controlHz", "quote": "The trained actor runs at 100Hz and receives the latest detections, each with its age, from the detector running at the camera’s 30Hz ." },
+        { "field": "perf.hzNote", "quote": "The trained actor runs at 100Hz and receives the latest detections, each with its age, from the detector running at the camera’s 30Hz ." },
+        { "field": "perf.benchmarks", "quote": "it catches 64.5% of throws, blocks 80.1% of attacks, and completes 94.0% of handovers" },
+        { "field": "perf.benchmarks", "quote": "ExoDyn (ours) 37.0 46.0 64.5 80.1 94.0" },
+        { "field": "perf.benchmarks", "quote": "ExoDyn (ours) 64.5 ( leftarrow 76.4) 80.1 ( leftarrow 56.5) 94.0 ( leftarrow 78.8)" },
+        { "field": "training.data", "quote": "we record the object motion for about five minutes while the robot is powered off: 200 throws, five minutes of swings, and 20 walks past the robot" },
+        { "field": "training.compute", "quote": "We train it in MuJoCo [ 41 ] with mjlab [ 49 ] on one NVIDIA RTX PRO 6000 Blackwell GPU for about 4 hours." },
+        { "field": "openness.code", "quote": "「注」官方项目页 exodyn-robot.github.io 仅提供论文与视频，未见代码仓库入口；GitHub 检索未发现官方代码，code 记 unknown" },
+        { "field": "openness.weights", "quote": "「注」官方项目页与论文均未给出权重下载；Hugging Face 检索无结果，weights 记 unknown" },
+        { "field": "openness.data", "quote": "「注」论文只说明自采约 5 分钟物体运动录像，未提供数据发布入口，data 记 unknown" },
+        { "field": "license", "quote": "License: CC BY-NC-SA 4.0" },
+        { "field": "released", "quote": "arXiv:2612.29536v1 [cs.RO] 17 Dec 2026" }
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "id": "2612.29869",
+      "date": "2026-12-23",
+      "reason": "DexPrism：自述 training framework，在 OpenPI π0.5 上加训练期未来潜变量对齐与特权流蒸馏、轻量残差 adapter；推理时未来查询/预测器/特权输入全部移除，无独立模型架构，属纯训练框架改进"
+    },
+    {
+      "id": "2612.29539",
+      "date": "2026-12-23",
+      "reason": "STAGE-WAM：持续学习的分层生成式回放方法（anchor 生成 + 短 rollout + disagreement 重采样），复用 Cosmos Policy 架构且明确「requires no changes to the Cosmos Policy architecture」，属纯训练方法而非独立模型发布"
+    }
+  ]
+}

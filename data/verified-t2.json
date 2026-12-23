@@ -1,0 +1,434 @@
+[
+  {
+    "id": "weavepace",
+    "name": "WeavePace",
+    "aliases": [
+      "WeavePace: Multiscale Wavelet Flow for Adaptive Action Pacing in Vision-Language-Action Models"
+    ],
+    "family": "VLA",
+    "org": "中山大学 / 香港大学 / 澳门大学 / 腾讯",
+    "released": "2026-12",
+    "venue": "arXiv 2612.33332",
+    "summary": "流匹配 VLA：动作-步速联合预测，LIBERO 98.2%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "pi_0.5 的视觉-语言主干与流匹配动作专家（从 pi_0.5 初始化）",
+      "actionHead": "流匹配动作专家输出动作-步速 chunk X_0=[A,p]（H=16，动作+1 维 pace），10 步 Euler 去噪；仅动作 A 下发控制器；另加 pace 引导多尺度小波细化分支（pace 用 Haar、动作用 Alpert 多小波，H_c=4）",
+      "architecture": "在预训练流匹配 VLA 上扩展：条件于速度缩放因子 alpha，联合预测每个动作及其步速（相邻动作的执行间隔）；动作与 pace 用独立噪声日程（pace 先去噪），小波细化分支先用 pace 的粗/细分量门控动作残差修正",
+      "params": "未公开（正文未报总参数量；视觉语言骨干与动作专家从 pi_0.5 初始化）"
+    },
+    "training": {
+      "data": "LIBERO 4 suites（40 任务）、Planar/3D Push-T、MuJoCo 流体倒水（160 训练/20 验证场景）与真机 Push-T/Pour（每任务 50 条 GELLO 遥操作示教）的演示 + 加速重定时轨迹",
+      "compute": "所有任务训练 10,000–15,000 步，batch 512，峰值 LR 5x 10^-5，Hygon BW1000 DCU；推理 10 步 Euler"
+    },
+    "perf": {
+      "controlHz": 30,
+      "hzNote": "真机 30 Hz 原生控制（chunk H=16 直接执行）；仿真 3D Push-T/倒水 20 Hz、Planar Push-T 10 Hz；10 步 Euler 去噪；正文未报单次推理延迟",
+      "benchmarks": [
+        {
+          "name": "LIBERO（4 suites，Table II）",
+          "metric": "成功率",
+          "value": "98.2%（Spatial 99.4 / Object 99.6 / Goal 97.8 / Long 96.2；pi_0.5 96.9%；平均步数 114.4 vs 156.0）"
+        },
+        {
+          "name": "Planar Push-T（50 seeds，300 步，Table III）",
+          "metric": "best-five mean / best-single coverage",
+          "value": "90.1 / 92.0（pi_0.5 79.4 / 81.3；平均步数 239.0 vs 266.5）"
+        },
+        {
+          "name": "3D Push-T（ManiSkill3，20 held-out scenes × 3 seeds，600 步，Table IV）",
+          "metric": "成功率",
+          "value": "51.7%（pi_0.5 16.7%；平均覆盖 0.69，平均步数 363.2）"
+        },
+        {
+          "name": "MuJoCo 模拟流体倒水（20 验证场景，Table V）",
+          "metric": "严格成功率 / 体积 MAE",
+          "value": "80%（0 超时，体积 MAE 1.49 mL，平均步数 899.0；pi_0.5 加速数据版 50%）"
+        },
+        {
+          "name": "真机 Push-T（Franka Panda，20 trials/方法，Table VI）",
+          "metric": "成功率",
+          "value": "70.0%（pi_0.5 20.0%；成功 trial 平均 55.9 s vs 102.9 s）"
+        },
+        {
+          "name": "真机 Pour（Franka Panda，20 trials/方法，Table VI）",
+          "metric": "成功率",
+          "value": "95.0%（pi_0.5 80.0%；成功 trial 平均 99.5 s vs 118.7 s）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "unknown",
+      "data": "partial",
+      "license": "Apache-2.0（HF 模型页）；论文 CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.33332",
+      "github": null,
+      "hf": [
+        "liwq229/weavepace"
+      ],
+      "site": "https://liwq229.github.io/WeavePace/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.33332v1 [cs.RO] 20 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：中山大学、香港大学、澳门大学、腾讯（Weiqi Li 等 7 人；Dianye Huang、Zhongliang Jiang 为通讯作者）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 VLA：WeavePace 是具名流匹配 VLA 策略框架，联合预测动作与每步 pace，直接输出动作 chunk 控制机器人；虽预测 pace 但不预测未来观测/状态，故不归 WAM"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 VLA 模型 WeavePace，有自身架构（pace-action 联合去噪 + pace 引导多尺度小波细化分支）与完整成绩（LIBERO 98.2%、3D Push-T 51.7%、真机 Push-T 70%/Pour 95%）；非纯方法改进、综述或 benchmark"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We initialize the vision-language backbone and the action expert from pi_0.5 [ 4 ] and add the refinement branch described above."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "WeavePace extends a pretrained flow-matching VLA to predict the pace of every action in a chunk jointly with the action itself, conditioned on a speed scaling factor."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert takes q_t and the H rows of X_s as input tokens and attends to the VLM prefix features."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Both actions and pace are predicted, but only A is sent to the robot controller."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "we integrate a pace-guided multiscale wavelet refinement branch into the pretrained flow-matching action expert (Fig. 2 (a))."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "this branch refines the pace estimate first to guide coarse- and fine-scale action corrections at each denoising step."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce WeavePace , a flow-matching VLA framework that jointly predicts robot actions and their individual pace"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "WeavePace extends a pretrained flow-matching VLA to predict the pace of every action in a chunk jointly with the action itself, conditioned on a speed scaling factor."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Decomposing pace and actions into complementary coarse and fine subspaces via Haar wavelets and Alpert multiwavelets"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报总参数量；仅说明视觉语言骨干与动作专家从 pi_0.5 初始化，params 写未公开"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "We deploy WeavePace on a 7-DoF Franka Panda arm equipped with three RGB cameras at 30 Hz control for real-world Push-T (block alignment and arm withdrawal) and Pour"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Commands execute directly at the robot’s native 30 Hz control rate without controller retuning, phase classifiers, or chunk-level routers."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」仿真控制频率：3D Push-T 与倒水 20 Hz、Planar Push-T 10 Hz；真机 30 Hz 原生控制；chunk H=16、10 步 Euler 去噪；正文未报单次推理延迟"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "WeavePace ( alpha=2.5 ) 99.4 99.6 97.8 96.2 98.2 114.4"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "raises mean success to 98.2% while reducing control steps by 26.7% over pi_0.5"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "The largest margin appears on LIBERO-Long (96.2% vs. 92.4% for pi_0.5 and 89.2% for PaceVLA [ 20 ] )"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "achieving 90.1 best-five mean and 92.0 best-single coverage—consistently surpassing diffusion, flow, and VLA baselines (Table III )."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "WeavePace (ours) 90.1 92.0 239.0"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "WeavePace reaches 51.7% success—more than tripling pi_0.5 (16.7%) and outperforming ACT (30.0%) and Diffusion Policy (21.7%) in fewer steps (Table IV )."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "WeavePace (ours) 51.7 0.69 363.2"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "WeavePace achieves 80% strict success and 1.49 mL volume MAE with zero timeouts, outperforming ACT and Diffusion Policy in both accuracy and speed (Table V )."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "WeavePace (ours) 80 0 1.49 899.0"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "On Push-T, anchoring fine resolution at contact while accelerating free-space approach and withdrawal boosts success from 20.0% to 70.0%"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Push-T pi_0.5 20.0 102.9 164.6 Ours 70.0 55.9 93.1"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "On Pour, success rises from 80.0% to 95.0% while reducing successful-trial duration by 19.2 s (118.7 s to 99.5 s)."
+      },
+      {
+        "field": "training.data",
+        "quote": "For each task, we collect 50 demonstrations by teleoperating the arm with GELLO [ 38 ] ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "All tasks train for 10,000–15,000 steps (batch size 512, peak LR 5x 10^-5 ) on Hygon BW1000 DCUs, using ten Euler steps at inference."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Weights are stored in inference precision (`bfloat16` PaliGemma/Gemma backbone with `float32` vision embeddings)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」HF 模型页 liwq229/weavepace 公开 checkpoints/pusht_3d 与 checkpoints/sim_pour 的 model.safetensors（各 7.48 GB），仅覆盖 3D Push-T 与 sim pour；LIBERO 与真机权重未见公开，故 weights 记 partial"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」未找到公开代码仓库：论文仅给项目页 https://liwq229.github.io/WeavePace/；HF 模型卡提到 scripts/launch/eval_*.sh 与仓库根目录，但 HF 仓库无代码文件，GitHub 检索无结果，故 code 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "| `datasets/pusht_3d/` | Complete ManiSkill3 3D Push-T dataset（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」HF 模型页含 3D Push-T 全量数据集（1.69 GB）与 sim_pour 的 assets/episodes 初始状态（222 MB + 128 MB）；配套完整 sim-pour 数据集仓库 liwq229/weavepace-sim-pour 实测 404，LIBERO/真机数据未见公开，故 data 记 partial"
+      },
+      {
+        "field": "openness.license",
+        "quote": "license: apache-2.0（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "links.hf",
+        "quote": "https://huggingface.co/liwq229/weavepace（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://liwq229.github.io/WeavePace/"
+      }
+    ]
+  },
+  {
+    "id": "saros",
+    "name": "Saros",
+    "aliases": [
+      "Rehearsal",
+      "Saros: A Unified Action-conditioned World Model"
+    ],
+    "family": "WorldModel",
+    "org": "Cirquar Technologies / 南京大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.34257（Technical Report）",
+    "summary": "Rehearsal 的 5B 动作条件世界模型，仿真 PSNR 26.99",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Wan2.2-TI2V-5B 预训练视频扩散模型（共享 diffusion transformer + 共享 Wan2.2 VAE；多视角各自独立编码并共享 3D RoPE；动作经 embodiment-aware 映射与 embodiment embedding 注入）",
+      "actionHead": "不直接输出动作：以机器人动作序列为条件，联合预测未来多视角观测与机器人状态；下游 RIMPO/VLA-MBPO 策略用其短 rollout 做策略优化",
+      "architecture": "统一动作条件世界模型：条件于视觉历史与机器人动作，联合预测未来多视角观测和机器人状态；动作经全局 cross-attention 与局部时间调制两条通路注入；支持可变分辨率/条件长度/预测视界；两阶段 flow-matching 训练（Wan2.2 权重 CPT 5,000 小时 → 下游微调）",
+      "params": "约 5B（基于 Wan2.2-TI2V-5B 视频扩散骨干扩展；正文未报扩展后精确总参数量）"
+    },
+    "training": {
+      "data": "持续预训练（CPT）混合 5,000 小时机器人交互数据：RoboMIND、RoboTwin、Galaxea Open-World Dataset、DROID、RoboChallenge、RoboDojo 及 ALOHA/BAJIE/Unitree G1-D 内部真机数据；下游策略实验用 2,000 小时内部数据（200 真机任务 / 3 本体）",
+      "compute": "未公开训练 GPU 数与总 GPU 时长；正文只报 Rehearsal 的 rollout 吞吐扩展效率 94.2%（4→256 GPU）与端到端训练加速 2.30x（vs RLinf）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未公开闭环控制频率与单次推理延迟；世界模型只预测未来观测/状态、不直接出动作；正文只报 Rehearsal 的 rollout 吞吐扩展效率 94.2%（4→256 GPU）与端到端训练加速 2.30x（vs RLinf）",
+      "benchmarks": [
+        {
+          "name": "RoboCasa + RoboDojo 动作条件预测（100 held-out 轨迹，Table 1 仿真）",
+          "metric": "PSNR↑ / SSIM↑ / LPIPS↓ / nRMSE↓",
+          "value": "26.99 / 0.8576 / 0.0790 / 0.0383（Cosmos3-Edge 24.73 / 0.8287 / 0.0992 / 0.0479；GigaWorld-1 Pro 22.09 / 0.7789 / 0.1716 / 0.2148）"
+        },
+        {
+          "name": "真机平台动作条件预测（每平台 50 held-out 轨迹，Table 1 真机）",
+          "metric": "PSNR↑ / SSIM↑ / LPIPS↓ / nRMSE↓",
+          "value": "25.74 / 0.8081 / 0.1242 / 0.1523（Cosmos3-Edge 24.06 / 0.7801 / 0.1540 / 0.2034；GigaWorld-1 Pro 22.26 / 0.7394 / 0.2181 / 0.3749）"
+        },
+        {
+          "name": "EWMBench（适配到 AgiBot G1，21 episodes / 7 tasks，Table 2）",
+          "metric": "Overall（SceneC / HSD / Dyn / nDTW / Diversity / BLEU / CLIP / Logics）",
+          "value": "5.74（EnerVerse-AC 5.67；Thinker-WM 4.66；Qwen-RobotWorld 4.60）"
+        },
+        {
+          "name": "RoboCasa 下游策略提升（固定 VLA-MBPO，2,500 episodes，Table 3）",
+          "metric": "成功率",
+          "value": "56.96%（Base 39.44%；Cosmos3-Edge 50.72%；GigaWorld-1 Pro 54.08%）"
+        },
+        {
+          "name": "真机 200 任务后训练（Rehearsal 框架 + RIMPO 策略优化 + Saros，3 本体，摘要）",
+          "metric": "平均任务成功率",
+          "value": "87.4%（后训练前 62.3%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-ND 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.34257",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.34257v1 [cs.LG] 21 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：Cirquar Technologies、南京大学人工智能学院（Haoxiang Ren 等 16 人；通讯作者 Haoxin Lin）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WorldModel：Saros 以视觉历史与机器人动作为条件，联合预测未来多视角观测与机器人状态，不直接输出动作；动作由下游 RIMPO/VLA-MBPO 策略优化产生，故不归 WAM/VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：论文 Rehearsal 的具名动作条件世界模型 Saros（Wan2.2-TI2V-5B 扩展，5,000 小时训练），有架构、预测指标与下游策略提升成绩；Rehearsal 为训练框架、RIMPO 为算法，均不作独立条目"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Saros builds on the pretrained Wan2.2-TI2V-5B video diffusion model ( Wang et al., 2025 ) , retaining its spatial and temporal priors"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Saros encodes each camera stream separately with the shared Wan2.2 VAE ( Wang et al., 2025 ) and assigns it the same 3D rotary positional encoding (RoPE)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We adopt a shared action representation based on relative end-effector motion and gripper commands ( Aditi et al., 2026 )"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we project normalized actions into the DiT hidden space through an embodiment-aware mapping and augment the resulting features with a learned embodiment embedding."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Conditioned on the visual history and the robot’s actions, Saros jointly predicts future multi-view observations and robot states"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "RIMPO explores alternative actions in Saros through short rollouts branched from critical decision points and uses task-specific rubrics to assess task progress"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce Saros (Figure 4 ), a unified action-conditioned world model that accommodates heterogeneous robot embodiments and camera configurations within a single architecture."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Saros injects the projected action features through two complementary pathways that associate commands with the visual changes they cause."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The global pathway reuses the pretrained cross-attention layers, allowing each video and state token to attend to the full command sequence of the clip."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The local pathway complements this content-based access by modulating the diffusion conditioning of each latent time step with the commands executed within its frames"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "each model invocation jointly predicts a variable-length sequence of future multi-view observations and robot states from the available history"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Saros is trained in two stages using a flow-matching objective."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Saros builds on the pretrained Wan2.2-TI2V-5B video diffusion model ( Wang et al., 2025 )"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报扩展后精确总参数量；按骨干 Wan2.2-TI2V-5B 记约 5B，params 说明中已标注"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」世界模型不直接出动作，无闭环控制频率；正文未报单次推理延迟或 Hz；只报 Rehearsal 的 rollout 吞吐扩展效率 94.2%（4→256 GPU）与端到端训练加速 2.30x（vs RLinf）"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "achieving 94.2% rollout throughput scaling efficiency from 4 to 256 GPUs and a 2.30x end-to-end training speedup over RLinf ( Yu et al., 2026a ) ."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Cosmos3-Edge 24.73 0.8287 0.0992 0.0479 GigaWorld-1 Pro 22.09 0.7789 0.1716 0.2148 Saros (Ours) 26.99 0.8576 0.0790 0.0383"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Saros outperforms the other evaluated world models on all four metrics in both simulation and real-world evaluations (Table 1 )."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Real world Cosmos3-Edge 24.06 0.7801 0.1540 0.2034 GigaWorld-1 Pro 22.26 0.7394 0.2181 0.3749 Saros (Ours) 25.74 0.8081 0.1242 0.1523"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Saros achieves the best overall performance on EWMBench (Table 2 ), with a particular strength in dynamics consistency."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Saros (Ours) 0.8916 0.9068 0.8059 0.9373 0.0094 0.3420 0.9126 0.9365 5.74"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "EnerVerse-AC 0.8830 0.9581 0.6393 0.9858 0.0125 0.3269 0.9071 0.9524 5.67"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Policy World model Success rate(%)Base — 39.44 VLA-MBPO Cosmos3-Edge 50.72 GigaWorld-1 Pro 54.08 Saros 56.96"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "As shown in Table 3 , Saros yields the largest improvement in task success, consistent with its superior prediction fidelity on RoboCasa."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "RIMPO leverages 2,000 hours of robot experience to improve average task success from 62.3% to 87.4% across 200 real-world manipulation tasks and 3 embodiments."
+      },
+      {
+        "field": "training.data",
+        "quote": "The continued pretraining (CPT) mixture comprises 5,000 hours of robotic interaction from RoboMIND ( Wu et al., 2024 ) , RoboTwin ( Chen et al., 2025b )"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」未找到 Saros/Rehearsal 官方仓库、项目页或 HF 权重；论文正文唯一 URL 为第三方基线 https://github.com/THUDM/slime；weights/code/data 均记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY-NC-ND 4.0"
+      }
+    ]
+  }
+]

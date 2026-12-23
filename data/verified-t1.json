@@ -1,0 +1,1039 @@
+[
+  {
+    "id": "paris",
+    "name": "PARIS",
+    "aliases": [
+      "PARIS: A Physical Agent-in-the-Loop Recursive Improvement System for High-Precision Robotic Manipulation"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "清华大学 / TARSBOT",
+    "released": "2026-12",
+    "venue": "arXiv 2612.34830",
+    "summary": "物理在环自改进系统，五任务 98.8%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "部署策略以冻结 pi_0.5 为 VLA 主干（每任务 200–600 条示教微调）；RLT 学生以冻结 VLA 特征与参考动作块为输入；教师 agent 为固定 gpt6-astra（权重不更新）；相位分类器与请求头为轻量 MLP",
+      "actionHead": "RLT actor 用 MLP 输出 H=10 步末端动作块（每步 9 维：3D 平移增量 + 6D 旋转；夹爪由冻结 VLA 控制）；教师 Astra 输出短纠正块，经有界机器人控制执行；部署时相位分类器在 VLA（常规）与 RLT（关键阶段）间切换",
+      "architecture": "物理 agent-in-the-loop 递归改进系统：相位分类器按人标 warmup 切换 VLA/RLT；请求头仅在在线训练关键阶段请求教师；多模态教师 agent 观察场景、检查策略提案并执行短纠正；执行对齐接口只记录真实执行的动作；已执行纠正经 critic 加权 BC 训练 RLT，经验复盘更新任务记忆；部署保留 VLA+RLT+相位分类器+执行器，教师/记忆检索/请求头/critic 全部移除",
+      "params": "未公开（正文未给 pi_0.5、RLT actor/critic、相位分类器与请求头的参数量；RLT actor 为 MLP）"
+    },
+    "training": {
+      "data": "四个物理任务（wire assembly / optical-module insertion / Ethernet connection / two-pin plug insertion）+ Isaac Lab 仿真 peg insertion；每任务 200–600 条示教微调 pi_0.5；在线训练 5,000 warmup transitions + 20,000 warmup updates，最多 60,000 在线 updates（共 80,000）；每方法每任务 50 次 teacher-free 测试；记忆消融每任务 30 个关键阶段状态",
+      "compute": "pi_0.5 微调 8× NVIDIA A800 80GB；在线训练 2× RTX 4090 24GB（一张跑 VLA/RLT 推理与 actor–critic 更新，一张跑冻结 VLA 副本抽 replay 特征与 GSBR 参考）；Adam lr 1e-4；在线训练 token：wire assembly + peg 共 17.6M Astra decision tokens，四物理任务分别为 12.6M / 29M / 4.5M / 3.6M"
+    },
+    "perf": {
+      "controlHz": 30,
+      "latencyMs": null,
+      "hzNote": "30 Hz 为部署时机器人命令执行/控制器频率（VLA/RLT + 相位分类器闭环；论文 The controller runs at 30 Hz / robot executes commands at 30 Hz）；教师 agent Astra 仅在线训练按请求触发（每次干预最多 30 次模型调用），部署时禁用，无 agent 决策 Hz；全栈部署开销论文称尚未测",
+      "benchmarks": [
+        {
+          "name": "五个插入任务（4 物理 + 1 仿真 peg，每任务 50 次 teacher-free 试验，共 250 次）",
+          "metric": "成功率（SR，teacher-disabled）",
+          "value": "98.8%（247/250；物理 197/200 = 98.5%、仿真 50/50；GSBR 无纠正 76.8% 192/250，task-finetuned pi_0.5 73.2% 183/250；human-guided GSBR 99.6% 249/250）",
+          "note": "Table 1；单 checkpoint、每方法每任务 50 次，从完整任务初始状态开始，任何人工干预即算失败；光模块插入 14/50→48/50"
+        },
+        {
+          "name": "两任务 BC 目标消融（wire assembly / simulated peg insertion，各 50 次）",
+          "metric": "成功率（SR）",
+          "value": "critic-weighted BC + GSBR：49/50、50/50（fixed BC + GSBR：46/50、47/50；无 GSBR 无 critic：42/50、45/50）",
+          "note": "Table 2；学生共享初始权重与 warmup 轨迹，各自收集在线数据；同一最终 checkpoint 与 full PARIS 相同"
+        },
+        {
+          "name": "请求规则对比（wire assembly / simulated peg insertion，各 50 次）",
+          "metric": "成功率（SR）",
+          "value": "learned on-demand：49/50、50/50（random p=0.5：46/50、48/50）",
+          "note": "Table 3；训练期纠正会话 137→63、128→24"
+        },
+        {
+          "name": "任务记忆消融（wire assembly / simulated peg insertion，各 30 个关键阶段状态）",
+          "metric": "干预成功率（关键阶段完成或 handback 后由 RLT 完成）",
+          "value": "仅指令/坐标约定 8/30、11/30；+示范参考 16/30、23/30；+复盘经验 29/30、30/30",
+          "note": "Table 4；固定教师与 RLT 权重；从关键阶段开始，不计入上面的 50 次完整任务试验"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.34830",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.34830v1 [cs.RO] 21 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Tsinghua University"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: TARSBOT"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 agent 系统：物理在环递归改进系统（VLA/RLT 切换 + 请求头 + 教师 agent + 任务记忆），有自身架构与多组成绩，归 EmbodiedAgent"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名系统 PARIS，有自身架构（相位分类器/RLT/请求头/教师 agent/执行对齐/任务记忆）与五任务 247/250 成绩；非纯训练技巧/综述/benchmark"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A frozen VLA provides a representation z_t and a reference action chunk bara_t."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The teacher uses the fixed model gpt6-astra , with no teacher-weight updates."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A learned phase classifier predicts p_t , distinguishing routine execution from the precision-critical stage."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "It uses frozen VLA features and an MLP with hidden widths 128 and 64 and GELU activations."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A small request head q_omega(z_t) predicts whether an observed autonomous state precedes a corrective takeover or failure event."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The actor pi_theta takes x_t=(z_t,bara_t) as input. It projects the features and flattened reference chunk, then predicts H=10 actions with an MLP."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Each action contains nine learned end-effector pose channels: 3D translation increments and a 6D rotation representation."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "During RLT control, the frozen VLA supplies the 1D gripper command."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce PARIS, a physical agent-in-the-loop recursive improvement system that connects on-demand teaching to teacher-free deployment."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A phase classifier trained on human warmup annotations switches between the VLA and a lightweight RL Token (RLT) policy during online training and deployment."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A multimodal teacher agent observes the scene, examines policy proposals, and executes short corrections with physical feedback."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "An execution-aligned interface records the actions that actually ran across takeovers and handbacks."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "These interactions update the RLT policy and the experience stored in task memory, while VLA and teacher weights remain frozen."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Deployment retains VLA, RLT, the learned phase classifier and the action adapter; teacher inference, memory retrieval, the request head and training critics are excluded."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未给总参数量：pi_0.5、RLT actor/critic、相位分类器与请求头均未报参数；RLT actor 为 MLP（H=10 动作块），相位分类器为隐层 128/64 的 MLP"
+      },
+      {
+        "field": "training.data",
+        "quote": "We use a custom robot equipped with a wrist camera and a fixed-view camera, with no tactile sensing."
+      },
+      {
+        "field": "training.data",
+        "quote": "The four physical tasks are wire assembly, optical-module insertion, Ethernet connection and Chinese two-pin plug insertion. We simulate peg insertion in Isaac Lab."
+      },
+      {
+        "field": "training.data",
+        "quote": "For each task, we fine-tune pretrained pi_0.5 [ 20 ] on 200–600 demonstration trajectories using eight 80 GB NVIDIA A800 GPUs."
+      },
+      {
+        "field": "training.data",
+        "quote": "We collect 5,000 warmup transitions and run 20,000 warmup optimization updates. Online training runs for up to 60,000 additional updates (80,000 in total)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Online training uses two 24 GB NVIDIA GeForce RTX 4090 GPUs."
+      },
+      {
+        "field": "training.compute",
+        "quote": "One runs VLA/RLT inference and updates the actor and critic. The other runs a frozen VLA replica to extract replay features and generate GSBR references asynchronously."
+      },
+      {
+        "field": "training.compute",
+        "quote": "The learned-request runs on wire assembly and simulated peg insertion used 17.6 million Astra decision tokens in total."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Across the four physical tasks, online training used 12.6 million for wire assembly, 29 million for optical-module insertion, 4.5 million for Ethernet connection and 3.6 million"
+      },
+      {
+        "field": "training.compute",
+        "quote": "The actor and critic use Adam at 10^-4 throughout."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The controller runs at 30 Hz."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The robot executes commands at 30 Hz."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The controller runs at 30 Hz. During autonomous critical stages, RLT predicts the nine pose channels of each command, comprising a 3D translation increment"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Astra is not invoked during warmup or deployment; at deployment g_t=0 , while the phase classifier remains active."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Full-stack deployment cost remains to be measured."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "A session can involve up to 30 model calls on these tasks, so counts alone cannot quantify token or time savings (Appendix F.5 )."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "PARIS succeeds in 247/250 trials (98.8%), including 197/200 physical trials (98.5%) and 50/50 simulated trials (Table 1 )."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "It exceeds GSBR without corrections (192/250, 76.8%) by 22.0 percentage points and the task-finetuned VLA (183/250, 73.2%) by 25.6 points."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Human-guided GSBR achieves 249/250 (99.6%), including 199/200 physical successes."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Optical-module insertion accounts for 34 of the 55 additional successes over GSBR without corrections, rising from 14/50 to 48/50."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Table 1 : Main task comparison. Each method–task pair uses one final checkpoint and 50 test attempts."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Each trial starts from the full-task initial state with randomized workpiece placement."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Any human intervention immediately counts as a failure within the 50 trials."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "With fixed BC, adding GSBR raises teacher-free successes from 42/50 to 46/50 on wire assembly and from 45/50 to 47/50 on peg insertion."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Keeping GSBR and applying critic weighting yields 49/50 and 50/50, respectively, a further gain of three successes per task (6 percentage points)."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Students share initial weights and warmup trajectories. Each collects its own online data."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On each task, the weighted row, full PARIS (Table 1 ) and learned requests (Table 3 ) share the same final checkpoint and the same 50 trials."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Compared with the random rule, learned requests reduce training correction sessions from 137 to 63 on wire assembly (54.0%) and from 128 to 24 on peg insertion (81.3%)."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Teacher-free successes rise from 46 to 49 and from 48 to 50, respectively (Table 3 )."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Without demonstration references or accumulated experience, 8/30 interventions succeed on wire assembly and 11/30 on simulated peg insertion (Table 4 )."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Adding demonstration references raises these counts to 16/30 and 23/30."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Success rises to 29/30 and 30/30, respectively."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "We hold teacher weights and the RLT checkpoint fixed."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "These attempts begin in the critical stage and are separate from the 50 full-task trials per method and task."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文仅承诺 We will release the PARIS code upon acceptance；检索 GitHub/HF 未见官方 PARIS 仓库或权重，weights 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We will release the PARIS code upon acceptance."
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」正文 Code availability 与附录 G 均只承诺接收后发布代码；GitHub 搜索未见官方仓库，code 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」使用自采真机示教（200–600 条/任务）与 Isaac Lab 仿真，未发布数据包；data 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」未找到官方 GitHub 仓库或项目页（GitHub 搜索 PARIS/TARSBOT 无结果），links.github 记 null"
+      }
+    ]
+  },
+  {
+    "id": "statevla",
+    "name": "StateVLA",
+    "aliases": [
+      "StateVLA: Persistent 3D State Learning for Geometry-Grounded Vision-Language-Action Models"
+    ],
+    "family": "VLA",
+    "org": "山东大学 / 深圳 Loop Area Institute / 哈尔滨工业大学（深圳）/ 西安电子科技大学 / 山东省静态交通大模型重点实验室",
+    "released": "2026-12",
+    "venue": "arXiv 2612.34336 (AAAI 2027)",
+    "summary": "持久 3D 状态的几何接地 VLA，RLBench 89.3%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "PaliGemma-3B（由 BridgeVLA 预训练权重初始化，热图头提供额外 support 特征）；SigLIP 与 token embedding 冻结，Gemma 层与状态模块用 AdamW 训练；输入为多视角校准 RGB-D（每相机 128×128）",
+      "actionHead": "粗到细 3D 点动作解码器：粗阶段在 16³ 候选网格上选全局 waypoint（softmax 打分），细阶段在 waypoint 邻域用局部几何回归末端平移；姿态由不变池化描述子自回归分类 3 个欧拉角（各 72 bins/5°），同时预测夹爪 g 与碰撞标志 c；每个 keyframe 输出 (x,R,g,c)",
+      "architecture": "持久 3D 状态接口：从多视角 RGB-D 把 PaliGemma 视觉-语言特征提升到融合点云，并加多尺度层级几何编码；状态分解为相机不变 task tokens 与 SE(3)-等变几何场；语言条件关系读出查询两分量；粗到细解码器直接在该状态上预测动作；训练含 BC + 相机一致性 + 刚体一致性 + 掩码几何预测",
+      "params": "未公开总参数量；主干 PaliGemma-3B（约 3B，初始化自 BridgeVLA），另含状态模块与粗到细点动作解码器"
+    },
+    "training": {
+      "data": "RLBench 18 任务 × 100 条示教（4 视角校准 RGB-D）；COLOSSEUM 20 任务 × 100 条无扰动示教、14 种分布偏移；GemBench 16 训练任务（31 变体）→ 44 held-out 任务（L1–L4）；真机 UR5e + Robotiq 2F-85 + 2× RealSense D435i，4 任务各 50 条遥操作示教（45 训练/5 验证）；训练用 PerAct 式 replay buffer 与关键帧",
+      "compute": "8× A800 或 4× H100；20,000 steps（GemBench 8,050），batch 160，lr 8e-5（backbone）/2e-4（状态模块），500 warmup + cosine；真机从 RLBench checkpoint 微调 100 epochs、lr 2e-5、batch 192；推理单张 RTX 5090，0.24 s/keyframe"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": 240,
+      "hzNote": "单张 RTX 5090 上端到端推理 0.24 s/keyframe（100 trials 均值）；论文未报闭环控制频率，keyframe 策略每关键帧重建持久 3D 状态后输出动作，controlHz 记 null",
+      "benchmarks": [
+        {
+          "name": "RLBench（18 任务，每任务 100 条示教）",
+          "metric": "成功率（SR，18 任务平均）",
+          "value": "89.3%（平均 rank 1.78；BridgeVLA 88.2%、TVVE 86.6%、ARP 81.6%；11 个任务达到或并列最佳）",
+          "note": "Table 1；Insert Peg 72.0% 低于 BridgeVLA 88.0%、Place Cups 48.0% 低于 58.4%"
+        },
+        {
+          "name": "GemBench（44 held-out 任务，L1–L4）",
+          "metric": "成功率（SR，held-out 任务平均）",
+          "value": "52.1%（L1 92.5% / L2 67.0% / L3 45.5% / L4 3.4%；BridgeVLA 50.0%、3D-LOTUS++ 48.0%）",
+          "note": "Table 2；L4 长程组合仍低于 3D-LOTUS++ 的 17.4%"
+        },
+        {
+          "name": "COLOSSEUM（20 任务 × 14 扰动条件）",
+          "metric": "成功率（SR，14 条件均值）",
+          "value": "71.0%（平均 rank 1.07；BridgeVLA 64.0%；All-Perturbations 42.6% vs 18.7%；Camera Pose 75.0% vs 73.8%；13/14 条件第一）",
+          "note": "Table 3；每任务-条件 25 episodes；14 条件等权平均"
+        },
+        {
+          "name": "真机 UR5e（Apple to Basket / Color Matching / Cup Stacking / Drawer and Ball，各 20 trials × 2 视角）",
+          "metric": "成功率（SR，4 任务平均）",
+          "value": "Initial View 92.5%（100/95/85/90%）、Novel View 85.0%（95/90/80/75%）；BridgeVLA 83.8%/61.3%、pi_0.5 62.5%/42.5%、RVT-2 75.0%/53.8%",
+          "note": "Table 8；外部相机平移+旋转到未见位姿；每方法 160 trials；完整任务成功才计"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "open",
+      "data": "partial",
+      "license": "代码 Apache-2.0；COLOSSEUM checkpoint 依 Gemma Terms of Use；HF 数据集 MIT（来源：官方仓库/模型卡）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.34336",
+      "github": "https://github.com/peacelwh/StateVLA",
+      "hf": [
+        "Bluexxx/StateVLA-COLOSSEUM",
+        "Bluexxx/StateVLA-COLOSSEUM-data"
+      ],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.34336v1 [cs.RO] 21 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "1 School of Software, Shandong University 2 Shenzhen Loop Area Institute"
+      },
+      {
+        "field": "org",
+        "quote": "3 School of Computer Science and Technology, Harbin Institute of Technology (Shenzhen)"
+      },
+      {
+        "field": "org",
+        "quote": "4 Xidian University 5 Shandong Key Laboratory of Static Traffic Large Model"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 VLA 模型：几何接地的端到端动作策略，输出末端位姿与夹爪，归 VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名模型 StateVLA，有自身架构（持久 3D 状态 + 任务 token/几何场分解 + 粗到细点动作解码器）与 RLBench/GemBench/COLOSSEUM/真机成绩；非纯方法改进"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "StateVLA uses PaliGemma-3B ( Beyer et al. 2024 ) initialized from BridgeVLA’s pre-trained weights ( Li et al. 2025a ) ; its heatmap head provides an additional support feature."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "SigLIP and the token embeddings are frozen; the Gemma layers and the state modules are trained with AdamW for 20,000 steps (8,050 on GemBench)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "PaliGemma produces a visual feature"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Each camera provides a 128x 128 RGB-D image."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A coarse-to-fine point-action decoder then grounds the target in the global metric workspace and refines the end-effector pose from waypoint-centered geometry."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "where each Euler angle is classified autoregressively into 72 bins of 5^circ from an invariant pooled descriptor, which also predicts g and c ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The coarse action decoder operates on a default candidate grid of 16^3 cells."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We propose StateVLA, a geometry-grounded VLA model that bridges this gap with a persistent 3D state interface."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "StateVLA lifts vision-language features onto a fused point cloud and enriches them with hierarchical geometric structure."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "this state is factorized into camera-invariant task tokens and an SE(3) -equivariant geometric field"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "StateVLA further employs a coarse-to-fine point-action decoder that reasons directly over this factorized state."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "StateVLA is trained with behavior cloning and three structured auxiliary objectives:"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未给总参数量：主干 PaliGemma-3B（约 3B，初始化自 BridgeVLA），另含状态模块与粗到细点动作解码器；params 记组件规模，不估算总参"
+      },
+      {
+        "field": "training.data",
+        "quote": "RLBench ( James et al. 2020 ) contains 18 Franka Panda manipulation tasks, each providing 100 expert demonstrations and observations from four calibrated RGB-D cameras."
+      },
+      {
+        "field": "training.data",
+        "quote": "COLOSSEUM builds on 20 basic tasks; we train on 100 unperturbed demonstrations per task and evaluate policies under the 14 distribution shifts"
+      },
+      {
+        "field": "training.data",
+        "quote": "For GemBench, the training set contains 16 tasks (31 variations) built from seven fundamental action primitives"
+      },
+      {
+        "field": "training.data",
+        "quote": "We collect 50 teleoperated demonstrations per task (45 for training, 5 for validation)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training uses eight A800 or four H100 GPUs."
+      },
+      {
+        "field": "training.compute",
+        "quote": "the Gemma layers and the state modules are trained with AdamW for 20,000 steps (8,050 on GemBench) with batch size 160"
+      },
+      {
+        "field": "training.compute",
+        "quote": "For real-world deployment we adapt the model for 100 epochs with a reduced learning rate of 2x 10^-5 , AdamW and batch size 192 ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "learning rates of 8x 10^-5 (backbone) and 2x 10^-4 (state modules), 500 warm-up steps, and cosine decay."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」论文未报闭环控制频率；只给单张 RTX 5090 上 0.24 s/keyframe 的端到端推理时间（100 trials 均值），keyframe 策略按关键帧重建状态后出动作；controlHz 记 null"
+      },
+      {
+        "field": "perf.latencyMs",
+        "quote": "We run StateVLA on a machine equipped with a single NVIDIA RTX 5090 GPU."
+      },
+      {
+        "field": "perf.latencyMs",
+        "quote": "the average end-to-end inference time is 0.24 seconds per keyframe, measured over 100 trials."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Because StateVLA rebuilds the persistent 3D state from the current observation at each key frame, this segmentation also determines how often the fused point cloud"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "As shown in Table 1 , StateVLA achieves the highest average SR of 89.3% and the best average rank of 1.78 across 18 tasks."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "It outperforms BridgeVLA, the strongest prior method in average SR, by 1.1 percentage points and achieves or matches the best result on 11 tasks."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "However, StateVLA trails BridgeVLA on Insert Peg (72.0% vs. 88.0%) and Place Cups (48.0% vs. 58.4%), suggesting that precise insertion and cup placement remain challenging."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "BridgeVLA 88.2 3.22 100.0 100.0 88.0 100.0 100.0 58.4 88.0 98.4"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "TVVE 86.6 3.06 100.0 100.0 98.0 94.0 90.0 54.0 92.0 100.0"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "ARP 81.6 4.44 97.6 88.0 53.2 96.0 90.4 48.0 92.0 100.0"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Table 2 shows that StateVLA achieves the highest average SR of 52.1%, exceeding BridgeVLA by 2.1 percentage points."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "StateVLA performs particularly well at the intermediate generalization levels, obtaining the best results on L2 and L3 with SRs of 67.0% and 45.5%, respectively."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "StateVLA also improves L4 over BridgeVLA from 0.0% to 3.4%, but remains below 3D-LOTUS++ at 17.4%."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "3D-LOTUS++ 48.0 68.7 64.5 41.5 17.4"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "As reported in Table 3 , StateVLA achieves the highest average SR of 71.0% and the best average rank of 1.07, improving over BridgeVLA by 7.0 percentage points in average SR."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "StateVLA ranks first in 13 of the 14 evaluation conditions."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "The gain is largest in the all-perturbation setting, from 18.7% to 42.6%; the distractor setting improves from 60.8% to 72.2%, and camera-pose performance from 73.8% to 75.0%."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "BridgeVLA 64.0 2.00 18.7 60.5 63.8 63.5 68.4 69.3"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "StateVLA attains average success rates of 92.5% (Initial View) and 85.0% (Novel View), improving over BridgeVLA by 8.8 and 23.8 points respectively."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Each entry is computed over 20 independent trials per task and per view."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "A trial counts as successful only when the complete task-specific criterion is satisfied without any human intervention."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "pi_0.5 Initial 80.0 65.0 55.0 50.0 62.5 Novel 55.0 50.0 35.0 30.0 42.5"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Under the Initial View it approaches StateVLA ( 83.8% vs. 92.5% )"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "degrades by 22.5 points to 61.3%"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "lifts the Initial View average to 75.0%"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "the average drops by 21.3 points to 53.8%"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code is available at https://github.com/peacelwh/StateVLA ."
+      },
+      {
+        "field": "openness.code",
+        "quote": "Official implementation of StateVLA (AAAI 2027). （来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "This project is released under the Apache License 2.0. （来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "This repository hosts the final COLOSSEUM checkpoint produced by training: statevla_colosseum.pt checkpoint after 20,000 optimizer steps (9.27 GB) （来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The checkpoint stores trainable tensors and the configuration. Loading it also requires the original BridgeVLA weights for frozen parameters. （来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」HF 仅见 COLOSSEUM 最终 checkpoint（Bluexxx/StateVLA-COLOSSEUM）；RLBench/GemBench checkpoint 未见公开，且加载依赖受控 PaliGemma-3B 与 BridgeVLA 冻结权重；weights 记 partial"
+      },
+      {
+        "field": "openness.data",
+        "quote": "This repository hosts the converted training split: one archive per task, the three index files （来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "The training split contains 20 tasks with 100 demonstrations per task. It provides the observations and next-keyframe actions used to train the COLOSSEUM policy. （来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仅发布 COLOSSEUM 转换训练集（HF，MIT）；RLBench/GemBench 使用公开基准与 BridgeVLA 数据，未另发数据包；data 记 partial"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "openness.license",
+        "quote": "The checkpoint contains fine-tuned PaliGemma weights and is distributed under the Gemma Terms of Use . The code is released under the Apache License 2.0. （来源：官方模型卡，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "plato",
+    "name": "PLATO",
+    "aliases": [
+      "PLATO: A Unified World-State Representation for VLA Perception and Prediction"
+    ],
+    "family": "Perception",
+    "org": "复旦大学 / 中国科学技术大学 / 上海交通大学 / 北京大学 / 自变量机器人（X Square Robot）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.34276 (ICLR 2027)",
+    "summary": "128 token 世界状态表征，真机均值 85.42%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结 VGGT-Omega（24 层、特征宽 2048）提取多视角 patch 特征；128 个可学 scene query 逐层 cross-attention + 自注意力（宽 1024、24 层、16 头）编码，量化到 16,384 码本（码维 16）；recovery decoder 为 TiTok 式（宽 1024、12 层）；下游 VLA 主干为 Wall-OSS/Qwen3.5-2B 或 pi_0.5",
+      "actionHead": "不直接出动作：冻结 tokenizer 输出 128 个连续 pre-VQ 特征（当前场景上下文）或 128 个离散 state token（未来状态自回归监督）；VLA 沿用原动作头（Wall-OSS FAST + flow action expert / pi_0.5），动作预测与 PLATO 监督联合训练；部署时监督变体无需 tokenizer，上下文变体推理时编码当前观测",
+      "architecture": "统一世界状态表征：多视角 RGB → 128 场景 token（3D 几何/语义/交互信息）；训练目标含深度/点图/DINO 重建 + 前向/逆向动力学 + 承诺/码本多样性 + 噪声一致性；冻结 tokenizer 以两种方式接入 VLA：①未来状态监督（预测 t+h 的 128 个离散 ID，因果掩码隔离动作分支）；②当前场景上下文（连续特征线性投影或离散 ID embedding 拼入 VLM 输入）",
+      "params": "未公开总参数量（论文只给组件配置：冻结 VGGT-Omega 24 层/宽 2048；128 个 scene query；编码器宽 1024/24 层/16 头；码本 16,384×16）；HF PLATO-Tokenizer 权重 3.76 GB、下游 Wall-OSS 2B 权重约 10.43 GB（来源：官方模型卡，非论文正文）"
+    },
+    "training": {
+      "data": "Tokenizer 语料 16 个数据集（4 核心基准 RoboTwin/RoboDojo/RoboCasa/LIBERO + 10 开源数据集 + 2 内部真机/UMI），1,645,918 episode entries、1,157,054,248 runtime frames；VLA 预训练混合约 1.01M multi-embodiment episodes；真机后训练 4 任务（cable-tie threading / conveyor sorting / Wuji 灵巧手抓取 / 三花顺序插入）20k steps，任务数据不进 tokenizer 训练；仿真评测 RoboTwin2.0 / LIBERO-Plus / RoboCasa Human-50",
+      "compute": "Tokenizer 训练步数/GPU 未公开（HF 模型卡标注最终 tokenizer step 20,944）；大规模 VLA 预训练 70k steps、24 GPU、batch 432；RoboTwin 下游 100k steps/16 GPU、LIBERO/RoboCasa 20k/8 GPU；真机后训练 20k steps/8 GPU；DMuon、lr 5e-5、cosine、1k warmup；替代目标消融 40k steps/8 GPU"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "非策略模型：PLATO 是冻结世界状态 tokenizer，不直接输出动作，论文未报推理频率或单步延迟；监督变体部署时无需 tokenizer 或未来 token 生成，上下文变体在推理时编码当前观测",
+      "benchmarks": [
+        {
+          "name": "真机四任务（cable-tie threading / conveyor sorting / flower insertion / Wuji grasping；nominal 与 randomized）",
+          "metric": "成功率（SR，任务平均）",
+          "value": "pi_0.5 + PLATO supervision：nominal 85.42%（73.75%）、randomized 73.33%（47.92%）；LingBot-VLA 2.0 50.00% / 45.83%；cable-tie nominal 96.67%（63.33%）",
+          "note": "Table 13 / Fig. 3；每任务 N/R 试次 30/20、30/20、15/15、20/20；PLATO 监督平均为四任务等权均值"
+        },
+        {
+          "name": "真机 flower insertion 视角鲁棒性（nominal / shifted view）",
+          "metric": "成功率（SR）",
+          "value": "PLATO supervision + discrete context 93.33% / 93.33%（仅 supervision 86.67% / 53.33%；pi_0.5 80.00% / 26.67%）",
+          "note": "Table 13；shifted view 相对 supervision 单独 +40 点；discrete current-scene context 仅此实验"
+        },
+        {
+          "name": "LIBERO-Plus（7 扰动类别，总体）",
+          "metric": "成功率（SR）",
+          "value": "88.82%（action-only 81.25%，+7.57 点）；+ current context 89.88%（camera shift 80.30%→85.99%）",
+          "note": "Table 1(b) / Table 2；Wall-OSS 70k 预训练后 action-only 下游后训练"
+        },
+        {
+          "name": "RoboCasa Human-50",
+          "metric": "成功率（SR）",
+          "value": "55.00%（action-only 48.67%，+6.33 点）",
+          "note": "Table 1(b)；Wall-OSS 预训练后 20k 步后训练"
+        },
+        {
+          "name": "RoboTwin2.0（clean / randomized）",
+          "metric": "成功率（SR）",
+          "value": "89.72% / 89.18%（action-only 88.08% / 88.60%，+1.64 / +0.58 点）",
+          "note": "论文 Table 1(b)；官方仓库说明发布 checkpoint 为不同 seed 的另一组 run：PLATO 90.36%/89.68%（action-only 89.76%/89.02%）（来源：官方仓库，非论文正文）"
+        },
+        {
+          "name": "RoboTwin2.0 预测接口/目标消融（Qwen3.5-2B，40k steps）",
+          "metric": "成功率（SR，combined）",
+          "value": "PLATO discrete 3D 73.25%（action-only 70.21%、Cosmos discrete 2D 71.96%、continuous pre-VQ 70.17%、Depth–DINO 66.52%）",
+          "note": "Table 4(a)；另 FDM/IDM 监督 86.47%→87.07%（pi_0.5 配方，Table 4(b)）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "代码 Apache-2.0；HF 模型权重可下载但 LICENSE 声明不授予再分发权，且依赖 VGGT-Omega 的 FAIR Noncommercial Research License（来源：官方仓库/模型卡）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.34276",
+      "github": "https://github.com/yuyinyang3y/PLATO",
+      "hf": [
+        "yuyinyang3y/PLATO"
+      ],
+      "site": "https://yuyinyang3y.github.io/PLATO/"
+    },
+    "conflicts": [
+      {
+        "field": "perf.benchmarks.RoboTwin2.0",
+        "note": "论文 Table 1(b) 与官方仓库发布 checkpoint 是不同 seed 的两组 run；页面 benchmarks 采用论文 Table 1(b) 口径，官方仓库给出发布权重实测值。",
+        "values": [
+          {
+            "v": "PLATO 89.72% / 89.18%，action-only 88.08% / 88.60%（clean / randomized）",
+            "src": "论文 Table 1(b)（Wall-OSS 70k 预训练 + 下游动作后训练）"
+          },
+          {
+            "v": "PLATO 90.36% / 89.68%（combined 90.02%），action-only 89.76% / 89.02%（combined 89.39%）",
+            "src": "官方仓库 README / docs/model_zoo.md（下游训练 seed 10242、评测 seed 0）"
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.34276v1 [cs.RO] 21 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Fudan University University of Science and Technology of China Shanghai Jiao Tong University"
+      },
+      {
+        "field": "org",
+        "quote": "Peking University X Square Robot Corresponding authors"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名世界状态表征模型（VQ tokenizer）：自身不输出动作，为 VLA 提供当前场景上下文与未来状态监督，归 Perception（视觉/世界状态表征）"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名模型 PLATO，有自身 tokenizer 架构（VGGT-Omega + 128 scene query + VQ + 动力学头）与 RoboTwin/LIBERO-Plus/RoboCasa/真机成绩；非纯方法改进/综述/benchmark"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The frozen VGGT- Omega backbone provides patch features from 24 layers, with feature width 2048."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "At each layer, 128 learned scene queries attend to the corresponding features from all available views."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The scene-query encoder has width 1024 and 16 attention heads."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We compress these features into 128 learned scene queries through successive cross-attention blocks, each reading the corresponding backbone layer across views."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Starting from the same pretrained Wall-OSS ( Yu et al., 2026 ) checkpoint, we train action-only and PLATO -supervised variants for 70k steps"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We post-train pi_0.5 for 20k steps with or without PLATO supervision on four real-world tasks"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Scene-query encoder 128 queries; width 1024; 24 layers; 16 heads"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Quantization One codebook; 16,384 entries; code dimension 16"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Recovery decoder TiTok-style ( Yu et al., 2024 ) ; width 1024; 12 layers"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Discrete state codes provide autoregressive future-state supervision alongside action learning, while continuous features or discrete code embeddings serve as current-state context"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The original action objectives and their weights remain unchanged."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Deployment retains the original policy inputs and requires neither PLATO encoding nor future-token generation."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "For current-scene context, continuous pre-VQ features U_t are mapped into the VLM embedding space by a trainable linear projection."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce PLATO ( P hysical L anguage for A ction through T okenized O bservations), a unified world-state representation for VLA perception and prediction."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Learned scene queries compress multi-view VGGT- Omega features ( Wang et al., 2026 ) into 128 scene slots, represented continuously or quantized into discrete state codes."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Depth, pointmap, and dense semantic reconstruction preserve spatial structure and semantic content, while forward and inverse dynamics encourage the representation to retain"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Once learned, the tokenizer is frozen and reused directly within the VLM’s native sequence-modeling framework."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Continuous features or embeddings of discrete codes provide current-state context, and 128 discrete state tokens serve as autoregressive future-state targets"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未给总参数量：只给组件配置（冻结 VGGT-Omega 24 层/宽 2048；128 scene query；编码器宽 1024/24 层/16 头；码本 16,384×16）；HF tokenizer 权重 3.76 GB、Wall-OSS 2B 下游权重约 10.43 GB（来源：官方模型卡）"
+      },
+      {
+        "field": "training.data",
+        "quote": "The tokenizer corpus contains 16 datasets, with 1,645,918 episode entries and 1,157,054,248 runtime frames in the data inventory."
+      },
+      {
+        "field": "training.data",
+        "quote": "The four core benchmarks contribute 16% in total, and the two internal datasets contribute 8%."
+      },
+      {
+        "field": "training.data",
+        "quote": "We post-train pi_0.5 for 20k steps with or without PLATO supervision on four real-world tasks excluded from tokenizer training"
+      },
+      {
+        "field": "training.data",
+        "quote": "cable-tie threading, conveyor-belt sorting, Wuji dexterous-hand toy grasping, and sequential insertion of three flowers."
+      },
+      {
+        "field": "training.data",
+        "quote": "All task data are excluded from PLATO tokenizer training."
+      },
+      {
+        "field": "training.compute",
+        "quote": "All listed recipes use DMuon ( Chen et al., 2026b ) , a learning rate of 5x 10^-5 , a cosine schedule, and 1k warmup steps."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Large-scale VLA pretraining 70k t+32 24 432 AR 1; flow 10; PLATO 0.1"
+      },
+      {
+        "field": "training.compute",
+        "quote": "RoboTwin downstream post-training 100k – 16 288 AR 1; flow 10"
+      },
+      {
+        "field": "training.compute",
+        "quote": "LIBERO / RoboCasa-Human50 downstream post-training 20k – 8 144 AR 1; flow 10"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Real-world post-training 20k t+16 8 128 Flow 1; PLATO 0.01"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Alternative-target comparison 40k t+32 8 128"
+      },
+      {
+        "field": "training.compute",
+        "quote": "This is the final quantized model at step 20,944. （来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」非策略模型（冻结世界状态 tokenizer），不直接输出动作；论文未报推理频率或单步延迟，controlHz 记 null"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Deployment retains the original policy inputs and requires neither PLATO encoding nor future-token generation."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "These policies encode the current observation at inference time."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "A policy trained with supervision alone does not run the tokenizer or generate future-state tokens during action inference."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Task-averaged success increases from 73.75% to 85.42% under nominal conditions and from 47.92% to 73.33% under randomization, with gains in all four randomized settings."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "It also outperforms LingBot-VLA 2.0 in all eight settings, with task-averaged advantages of 35.42 and 27.50 percentage points under nominal and randomized conditions, respectively."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Cable-tie threading benefits most: success rises from 63.33% to 96.67% under nominal conditions and from 45.00% to 85.00% with background changes."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "LingBot-VLA 2.0 8/30 (26.67) 5/20 (25.00) 21/30 (70.00) 18/20 (90.00) 11/15 (73.33) 5/15 (33.33) 6/20 (30.00) 7/20 (35.00)"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "pi_0.5 + PLATO supervision 29/30 (96.67) 17/20 (85.00) 25/30 (83.33) 19/20 (95.00) 13/15 (86.67) 8/15 (53.33) 15/20 (75.00) 12/20 (60.00)"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "For flower insertion, discrete context adds 6.67 points under the nominal view and 40 points under the shifted view relative to supervision alone (Figure 4 (D))."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Adding context raises shifted-view success from 53.33% to 93.33%."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "pi_0.5 19/30 (63.33) 9/20 (45.00) 23/30 (76.67) 16/20 (80.00) 12/15 (80.00) 4/15 (26.67) 15/20 (75.00)"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "pi_0.5 + PLATO supervision + context – – – – 14/15 (93.33) 14/15 (93.33) – –"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "The largest gain occurs on LIBERO-Plus, where the performance improves from 81.25% to 88.82% (+7.57 points) across six of seven categories"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "On LIBERO-Plus, overall success rises from 88.82% to 89.88% (+1.06 points), led by camera shifts (+5.69 points; Table 2 )."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Beyond LIBERO-Plus, PLATO improves success by 1.64 and 0.58 points on clean and randomized RoboTwin2.0, respectively, and by 6.33 points on RoboCasa Human-50 (48.67% to 55.00%)"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Beyond LIBERO-Plus, PLATO improves success by 1.64 and 0.58 points on clean and randomized RoboTwin2.0, respectively, and by 6.33 points on RoboCasa Human-50 (48.67% to 55.00%)"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Actions only 88.08 / 88.60 81.25 48.67"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Actions + PLATO supervision 89.72 / 89.18 88.82 55.00"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "PLATO achieves the highest combined success, 73.25% (+3.04 points over action-only; Table 4 (a))."
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "Cosmos performs similarly on clean scenes but trails by 2.82 points under randomization"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "Continuous pre-VQ and Depth–DINO regression trail PLATO by 3.08 and 6.73 points, respectively"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "FDM/IDM supervision raises combined RoboTwin2.0 success from 86.47% to 87.07% (+0.60 points; Table 4 (b))"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "None (action only) 69.80 70.62 70.21"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "Cosmos discrete 2D 73.72 70.20 71.96"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "Continuous pre-VQ 3D 69.54 70.80 70.17"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "Depth–DINO queries 66.14 66.90 66.52"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "PLATO discrete 3D 73.48 73.02 73.25"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We provide implementation and experimental details throughout the paper and appendix to support reproducibility of our main results."
+      },
+      {
+        "field": "openness.code",
+        "quote": "https://github.com/yuyinyang3y/PLATO （来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "All ten checkpoints live in separate folders in yuyinyang3y/PLATO on Hugging Face. （来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The model zoo covers the final tokenizer, two 70k initializations and seven downstream policies. （来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "Training data, Stage 1 weights and real-robot policy weights are excluded. （来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」tokenizer 语料含 4 核心基准 + 10 开源数据集 + 2 内部数据集，未发布独立数据包；HF 仅发布 tokenizer 与下游策略权重；data 记 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "openness.license",
+        "quote": "The license for the PLATO source code does not grant permission to redistribute these model weights. （来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "VGGT-Omega is distributed separately under the FAIR Noncommercial Research License. （来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "Apache License Version 2.0, January 2004 （来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project page: https://yuyinyang3y.github.io/PLATO/"
+      },
+      {
+        "field": "links.hf",
+        "quote": "All ten checkpoints live in separate folders in yuyinyang3y/PLATO on Hugging Face. （来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "This checkpoint includes no separate grant of redistribution rights. （来源：官方模型卡，非论文正文）"
+      }
+    ]
+  }
+]
