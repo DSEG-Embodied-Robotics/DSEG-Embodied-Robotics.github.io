@@ -678,5 +678,45 @@
     "id": "2612.29539",
     "date": "2026-12-23",
     "reason": "STAGE-WAM：持续学习分层生成式回放方法，复用 Cosmos Policy 不改架构"
+  },
+  {
+    "id": "2612.37219",
+    "date": "2026-12-24",
+    "reason": "InfoGainVLA：冻结 VLA 骨干的视觉 token 剪枝/加速框架，仅 0.725M AGTP 模块"
+  },
+  {
+    "id": "2612.36753",
+    "date": "2026-12-24",
+    "reason": "HA-WAM：仅训练期 VAE/DINO 辅助表征监督，推理丢弃，训练技巧"
+  },
+  {
+    "id": "2612.37691",
+    "date": "2026-12-24",
+    "reason": "Keep-In-Touch (KIT)：接触表示 + 3D 重建/重定向 + 策略学习 pipeline，非具名模型"
+  },
+  {
+    "id": "2612.36781",
+    "date": "2026-12-24",
+    "reason": "Mira-Action：视觉动作表征/接口（CCM），复用 Wan2.2-5B 骨干与 DreamGen 解码器"
+  },
+  {
+    "id": "2612.35238",
+    "date": "2026-12-24",
+    "reason": "From Dive to Rise：未具名守门系统集成（LiDAR + Kalman + PPO + DAgger）"
+  },
+  {
+    "id": "2612.34636",
+    "date": "2026-12-24",
+    "reason": "UDA：人形 BFM 演示动力学对齐/命令恢复方法，下游沿用现有扩散策略/GR00T"
+  },
+  {
+    "id": "2612.32223",
+    "date": "2026-12-24",
+    "reason": "Act by Drawing：action panel 动作表示方法（Wan2.2-5B/FLUX 3 骨干），无具名模型"
+  },
+  {
+    "id": "2612.29589",
+    "date": "2026-12-24",
+    "reason": "ShadowMimic：人形运动跟踪器结构化适配框架 + 动力学误差分析，非独立模型"
   }
 ]

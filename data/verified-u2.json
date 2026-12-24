@@ -1,0 +1,622 @@
+[
+  {
+    "id": "wrp",
+    "name": "WRP",
+    "aliases": [
+      "World Representation Policy",
+      "World Representation Policy: Predictive World Modeling for Scalable Robot Learning Beyond Visual Reconstruction"
+    ],
+    "family": "WAM",
+    "org": "清华大学 / 小米机器人 / 上海创智学院（SII） / 复旦大学 / 香港科技大学（广州） 等",
+    "released": "2026-12",
+    "venue": "arXiv 2612.36783",
+    "summary": "小米/清华 WAM：预测语义/时空/3D 表征，RoboTwin 93.5%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Wan2.2-TI2V-5B 世界预测骨干（预训练初始化）；当前 RGB 由预训练 Video-VAE 编码为条件锚点；DINOv3 / V-JEPA 2.1 / 3D pointmap 作未来目标编码器",
+      "actionHead": "DiT 动作专家，与世界流以统一 flow-matching 目标联合优化；后训练用 stream dropout 适配可变计算预算",
+      "architecture": "MoT 世界动作模型：世界预测骨干 + DiT 动作专家；选择性跨流注意力耦合 DINO/V-JEPA/3D pointmap 三路未来表征预测（去掉未来 RGB 重建），动作 token 在中间层可读未来表征",
+      "params": "未公开总参数量；世界预测骨干 Wan2.2-TI2V-5B（5B），DiT 动作专家规模未报"
+    },
+    "training": {
+      "data": "约 20,000 小时第一视角人类视频（VITRA / Xperience / EgoVerse / EgoDex / EgoLive / EgoPro / EgoStandard，经深度+位姿重投影为固定视角）+ 2,300 小时真机轨迹（AgiBot World、DROID）；真机评测 5 任务 × 5 条件 × 10 trials",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "latencyMs": null,
+      "hzNote": "未公开：正文未报告闭环控制频率或单次推理延迟；仅说明真机推理在单张 NVIDIA RTX 5090 上运行",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0 Clean2Clean（C2C）",
+          "metric": "成功率",
+          "value": "93.5%"
+        },
+        {
+          "name": "RoboTwin 2.0 Clean2Random（C2R）",
+          "metric": "成功率",
+          "value": "74.8%"
+        },
+        {
+          "name": "LIBERO-Plus",
+          "metric": "成功率",
+          "value": "84.2%"
+        },
+        {
+          "name": "真机 5 任务（5 条件 × 10 trials，共 250 trials/方法）",
+          "metric": "平均成功率",
+          "value": "55.6%（5 个任务中 4 个最高）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.36783",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.36783v1 [cs.RO] 22 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "1 THU 2 SII 3 Fudan 4 U. of Adelaide 5 HKUST(GZ) 6 UW 7 UC Berkeley 8 PKU"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名世界动作模型 WRP：预测未来语义/时空/3D 表征并输出动作块，归 WAM"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录判定：具名世界动作模型 WRP（Wan2.2-TI2V-5B 骨干 + DiT 动作专家，直接预测 DINO/V-JEPA/3D 表征并出动作），有 LIBERO-Plus/RoboTwin 2.0/真机成绩；属模型发布，非纯方法改进"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "WRP follows a MoT architecture comprising a pretrained Wan2.2-TI2V-5B world-prediction backbone [ 26 ] and a DiT action expert."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "WRP couples world prediction and action generation through layer-selective cross-stream attention."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "In early and late layers, visual streams attend within their respective modalities, while action tokens attend to all current observations and themselves."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The world streams predict DINO features, V-JEPA features, and 3D pointmaps, while the action expert predicts robot actions."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "WRP removes the future RGB prediction objective while retaining current RGB tokens encoded by the pretrained Video-VAE as visual conditioning anchors."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We jointly optimize world prediction and action generation using a unified flow-matching objective"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "During post-training, stream dropout selectively removes future representation streams while retaining all current tokens and the action expert."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报告总参数量与动作专家规模，只给出世界预测骨干 Wan2.2-TI2V-5B（5B）；params 写未公开总参数量"
+      },
+      {
+        "field": "training.data",
+        "quote": "We jointly pretrain WRP on approximately 20,000 hours of egocentric videos from VITRA [ 13 ] , Xperience [ 24 ] , EgoVerse [ 23 ] , EgoDex [ 8 ]"
+      },
+      {
+        "field": "training.data",
+        "quote": "together with 2,300 hours of real-world robot trajectories from AgiBot World [ 3 ] and DROID [ 10 ]"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate WRP on five real-world manipulation tasks"
+      },
+      {
+        "field": "training.data",
+        "quote": "Each task is evaluated with 10 trials per condition, resulting in 250 trials per method."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报训练算力（GPU 型号/卡数/时长）；仅说明预训练数据规模与真机推理在 NVIDIA RTX 5090 上"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "WRP (Ours) checkmark checkmark checkmark 93.5 74.8 84.2"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "WRP achieves 93.5% C2C and 74.8% C2R, outperforming HumanWAM (92.1% and 68.9%) and GE-Act 2.0 (76.7% and 60.5%)."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "WRP achieves 93.5% C2C and 74.8% C2R, outperforming HumanWAM (92.1% and 68.9%) and GE-Act 2.0 (76.7% and 60.5%)."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "WRP (Ours) checkmark checkmark checkmark 93.5 74.8 84.2"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "The results place WRP at 55.6% overall success, with the highest score on four of five tasks."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」正文未报告闭环控制频率或单次推理延迟（无 Hz / ms 数值）；真机推理在单张 NVIDIA RTX 5090 上运行，controlHz 记未公开"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Experiments are conducted on ARX AC One and LIFT-2S robots, with inference performed on an NVIDIA RTX 5090 GPU."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」正文仅承诺 “The dataset, model weights, and code will be released.”，未给仓库/权重入口；2026-12-24 检索 GitHub/HF 未见官方发布，weights 判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」正文与 arXiv 页面未给代码仓库或项目页；GitHub 检索无 WRP 官方仓库，code 判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文称数据集将发布但当前未见数据入口；预训练用 VITRA/Xperience/EgoVerse/EgoDex 等第三方公开数据与 AgiBot World/DROID，data 判 unknown（未见公开）"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  },
+  {
+    "id": "liverua",
+    "name": "LiveRUA",
+    "aliases": [
+      "LiveRUA: Towards Real-Time, Physically Interactive Robot-Use Agents"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "香港科技大学（广州）/ OneRobotics",
+    "released": "2026-12",
+    "venue": "arXiv 2612.34811",
+    "summary": "异步三环 RUA：0.99% LoRA 监控，goal-switch 55.8%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "冻结代码规划器（Fast-RUA-9B-SFT / Fast-RUA-27B-RL）+ 0.99% 冻结视觉 LoRA 监控器，监控器实例化自 8B 流式 VLM JoyAI-VL-Interaction（8.85B，仅训 87.3M LoRA）",
+      "actionHead": "无独立动作头：冻结规划器输出可执行操作代码经工具 harness 执行；监控器输出 Silent/Speak/Preempt 三路 token（</silence>、<reply>、[PREEMPT:reason]+<guidance>）",
+      "architecture": "异步三环框架：20–30 Hz 控制 harness + 2 Hz 有界窗口（W=8 帧）流式监控器 + 按需调用的冻结代码规划器；监控器输入 RGB 帧、执行遥测（op/progress/step/tcp/holding）与人类话语；首个 preempt token 触发 5 步约 0.2 s 速度阻尼软制动，并保留变量 unwind 重规划",
+      "params": "监控器 LoRA 87.3M / 8.85B（0.99%，rank 32 / alpha 64）；冻结规划器 9B 或 27B（Fast-RUA-9B-SFT / Fast-RUA-27B-RL）"
+    },
+    "training": {
+      "data": "仿真：1,883 条 clip（32 个 LIBERO 训练任务，6 负例槽 + 8 正例槽）训练监控器；统一基线用 38,544 条 24K 轨迹（25,696 RUA code rollouts + 12,848 monitor clips）；真机零真实帧零样本部署",
+      "compute": "监控器 LoRA 约 25 min 单张 GPU；真机部署 2×RTX 5090（23.6 GB BF16 监控器 + 31.1 GB FP8 27B 规划器）；仿真 1×RTX 5090"
+    },
+    "perf": {
+      "controlHz": 30,
+      "latencyMs": null,
+      "hzNote": "20–30 Hz 控制 harness（真机 30 Hz；首触发后 5 步 / 约 0.2 s 软制动）；流式监控器 2 Hz 轮询（W=8 帧），冻结规划器按需重规划，无固定动作频率",
+      "benchmarks": [
+        {
+          "name": "LIBERO-Live 40 任务（Fast-RUA-27B-RL，3 seeds）",
+          "metric": "成功率 / FPR",
+          "value": "静态 88.3%、目标偏移 54.2%、3D 目标切换 55.8%；FPR 0.0%（0/4,177，合计 0/7,911）"
+        },
+        {
+          "name": "LIBERO-Live 40 任务（Fast-RUA-9B-SFT，N=40/场景）",
+          "metric": "成功率 / FPR",
+          "value": "静态 77.5%、目标偏移 45.0%、3D 目标切换 17.5%；口头停止召回 87.5%、闲聊召回 100%；FPR 0.0%（0/1,967）"
+        },
+        {
+          "name": "186-clip（1,220-turn）监控基准",
+          "metric": "监控准确率 / F1 / FPR",
+          "value": "准确率 97.70%、Macro-F1 0.9382、停止召回 71.3%、FPR 0.09%（1/1,126）、p50 87.8 ms"
+        },
+        {
+          "name": "零样本 RoboDojo 42 任务（双机械臂 Isaac Sim）",
+          "metric": "FPR / 成功率",
+          "value": "FPR 0.70%（24/3,427 ticks）；静态成功率 9.5%→11.9%；停止/闲聊召回 100%（161.4 ms）"
+        },
+        {
+          "name": "零样本 6-DoF 真机 3 任务（30 trials/任务）",
+          "metric": "中断成功率 / 误停",
+          "value": "90/90 中断成功（100%）、60/60 软制动安全、0/90 误停；触发 156.8–229 ms"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.34811",
+      "github": "https://github.com/boss-server-ops/LiveRUA",
+      "hf": [
+        "heart666888/LiveRUA-JoyAI-VL-8B-LoRA"
+      ],
+      "site": "https://boss-server-ops.github.io/LiveRUA-Page/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.34811v1 [cs.RO] 21 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: The Hong Kong University of Science and Technology (Guangzhou)"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: OneRobotics"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 RUA agent 系统 LiveRUA：冻结规划器 + 0.99% 冻结视觉 LoRA 流式监控 + 20–30 Hz 首触发软制动 harness，按 agent 系统归入 EmbodiedAgent"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录判定：具名 agent 系统（异步三环 + 冻结视觉 LoRA 监控 + 首触发软制动 harness），有完整架构与 LIBERO-Live/RoboDojo/真机成绩，非纯方法改进；按 EmbodiedAgent 收录"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present LiveRUA , an asynchronous three-loop framework"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a 20–30 Hz control harness mathcalH , a bounded-window 2 Hz streaming monitor pi_fast , and the frozen planner pi_slow invoked strictly on demand."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We instantiate pi_fast on the 8B streaming VLM JoyAI-VL-Interaction"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We freeze the vision tower and projector and train only language-backbone LoRA weights of rank r=32 and alpha=64 , 87.3M of 8.85B parameters or 0.99%"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The monitor emits </silence> for Silent and </response> <reply> for Speak . For Preempt , it emits </response> <ack> </delegation> [PREEMPT:reason] <guidance>"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "As soon as the first preemption trigger token arrives over SSE, mathcalH discards queued waypoints, locks the current gripper width, and runs a 5-step velocity-damped pose hold"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」监控器仅训 87.3M / 8.85B（0.99%）LoRA；冻结规划器为 9B（Fast-RUA-9B-SFT）或 27B（Fast-RUA-27B-RL）"
+      },
+      {
+        "field": "training.data",
+        "quote": "8 positive slots covering +12 cm shifts, drift, goal switches, and verbal stops across 1,883 clips from 32 LIBERO training tasks"
+      },
+      {
+        "field": "training.data",
+        "quote": "we train two unified families jointly on 38,544 zero-truncation 24K trajectories comprising 25,696 RUA code rollouts and 12,848 monitor clips."
+      },
+      {
+        "field": "training.compute",
+        "quote": "taking ~ 25 min on one GPU with the final 2 tasks per suite held out."
+      },
+      {
+        "field": "training.compute",
+        "quote": "the 23.6 GB BF16 monitor and 31.1 GB FP8 Fast-RUA-27B-RL on dual RTX 5090s onto a 6-DoF arm at 30 Hz"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "LiveRUA (27B, Ours) 88.3 +- 2.4 54.2 +- 6.2 90.0 100.0 0.0 1.00 0.0 55.8 +- 3.1 100.0 0.0% ‡ (0/4,177) 113.5"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "and scales zero-retraining from 9B to 27B to 54.2% shift and 55.8% 3D goal-switch success"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Including 1-seed Stop and Chat gives 0/5,056 on 27B and 0/7,911 across all 680 combined 9B+27B runs."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "LiveRUA (9B, Ours) 77.5 45.0 87.5 100.0 0.0 1.00 0.0 17.5 97.5 0.0% (0/1,967) 118.6"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "LiveRUA (JoyAI-8B LoRA) RGB + Text 97.70% 0.9382 1.0000 98.5 / 71.3 0.09% (1/1,126) 87.8 ms"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Adding 0.99% frozen-ViT LoRA lifted stop recall +68.1 pp to 71.3% (98.5% prec., 0.9382 F1, 1.0000 Speak F1) at 87.8 ms p50 and 0.09% FPR (1/1,126)"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Zero-shot transfer on dual-arm Isaac Sim 5.1 RoboDojo"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "held 0.70% FPR (24/3,427 ticks across 168 2 Hz runs, 16.1x below 11.3% at 5 Hz), lifted static success 9.5% to 11.9%, and hit 100% stop recall and chat at 161.4 ms."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Across 90 zero-shot runs in Table 5 , LiveRUA hit 90/90 interrupt success, 60/60 zero-drop/zero-spill safety, and 0/90 false stops."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "In Figure 4 a–d, chess voice stop hit 132 ms TTFT and triggered 0.2 s soft-settle in 156.8 ms"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "coffee redirect triggered in 229 ms with zero spills"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "a 20–30 Hz control harness"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "a bounded-window 2 Hz streaming monitor"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」20–30 Hz 为控制 harness 闭环节拍（真机 30 Hz，首触发后 5 步 / 约 0.2 s 软制动）；流式监控器 2 Hz 轮询（W=8 帧），冻结规划器按需重规划，无固定动作频率"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方 HF 权重 heart666888/LiveRUA-JoyAI-VL-8B-LoRA（Apache-2.0，PEFT LoRA，约 333 MB）可访问，base model jdopensource/JoyAI-VL-Interaction 公开；weights 判 open（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 github.com/boss-server-ops/LiveRUA（Apache-2.0，可访问，含 README/文档/示例与 v1.0 演示）已开放；code 判 open（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库与论文未发布自建训练数据集：监控器训练用 LIBERO 仿真任务 clips，统一模型用 38,544 条仿真轨迹；data 判 unknown（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "「注」代码与 HF LoRA 权重均为 Apache-2.0；论文为 arXiv 永久非独占许可（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "Code & Videos: github.com/boss-server-ops/LiveRUA | Weights: LiveRUA-JoyAI-VL-8B-LoRA (HF)"
+      },
+      {
+        "field": "links.hf",
+        "quote": "https://huggingface.co/heart666888/LiveRUA-JoyAI-VL-8B-LoRA（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "fovi-dex",
+    "name": "FOVI-Dex",
+    "aliases": [
+      "FOVI-Dex: Foveation enables efficient perceptive learning of dexterous manipulation in simulation"
+    ],
+    "family": "VLA",
+    "org": "NVIDIA",
+    "released": "2026-12",
+    "venue": "arXiv 2612.35975",
+    "summary": "NVIDIA 中央凹感知灵巧策略：仿真 ISR 61%，零样本真机 78%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结 DINOv3-S+ 视觉编码器（omni-foveation 多强度 LoRA 预适配后冻结）；语言侧用 Cosmos3-Edge Reasoner VLM 的预计算嵌入（冻结）",
+      "actionHead": "共享 LSTM 策略 + 独立高斯动作头（视觉策略头 / 运动策略头 / 2-DOF 凝视头）；4 步动作块输出 29-DOF 臂手动作；PPO + 特权 critic",
+      "architecture": "中央凹视觉-语言-触觉策略系统：仿真直接追踪中央凹光线束，真机从固定鱼眼相机按注视采样；2 层 4 头掩码交叉注意力融合 DINOv3 视觉 token、语言与 CLS；触觉/本体/控制器状态/历史动作/凝视状态入 LSTM；几何 fabric 将目标转为关节运动",
+      "params": "未公开：正文未报告参数量（冻结 DINOv3-S+ + 2 层 4 头交叉注意力 + LSTM 策略与高斯头）"
+    },
+    "training": {
+      "data": "Isaac Lab 3.1 五物体语言条件抓取任务（按形状区分目标，无演示），PPO + 自动域随机化（ADR）；每配置 3 seeds × 72 h（4/8×L40S）；真机零样本 50 matched trials/模型（仿真 2,000 trials）",
+      "compute": "3 seeds × 72 h；8×L40S（每 GPU 1,248 并行环境）或 4×L40S；约 45 GB 峰值显存预算"
+    },
+    "perf": {
+      "controlHz": 60,
+      "latencyMs": null,
+      "hzNote": "仿真与真机控制接口均以 60 Hz 运行（4 步动作块，策略决策 15 Hz；凝视每块更新一次，15 Hz）；真机相机 60 Hz 流，无推理延迟数值",
+      "benchmarks": [
+        {
+          "name": "五物体语言条件抓取（仿真，best ISR at ADR 50，8 GPUs，3 seeds）",
+          "metric": "ISR（time at goal）",
+          "value": "61.0%（uniform active 55.1%、uniform fixed 52.1%；4 GPUs 61.8%）"
+        },
+        {
+          "name": "零样本 sim2real（50 matched sim/real trials/模型）",
+          "metric": "trial 成功率",
+          "value": "真机 78% / 匹配仿真 90%（uniform active 26%/52%、uniform fixed 24%/64%；约 3× 提升）"
+        },
+        {
+          "name": "Galbot G1 右臂（2,000 cached trials，仿真）",
+          "metric": "成功率",
+          "value": "90.2%（1,804/2,000）"
+        },
+        {
+          "name": "SO-101 目标匹配（512 episodes，仿真）",
+          "metric": "成功率",
+          "value": "91.4%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.35975",
+      "github": "https://github.com/nblauch/fovi",
+      "hf": [],
+      "site": "https://fovi-dex.github.io"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.35975v1 [cs.RO] 21 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "NVIDIA"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名感知原生 VLA 策略 FOVI-Dex：语言条件输入、输出 29-DOF 臂手动作，归 VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录判定：具名 FOVI-Dex 感知原生策略系统（中央凹 DINOv3-S+ + 交叉注意力融合 + LSTM 策略 + 主动凝视头，输出 29-DOF 动作），有架构、仿真 ISR 与零样本真机成绩；foveation 是配套感知接口，非纯训练技巧/加模块，按 VLA 收录（边界项，confidence 记 medium）"
+      },
+      {
+        "field": "papers",
+        "quote": "「注」arXiv HTML/ar5iv 仅返回摘要页，extract.mjs 只取到摘要；正文引文取自 arXiv PDF 逐字原文并回灌 data/cache/2612.35975.full.txt，架构/成绩均在 PDF 正文可复核"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Here, we introduce a foveated vision interface for training dexterous robot policies in simulation (FOVI-Dex)"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Our contribution is a complete foveated visuomotor learning system"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Fusion uses two four-head layers."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The active policy predicts a two-dimensional displacement of fixation that determines the virtual camera’s pan–tilt direction."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A pre-trained frozen DINOv3-S+ adapted for foveation at multiple strengths (omni-foveation) processes foveated images."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "using FOVI’s LoRA strategy"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "then freeze the encoder during robot learning."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Visual, tactile, proprioceptive, controller state, previous motor actions, and gaze state (for active models) are concatenated to feed into a policy LSTM."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "separate Gaussian action heads"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "29-DOF arm/hand actions"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "2-DOF gaze actions"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报告参数量（仅说明冻结 DINOv3-S+ 编码器 + 2 层 4 头交叉注意力 + LSTM 策略与高斯头），params 写未公开"
+      },
+      {
+        "field": "training.data",
+        "quote": "with no demonstrations"
+      },
+      {
+        "field": "training.data",
+        "quote": "We train three seeds per configuration, for a fixed duration of 72 hours."
+      },
+      {
+        "field": "training.data",
+        "quote": "1,248 environments for each active model and 208 for the high-resolution model"
+      },
+      {
+        "field": "training.data",
+        "quote": "Right: success on 50 matched sim and robot trials per model."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train three seeds per configuration, for a fixed duration of 72 hours."
+      },
+      {
+        "field": "training.compute",
+        "quote": "1,248 environments for each active model and 208 for the high-resolution model"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "the foveated model achieves best-ISR-at-ADR-50 of 61.0%, compared with 55.1% for uniform active and 52.1% for uniform fixed"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "best new setting, a = 0.604◦, achieves mean per-seed peak ISR of 60.5%"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "FOVI-Dex outperforms uniform resolution baselines, performing approximately 3x better in zero-shot sim2real transfer."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "The foveated model exhibits a 12- percentage-point sim2real gap(90% to 78%)"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Right: success on 50 matched sim and robot trials per model."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "All targets 1,804 / 2,000 90.2% 3.07"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Table S4. Galbot right-arm results on all 2,000 cached benchmark trials."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "The learned policy achieves 91.4% success over 512 phase-balanced episodes from cached training reset states."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The same interface runs in simulation and on the robot at 60 Hz."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Four-step action chunks provide succes- sive targets"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "We update gaze once per four-step action chunk(15 Hz)"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Each 15 Hz policy decision predicts four motor commands executed at 60 Hz"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方项目页写 Dex 工作流、SO-101 示例与共享 vision checkpoint 均 “Coming soon”；论文称计划发布 checkpoint，当前未发布，weights 判 unknown（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方项目页提供 fovi（github.com/nblauch/fovi，扩展球面光线采样与鱼眼投影）与 Isaac Lab 3.1 FoveatedCamera；Dex/DexRL/Fabrics 为 NVlabs 仓库，Dex 工作流与 SO-101 示例“coming soon”，code 判 partial（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」仿真任务与 2,000 trials 自动生成，未见自建数据集发布入口；data 判 unknown（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "「注」arXiv 页面标 CC BY 4.0；fovi / Isaac Lab 等代码沿用各原仓库许可"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」fovi 仓库 github.com/nblauch/fovi（官方项目页链接；FOVI-Dex 为其扩展，非专用 FOVI-Dex 仓库）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」官方项目页 https://fovi-dex.github.io（含论文、代码与演示）"
+      }
+    ]
+  }
+]

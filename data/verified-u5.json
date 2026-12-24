@@ -1,0 +1,515 @@
+[
+  {
+    "id": "clear",
+    "name": "CLEAR",
+    "aliases": [
+      "Combining Scene Changes and Action Trajectories for Robot Control"
+    ],
+    "family": "WAM",
+    "org": "中国科学技术大学 / 华中科技大学 / 香港中文大学（深圳）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.33052",
+    "framework": {
+      "backbone": "Qwen3-VL-2B-Instruct（VLM）+ 冻结 DINOv3 ViT-B/16 视觉特征；effect/action 潜变量各 32 维；从 LaWAM SFT checkpoint 初始化",
+      "actionHead": "流匹配动作专家（flow-matching Action Expert）：预测的未来特征与动作潜变量经 cross-attention / 零初始化 residual adapter 注入噪声动作 token，从噪声生成动作 chunk",
+      "architecture": "特征空间 WAM：几何正则化 effect 表示（邻域对齐视觉变化）+ effect 条件 ActionVAE 动作轨迹表示；Stage 2 预测 effect → 解码未来视觉特征 → 稠密 transition 特征预测动作潜变量 → 条件化动作专家",
+      "params": "未公开（正文未报总参数量；主干为 Qwen3-VL-2B-Instruct）"
+    },
+    "training": {
+      "data": "LIBERO 四套件、RoboTwin 2.0 50 任务、三个真机 Franka 任务（每任务 30 条多样轨迹演示）；LIBERO 额外 25k / RoboTwin 额外 50k 更新",
+      "compute": "Stage-1 教师 2 GPU（有效 batch 512）；LIBERO 微调 4 GPU（global batch 256）；RoboTwin 微调 8×H200（global batch 1,024）；真机每任务 30k 步（GPU 数未报）"
+    },
+    "perf": {
+      "controlHz": 20,
+      "latencyMs": null,
+      "hzNote": "闭环控制 20 Hz（50 ms 指令间隔，真机 Franka 与 LIBERO 一致）；LIBERO 动作块 0.4 s（8 步 @20 Hz），RoboTwin 动作块 1.2 s（36 步 @30 Hz，30 Hz 为 RoboTwin 动作采样率，非部署控制器频率）",
+      "benchmarks": [
+        {
+          "name": "LIBERO（四套件平均，50 rollouts/任务）",
+          "metric": "成功率",
+          "value": "99.1%（Long 97.6 / Goal 98.8 / Object 100.0 / Spatial 99.8）"
+        },
+        {
+          "name": "RoboTwin 2.0（50 任务，clean / randomized，100 rollouts/任务）",
+          "metric": "成功率",
+          "value": "clean 93.86% / randomized 90.92%"
+        },
+        {
+          "name": "真机 Franka 三任务（多样轨迹，30 trials/任务，200 s 超时）",
+          "metric": "成功率",
+          "value": "68.9%（pi_0.5 54.4% / LaWAM 46.7%）",
+          "note": "成功回合平均耗时 91.7 s（pi_0.5 165.0 s / LaWAM 170.7 s）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（代码）；权重受 DINOv3 与上游模型条款约束（HF 模型卡 license: other）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.33052",
+      "github": "https://github.com/Jason2Wang07/CLEAR",
+      "hf": [
+        "https://huggingface.co/Jason2Jason/CLEAR"
+      ],
+      "site": null
+    },
+    "summary": "双表示特征空间 WAM，LIBERO 99.1%，真机 68.9%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "family",
+        "quote": "「注」论文自述 World Action Models（WAMs），并预测场景变化（effect）与未来视觉特征再经动作潜变量驱动流匹配动作专家，按 families.json 归 WAM"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use Qwen3-VL-2B-Instruct with frozen DINOv3 ViT-B/16 features and 32-dimensional effect and action latents."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Each benchmark uses one multitask policy initialized from its released LaWAM SFT checkpoint."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The predicted future features and the action representation then jointly condition a flow-matching action expert."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At inference, the expert generates an action chunk from noise while holding the predicted context and action latent fixed."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce CLEAR , which decouples the transition representation into a geometry-regularized effect representation z_e and a trajectory-supervised action representation z_a ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "At inference time, the policy predicts an effect, decodes it into future visual features, and infers the action representation from task semantics"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文与附录未报总参数量；主干为 Qwen3-VL-2B-Instruct（约 2B），从 LaWAM SFT checkpoint 初始化"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The action data and deployed controller both operate at 20 Hz (50 ms per command interval), matching LIBERO’s action sampling rate."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "0.4 s LIBERO (8 steps, 20 Hz) and 1.2 s RoboTwin (36 steps, 30 Hz) chunks"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "CLEAR achieves an average success rate of 99.1%, including 100.0% on LIBERO-Object."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "CLEAR 97.6 98.8 100.0 99.8 99.1"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "CLEAR achieves 93.86% success under clean evaluation and 90.92% under randomized evaluation, improving on LaWAM by 1.22 and 1.12 percentage points, respectively (Table 2)."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "CLEAR achieves 68.9% average success, versus 54.4% for pi_0.5 and 46.7% for LaWAM."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "its physical execution time is 91.7 s, versus 165.0 s and 170.7 s for the two baselines: reductions of 44.4% and 46.3%, respectively."
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate CLEAR on LIBERO [ 21 ] , RoboTwin [ 8 ] , and three real-world Franka tasks"
+      },
+      {
+        "field": "training.data",
+        "quote": "Each task uses 30 successful demonstrations with deliberately varied intermediate paths, including detours and different approach directions before grasping."
+      },
+      {
+        "field": "training.compute",
+        "quote": "The effective batch size is 512 ( 2 GPUs x 64 samples x 4 accumulation steps)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Four GPUs, per-device batch 16, and four accumulation steps give global batch 256."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Eight H200 GPUs, per-device batch 32, and four accumulation steps give global batch 1,024."
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 https://github.com/Jason2Wang07/CLEAR（MIT，README 含 Models/Training/Data/Evaluation 与检查点下载脚本）（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」Hugging Face 模型页 https://huggingface.co/Jason2Jason/CLEAR 提供 LIBERO/RoboTwin 完整 policy 与 effect/action 教师检查点，manifest 含 SHA-256（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库 docs/data.md：训练沿用 LIBERO / RoboTwin 原始许可数据，Git 与策略下载不含机器人演示；HF 仅含 action sidecar 归一化与统计量，真机 30 条/任务演示未放（来源：官方仓库与模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」代码仓库 MIT；HF 模型卡 license: other（dinov3-and-upstream-model-terms），另附 LICENSE-Apache-2.0.txt（来源：官方仓库与模型卡，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.33052v1 [cs.RO] 20 Dec 2026"
+      }
+    ]
+  },
+  {
+    "id": "slotworld",
+    "name": "SlotWorld",
+    "aliases": [
+      "A Fast Object-Centric World Model for Robot Learning"
+    ],
+    "family": "WorldModel",
+    "org": "New York University / Tsinghua University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.32619",
+    "framework": {
+      "backbone": "从零训练：CNN 编码器 + Slot Attention（N=4 slots、D=256、3 iterations、4 heads）+ 空间广播解码器；动力学为 7 层宽 384 因果 Transformer（H=4，air hockey H=10）",
+      "actionHead": "不适用（只预测未来观测，不直接出动作）；下游控制由 CEM 规划、PPO 想象策略或外接 Patch Policy 行为克隆头完成",
+      "architecture": "物体槽世界模型：每帧独立 Slot Attention 编码到单位超球面，动作经 per-slot FiLM 注入，因果 Transformer 预测槽残差并投影回球面；重建损失 + 潜一致性损失联合训练编码器/解码器/动力学",
+      "params": "17.5M（正文；HF air hockey 模型卡写 17.4M）"
+    },
+    "training": {
+      "data": "真实 air hockey（500 训练 / 10 验证 rallies，每段 1,200 帧 @60 Hz）+ IWS 四个真实双臂任务（每任务约 600 训练 / 10 验证 episodes，128×128）；规划用 LeWM 的 PushT/Cube 与 Reacher/Granular；3D 用 3D World Simulator 数据",
+      "compute": "air hockey 4×H200，369k steps，batch 128；T-Pushing 单任务 2000 epochs，batch 16（约 707k steps）；吞吐评测单 RTX 5090"
+    },
+    "perf": {
+      "controlHz": 15,
+      "latencyMs": null,
+      "hzNote": "闭环控制 15 Hz：真机 air hockey 策略每 4 个 60 Hz 模型帧输出一次目标；实时 CEM 规划每 67 ms 一次决策（实测 44 ms）；单 RTX 5090 上动力学 rollout 1 环境比 IWS 快 19×、多环境 315×",
+      "benchmarks": [
+        {
+          "name": "Goal-conditioned planning（PushT / Cube / Reacher，CEM，目标提前 25 步，150 cases/任务）",
+          "metric": "成功率",
+          "value": "PushT 82.0% / Cube 69.3% / Reacher 61.3%"
+        },
+        {
+          "name": "真机 air hockey（vs IWS 策略，20 局）",
+          "metric": "胜局",
+          "value": "19/20（32M 步）；18/20（4M 步 vs IWS 32M 步）"
+        },
+        {
+          "name": "真实机器人长时程开环预测（5 任务，Table 1）",
+          "metric": "PSNR / SSIM / LPIPS",
+          "value": "Air Hockey 26.03 / 0.956 / 0.043；T-Pushing 29.71 / 0.931 / 0.098；Rope Routing 27.51 / 0.893 / 0.116；Mug Grasping 25.85 / 0.841 / 0.097；Pile Sweeping 30.20 / 0.902 / 0.105"
+        },
+        {
+          "name": "行为克隆（Patch Policy + SlotWorld slots）",
+          "metric": "最终覆盖率 / 放置块数",
+          "value": "PushT 0.714（DINOv2 0.69）；BlockPush 1.73/2 块（DINOv2 1.20）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "MIT（代码与 HF 权重）；air hockey 数据集 CC-BY-NC-4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.32619",
+      "github": "https://github.com/slotworld/slotworld",
+      "hf": [
+        "https://huggingface.co/SlotWorld/checkpoints"
+      ],
+      "site": "https://slotworld.github.io/"
+    },
+    "summary": "NYU 物体槽世界模型，17.5M，规划 PushT 82%，实时 15Hz",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "family",
+        "quote": "「注」只预测未来观测的物体槽世界模型，不直接出动作；支持规划、RL 想象训练与行为克隆，按 families.json 归 WorldModel"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The encoder has four 5x 5 convolutional layers with 64 channels, the first with stride 2, giving M=64x 64 tokens of dimension d=64 ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Slot Attention uses N=4 slots of dimension D=256 , 3 iterations and 4 heads."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The dynamics model uses a history of H=4 steps and 7 Transformer layers of width 384 with 8 heads, feed-forward width 1536"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "「注」SlotWorld 只输出未来 slots，不直接产生动作；控制由 CEM 规划（§4.4–4.5）、PPO 想象训练（§4.3）或外接 Patch Policy 行为克隆头（§4.6）完成"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "SlotWorld also supports planning and behavior cloning"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Each slot receives its own action-dependent scale and shift through FiLM [ 49 ] , letting the model learn how an action affects each entity"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "and a compact transformer [ 58 ] models the interactions between slots."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "To keep long rollouts stable, we constrain encoded and predicted slots to a unit hypersphere and learn residual dynamics in this space."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The full model has 17.5M parameters."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」HF 模型卡 SlotWorld/checkpoints 记 air hockey 模型 17.4M 参数（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Policies control their mallet by commanding a target position at 15 Hz (one action per four model frames)"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "For SlotWorld, nu=1.15x 10^5 steps/s gives 44 ms, under the 67 ms per decision"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "SlotWorld steps its dynamics 19 x faster than IWS with one environment and 315 x faster with many, and is still 109 x faster when every frame is decoded ( Table 14 )."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "SlotWorld (ours) 82.0 69.3 61.3"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On the real table, the policy trained in SlotWorld wins 19 of 20 games against the policy trained in IWS after 32M steps, and at least 15 of 20 at every matched save (Table 2)."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "After only 4M steps, which take 29 s, it wins 18 of 20 games against the IWS policy trained for 32M steps in 15.6 GPU hours, 1,900x longer."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "SlotWorld (ours) 26.03 0.956 0.043 29.71 0.931 0.098 27.51 0.893 0.116 25.85 0.841 0.097 30.20 0.902 0.105"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "three slots on PushT (0.714 against 0.69 final coverage) and five on BlockPush (1.73 against 1.20 blocks placed out of 2)"
+      },
+      {
+        "field": "training.data",
+        "quote": "Our air hockey dataset consists of 500 training and 10 validation rallies of 1,200 frames each (20 s at 60 Hz), recorded on a real table with two robot-controlled mallets."
+      },
+      {
+        "field": "training.data",
+        "quote": "Each bimanual task has about 600 training and 10 validation episodes at 128x 128 , and the action is the next end-effector target of the arms."
+      },
+      {
+        "field": "training.compute",
+        "quote": "The model predicts two steps ahead from histories of at least 3 frames and is trained for 369k steps with batch size 128 on four H200 GPUs."
+      },
+      {
+        "field": "training.compute",
+        "quote": "The T-Pushing model is trained with batch size 16 for 2000 epochs, and we report the checkpoint with the lowest validation loss (epoch 1919, about 707k steps)."
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 https://github.com/slotworld/slotworld（MIT，含训练/评测/规划/RL/BC/3D 代码）（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」Hugging Face https://huggingface.co/SlotWorld/checkpoints（MIT，含 airhockey/tpushing/rope/grasp 四个世界模型检查点）（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」Hugging Face 数据集 https://huggingface.co/datasets/SlotWorld/airhockey-datasets（CC-BY-NC-4.0，500 段训练/10 段验证，7.8 GB）；四个双臂任务用公开 IWS 数据集，规划用 LeWM 公开数据（来源：官方仓库与 HF，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」代码仓库与 HF 权重均 MIT；air hockey 数据集 CC-BY-NC-4.0（来源：官方仓库与 HF，非论文正文）"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.32619v1 [cs.LG] 19 Dec 2026"
+      }
+    ]
+  },
+  {
+    "id": "stance",
+    "name": "STANCE",
+    "aliases": [
+      "Contact-Routed World Models for Differentiable Humanoid Control"
+    ],
+    "family": "MotionControl",
+    "org": "University of California, Berkeley",
+    "released": "2026-12",
+    "venue": "arXiv 2612.30257",
+    "framework": {
+      "backbone": "灰盒刚体动力学（M(q;ξ)、b(q,v;ξ)、PD 电机律）+ 神经残差：驱动关节内残差 + 64 个候选接触点（G1）的 20 ms 平滑神经接触力；trunk 分 narrow/medium/wide 三档",
+      "actionHead": "无可学习动作头；2×256 MLP actor 输出关节 PD 目标 a_t∈R^n（clip 到关节范围），由可微 Dyna 的 H=32 步 BPTT 梯度直接优化",
+      "architecture": "接触路由可微世界模型：内部残差只进驱动关节（骨盆 6 行置零），外力经接触点 Jacobian 路由，带 clearance gate、单边法向与 Coulomb 摩擦锥；半隐式 Euler 子步积分 + Dyna 循环",
+      "params": "narrow 0.54M / medium 4.96M / wide 9.16M（主对比用 wide STANCE 9.16M 对 wide MLP 8.93M）"
+    },
+    "training": {
+      "data": "MuJoCo 与 Drake 仿真（29-joint Unitree G1、12-joint Go2）；G1 站立/三片段行走/40-clip LAFAN1；真机仅离线验证 639 s 公开 50 Hz Unitree G1 日志",
+      "compute": "单 GPU、SuperMimic 4096 环境训练器；40k rollout iterations / 16k updates，wide STANCE 6.7 h（mixed）/ 9.8 h（matched），wide MLP 3.7 h"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "闭环控制 50 Hz（20 ms 控制步；N_sub=4 拟合 / 2 策略 BPTT 为子步，不是控制频率）；MuJoCo/Drake 仿真闭环，真机仅离线日志验证、未做硬件闭环部署",
+      "benchmarks": [
+        {
+          "name": "G1 站立平衡（MuJoCo，μ=0.75，1 Hz 推，σ=0.5 m/s；5 s 存活率）",
+          "metric": "5 s 存活率",
+          "value": "67.7% ± 9.0（3 seeds，200 starts/seed，10^5 预训练步）"
+        },
+        {
+          "name": "G1 三片段行走（MuJoCo，pushed，3.2×10^5 步；5 s 存活率）",
+          "metric": "5 s 存活率",
+          "value": "78.7% ± 3.3（wide STANCE；wide MLP 41.3%）"
+        },
+        {
+          "name": "G1 40-clip LAFAN1 跟踪（Dyna，1.2M 步；5 s 存活率）",
+          "metric": "5 s 存活率",
+          "value": "训练 63.4% ± 1.1 / 留出 48.1% ± 1.7（wide MLP 53.1 / 37.5）"
+        },
+        {
+          "name": "未见冰面 μ=0.1 零数据适应（G1 平衡，5 s 存活率）",
+          "metric": "5 s 存活率",
+          "value": "87.2%（no-cone 3.2%，μ-conditioned wide MLP 0.0%）"
+        },
+        {
+          "name": "公开 Unitree G1 真机日志离线（639 s，未见 running）",
+          "metric": "32 步预测误差 MSE（越低越好）",
+          "value": "10.18（wide MLP 15.82）；kick/stunt 28.28 vs 42.88"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.30257",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "接触路由可微世界模型，50Hz 人形控制，站立 67.7%，样本减半",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "family",
+        "quote": "「注」可微世界模型驱动的人形运动控制（解析梯度 BPTT 优化策略，非自回归出动作的 WAM）；按 families.json 归 MotionControl"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "STANCE instead learns dynamics from data in explicit rigid-body coordinates, routing smooth neural site forces to block floating-base shortcuts while supporting parameter edits."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Narrow STANCE ( 0.54M ) uses a 2x 512to 128 trunk and a shared 2x 256 site MLP across P=64 candidate contact sites"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "medium ( 4.96M ) and wide ( 9.16M ) STANCE widen the trunk to 2x 2048to 128 and 3x 2048to 128 ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Policies use 2x 256 MLPs trained at learning rate 5x 10^-4 with global gradient-norm clip 1.0"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Dyna alternates H=32 -step discounted policy BPTT at gamma=0.98 with terminal critic V_psi(widehats_H), 2 s environment rollouts, and replay world-model refitting."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We therefore propose STANCE, a contact-routed world model restricting internal residuals to actuated joints and external forces to ground-contact sites."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Each 20 ms control step at 50 Hz holds tau_theta constant across N_sub semi-implicit Euler substeps with implicit joint damping"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Narrow STANCE ( 0.54M ) uses a 2x 512to 128 trunk and a shared 2x 256 site MLP across P=64 candidate contact sites"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Each 20 ms control step at 50 Hz holds tau_theta constant across N_sub semi-implicit Euler substeps with implicit joint damping"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」真机未做闭环部署：all real-robot tests are offline on public G1 logs（论文 Limitations）；50 Hz 为 MuJoCo/Drake 闭环控制步，N_sub 为子步"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Full STANCE +0.009 67.7+- 9.0 33.7 / 52.7"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On three-clip MuJoCo walking (Table 2 ), wide STANCE reaches 78.7% pushed survival with +0.004 optimism"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Wide STANCE 0.740 / 0.705 63.4+- 1.1% 48.1+- 1.7%"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "whereas models with an analytical Coulomb cone reach 87.2% in STANCE ( 86.2% zero-shot in Drake, Table 15 a) and 86.5% in analytical contact (Figure 5 a, Table 14 b)."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "only STANCE lowers 32-step error on unseen real running ( 15.84 to 10.18 , while the wide MLP degrades to 15.82 )"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "attains the lowest unseen kick/stunt error ( 28.28 vs. 42.88 ; Figure 6 c, Table 19 )"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate world models across MuJoCo ( Todorov et al., 2012 ) and Drake’s compliant-contact solver ( Castro et al., 2023 ) on a 29-joint Unitree G1 humanoid"
+      },
+      {
+        "field": "training.data",
+        "quote": "we validate offline across 639 s of public 50 Hz Unitree G1 logs"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Over 40k rollout iterations comprising 16k gradient-update cycles, steady-state training totals 16kx 0.84 s=3.7 h for the default MLP"
+      },
+      {
+        "field": "training.compute",
+        "quote": "versus 6.7 h in mixed and 9.8 h at matched precision for STANCE"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文正文与 arXiv HTML 均无代码/项目页链接；未找到官方 GitHub/HF 发布（检索时间 2026-12-24）（来源：论文与公开检索，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」未找到官方权重发布（来源：论文与公开检索，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」未发布自有数据；仿真用 MuJoCo/Drake，真机仅离线验证公开 Unitree G1 日志（Liao et al., 2026b）（来源：论文，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.30257v1 [cs.RO] 18 Dec 2026"
+      }
+    ]
+  }
+]

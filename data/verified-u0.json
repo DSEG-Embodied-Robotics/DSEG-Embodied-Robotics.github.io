@@ -1,0 +1,427 @@
+[
+  {
+    "id": "memseek",
+    "name": "MemSeek",
+    "aliases": [
+      "MemSeek: Learning Whole-Body Search and Spatial-Memory Recall for Humanoid VLAs"
+    ],
+    "family": "VLA",
+    "org": "Georgia Institute of Technology（佐治亚理工学院）等",
+    "released": "2026-12",
+    "venue": "arXiv 2612.36166",
+    "summary": "统一视觉搜索与空间记忆召回的双路径全身人形 VLA",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "pi_0.5 的 VLM 主干与动作专家；视觉通路输入当前图像、指令、本体状态 q_t 及 6 帧间隔 1 秒的 MEM 式视觉历史（视觉编码器时序注意力融合）；物体记忆用 ORB-SLAM3 定位与 Boxer 跟踪 3D 框，DINOv3 特征重识别、SigLIP 特征匹配指令",
+      "actionHead": "流匹配动作专家输出 H=50 的 47 维绝对关节目标块（29 身体关节 + 12 手部关节 + 2 颈关节 + 骨盆朝向四元数）；记忆通路是动作专家副本，只生成身体与视线维度（腿、腰、颈、骨盆朝向），手臂与手始终由视觉通路输出",
+      "architecture": "两阶段全身 VLA：视觉通路从最多 64 个地图锚定物体中选出当前目标并预测搜索/召回/执行阶段，动作专家经 AdaLN 注入阶段与目标位置嵌入；门控记忆通路在目标已记忆但不在视野（距离 >1 m）时接管身体与视线，先以未来 16 步（Δ=0.2 s）物体几何计划为空间中间表示再回读生成动作；先训视觉通路，冻结后加训记忆通路",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "自采 2,167 条遥操作演示、38 个任务、共 60 小时，含全身、灵巧手与颈部相机动作；Unitree G1（29 身体关节 + 12 手部关节 + 2 自由度颈）；子任务与目标标签由 Qwen3.5 离线切分标注",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未给闭环控制频率；策略以 H=50 动作 chunk 输出并用 training-time real-time chunking 衔接，单步推理延迟与硬件口径未报",
+      "noBenchmarkNote": "无标准 benchmark；论文只有真机初步试验（preliminary trials）的耗时与比例指标，作者自述其余基线与条件尚待后续实验，故不写标准 benchmark",
+      "benchmarks": [
+        {
+          "name": "真机初步试验：搜索未观测物体（P/N 条件，Unitree G1）",
+          "metric": "耗时",
+          "value": "到达毛巾桌中位 20.6 s，比脚本扫描（34.2 s）少 39.8%；N 条件下取物后 23.4 s 面向篮子，比脚本扫描（30.3 s）少 22.8%"
+        },
+        {
+          "name": "真机初步试验：记忆召回隐藏目标（H 条件）",
+          "metric": "耗时",
+          "value": "中位 39.0 s 将篮子带回视野，pi_0.5 为 108.8 s（少 64.2%）"
+        },
+        {
+          "name": "真机初步试验：记忆驱动返回（P/N 条件）",
+          "metric": "比例",
+          "value": "已观测篮子时 66.7% 的试验无需头部扫描即转向；未观测篮子时 80.0% 先扫描；左右镜像后 79.5% 的转身方向反转（仅视觉通路 1.6%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "open",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.36166",
+      "github": null,
+      "site": "https://dscho1234.github.io/MemSeek/",
+      "hf": [
+        "https://huggingface.co/datasets/sehoonha/memseek-dataset"
+      ]
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.36166v1 [cs.RO] 22 Dec 2026"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The vision path adopts pi_0.5 ’s [ 16 ] VLM backbone and action expert."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The observation consists of the current image, the instruction, the proprioceptive state q_t and a MEM-style visual history [ 24 ] ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Its six frames are one second apart and fused by temporal attention in the vision encoder."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The object memory stores up to N=64 observed objects as 3D boxes in a map expressed in a fixed world frame."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert attends to the keys and values KV(o_t) that the VLM computes from the observation o_t at every layer."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "An action ainmathbbR^47 holds absolute targets for the 29 body joints, 12 hand joints and 2 neck joints, together with the pelvis orientation as a quaternion."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy outputs chunks A_t=(a_t,1,dots,a_t,H) of H=50 actions."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present MemSeek, a whole-body VLA that selects its current target from a map-anchored object memory."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The vision path selects the current target among them, or none for an unobserved target."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We train the vision path first and then the memory path with the vision path frozen, so that the robot acts exactly as the vision path whenever the gate is closed."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The memory path v_psi is a copy of the vision path’s action expert."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "While the gate is open, the body and gaze dimensions come from the memory path."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The plan thus serves as a spatial intermediate representation between the memory and the action."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "at test time, the gate assigns body and gaze to the memory path while the selected target is remembered but out of view."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文与项目页均未给出 VLM 主干或动作专家的参数量，params 写未公开"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未给闭环控制频率；策略按 H=50 动作 chunk 输出，单步推理延迟与硬件口径未报，controlHz 写未公开"
+      },
+      {
+        "field": "hzNote",
+        "quote": "We apply training-time real-time chunking [ 1 ] , which makes consecutive chunks continuous under inference delay."
+      },
+      {
+        "field": "benchmark",
+        "quote": "In preliminary trials, its learned search reached an unobserved object in 39.8% less time than a scripted scan"
+      },
+      {
+        "field": "benchmark",
+        "quote": "its memory found a hidden target in 64.2% less time than pi_0.5 ."
+      },
+      {
+        "field": "benchmark",
+        "quote": "MemSeek reached the towel table after a median of 20.6 s, which is 39.8% less time than the scan (34.2 s; Fig. 4 a)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "In N , it faced the basket 23.4 s after the pick-up, which is 22.8% less time than the scan (30.3 s; Fig. 4 b)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "MemSeek brought the basket back into view after a median of 39.0 s, compared with 108.8 s for pi_0.5 (Fig. 5 d)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "After the pick-up in P and N , MemSeek turned toward an observed basket without a head scan in 66.7% of the trials"
+      },
+      {
+        "field": "benchmark",
+        "quote": "but scanned first in 80.0% of the trials with an unobserved basket (Fig. 5 a)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Mirroring reversed the body turn by 79.5% for MemSeek but only by 1.6% for the vision path alone (Fig. 5 b)."
+      },
+      {
+        "field": "trainingData",
+        "quote": "We collected 2,167 demonstrations of 38 tasks by teleoperation in virtual reality, with 60 hours of neck-camera images, joint states and actions."
+      },
+      {
+        "field": "trainingData",
+        "quote": "Offline, Qwen3.5 [ 18 ] segments each demonstration into sub-tasks and names the target object of each sub-task."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文与项目页均未见权重发布入口，weights 判 unknown"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code soon（来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "A 60-hour dataset of 2,167 teleoperated whole-body demonstrations with dexterous hands and neck-camera gaze in tasks with search and return, to be released."
+      },
+      {
+        "field": "openness.data",
+        "quote": "https://huggingface.co/datasets/sehoonha/memseek-dataset（来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」论文页标注 CC BY 4.0"
+      }
+    ]
+  },
+  {
+    "id": "homebody",
+    "name": "HomeBody",
+    "aliases": [
+      "HomeBody: A Humanoid That Explores, Remembers, and Acts on Its Own"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "Stanford University（斯坦福大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.36163",
+    "summary": "自探索建图、靠场景记忆与技能库完成开放任务的 G1 人形 agent",
+    "confidence": "high",
+    "framework": {
+      "backbone": "前沿 VLM 作规划内核：地图/记忆消融用 Claude Opus 5.5，GPT-6 Astra xhigh 达 84% 成功率；另对比 12 个 GPT/Claude/Qwen 模型；Real2Sim 用 GPT-6 Astra 编码 agent；VLM 均走 API、无任务/环境微调",
+      "actionHead": "代码化技能库（Pick / Place / Open drawer / Pick from drawer / Navigate）经结构化 tool call 落地：VLM 选技能并给出图像点、地图目标或 3D 释放点，技能内用 SAM 2.1 + SAMURAI、Fast-FoundationStereo、IK 与碰撞检查执行；导航由 AMO 预训练全身控制器跟踪速度指令（官方页：臂/手 250 Hz、AMO 50 Hz）",
+      "architecture": "三阶段自主 agent：① VLM 引导自主探索（第一人称视图 + LiDAR 占据图选点）；② Real2Sim 编码 agent 重建数字孪生并建立场景记忆（物体/地标↔位置）与视觉关键帧；③ 部署时 VLM 在闭环中逐步调用技能、依执行结果改计划；技能库模块化可扩展",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "无需任务或环境特定训练；仿真评测为 20 个 BEHAVIOR-1K 场景的 25 个多物体任务（每任务 3 个物体、75 次放置），另在 Psi_0 训练厨房做 10 个新任务 OOD 对比；真机在 Stanford 厨房 Unitree G1 演示",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "VLM agent 无闭环控制频率；正文按 VLM 决策步计（每任务上限 75 次），Table I 报单次决策平均响应时间（GPT-6 Astra xhigh 35.0 s、Claude Opus 5.5 16.2 s）；底层臂/手 250 Hz 与 AMO 50 Hz 来自官方项目页，属技能执行频率，不计入 controlHz",
+      "benchmarks": [
+        {
+          "name": "BEHAVIOR-1K 25 个多物体任务（20 场景，Claude Opus 5.5）",
+          "metric": "成功率",
+          "value": "76%（同时给地图与场景记忆）；缺地图或场景记忆任一项 ≤12%；平均 16.7 次工具调用"
+        },
+        {
+          "name": "BEHAVIOR-1K 25 任务（GPT-6 Astra xhigh）",
+          "metric": "成功率/进度率",
+          "value": "成功率 84%、进度率 92.0%、单次 $3.95（高推理档成功率 72%）"
+        },
+        {
+          "name": "SIMPLE LocoPick 单物体任务（30 个起始状态，Psi_0 训练厨房 ID）",
+          "metric": "成功率",
+          "value": "HomeBody 70.0% vs Psi_0 60.0%"
+        },
+        {
+          "name": "Psi_0 训练厨房 10 个新任务多物体 OOD（30 回合）",
+          "metric": "成功率/进度率",
+          "value": "HomeBody 成功率 36.7%（11/30）、进度率 76.7%；VLM 辅助 Psi_0 0.0%、1.1%"
+        },
+        {
+          "name": "技能可靠性：Pick / Place / Navigate（仿真与真机）",
+          "metric": "成功率/位置误差",
+          "value": "Pick 仿真 92.3%、真机 85.7%；Place 仿真 97.4%、真机 85.7%；导航中位位置误差 17.3 cm（仿真）/12.1 cm（真机）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0（官方仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.36163",
+      "github": "https://github.com/Stanford-TML/homebody",
+      "site": "https://tml.stanford.edu/homebody",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.36163v1 [cs.RO] 22 Dec 2026"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "In all four settings, Opus 5.5 orchestrates the skills and sees past egocentric views, recent skill calls, and their outcomes."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A Real2Sim coding agent powered by GPT-6 Astra builds the scene using Isaac Lab [ 29 ] , Blender, and MuJoCo [ 40 ] ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We evaluate HomeBody without fine-tuning in both settings."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A frontier VLM serves as a robot-use agent [ 17 ] , calling one skill at a time in a closed loop (Fig. 2 )."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Each skill is a code-based policy that combines perception and motion control to translate parameters specified by the VLM into physical actions."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The pretrained AMO controller [ 21 ] executes these commands while maintaining balance."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The VLM selects a hand and a point on the object in the camera image."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The VLM selects a destination and a point to face on arrival."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Arm and hand commands run at 250 Hz, with the AMO policy updated every fifth control tick at 50 Hz.（来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "HomeBody operates in three autonomous stages: exploration, scene reconstruction, and task execution (Fig. )."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "HomeBody acquires spatial and semantic context through autonomous exploration and reconstruction."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The VLM uses scene context and observations to select skills and targets, then updates its plan from execution feedback."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Scene memory links descriptions of objects and landmarks to their locations. Each keyframe pairs an image and description with the robot’s position and heading at capture."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "After each skill, the VLM uses the outcome and new observations to decide whether to continue or revise its plan."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」HomeBody 不训练专用策略/模型，未报参数量；规划用前沿 VLM API，低层用外部预训练 AMO 控制器，params 写未公开"
+      },
+      {
+        "field": "trainingData",
+        "quote": "we construct 25 multi-object tasks in 20 distinct BEHAVIOR-1K scenes [ 20 ]"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We cap each episode at 75 VLM decisions to limit API costs and prevent impractically long run times."
+      },
+      {
+        "field": "trainingData",
+        "quote": "To capture partial completion, we also report progress rate as the fraction of the 75 requested placements that are correct."
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "「注」正文未报训练/推理算力；官方项目页称本地技能与感知跑在单台 Razer Blade 笔记本 + RTX 4090，GPT Astra 走远程 API"
+      },
+      {
+        "field": "trainingCompute",
+        "quote": "The current skills built for HomeBody run alongside perception and motion planning on a single Razer Blade laptop with an RTX 4090 GPU.（来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」VLM agent 无闭环控制频率；正文按 VLM 决策步计（每任务上限 75 次），单次决策平均响应时间见 Table I；底层臂/手 250 Hz 与 AMO 50 Hz 属技能执行频率，不计入 controlHz"
+      },
+      {
+        "field": "hzNote",
+        "quote": "We cap each episode at 75 VLM decisions to limit API costs and prevent impractically long run times."
+      },
+      {
+        "field": "hzNote",
+        "quote": "GPT-6 Astra Xhigh 84% 92.0% 3.95 14.36 35.0"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Claude Opus 5.5 72% 86.7% 4.55 16.36 16.2"
+      },
+      {
+        "field": "benchmark",
+        "quote": "With both inputs, HomeBody completes 76% of tasks, compared with at most 12% when either the map or scene memory is missing."
+      },
+      {
+        "field": "benchmark",
+        "quote": "The full system averages 16.7 tool calls per run, at least 40% fewer than with the map alone, scene memory alone, or neither."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Moving from high to xhigh raises Astra’s success rate from 72% to 84% with roughly 3x the mean response time."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Astra reaches 92% progress at $3.95 per run with xhigh reasoning effort (Fig. IV-B ), while Luna, Terra, and Sonnet offer lower-cost alternatives under $2.50 per run."
+      },
+      {
+        "field": "benchmark",
+        "quote": "The single-object task, LocoPick in SIMPLE [ 31 , 45 ] , is in-distribution (ID) for Psi_0 ."
+      },
+      {
+        "field": "benchmark",
+        "quote": "HomeBody 70.0% 36.7% 76.7% Psi_0 60.0% 0.0% 1.1%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On multi-step tasks with new objects, HomeBody achieves a success rate of 36.7% (11 of 30 episodes), compared with 0% for VLM-assisted Psi_0 (Table IV-C )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Progress measures completed deliveries out of 90. Success measures fully completed episodes out of 30."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Picking and placing succeed in 92.3% and 97.4% of simulation trials, respectively. On hardware, both succeed in 85.7% of trials."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Median position error is lower on hardware (12.1 vs. 17.3 cm in simulation), while median heading error is slightly higher ( 3.68^circ vs. 2.85^circ )."
+      },
+      {
+        "field": "openness.code",
+        "quote": "We open-source HomeBody so others can build on this platform to develop humanoids that explore unfamiliar environments and carry out open-ended tasks."
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code and videos are available at tml.stanford.edu/homebody ."
+      },
+      {
+        "field": "openness.code",
+        "quote": "https://github.com/Stanford-TML/homebody（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」HomeBody 无自训策略权重；规划走前沿 VLM API、低层用外部预训练 AMO 控制器，官方仓库不含模型权重，weights 判 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」评测用 BEHAVIOR-1K 场景与 SIMPLE LocoPick，官方仓库未发布 HomeBody 自采数据集或场景数据，data 判 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」官方 GitHub 仓库为 Apache-2.0；论文为 arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  }
+]

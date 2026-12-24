@@ -1,0 +1,534 @@
+[
+  {
+    "id": "rgbmimic",
+    "name": "RGBMimic",
+    "aliases": [],
+    "family": "MotionControl",
+    "org": "Zhejiang University / Westlake University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.37182",
+    "summary": "单目视频直出人形电机指令，50Hz闭环，AIST++抬脚MAE 9.60cm",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结 InstantHMR 图像模型提取外观向量、2D 关键点与人体参数；外观、姿态特征差分与检测掩码融合为 x_j，单向门控循环单元（GRU）逐帧更新视觉记忆",
+      "actionHead": "策略头输出 32 维电机编码 c_t（tanh 参数化，含相位偏移）；固定解码器 D 结合 10 帧本体历史与冻结视频策略 fallback 输出 29 维 G1 关节动作；训练时经冻结可微世界模型与反馈解码器做 20 步闭环反传",
+      "architecture": "流式视频策略：15 Hz 视频特征 → GRU → (b_j,d_j) → 50 Hz 电机编码 c_t，最多 3 帧（200 ms）预览；离线教师用全视频搜索示范初始化；姿态风险预测器在预览不足时向 fallback 插值；解码器与世界模型冻结，仅更新视频策略",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "AIST++/AIST 舞蹈视频：841 训练、70 验证、451 测试片段（10 位留出舞者）；MuJoCo Warp 仿真 Unitree G1；Roto 重定向目标；离线教师用 10 条内部片段拟合 adapter",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "固定解码器以 50 Hz 闭环输出 29 维 G1 关节动作；在线 RGB 流平均 49.01 条命令/秒，200 ms 预览，图像到动作中位延迟 333 ms、P99 2.05 s",
+      "benchmarks": [
+        {
+          "name": "AIST++（451 测试片段，G1 执行，3 帧预览）",
+          "metric": "关节角 MAE",
+          "value": "0.1673 rad"
+        },
+        {
+          "name": "AIST++（451 测试片段，G1 执行，3 帧预览）",
+          "metric": "局部 FK 位置误差",
+          "value": "7.12 cm"
+        },
+        {
+          "name": "AIST++（281 片段中的 1,111 次抬脚）",
+          "metric": "抬脚高度 MAE",
+          "value": "9.60 cm"
+        },
+        {
+          "name": "AIST++（281 片段中的 1,111 次抬脚）",
+          "metric": "抬脚命中率 Hit",
+          "value": "81.8%"
+        },
+        {
+          "name": "AIST++ 世界模型监督匹配消融（88,617 步）",
+          "metric": "局部 FK 误差",
+          "value": "8.03 → 7.32 cm"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.37182",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "We introduce RGBMimic, a policy that maps monocular video features directly to motor commands and learns from the motion they produce."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A frozen image model ( Adjel et al., 2026 ) extracts an appearance vector, two-dimensional landmarks and human body parameters."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We fuse the appearance features with the normalized pose features, their backward differences and a detection mask to obtain x_j ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A unidirectional gated recurrent unit updates its memory h_j once per image."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A fixed decoder combines each command with robot feedback to produce 29 joint actions at 50 Hz."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The decoder maps these codes directly to 29 G1 joint actions."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "During training, a differentiable world model predicts 20 steps of closed-loop execution."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A streaming policy maps monocular video features to motor commands with at most three frames of preview."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A teacher with access to the full video supplies demonstrations for initialization."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We freeze both while fitting the mapping from a video prefix to commands."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」论文只给 32 维电机编码、29 维动作与 20 步展开，未给出策略/世界模型参数量，framework.params 记为未公开"
+      },
+      {
+        "field": "training.data",
+        "quote": "We use monocular recordings from the AIST Dance Video Database ( Tsuchida et al., 2019 ) and the synchronized 3D annotations of AIST++ ( Li et al., 2021 ) ."
+      },
+      {
+        "field": "training.data",
+        "quote": "Training and validation contain 841 and 70 disjoint clips from the same pool of 20 dancers. We evaluate all 451 available test clips from ten other dancers."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」论文未给训练算力/GPU 型号与训练时长，只报单 GPU 流式推理计时（Table 2）"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "A fixed decoder combines each command with robot feedback to produce 29 joint actions at 50 Hz."
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」50 Hz 为闭环控制频率（固定解码器输出 29 维 G1 关节动作）；在线 RGB 流平均 49.01 条命令/秒，200 ms 预览，中位图像到动作延迟 333 ms"
+      },
+      {
+        "field": "hzNote",
+        "quote": "With 200 ms of preview and 120 ms of buffering, the policy issues 49.01 commands per second on average."
+      },
+      {
+        "field": "hzNote",
+        "quote": "Median image-to-action delay is 333 ms and the 99th percentile is 2.05 s (Table 2)."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "RGBMimic (3-frame preview) 0.1673 7.12 25.24 7.71 9.60 81.8"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "The streaming policy reduces joint MAE by 10.7% relative to FlowHMR with GRPO and local FK error by 12.2% relative to BeyondRetarget."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "RGBMimic reduces lift MAE by 47.8% relative to PoseMamba-L, or 8.78 cm [7.69, 9.90]."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "On 1,111 lifts from 281 clips, the streaming policy retains 878 of the teacher’s 922 hits (95.2%) and adds 31."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Across 88,617 shared steps, supervision through the world model reduces local FK error from 8.03 to 7.32 cm."
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文与 arXiv 摘要页未给代码/项目页链接；GitHub 与 Hugging Face 检索均未发现 RGBMimic 官方仓库或模型卡，代码记为未见公开"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方渠道未见 RGBMimic 权重/checkpoint 发布，权重记为未见公开"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文使用公开 AIST++/AIST 视频与 MuJoCo Warp 仿真，但作者未发布缓存特征、教师示范或处理后的训练集，数据记为未见公开"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」论文为 CC BY 4.0；无官方代码仓库，代码与权重许可未公开"
+      }
+    ]
+  },
+  {
+    "id": "dexdual",
+    "name": "DexDual",
+    "family": "VLA",
+    "org": "Linkerbot EvoLabs / Southeast University / Beihang University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.36161",
+    "summary": "双臂灵巧操作动作生成框架，DexJoCo 均值 56.7%，真机 83.3%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "pi_0.5 系 VLA（VLM 主干 + 流匹配动作专家；论文未列 VLM 名称与规模）；消融基线为作者复现的 Coordi-π（46.00%），在其上加入协作模式嵌入、接触预测与异步去噪",
+      "actionHead": "流匹配动作专家生成 44 维双臂动作 chunk；动作专家末层加接触预测头输出逐指接触概率，按概率对指关节损失加权，并给不同动作维度分配局部去噪时钟（异步 Flow Matching，按局部时间节点做 Euler 更新）",
+      "architecture": "双手协作模式识别器预测五种模式 → 每手独立模式嵌入表加权求和后注入动作 token；接触预测头与速度预测共享特征；推理时由初始纯噪动作预测接触概率，划分 Leading/Following 组并按局部时间表去噪",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "DexJoCo 五任务（Allegro 手）、DexJoCo-X 三任务（LinkerHand）、Bench2Dex 两任务与两项真机任务（玩具装箱、叠杯）；演示条数与采集规模未公开",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "「注」论文全文未给闭环控制频率（无 Hz 报告）；只说明动作专家生成 44 维动作 chunk 并用局部去噪时钟异步去噪，未给 chunk 长度与底层控制频率",
+      "benchmarks": [
+        {
+          "name": "DexJoCo 五任务平均（object randomization）",
+          "metric": "成功率",
+          "value": "56.67%"
+        },
+        {
+          "name": "DexJoCo 五任务平均（full randomization）",
+          "metric": "成功率",
+          "value": "41.73%"
+        },
+        {
+          "name": "DexJoCo-X 三任务平均（LinkerHand）",
+          "metric": "成功率",
+          "value": "73.33%"
+        },
+        {
+          "name": "Bench2Dex · Fridge Wine Interhand Pour",
+          "metric": "成功率",
+          "value": "25.0%"
+        },
+        {
+          "name": "Bench2Dex · Fridge Fruit Shelf Sorting",
+          "metric": "成功率",
+          "value": "9.0%"
+        },
+        {
+          "name": "真机玩具装箱（30 trials）",
+          "metric": "成功率",
+          "value": "53.3%（16/30）"
+        },
+        {
+          "name": "真机叠杯（30 trials）",
+          "metric": "成功率",
+          "value": "83.3%（25/30）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.36161",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "we propose DexDual, an action-generation framework for high-DoF bimanual dexterous manipulation."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We train pi_0.5 on the DexJoCo and measure gradient conflicts between contact and non-contact action dimensions at different training stages using the same samples."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "our reproduced Coordi- pi baseline achieves an average success rate of 46.00%."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A standard VLA uses a VLM to encode inputs and an action expert (AE) to generate a continuous bimanual action chunk."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "To predict future per-finger contact states within an action chunk, we add a contact-prediction head to the final-layer features of the action expert."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Here, j indexes the 44 action dimensions, and operatornamesg denotes stop-gradient."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We group action dimensions according to predicted future per-finger contact probabilities to adapt their denoising progress."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Each action dimension is updated via an Euler step using the interval between adjacent local-time nodes of its assigned group."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "DexDual derives embeddings from the predicted probability distribution over five bimanual coordination patterns and incorporates them into the corresponding action tokens."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "DexDual injects predicted coordination-pattern embeddings into action tokens and uses future per-finger contact predictions to adapt joint-level loss weights"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We develop a bimanual collaboration pattern recognizer that combines vision-language model features with historical observations to predict probabilities over the five patterns."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」论文未给出模型参数量或 VLM/动作专家规模，framework.params 记为未公开"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate DexDual on high-DoF bimanual dexterous manipulation tasks across three simulation benchmarks and on a real-robot platform."
+      },
+      {
+        "field": "training.data",
+        "quote": "We adopt DexJoCo [ 17 ] as our primary benchmark to evaluate manipulation performance under different levels of environmental randomization."
+      },
+      {
+        "field": "training.data",
+        "quote": "We also evaluate DexDual on multistage manipulation tasks in Bench2Dex [ 21 ] and validate its effectiveness on two real-world bimanual dexterous manipulation tasks."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」论文未给训练算力、GPU 型号、演示条数或训练步数，training.compute 记为未公开"
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」论文无 Hz 报告；只说明动作专家生成 44 维动作 chunk 并以局部去噪时钟异步去噪，未给 chunk 长度与底层控制频率，controlHz 记为未公开"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "DexDual achieves average success rates of 56.67% under Obj and 41.73% under Full, outperforming Coordi- pi by 5.37 and 9.43 percentage points, respectively."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "DexDual achieves the highest average success rate of 73.33%, outperforming Ego-Pi and Coordi- pi by 7.33 and 34.22 percentage points, respectively."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "DexDual achieves overall success rates of 25.0% and 9.0% on the two tasks, outperforming the pi_0.5 baseline by 16.5 and 3.0 percentage points, respectively."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "On toy packing and cup stacking, DexDual achieves success rates of 53.3% and 83.3%, respectively."
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文与 arXiv 摘要页未给代码/项目页链接；GitHub 与 Hugging Face 检索均未发现 DexDual 官方仓库或模型卡，代码记为未见公开"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方渠道未见 DexDual 权重/checkpoint 发布，权重记为未见公开"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文使用 DexJoCo、DexJoCo-X、Bench2Dex 与自采真机数据，但未发布演示或训练集，数据记为未见公开"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」论文为 CC BY 4.0；无官方代码仓库，代码与权重许可未公开"
+      }
+    ]
+  },
+  {
+    "id": "jepa-dots-2",
+    "name": "JEPA Dots 2",
+    "aliases": [
+      "Dots 2"
+    ],
+    "family": "WAM",
+    "org": "Z Robotics / Tsinghua University / Stanford University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.36972",
+    "summary": "双潜变量JEPA世界模型+流匹配动作专家，LIBERO 92.25%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结 V-JEPA 2.1 视觉骨干（ViT-L/16 第 17、23 层特征拼接后经 adapter 投影）；从 JEPA-WAM Base VLM checkpoint 加载视觉 projector 与 Qwen2.5-0.5B，冻结原权重、仅训 rank-32 LoRA",
+      "actionHead": "四层 MoT（宽 192、4 头）中的流匹配动作专家：8 步 Euler 去噪生成 8×7 维动作块（TR2 为 8×20 双臂动作块）；动作专家只读 4 个物理历史 token H + 3 个任务 token G + 噪声动作，不读预测的未来特征",
+      "architecture": "双潜变量 JEPA：物理历史 H（V-JEPA 2.1 特征 + 15 维本体状态，指令无关）与任务意图 G（object/goal 两个 query 跨两路相机注意力池化 + 指令摘要）；预测器用 H 与示范动作预测 t+2 视觉特征；子空间 SIGReg 防坍缩；区域监督引导 query",
+      "params": "下游网络 7.87M（共享预测与控制模块 4.61M + 视觉 adapter/投影/readout 3.26M）；Qwen LoRA 4.33M；总可训 12.20M / 812.44M（1.50%）"
+    },
+    "training": {
+      "data": "LIBERO 40 任务（每任务 45 条训练 + 5 条验证演示，60 epochs / 15,000 updates，batch 64）；TR2 真机每任务约 500 条演示（21,360 updates，BF16，batch 64）；区域标注 24 条演示 / 12 任务（2,890 frame-role pairs）",
+      "compute": "LIBERO 用单张 A100；TR2 训练硬件未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "「注」论文未给闭环控制频率：TR2 策略以 5 Hz 接收三路相机图像并预测 8×20 动作块；LIBERO 每两条命令重规划一次，底层控制频率未公开",
+      "benchmarks": [
+        {
+          "name": "LIBERO-Spatial",
+          "metric": "成功率",
+          "value": "96.0%"
+        },
+        {
+          "name": "LIBERO-Object",
+          "metric": "成功率",
+          "value": "98.5%"
+        },
+        {
+          "name": "LIBERO-Goal",
+          "metric": "成功率",
+          "value": "88.2%"
+        },
+        {
+          "name": "LIBERO-10",
+          "metric": "成功率",
+          "value": "86.3%"
+        },
+        {
+          "name": "LIBERO 40 任务总体（4,000 trials）",
+          "metric": "成功率",
+          "value": "92.25%"
+        },
+        {
+          "name": "TR2 真机（Z Robotics 双臂平台）",
+          "metric": "闭环演示（定性）",
+          "value": "2/2 项成功（目标移动后改道、掉笔后重抓）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.36972",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "we introduce JEPA Dots 2, which grounds language-guided robot actions through cross-view object and goal queries."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The perception module in Fig. 1 a uses a frozen V-JEPA 2.1 visual backbone [ 24 ] ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "From the JEPA-WAM Base VLM checkpoint [ 7 ] , we load only the visual projector and Qwen2.5-0.5B."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We keep the projector and the original Qwen weights fixed and train rank-32 LoRA adapters on Qwen’s query, key, value and output projections [ 25 , 26 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the action expert learns to generate a sequence of eight seven-dimensional controls by flow matching"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Starting from Gaussian noise, the action expert reuses these seven context inputs across eight Euler steps."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert reads H , G and noisy actions, with no access to the clean control tokens or predicted states."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The future predictor and action expert share a four-layer mixture of transformers (MoT) with width 192 and four attention heads per layer [ 23 ]"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "An object query and a goal query each search both camera grids before pooling."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The predictor forecasts visual features under the demonstrated commands."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We counter this failure with subspace SIGReg [ 9 ] ."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The downstream network has 7.87M parameters (Table 3 )."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Including 4.33M Qwen adapter parameters, we train 12,195,045 of 812,438,565 parameters (1.50%)."
+      },
+      {
+        "field": "training.data",
+        "quote": "We train Dots 2 once for 60 epochs (15,000 updates, batch size 64, seed 3072), using 45 demonstrations per task for training and five for validation."
+      },
+      {
+        "field": "training.data",
+        "quote": "We collected approximately 500 demonstrations per task and trained a separate Dots 2 policy from scratch for each of the two instructions."
+      },
+      {
+        "field": "training.data",
+        "quote": "We train Dots 2 on one A100 for LIBERO."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」LIBERO 用单张 A100；TR2 每策略 21,360 updates 的训练硬件未公开"
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」论文未给闭环控制频率；TR2 三路相机图像 5 Hz、每策略预测 8×20 动作块，LIBERO 每两条命令重规划一次，底层控制频率未公开"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Both policies receive images at 5 Hz from three cameras, one facing the workspace from above and one on each wrist."
+      },
+      {
+        "field": "hzNote",
+        "quote": "Each policy predicts an 8x 20 action chunk comprising eight successive 20-dimensional commands for the two arms."
+      },
+      {
+        "field": "hzNote",
+        "quote": "The robot executes the first two commands, observes the scene again and recomputes both representations."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Spatial 90.4 96.0 +5.6 Object 95.8 98.5 +2.7 Goal 88.5 88.2 -0.3 LIBERO-10 64.8 86.3 +21.5"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Overall 84.875 92.250 +7.375"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Dots 2 completes 863 of 1,000 LIBERO-10 trials."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "One policy redirected a block when the operator moved the target frame, and another regrasped a pen after it slipped."
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文与 arXiv 摘要页未给代码/项目页链接；GitHub 与 Hugging Face 检索均未发现 JEPA Dots 2 官方仓库或模型卡（仅有社区非官方 JEPA Dots 复现），代码记为未见公开"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方渠道未见 JEPA Dots 2 训练权重发布；上游 V-JEPA 2.1 与 Qwen2.5-0.5B 为公开组件，但本文下游网络与 LoRA 未发布，权重记为未见公开"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」LIBERO 为公开 benchmark；TR2 约 500 条/任务真机演示与区域标注未发布，数据记为未见公开"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」论文为 arXiv.org perpetual non-exclusive license；无官方代码仓库，代码与权重许可未公开"
+      }
+    ]
+  }
+]

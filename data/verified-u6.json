@@ -1,0 +1,641 @@
+[
+  {
+    "id": "res-jepa",
+    "name": "Res-JEPA",
+    "aliases": [
+      "Res-JEPA: Residual Prediction for Latent World Modeling"
+    ],
+    "family": "WorldModel",
+    "org": "南方科技大学 / 南洋理工大学 / 新加坡管理大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.30832",
+    "summary": "残差潜动力学世界模型，四基准规划均值 92.20%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "ViT-Tiny 视觉编码器（192 维潜表征）+ 6 层因果 Transformer 动作条件预测器；沿用 LeWM 框架",
+      "actionHead": "无独立推理动作头：CEM 在潜空间采样动作序列（300 候选/30 精英，10–30 次迭代），每候选 5 个动作块×5 环境步=25 步规划视界，整段执行后再重规划；训练期共享 3 层非因果 Transformer 动作解码器 G_a 恢复执行动作",
+      "architecture": "残差潜动力学：以当前表征 z_t 为锚点预测动作诱导潜残差 Δz_t，未来表征 ẑ=z_t+Δz_t（stop-gradient）；双残差动作接地（ORAG 从观测潜差、PRAG 从预测残差恢复动作）+ 视觉驱动双层物理接地（PSG 监督 z_t、PTG 监督 Δz_t 的几何状态/变化）；物理目标由 SAM 分割+depth 或图像几何描述子构造，辅助监督仅训练期",
+      "params": "未公开总参数量；编码器 ViT-Tiny（192 维），预测器 6 层因果 Transformer，共享动作解码器 3 层非因果 Transformer，物理状态/变化解码器各 1 层线性"
+    },
+    "training": {
+      "data": "LeWM 的离线轨迹：OGBench-Cube、Push-T、Reacher、Two-Room；RGB 224×224；clip 级 90% 训练 / 10% 验证；每基准 500 组 start–goal（3 次规划评测）",
+      "compute": "10 epochs、batch 128、末 epoch checkpoint；未公开 GPU 型号/数量与训练时长"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "「注」未报告闭环控制频率：CEM 规划后整段 25 步动作序列执行完再重规划（最多 50 环境步/episode），正文无 Hz 数；controlHz 留空",
+      "benchmarks": [
+        {
+          "name": "OGBench-Cube（500 组 start–goal，3 次规划评测）",
+          "metric": "成功率（SR）",
+          "value": "95.40 ± 1.20%（LeWM 67.73%、Delta-JEPA 79.27%）",
+          "note": "Table 1；较 Delta-JEPA +16.13 pp"
+        },
+        {
+          "name": "Push-T（500 组 start–goal，3 次规划评测）",
+          "metric": "成功率（SR）",
+          "value": "89.40 ± 1.60%（LeWM 84.40%、Delta-JEPA 89.07%）",
+          "note": "Table 1"
+        },
+        {
+          "name": "Reacher（500 组 start–goal，3 次规划评测）",
+          "metric": "成功率（SR）",
+          "value": "84.00 ± 1.80%（LeWM 82.67%、Delta-JEPA 81.33%）",
+          "note": "Table 1"
+        },
+        {
+          "name": "Two-Room（500 组 start–goal，3 次规划评测）",
+          "metric": "成功率（SR）",
+          "value": "100.00 ± 0.00%（LeWM 82.73%、Delta-JEPA 100.00%）",
+          "note": "Table 1"
+        },
+        {
+          "name": "四基准平均（OGBench-Cube / Push-T / Reacher / Two-Room）",
+          "metric": "成功率（SR，均值）",
+          "value": "92.20%（LeWM 79.38%、DINO-WM 80.98%、Delta-JEPA 87.42%）",
+          "note": "Table 1；四任务均值"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.30832",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.30832v1 [cs.RO] 18 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Southern University of Science and Technology"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Nanyang Technological University"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Singapore Management University"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名潜世界模型 Res-JEPA，有残差潜动力学预测器 + 双残差动作接地/视觉物理接地架构，四基准规划均值 92.20%（OGBench-Cube 95.40%）；非纯训练技巧/综述/benchmark"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we propose Res-JEPA, a latent world model built on residual latent dynamics modeling"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "retains the current representation and explicitly predicts action-conditioned latent residuals"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Residual Latent Dynamics Modeling uses a visual encoder E_phi to encode observations and an action-conditioned residual predictor F_theta"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "in which the current latent representation serves as an anchor and the predictor directly estimates the latent change induced by the action"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The former recovers executed actions from both observed latent differences and predicted latent residuals"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "the latter jointly supervises observed latent representations and predicted residuals with vision-derived physical states and their changes, respectively."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "All auxiliary supervision is applied only during training."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we employ a ViT-Tiny visual encoder E_phi(Dosovitskiy et al., 2021)with 192-dimensional latent representations and a six-layer causal Transformer"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We implement the shared action decoder G_a using a three-layer noncausal Transformer to allow interactions among action queries."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The physical decoders G_s and G_Delta each consist of a single linear layer."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At each iteration, CEM samples 300 candidate action sequences and retains the top 30 as elites to update the sampling distribution."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Each candidate sequence consists of five action chunks, each spanning five environment steps, yielding a 25-step planning horizon."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The entire optimized sequence is executed before replanning from the updated observation, with a maximum episode budget of 50 environment steps."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未给总参数量：编码器 ViT-Tiny（192 维潜表征）、预测器 6 层因果 Transformer、共享动作解码器 3 层非因果 Transformer、物理状态/变化解码器各 1 层线性；不估算总参"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate Res-JEPA on four continuous-control benchmarks used in LeWM(Maes et al., 2026)"
+      },
+      {
+        "field": "training.data",
+        "quote": "The clips are divided into 90% training and 10% validation subsets at the clip level."
+      },
+      {
+        "field": "training.data",
+        "quote": "we sample 500 start observations per benchmark from offline trajectories and use the observation 25 environment steps later in the same trajectory as the corresponding goal"
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train the model for 10 epochs with a batch size of 128 and use the final-epoch checkpoint for evaluation."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未给 GPU 型号/数量与训练时长；仅报 10 epochs、batch 128、末 epoch checkpoint"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」未报告闭环控制频率：CEM 规划后整段 25 步动作序列执行完再重规划（最多 50 环境步/episode），正文无 Hz 数；controlHz 留空"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Table 1: Visual goal-conditioned planning success rates. We report the mean +- sample standard deviation over three planning evaluations."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "In particular, the largest gains are observed on OGBench-Cube, where Res-JEPA achieves a 95.40% success rate, exceeding the two baselines by 27.67 and 16.13 points, respectively."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Res-JEPA(Ours)95.40+- 1.20 89.40+- 1.60 84.00+- 1.80 100.00+- 0.00 92.20"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Res-JEPA achieves the highest four-task average success rate of 92.20% , outperforming LeWM and Delta-JEPA by 12.82 and 4.78 percentage points, respectively"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "It also achieves the best results on Push-T and Reacher, while matching Delta-JEPA’s 100% success rate on Two-Room."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Res-JEPA(Ours)95.40+- 1.20 89.40+- 1.60 84.00+- 1.80 100.00+- 0.00 92.20"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "It also achieves the best results on Push-T and Reacher, while matching Delta-JEPA’s 100% success rate on Two-Room."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Res-JEPA(Ours)95.40+- 1.20 89.40+- 1.60 84.00+- 1.80 100.00+- 0.00 92.20"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "It also achieves the best results on Push-T and Reacher, while matching Delta-JEPA’s 100% success rate on Two-Room."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Res-JEPA(Ours)95.40+- 1.20 89.40+- 1.60 84.00+- 1.80 100.00+- 0.00 92.20"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文与 arXiv 页面无代码/项目页链接；GitHub 检索未见 Res-JEPA 官方仓库，HF 无对应模型；weights 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」未见官方代码仓库或项目页；正文仅提及使用 LeWM 发布的 checkpoint 与复现 DINO-WM，未发布 Res-JEPA 代码；code 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」使用 LeWM 处理的 OGBench-Cube/Push-T/Reacher/Two-Room 离线轨迹，未另发数据包；data 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "pwam",
+    "name": "PWAM",
+    "aliases": [
+      "Proprioceptive World Action Model (PWAM)",
+      "Dexterous In-Hand Reorientation via Proprioceptive World Action Model"
+    ],
+    "family": "WAM",
+    "org": "北京大学 / 清华大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.30207",
+    "summary": "本体感知世界动作模型，22-DoF 手三轴重定向仿真 84.8–90.7%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "未公开具体骨干网络（无预训练基础模型）；基于 HORA 训练框架与 PPO 策略优化，物体属性编码器输出 8 维潜变量、接触编码器输出 16 维潜变量",
+      "actionHead": "策略 πθ 直接输出 22-DoF 操作动作 a_t，并并行预测物体旋转增量 Δr̂_t 与手关节运动 Δq̂_t；动作由 PPO 优化，预测头用 MSE 监督；无独立扩散/流匹配动作头",
+      "architecture": "两阶段本体感知 WAM：Stage 1 用特权物体属性（8 维潜变量）与指尖二值接触（16 维潜变量）训练 PWAM，联合出动作与旋转/关节运动预测；部署时递归积分旋转增量估计物体姿态；Stage 2 冻结 PWAM，训练 ProprioAdapt 适配模块从 30×92 可部署本体历史（关节/动作、旋转增量预测、关节运动预测及误差）重建特权潜变量",
+      "params": "未公开（正文未给网络层数/宽度或总参数量；仅报适配模块输出 8/16 维潜变量、历史张量 30×92）"
+    },
+    "training": {
+      "data": "Isaac Gym 仿真，22-DoF Sharpa 手；训练物体 3 类几何（球/胶囊、立方体/圆角立方体、圆柱），z 轴另加细长圆柱/立方体；质量/尺度/摩擦/质心偏移随机化；目标角 x/y 采样 [0°,180°]、z [0°,360°)；RL 训练未给示教条数",
+      "compute": "未公开（正文未给 GPU 型号/数量、训练步数或时长；仅报 Isaac Gym + PPO）"
+    },
+    "perf": {
+      "controlHz": 20,
+      "latencyMs": null,
+      "hzNote": "「注」20 Hz 为策略查询/闭环频率（仿真 120 Hz，策略每 5 个仿真步查询一次）；真机 Sharpa 实验未另报控制 Hz",
+      "benchmarks": [
+        {
+          "name": "Isaac Gym 仿真（Sharpa 22-DoF 手，8 个物体：4 训练 + 4 未见）",
+          "metric": "重定向成功率（SR，PWAM 姿态估计设置）",
+          "value": "x 轴 84.83%、y 轴 90.39%、z 轴 90.69%（8 物体平均；oracle 姿态反馈差距 11.20/6.58/7.50 pp）",
+          "note": "Tables I–II；成功判据：旋转误差连续 5 步 <0.4 rad 等；真机仅定性（Fig. 5），未报成功率"
+        },
+        {
+          "name": "Sharpa 手训练物体（4 个）",
+          "metric": "重定向成功率（SR）",
+          "value": "87.38%（oracle 姿态反馈 96.77%）",
+          "note": "Stage-2 完整策略"
+        },
+        {
+          "name": "Sharpa 手未见物体（4 个）",
+          "metric": "重定向成功率（SR）",
+          "value": "89.90%（oracle 姿态反馈 97.35%）",
+          "note": "Stage-2 完整策略"
+        },
+        {
+          "name": "LEAP 手（4 训练 + 4 未见物体）",
+          "metric": "重定向成功率（SR）",
+          "value": "训练物体 89.42%、未见物体 91.64%（Sharpa 对应 87.38%/89.90%）",
+          "note": "Table IV；换手平台验证"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.30207",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.30207v1 [cs.RO] 18 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Peking University, Beijing, China. Tsinghua University, Beijing, China."
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 Proprioceptive World Action Model (PWAM)，含两阶段本体感知 WAM 架构（动作+旋转/关节运动预测、ProprioAdapt 适配），Sharpa 手仿真三轴 84.83–90.69%，真机定性验证；非纯方法/综述"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Our framework builds on the HORA[17]training framework and extends it to goal-conditioned multi-axis reorientation with a 22-DoF, five-finger Sharpa hand."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "In Stage 1, we train a Proprioceptive World Action Model(PWAM)using privileged object properties and contact information."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The PWAM jointly generates manipulation actions and predicts an object rotation increment and hand-joint motion."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "In Stage 2, the Stage-1 PWAM is frozen, and the ProprioAdapt modules are trained to reconstruct the object-property and contact latents from proprioceptive history"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "During deployment, the PWAM-predicted object rotation increments are recursively integrated to estimate the object’s orientation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Stage 2 therefore trains ProprioAdapt modules to infer these task-relevant latent representations from deployable history."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Each stream first passes through an MLP channel projection and then a Conv1D temporal encoder. Three learned sigmoid gates weight the resulting features before fusion."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The object-property representation contains the recent object position history, object scale, mass, friction coefficient, and center-of-mass offset."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The contact state is represented by a short history of binary fingertip-object contact states"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "An Object Property Encoder maps this information into a compact object-property latent representation"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action output is optimized using Proximal Policy Optimization(PPO)[21], while the predictive outputs are supervised using mean squared error(MSE)."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未给网络层数/宽度或总参数量；仅报物体属性潜变量 8 维、接触潜变量 16 维、Stage-2 历史张量 30×92；不估算"
+      },
+      {
+        "field": "training.data",
+        "quote": "All policies are trained and evaluated in Isaac Gym[22]using the 22-DoF Sharpa hand, unless otherwise specified."
+      },
+      {
+        "field": "training.data",
+        "quote": "The training object pool contains three geometric categories: spheres and capsules, cuboids and rounded cuboids, and cylinders."
+      },
+      {
+        "field": "training.data",
+        "quote": "physical properties including mass, scale, friction, and center-of-mass offset are randomized to improve robustness to variations in object dynamics"
+      },
+      {
+        "field": "training.data",
+        "quote": "During training, target rotation angles are biased toward larger rotations, whereas evaluation angles are sampled uniformly from [0^circ,180^circ] for the x - and y -axis tasks"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未给 GPU 型号/数量、训练步数或时长；仅报 Isaac Gym + PPO 训练"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The simulator runs at 120 Hz, while the policy is queried at 20 Hz."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」20 Hz 为策略查询/闭环频率（仿真 120 Hz，策略每 5 个仿真步查询一次）；真机 Sharpa 实验未另报控制 Hz"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "across all eight objects, the PWAM-based setting achieves average success rates of 84.83%, 90.39%, and 90.69% for rotations about the x -, y -, and z -axes, respectively."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "The corresponding oracle-to-PWAM performance gaps are 11.20, 6.58, and 7.50 percentage points"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "「注」真机 Sharpa 手 6 物体三轴重定向仅 Fig. 5 定性展示，正文未给成功率数字；不编造"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "The full Stage-2 policy achieves an average success rate of 87.38% across the four training objects, compared with 96.77% with oracle orientation feedback."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "On the four unseen objects, the average success rate reaches 89.90%, while the oracle performance reaches 97.35%."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "The PWAM-based success rate reaches 89.42% on the training objects and 91.64% on the unseen objects, compared with 87.38% and 89.90%, respectively, on the Sharpa hand."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文与 arXiv 页面均无代码/项目页链接；GitHub 与 HF 检索未见 PWAM 官方仓库或权重；weights 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」未见官方代码仓库或项目页；论文仅称对比方法多未公开，未发布 PWAM 代码；code 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练在 Isaac Gym 程序化物体/随机化物理参数上完成，未发布数据集；data 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "soft-vla",
+    "name": "SOFT-VLA",
+    "aliases": [
+      "SOFT-VLA: Vision-Language-Action Policy for Proprioception-free Soft Robot Control and Continual Manipulation"
+    ],
+    "family": "VLA",
+    "org": "纽约大学阿布扎比 / 意大利技术研究院 / 圣安娜高等研究学院 / 比尔拉理工学院",
+    "released": "2026-12",
+    "venue": "arXiv 2612.28667",
+    "summary": "无本体感知软体臂 VLA，跟踪误差 1.60 mm、连续操作 83.3%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "ResNet-18 视觉编码器（ImageNet 初始化、联合微调，线性投影至 256D）；冻结 MiniLM-L6-v2 句编码器（6 层 Transformer，384D）+ 可训练语言 adapter；图像按相机/时间通道拼接",
+      "actionHead": "4 个残差 MLP 块输出 10 步×7D 压力增量（6 臂腔 + 1 夹爪）；滚动时域每步施加前 5 个压力指令，20 Hz 重新取图查询；无扩散/流匹配",
+      "architecture": "紧凑多模态策略：ResNet-18 特征 + MiniLM 语言；句向量对两尺度特征图做空间注意力池化；两层 4 头多模态 Transformer 融合视觉/词/句/压力状态；上一压力指令经 MLP 编码为 256D；融合 512D（跟踪）/768D（抓放）后由残差 MLP 头出动作；连续学习用演示回放",
+      "params": "可训练参数 16.0M（轨迹跟踪）/ 18.5M（pick-and-place）；对比 DP 616.5M/373.3M、RDT 1.23B"
+    },
+    "training": {
+      "data": "MuJoCo 两模块 AM I-Support 软体臂+夹爪；轨迹跟踪 200 条专家轨迹（54,000 样本，160/20/20 划分，6 个未见形状）；pick-and-place 3 物体共 497 条成功示教（163 蓝块/164 红苹果/170 银罐，188,860 样本，80/10/10 按 episode 划分），按蓝块→红苹果→银罐顺序连续学习",
+      "compute": "AMD Ryzen 9 + NVIDIA RTX PRO 5000 Blackwell 48GB；轨迹跟踪 12 min/seed、pick-and-place 23 min/seed；AdamW，lr 3e-4，wd 1e-5，batch 64；轨迹 35 epochs，连续学习首阶段 45、后续 20"
+    },
+    "perf": {
+      "controlHz": 20,
+      "latencyMs": null,
+      "hzNote": "「注」20 Hz 为滚动时域闭环控制频率（每次预测 10 步压力增量，施加前 5 步后重新取图查询）；示教采集同为 20 Hz",
+      "benchmarks": [
+        {
+          "name": "MuJoCo AM I-Support 轨迹跟踪（6 个未见形状，3 seeds）",
+          "metric": "平均跟踪误差（3D 欧氏距离，mm）",
+          "value": "1.60 ± 0.18 mm（DP 2.80 ± 0.28 mm、RDT 6.46 ± 1.03 mm）",
+          "note": "Table I；越低越好；6 形状：circle/ellipse/rectangle/heart/lemniscate/S"
+        },
+        {
+          "name": "MuJoCo AM I-Support 连续 pick-and-place（3 物体，30 个未见布局，3 seeds）",
+          "metric": "最终三任务平均准确率（ACC）",
+          "value": "83.3 ± 4.2%（DP 67.7 ± 6.2%、RDT 50.0 ± 5.7%）",
+          "note": "Table I；按蓝块→红苹果→银罐顺序连续学习；末阶段 cube/apple/can 87.8%/77.8%/84.4%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "partial",
+      "license": "CC BY 4.0（论文）；官方仓库未声明 LICENSE"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.28667",
+      "github": "https://github.com/nilay121/Soft-VLA",
+      "hf": [],
+      "site": "https://soft-vla.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.28667v1 [cs.RO] 17 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Mechanical Engineering Department, New York University Abu Dhabi, Abu Dhabi, UAE."
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Humanoid Sensing and Perception, Istituto Italiano di Tecnologia, 16163 Genoa, Italy"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: The BioRobotics Institute, Scuola Superiore Sant’Anna, Pontedera, Italy"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Birla Institute of Technology and Sciences, 403726 Goa, India"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 VLA 策略 SOFT-VLA，含 ResNet-18+MiniLM+语言空间注意力+多模态 Transformer 架构，MuJoCo 跟踪 1.60 mm、连续抓放 83.3%；非纯方法/综述"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "SOFT-VLA maps camera images and the most recent pressure command, together with language instructions(in pick-and-place), to the next arm and gripper pressures."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The framework requires no proprioceptive feedback, physical markers, embedded sensors, or explicit robot model."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The sentence code from the language adapters drives a spatial attention module that operates on the ResNet-18 feature maps"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The cells of both maps are also passed as tokens to a two-layer multimodal Transformer with four attention heads"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "four residual MLP blocks process it to predict the action sequence"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "To address catastrophic forgetting , we combine this sequential training with the replay of earlier demonstrations"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We extract visual features using a pretrained ResNet-18 backbone initialized with ImageNet weights, followed by a linear projection layer to a 256D embedding."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We encode instructions using the pretrained MiniLM-L6-v2 sentence encoder[26], which has six Transformer layers and produces 384D contextual token representations."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action head predicts a sequence of ten 7D pressure-change vectors."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy is executed in a receding-horizon loop at 20 Hz."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The controller applies the first five pressures, subject to pressure bounds and rate limits, then captures new images and queries the policy again"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The trainable parameter counts for trajectory tracking and pick-and-place, respectively, are 16.0 M and 18.5 M for SOFT-VLA"
+      },
+      {
+        "field": "framework.params",
+        "quote": "616.5 M and 373.3 M for DP; and 1.23 B for RDT in both tasks."
+      },
+      {
+        "field": "training.data",
+        "quote": "We collected 200 expert trajectories, each defined by a cubic spline through four to seven random waypoints within a radial extent of 70 mm and heights of 375–414 mm"
+      },
+      {
+        "field": "training.data",
+        "quote": "We recorded visual observations and pressure commands at 20 Hz, collecting 270 samples per trajectory and 54,000 total samples."
+      },
+      {
+        "field": "training.data",
+        "quote": "We retained task demonstrations in which the target object was delivered into the bowl, obtaining 163 blue cube , 164 red apple , and 170 silver can demonstrations."
+      },
+      {
+        "field": "training.data",
+        "quote": "Each demonstration lasted 19 s and was recorded at 20 Hz, providing 380 image pairs from external and in-hand views, with a total of 188,860 samples."
+      },
+      {
+        "field": "training.data",
+        "quote": "SOFT-VLA learns the tasks sequentially, one object per stage, in the order blue cube rightarrow red apple rightarrow silver can ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "All models were trained on an AMD Ryzen 9 server with an NVIDIA RTX PRO 5000 Blackwell GPU with 48 GB of memory."
+      },
+      {
+        "field": "training.compute",
+        "quote": "SOFT-VLA has the shortest training time per seed: 12 min, compared with 12 h 26 min for DP and 28 h 2 min for RDT on the same hardware."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The policy is executed in a receding-horizon loop at 20 Hz."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」20 Hz 为滚动时域闭环控制频率（每步预测 10 步压力增量，施加前 5 步后重新取图查询）；示教采集同为 20 Hz"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "SOFT-VLA achieves the lowest tracking error averaged over the six shapes(1.60 mm), compared with DP(2.80 mm) and RDT(6.46 mm), as reported in Table I ."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "SOFT-VLA achieves the highest pick-and-place accuracy, 83.3% on average, compared with 67.7% for DP and 50.0% for RDT."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "We evaluated the trained policy in a closed loop on 30 unseen layouts"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "The diagonal entries show the success rates immediately after learning each task: 93.3% for the blue cube , 72.2% for the red apple , and 84.4% for the silver can ."
+      },
+      {
+        "field": "openness.code",
+        "quote": "The code and MuJoCo simulation environment can be found on our project page: https://soft-vla.github.io/ ."
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」项目页与官方仓库 github.com/nilay121/Soft-VLA 已核对：含 VLA_control 两任务训练/评测代码与 MuJoCo simulator；code 记 open（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库无 checkpoint/权重文件，HF 未检索到模型；weights 记 unknown（未见公开）（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库含 MuJoCo 仿真环境与示教生成脚本（generate_demos.py），未发布预生成示教数据包；data 记 partial（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "links.site",
+        "quote": "The code and MuJoCo simulation environment can be found on our project page: https://soft-vla.github.io/ ."
+      },
+      {
+        "field": "openness.code",
+        "quote": "Official repo: https://github.com/nilay121/Soft-VLA — VLA_control training/eval code + MuJoCo simulator; no checkpoint files, no LICENSE（来源：官方仓库，非论文正文）"
+      }
+    ]
+  }
+]

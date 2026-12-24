@@ -1,0 +1,792 @@
+[
+  {
+    "id": "simon",
+    "name": "SIMON",
+    "aliases": [
+      "Do as SIMON Says: Agentic Self-Improving Motion Synthesis for Humanoid Robots"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "UIUC / Amazon FAR / Stanford University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.35514",
+    "summary": "编码 agent 写 50Hz 全身运动程序，HERO-S 验证自改进",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "编码智能体：Claude Opus 5.5（在线自改进）/ Claude Fable 5.2（SIMPLE、HumanoidDojo、真机测试时学习）；SIMON Planner 用冻结 Qwen3-Embedding-0.6B + DeFM ViT-S/14 编码",
+      "actionHead": "代码即动作：Python 运动程序输出 50 Hz 全身参考（base 位姿 + 29 关节），由预训练全局跟踪器 HERO-S 闭环执行；SIMON Planner 用 16 层 flow-matching DiT 输出 1.5 s/75 帧参考，5 Hz 重规划",
+      "architecture": "两层自改进：编码 agent 写运动程序 → HERO-S 物理验证并返回诊断 → 修正程序，把验证过的反思/工具/技能蒸馏进语言上下文（权重冻结）；维护迭代日志 L、前沿 F、经验 E、技能库 S；含 SIMON-Gen 无 agent 数据生成与 SIMON Planner 视觉语言控制",
+      "params": "编码 agent 为 Claude Opus 5.5 / Fable 5.2（LLM 参数量未公开）；SIMON Planner 可训练参数约 323M（16 层 DiT，宽 1024）；HERO-S 预训练冻结"
+    },
+    "training": {
+      "data": "1,856 个随机仿真场景（16 任务组，三大家族）；SIMPLE 30 布局、HumanoidDojo 40 任务；SIMON-Gen 合成约 600K 验证示范用于 SIMON Planner；真机 Unitree G1",
+      "compute": "未公开（正文未报 GPU 型号/数量；每 128 场景组 4 h、10 trials/scene；SIMPLE 用 8 个 Claude Code session；SIMON Planner 训练算力未报）"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "HERO-S 以 50 Hz 闭环执行 SIMON 生成的 50 Hz 全身参考（base 位姿 + 29 关节）；SIMON Planner 5 Hz 重规划；编码 agent 不在控制环内，单次试验 deliberation 由 17.4 min 降至 4.9 min",
+      "benchmarks": [
+        {
+          "name": "1,856 个随机仿真场景（16 任务组，4 h/组，3 seeds）",
+          "metric": "任务成功率（平均）",
+          "value": "98.4%",
+          "note": "100.0% across eight sessions；导航 100.0% / 抓放 97.0% / 箱体运输 98.2%；ASPIRE 76.5%、本地跟踪器 56.6%"
+        },
+        {
+          "name": "SIMPLE（30 个未见布局，零演示）",
+          "metric": "成功布局数",
+          "value": "89/90（SIMON-Gen，$0 LLM；在线 90/90）",
+          "note": "ATLAS 87/90；最佳 100-demo 策略 84/90；冷启动在线 Success@1/2/3 = 64/87/90"
+        },
+        {
+          "name": "HumanoidDojo-Main（40 任务，48 h 在线探索）",
+          "metric": "成功率 / progress",
+          "value": "48.3% / 51.4（随机起点）；48.8% / 47.0（默认起点）",
+          "note": "最佳 50-demo 策略 30.8% / 44.0；GPT-6-Astra 默认起点 4.8% / 15.0；24 h 36.6% / 45.4"
+        },
+        {
+          "name": "真机 Unitree G1（SIMON Planner over HERO-S，60 trials）",
+          "metric": "成功试验数",
+          "value": "53/60（88.3%）",
+          "note": "导航 27/30、箱体运输 26/30；15 Hz Fast-FoundationStereo 深度 + SuperOdometry，无 mocap/微调"
+        },
+        {
+          "name": "真机测试时 agentic 学习（6 个两阶段任务，每任务 10 trials）",
+          "metric": "全任务成功率",
+          "value": "60.0%（36/60）",
+          "note": "5 个未见任务 54.0%；无仿真、无演示、无权重更新"
+        },
+        {
+          "name": "Agentic motion retargeting（53 个 OMOMO 大箱片段）",
+          "metric": "相对提升",
+          "value": "+2.1% to +4.8%",
+          "note": "等训练预算"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）；代码/权重许可未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.35514",
+      "github": "https://github.com/amazon-far/SIMON-Agent",
+      "hf": [
+        "https://huggingface.co/collections/Amazon-FAR/simon"
+      ],
+      "site": "https://simon-agentic-humanoid.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 agent 系统 SIMON，含两层自改进架构（代码即运动 + HERO-S 物理验证 + 技能蒸馏）与 SIMON Planner，1,856 场景 98.4%、SIMPLE 89/90、HumanoidDojo 48.3%、真机 53/60"
+      },
+      {
+        "field": "family",
+        "quote": "「注」归 EmbodiedAgent：编码智能体写运动程序、调用工具、维护技能库，底层由 HERO-S 闭环执行；SIMON Planner 为下游视觉语言策略"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.35514v1 [cs.RO] 21 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Runpei Dong UIUC, Amazon FAR"
+      },
+      {
+        "field": "org",
+        "quote": "Stanford University, Amazon FAR"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present SIMON, a framework built on code as self-improving motion synthesis over a two-level hierarchy"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "it writes 50 Hz whole-body motion programs, executes them via a physical verifier (our odometry-aware global tracker HERO-S), diagnoses failures"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "SIMON tracks run progress in local logs (an iteration log and a frontier storing each scene’s best program)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "coding agents (Claude Opus 5.5 [2, 3]) receive privileged scene geometry s0 and rollout diagnostics (y, d) for up to 10 trials per scene"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "8 SIMON sessions (Claude Fable 5.2) author onboard-RGB programs over HERO-S with zero demos."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "SIMON Planner is a flow-matching [66] diffusion transformer [87] taking ℓ, a 2D walking/placing goal, egocentric depth, proprioception with a 5 s history"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "frozen Qwen3-Embedding-0.6B [154] and DeFM ViT-S/14 [85]"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "code as self-improving motion synthesis over a two-level hierarchy"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Trained with conditional flow matching [66], the planner replans at 5 Hz using 10 uniform Euler steps to emit 75-frame (1.5 s at 50 Hz) whole-body reference chunks r"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "tracked at 50 Hz by HERO-S on G1"
+      },
+      {
+        "field": "framework.params",
+        "quote": "16-layer Diffusion Transformer [87] (width 1,024; ∼323M trainable parameters)"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Depth and language encoders remain frozen; only the DiT backbone and conditioning projections (∼323M parameters) are trained."
+      },
+      {
+        "field": "training.data",
+        "quote": "we build a benchmark of 1,856 randomized scenes across 16 task groups in three coupled whole-body families without reference motions"
+      },
+      {
+        "field": "training.data",
+        "quote": "SIMPLE [122]: successes out of 30 test layouts across three tasks"
+      },
+      {
+        "field": "training.data",
+        "quote": "yielding ∼600K verified episodes"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报 GPU 型号/数量与 SIMON Planner 训练算力；在线学习每 128 场景组 4 h、10 trials/scene；SIMPLE 用 8 个 Claude Code session"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "it writes 50 Hz whole-body motion programs"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "HERO-S Global Tracker 50 Hz"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "tracked at 50 Hz by HERO-S on G1"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "mean deliberation per chronological trial (coding plus verification) drops from 17.4 min on Trial 1 to 4.9 min over Trials 6–10"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "SIMON solves 98.4% of 1,856 simulated scenes in one session/group (100.0% across eight)"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "SIMON 100.0±0.0 97.0±3.8 98.2±1.4 98.4±1.6"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "SIMON-Gen ($0 LLM) solves 89/90 unseen layouts—beating ATLAS [93] (87/90) and 100-demo policies—while cold-start online SIMON reaches 64/90, 87/90, and 90/90 at Success@1/2/3"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "SIMON solves 89/90 SIMPLE layouts agent-free over HERO-S (90/90 online, vs. 87/90 ATLAS and 84/90 best 100-demo policy)"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "reaches 48.3% (51.4 progress) on 40-task HumanoidDojo-Main [36] under disclosed low-level control (vs. 30.8% best 50-demo policy)"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "SIMON scores 36.6% / 45.4 (24 h) and 48.3% / 51.4 (48 h, beating all 50-demo policies; 30.8% / 44.0 best), and 48.8% / 47.0 on default starts vs. 4.8% / 15.0 for GPT-6-Astra"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "SIMON Planner succeeds in 53 of 60 trials on FoV-covered navigation and box tasks (88.3%; Table IV, top: 27/30, 26/30; Fig. 9)"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Navigation 27/30 Box Transportation 26/30 Obstacle Avoidance 10/10 Floor →Floor 10/10 Stairs Up 7/10 Floor →Table 9/10 Stairs Down 10/10 Table →Floor 7/10"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "averaging 60.0% online full-task success under harder layouts (36/60; 54.0% unseen, 53.3% with empty-context tea-can; Table IV)"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "revising references from rollouts improves agentic motion retargeting by +2.1% to +4.8%"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方项目页列出 Code（github.com/amazon-far/SIMON-Agent），2026-12-24 实测 404；HF collection 401/未列出，无法确认公开，code 判 unknown"
+      },
+      {
+        "field": "openness.code",
+        "quote": "官方项目页 Code 入口：https://github.com/amazon-far/SIMON-Agent（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方项目页列出 HF collection（Amazon-FAR/simon），2026-12-24 实测 401/未在 Amazon-FAR 公开 collection 中，weights 判 unknown"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "官方项目页 HF 入口：https://huggingface.co/collections/Amazon-FAR/simon（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」正文未发布 1,856 场景、SIMPLE/HumanoidDojo 演示或约 600K 合成轨迹；官方入口未含数据包，data 判 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」arXiv 页面为 arXiv.org perpetual non-exclusive license；无公开代码/权重，代码与权重许可未公开"
+      },
+      {
+        "field": "links.site",
+        "quote": "simon-agentic-humanoid.github.io"
+      }
+    ]
+  },
+  {
+    "id": "rearview",
+    "name": "REARVIEW",
+    "aliases": [
+      "Rearview: A Memory-Augmented World-Action Model with Key-Moment Lookahead for Humanoid Whole-Body Manipulation",
+      "Rearview"
+    ],
+    "family": "WAM",
+    "org": "南开大学 / 北京人形机器人创新中心 / 天津大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.35153",
+    "summary": "流式记忆+关键帧前瞻的人形 WAM，真机 SCS 82.1%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Cosmos-Predict2-2B-Video2World（2B，LoRA 微调；Cosmos VAE 冻结）+ 冻结 DINOv2 ViT-S/14 提历史特征；策略以世界模型骨干对 V_t/L 的隐状态 U_t 为条件",
+      "actionHead": "沿用 GR00T N1 的 DiT flow-matching 动作头；输出 100 条全身命令（32 维状态 / 22 维动作），执行前 40 条后重规划",
+      "architecture": "WAM：32 槽流式记忆（选择性路由 + 门控写入，读出 32 个 history token）+ 世界模型预测未来 F 帧 latent，Gumbel 选一个关键帧 latent（不解码）喂策略；快慢双异步环（慢环世界模型，快环策略+记忆）；动作损失端到端训练记忆/打分器/世界模型 LoRA",
+      "params": "世界模型 2B（Cosmos-Predict2-2B-Video2World）；策略/动作头与记忆参数量未公开；DINOv2 ViT-S/14 冻结"
+    },
+    "training": {
+      "data": "真机 Tien Kung 人形 5 任务共 619 条遥操作演示（每任务训一个策略）；观测 30 Hz；8×A100，每任务 80,000 步，batch 16",
+      "compute": "8× NVIDIA A100；每任务 80,000 步；全局 batch 16"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率：观测 30 Hz；策略预测 100 条命令、执行前 40 条后重规划；单 RTX 5090 上动作策略延迟 100.1 ms（同步）/352.9 ms（异步），阻塞重规划延迟 1051.7→369.8 ms；世界模型异步慢环（935.6/1056.8 ms）",
+      "benchmarks": [
+        {
+          "name": "真机 5 项全身操作任务（每任务 12 rollouts，自建评测）",
+          "metric": "平均阶段完成分 SCS",
+          "value": "82.1%",
+          "note": "Pour Coffee 84.3% / Place Switch 83.3% / Cook Rice 82.5% / Collect Switches 81.3% / Retrieve Switches in Order 79.2%；最强基线 MemoryVLA 57.8%（+24.3 pp）"
+        },
+        {
+          "name": "Cook Rice 组件消融（SCS）",
+          "metric": "SCS",
+          "value": "82.5%",
+          "note": "w/o Memory 26.7%；w/o Key Latent 62.5%；Final Latent 63.3%；w/o Both 23.3%"
+        },
+        {
+          "name": "异步执行（单 RTX 5090 离线回放）",
+          "metric": "阻塞重规划延迟",
+          "value": "1051.7 → 369.8 ms",
+          "note": "world-model 延迟 935.6→1056.8 ms；action-policy 100.1→352.9 ms；latent age 1.05→1.89 s"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.35153",
+      "github": null,
+      "hf": [],
+      "site": "https://theia0001.github.io/rearview/"
+    },
+    "evidence": [
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 WAM REARVIEW，含流式槽记忆 + 关键帧前瞻 + GR00T N1 DiT 动作头架构，真机 5 任务 SCS 82.1%（最强基线 57.8%）；非纯方法/综述"
+      },
+      {
+        "field": "family",
+        "quote": "「注」归 WAM：世界模型预测未来帧 latent 并选关键帧喂动作策略，输出动作"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.35153v1 [cs.RO] 21 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Nankai University"
+      },
+      {
+        "field": "org",
+        "quote": "Beijing Innovation Center of Humanoid Robotics"
+      },
+      {
+        "field": "org",
+        "quote": "Tianjin University"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We therefore propose Rearview , a humanoid WAM that learns to construct a fixed-size context for action generation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "For the past, a streaming memory with a fixed number of slots updates a slot only when new content is routed to it and a learned gate accepts the write"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "For the future, Rearview selects one key moment from the world model’s prediction and feeds its latent frame to the policy without decoding it."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Because the selected moment changes slowly within a task stage, the world model can run asynchronously at a lower rate without stalling control."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We build the world model on Cosmos-Predict2-2B-Video2World [ 1 ] and fine-tune it with LoRA [ 15 ] ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The visual features are extracted by a frozen DINOv2 ViT-S/14 encoder [ 30 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy adopts the DiT flow-matching action head of GR00T N1 [ 4 , 26 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy predicts 100 commands and executes the first 40 before replanning."
+      },
+      {
+        "field": "framework.params",
+        "quote": "We build the world model on Cosmos-Predict2-2B-Video2World [ 1 ] and fine-tune it with LoRA [ 15 ] ."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文只给世界模型 2B（Cosmos-Predict2-2B-Video2World）；动作头/策略与记忆网络参数量未公开"
+      },
+      {
+        "field": "training.data",
+        "quote": "Real-world experiments use a Tien Kung humanoid with egocentric RGB observations, language instructions, and proprioception recorded at 30 Hz."
+      },
+      {
+        "field": "training.data",
+        "quote": "We collect 619 demonstrations across five tasks and train one policy per task."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training hardware 8x NVIDIA A100"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training steps per task 80,000"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Global batch size 16"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未报闭环控制频率；仅给观测 30 Hz、动作 chunk 100/执行 40 与延迟，controlHz 写未公开"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The policy predicts 100 commands and executes the first 40 before replanning."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Asynchronous execution reduces the blocking replanning latency from 1051.7 ms to 369.8 ms (64.8%) while increasing the mean latent age from 1.05 s to 1.89 s."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "World-model latency (ms) 935.6 1056.8"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Action-policy latency (ms) 100.1 352.9"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Rearview achieves the highest SCS on every task, with an average of 82.1%, 24.3 points above the strongest baseline, MemoryVLA."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Rearview 84.3 83.3 83.8 82.5 81.3 79.2 81.0 82.1"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "MemoryVLA [ 37 ] 53.1 62.5 57.8 36.7 64.6 72.2 57.8 57.8"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Table 1 : Real-world SCS (%) over 12 rollouts per task."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Removing memory produces the largest reduction in SCS, from 82.5% to 26.7%, while removing the key latent lowers it to 62.5%."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Table 2 : Component ablations on Cook Rice. All variants are independently retrained under matched settings."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Asynchronous execution reduces the blocking replanning latency from 1051.7 ms to 369.8 ms (64.8%) while increasing the mean latent age from 1.05 s to 1.89 s."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Table 3 : Synchronous versus asynchronous execution on a single RTX 5090."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Blocking replanning latency (ms) 1051.7 369.8"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Latent age (mean/max, s) 1.05/1.10 1.89/2.25"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」项目页仅论文/视频/图片；GitHub 仅项目页仓库 theia0001/rearview；未见权重/checkpoint 发布，weights 判 unknown"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」项目页与 GitHub（theia0001/rearview）无训练/推理代码；检索未见 REARVIEW 官方代码仓库，code 判 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」619 条真机遥操作演示与 5 任务数据未发布；data 判 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project Page: https://theia0001.github.io/rearview/"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」GitHub theia0001/rearview 仅为项目页（index.html/images/videos），非代码/权重仓库"
+      }
+    ]
+  },
+  {
+    "id": "confluxnav",
+    "name": "ConfluxNav",
+    "aliases": [
+      "ConfluxNav: Unifying RL Specialists via On-Policy Distillation for Generalist Embodied Navigation",
+      "LightNav-0.5"
+    ],
+    "family": "VLN",
+    "org": "北京大学 / Light Origins / 中关村学院",
+    "released": "2026-12",
+    "venue": "arXiv 2612.34907",
+    "summary": "通用导航策略族：RL 专家+MOPD 蒸馏统一，十基准八项 SOTA",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Qwen3.5-4B（主模型，保留原架构仅扩词表）；另有 2B / 0.8B 学生，同一指向前缀与 RVQ 动作 token 接口",
+      "actionHead": "语言模型头自回归输出 4 个指向前缀 token（affordance 点 + object 点，100 bins）+ 3 个 RVQ 动作 token（每级 256 码），解码为 10 个 0.1 s 间隔的 SE(2) 路点；无独立动作头",
+      "architecture": "三阶段：SFT 共享策略 → 每任务族 GRPO RL 专家（指令跟随 / ObjectNav / 视觉跟踪）→ 多教师 on-policy 蒸馏（MOPD）统一为单学生；视觉 token 按 Ebbinghaus 曲线分配（近密远疏）；支持单目/全景与 4B/2B/0.8B",
+      "params": "4B（Qwen3.5-4B）；另有 2B、0.8B 学生"
+    },
+    "training": {
+      "data": "仿真导航数据（VLN-CE / ObjectNav / EVT 等）；SFT 后每任务族独立 RL；MOPD 用学生自采样轨迹 + 对应专家 token 级监督；数据量/时长未公开",
+      "compute": "未公开（正文未报训练 GPU 型号/数量与步数；仅报评测用单张 RTX PRO 5000 Blackwell / RTX 4090）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率：4B 学生在 Unitree Go2（Jetson 客户端 + RTX 4090 服务器 vLLM）平均 269.6 ms/次推理；相机 15 Hz 异步；输出 10 个 0.1 s 间隔路点，底层 NMPC 闭环执行",
+      "benchmarks": [
+        {
+          "name": "VLN-CE（R2R / RxR val-unseen，全景，4B 学生）",
+          "metric": "SR / SPL",
+          "value": "R2R 79.5% / 74.4；RxR 85.3% / 74.0",
+          "note": "NE 2.82 / 2.30；OS 83.5；nDTW 75.7；SFT 73.6/78.1，RL 专家 78.7/84.4"
+        },
+        {
+          "name": "ObjectNav（MP3D / HM3D v1 / HM3D v2，全景，4B 学生）",
+          "metric": "SR / SPL",
+          "value": "65.8% / 28.9；80.1% / 51.6；83.8% / 45.6",
+          "note": "SFT 47.2/78.3/80.1；RL 专家 67.1/80.7/83.9"
+        },
+        {
+          "name": "HM3D-OVON（Seen / Synonyms / Unseen，全景，4B 学生）",
+          "metric": "SR / SPL",
+          "value": "63.0% / 38.9；65.3% / 37.8；58.0% / 34.8",
+          "note": "SFT 45.3/42.6/33.9；RL 专家 63.8/63.7/58.9"
+        },
+        {
+          "name": "EVT-Bench（STT / DT，全景，4B 学生）",
+          "metric": "SR / TR / CR",
+          "value": "STT 91.2% / 87.0 / 1.57；DT 82.1% / 82.2 / 4.34",
+          "note": "官方仓库 LightNav-0.5 报 DT SR 82.8%（见 conflicts）；SFT 84.4/69.2，RL 专家 91.2/82.1"
+        },
+        {
+          "name": "三个代表基准均值（R2R / MP3D / DT，全景）",
+          "metric": "平均 SR",
+          "value": "75.8%",
+          "note": "SFT 63.3%；RL 专家 76.0%；多任务 RL 74.2%；参数平均 71.6%；2B 74.0%、0.8B 69.4%"
+        },
+        {
+          "name": "单目相机 4B 学生（十基准）",
+          "metric": "SR",
+          "value": "R2R 76.0% / RxR 82.2%；MP3D 62.2% / HM3D v1 78.7% / v2 82.3%；OVON 60.3/61.3/53.8；STT 90.6 / DT 81.7",
+          "note": "与全景同一套指向前缀 + RVQ 动作 token 接口"
+        },
+        {
+          "name": "真机 Unitree Go2 / G1（4B 学生）",
+          "metric": "成功试验数",
+          "value": "指令跟随 Go2 5/5、G1 4/5；ObjectNav 5/5 + 5/5；跟踪 5/5",
+          "note": "Go2 四足 + G1 人形；同一模型；跟踪含干扰物，每次 30 s"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "LightNav-0.5 Model License（Light License，代码/权重）；论文 arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.34907",
+      "github": "https://github.com/lightorigins/LightNav-0.5",
+      "hf": [
+        "https://huggingface.co/LightOriginsHQ/LightNav-0.5"
+      ],
+      "site": "https://luoac.github.io/ConfluxNav-web/"
+    },
+    "conflicts": [
+      {
+        "field": "EVT-Bench DT SR",
+        "note": "论文 Table IV/V 报 4B MOPD 学生 DT SR 82.1%，官方 LightNav-0.5 README 报 82.8%；页面采用论文口径。",
+        "values": [
+          {
+            "v": "82.1%",
+            "src": "论文 Table IV/V（ConfluxNav 4B MOPD，全景）"
+          },
+          {
+            "v": "82.8%",
+            "src": "官方仓库 lightorigins/LightNav-0.5 README（LightNav-0.5 全景）"
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名通用导航策略族 ConfluxNav（4B/2B/0.8B），含双通道指向前缀 + RVQ 动作 token 架构与十基准/真机成绩；项目页称其为 LightNav-0.5 后训练技术报告，代码/权重以 LightNav-0.5 开源"
+      },
+      {
+        "field": "family",
+        "quote": "「注」归 VLN：面向指令跟随、ObjectNav、具身视觉跟踪的通用导航策略，输出 SE(2) 路点"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.34907v1 [cs.RO] 21 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：北京大学（Peking University）、Light Origins、中关村学院（Zhongguancun Academy）（来源：arXiv PDF 首页，HTML 正文未含单位）"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we present ConfluxNav , a framework that decouples task specialization from policy unification"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We first train a dedicated RL specialist for each task family and subsequently distill their expertise into a single generalist through multi-teacher on-policy distillation (MOPD)."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "ConfluxNav is built on Qwen3.5-4B [ 54 ] and casts instruction following, ObjectNav, and embodied visual tracking as conditional token generation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We keep the original architecture of Qwen3.5-4B and only add tokens to its vocabulary"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "ConfluxNav is built on Qwen3.5-4B [ 54 ] and casts instruction following, ObjectNav, and embodied visual tracking as conditional token generation."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The 2B and 0.8B policies use the same pointing and action-token interface."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use this to distill the Qwen3.5-4B teachers into 2B and 0.8B students"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The first four tokens form the dual-channel pointing prefix, which gives the image coordinates (x^a,y^a) of an affordance point and (x^o,y^o) of an object point in the current view"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The next three tokens carry the RVQ code indices k_0,k_1,k_2 of an action chunk, which decodes to 10 future SE(2) waypoints in the body frame of the robot, spaced 0.1 s apart"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Each factor is a softmax over the full vocabulary, so the exact log-probability of a response is a sum of at most seven terms from one forward pass."
+      },
+      {
+        "field": "framework.params",
+        "quote": "ConfluxNav is built on Qwen3.5-4B [ 54 ]"
+      },
+      {
+        "field": "framework.params",
+        "quote": "A student of 4B, 2B, or 0.8B parameters"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The 2B and 0.8B policies use the same pointing and action-token interface."
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate on ten public simulation benchmarks in three task families."
+      },
+      {
+        "field": "training.data",
+        "quote": "SFT trains all parameters, including the vision encoder."
+      },
+      {
+        "field": "training.data",
+        "quote": "「注」正文未报训练数据量/时长；官方仓库仅含评测 harness，未发布约 20,000 小时训练数据"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报训练 GPU 型号/数量与训练步数；仅报评测用单张 RTX PRO 5000 Blackwell（仿真）与 RTX 4090（真机服务器）"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未报闭环控制频率；仅报推理延迟与相机 15 Hz，controlHz 写未公开"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The camera captures frames at 15 Hz asynchronously to the policy"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "From the start of the processing of a camera frame to the receipt of the navigation plan on the Jetson, the stages add up to 269.6 ms on average (Tab. IX )."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The server returns the decoded action chunk, 10 waypoints in the body frame of the robot at the moment the input frame was captured."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "with Delta t=0.1 s, the interval between waypoints"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "ConfluxNav (SFT+MOPD) checkmark 2.82 83.5 79.5 74.4 2.30 85.3 74.0 75.7"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "4B MOPD student 79.5 85.3 65.8 80.1 83.8 63.0 65.3 58.0 91.2 82.1"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "ConfluxNav (SFT+MOPD) 65.8 28.9 80.1 51.6 83.8 45.6"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "ConfluxNav (SFT+MOPD) 63.0 38.9 65.3 37.8 58.0 34.8"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "ConfluxNav (SFT+MOPD) 91.2 87.0 1.57 82.1 82.2 4.34"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "4B MOPD student 79.5 85.3 65.8 80.1 83.8 63.0 65.3 58.0 91.2 82.1"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Over three representative benchmarks its mean SR is 75.8%, against 63.3% for the SFT policy and 76.0% for the specialists"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "MOPD student 79.5 65.8 82.1 75.8"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Multi-task RL 77.1 65.6 79.9 74.2"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "ConfluxNav (SFT+MOPD) checkmark 3.12 80.1 76.0 70.0 2.66 82.2 70.8 73.3"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "ConfluxNav (SFT+MOPD) 62.2 27.9 78.7 47.4 82.3 42.0"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "ConfluxNav (SFT+MOPD) 60.3 35.3 61.3 34.0 53.8 29.6"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "ConfluxNav (SFT+MOPD) 90.6 85.1 1.64 81.7 80.0 2.99"
+      },
+      {
+        "field": "perf.benchmarks[6]",
+        "quote": "With the instruction in the second row of Fig. 10 (a), the Go2 succeeds in all five trials and the G1 in four of five."
+      },
+      {
+        "field": "perf.benchmarks[6]",
+        "quote": "With “Find the red fire extinguisher box”, started from different positions in the room, both robots succeed in all five trials."
+      },
+      {
+        "field": "perf.benchmarks[6]",
+        "quote": "In tracking, a trial lasts 30 s, with a single target or with a distractor. In all five trials the robot follows the target named by the instruction to the end and never loses it."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "官方 HF 模型卡 LightOriginsHQ/LightNav-0.5（safetensors，qwen3_5，license:other，2026-12-02 创建）（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "官方仓库 https://github.com/lightorigins/LightNav-0.5 含 src/、scripts/、vllm_plugin/ 及 VLN-CE/ObjectNav/HM3D-OVON/EVT-Bench 评测代码（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库仅含评测 harness 与仿真环境脚本，未发布约 20,000 小时训练数据；data 判 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "LightNav-0.5 Model License（Light License，来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.site",
+        "quote": "项目页：https://luoac.github.io/ConfluxNav-web/（来源：arXiv 摘要页/项目页，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "官方仓库：https://github.com/lightorigins/LightNav-0.5（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "links.hf",
+        "quote": "官方模型卡：https://huggingface.co/LightOriginsHQ/LightNav-0.5（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "conflicts",
+        "quote": "「注」论文 Table IV/V 报 4B MOPD 学生 DT SR 82.1%，官方 LightNav-0.5 README 报 82.8%；页面采用论文口径"
+      }
+    ]
+  }
+]

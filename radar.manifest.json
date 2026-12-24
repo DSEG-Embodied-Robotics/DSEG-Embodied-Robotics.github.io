@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-23",
-  "count": 390,
+  "generatedAt": "2026-12-24",
+  "count": 410,
   "entries": {
     "a2-vla": {
       "sha256": "cf2917581bcdd75a",
@@ -192,6 +192,11 @@
       "evidence": 8,
       "benchmarks": 0
     },
+    "clear": {
+      "sha256": "e35c3fa8dedd2084",
+      "evidence": 25,
+      "benchmarks": 3
+    },
     "cleo": {
       "sha256": "94db88c57dcc1015",
       "evidence": 24,
@@ -241,6 +246,11 @@
       "sha256": "78579d539cfa6f17",
       "evidence": 11,
       "benchmarks": 4
+    },
+    "confluxnav": {
+      "sha256": "b2ba0462d4686b2f",
+      "evidence": 51,
+      "benchmarks": 7
     },
     "contact-aware-nrd": {
       "sha256": "fdca1a36e788cfae",
@@ -312,6 +322,11 @@
       "evidence": 32,
       "benchmarks": 5
     },
+    "dexdual": {
+      "sha256": "e99ebafb9cae83cb",
+      "evidence": 25,
+      "benchmarks": 7
+    },
     "dexic": {
       "sha256": "0b9ea31bce16b20b",
       "evidence": 15,
@@ -336,6 +351,11 @@
       "sha256": "f73d80d33a0a45f8",
       "evidence": 13,
       "benchmarks": 3
+    },
+    "dexwla": {
+      "sha256": "5a72437f4b60ba57",
+      "evidence": 52,
+      "benchmarks": 11
     },
     "dfm-wam": {
       "sha256": "fbf04e63fbe97eca",
@@ -542,6 +562,11 @@
       "evidence": 20,
       "benchmarks": 6
     },
+    "fovi-dex": {
+      "sha256": "c2830d8e93b24ba5",
+      "evidence": 41,
+      "benchmarks": 4
+    },
     "freestrike": {
       "sha256": "755cb89f976afeea",
       "evidence": 29,
@@ -732,6 +757,11 @@
       "evidence": 15,
       "benchmarks": 2
     },
+    "homebody": {
+      "sha256": "281e5b30e79b3558",
+      "evidence": 41,
+      "benchmarks": 5
+    },
     "hwm-0": {
       "sha256": "ea545fac40fbdf2a",
       "evidence": 63,
@@ -796,6 +826,11 @@
       "sha256": "609ed7544b3d2ba9",
       "evidence": 19,
       "benchmarks": 4
+    },
+    "jepa-dots-2": {
+      "sha256": "58a9924c61cd86cf",
+      "evidence": 29,
+      "benchmarks": 6
     },
     "joyai-ra-0.1": {
       "sha256": "a4a444e25cad5f18",
@@ -932,6 +967,11 @@
       "evidence": 12,
       "benchmarks": 2
     },
+    "liverua": {
+      "sha256": "a7bd677f4c299796",
+      "evidence": 36,
+      "benchmarks": 5
+    },
     "llada-vla": {
       "sha256": "2065d3e12d625afd",
       "evidence": 17,
@@ -975,6 +1015,11 @@
     "meme-wam": {
       "sha256": "824066361b23a541",
       "evidence": 6,
+      "benchmarks": 3
+    },
+    "memseek": {
+      "sha256": "828a750d340585be",
+      "evidence": 33,
       "benchmarks": 3
     },
     "meo-wm": {
@@ -1292,6 +1337,11 @@
       "evidence": 8,
       "benchmarks": 5
     },
+    "pwam": {
+      "sha256": "44fc8efb018bf5ff",
+      "evidence": 32,
+      "benchmarks": 4
+    },
     "pyrua-coder-1-0": {
       "sha256": "dabfb8e66b672f2b",
       "evidence": 30,
@@ -1322,6 +1372,11 @@
       "evidence": 18,
       "benchmarks": 3
     },
+    "rearview": {
+      "sha256": "af018d9cb29839a8",
+      "evidence": 42,
+      "benchmarks": 3
+    },
     "reconvla": {
       "sha256": "978c34d34a4af93f",
       "evidence": 13,
@@ -1332,10 +1387,20 @@
       "evidence": 9,
       "benchmarks": 4
     },
+    "res-jepa": {
+      "sha256": "8cb6594717beb8e1",
+      "evidence": 39,
+      "benchmarks": 5
+    },
     "rewam": {
       "sha256": "3ec5affb7483f9c3",
       "evidence": 68,
       "benchmarks": 6
+    },
+    "rgbmimic": {
+      "sha256": "d8091cd95e0a3706",
+      "evidence": 27,
+      "benchmarks": 5
     },
     "rho": {
       "sha256": "5fde5c00e9cd0ee0",
@@ -1477,6 +1542,11 @@
       "evidence": 36,
       "benchmarks": 9
     },
+    "semmimic": {
+      "sha256": "57fc0d6bd4dfa3c2",
+      "evidence": 41,
+      "benchmarks": 3
+    },
     "sid-vln": {
       "sha256": "aa8dd0fb1a823828",
       "evidence": 9,
@@ -1492,10 +1562,20 @@
       "evidence": 32,
       "benchmarks": 4
     },
+    "simon": {
+      "sha256": "357239f4747e911d",
+      "evidence": 42,
+      "benchmarks": 6
+    },
     "skilledvla": {
       "sha256": "3903a7b69773aef2",
       "evidence": 11,
       "benchmarks": 3
+    },
+    "slotworld": {
+      "sha256": "b9556c1a1df51fd8",
+      "evidence": 28,
+      "benchmarks": 4
     },
     "smolvla": {
       "sha256": "2f3587966655bf3c",
@@ -1506,6 +1586,11 @@
       "sha256": "b31a4df42cc582d4",
       "evidence": 14,
       "benchmarks": 5
+    },
+    "soft-vla": {
+      "sha256": "d196793a2508325b",
+      "evidence": 39,
+      "benchmarks": 2
     },
     "solo-latent-controller": {
       "sha256": "57fcc396922a3b22",
@@ -1561,6 +1646,11 @@
       "sha256": "b8d62b8fe27abfb6",
       "evidence": 30,
       "benchmarks": 10
+    },
+    "stance": {
+      "sha256": "4ff31d1803c0591f",
+      "evidence": 26,
+      "benchmarks": 5
     },
     "statevla": {
       "sha256": "20d021ebfba49fde",
@@ -1847,6 +1937,11 @@
       "evidence": 11,
       "benchmarks": 3
     },
+    "wbc-agent": {
+      "sha256": "17674a555991ee91",
+      "evidence": 37,
+      "benchmarks": 5
+    },
     "we-dream": {
       "sha256": "13548a7177b0e9bd",
       "evidence": 31,
@@ -1915,6 +2010,11 @@
     "wristworld": {
       "sha256": "dfef79d9daa1d042",
       "evidence": 17,
+      "benchmarks": 4
+    },
+    "wrp": {
+      "sha256": "2a9cab5fae84a696",
+      "evidence": 28,
       "benchmarks": 4
     },
     "x-vla": {

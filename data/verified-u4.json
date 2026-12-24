@@ -1,0 +1,760 @@
+[
+  {
+    "id": "semmimic",
+    "name": "SemMimic",
+    "aliases": [
+      "SemMimic: Language as the Reference for Humanoid Control"
+    ],
+    "family": "MotionControl",
+    "org": "浙江大学 / 西湖大学（Zhejiang University / Westlake University）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.34482",
+    "summary": "语言直驱人形控制策略，BONES-SEED 执行检索 R@1 72.02%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "文本策略 π_θ 用冻结 Qwen3-Embedding-4B 语言编码器；主动分支（4 头注意力 d_h=64、80 blocks×5 ticks → T=400 个 32 维连续控制码）+ 稳态分支（5 头注意力、4 残差块、tanh 输出）+ 姿态门/措辞门；反馈解码器 D 沿用跟踪教师（冻结）",
+      "actionHead": "推理时文本策略一次读入整句指令，输出 T=400 个连续控制码（50 Hz）；每个控制步冻结反馈解码器 D 把当前码 z_t 与最近 10 帧本体感受历史 O_t（关节位置/速度、基座角速度、投影重力、上一动作）合成关节目标 a_t；不生成/跟踪参考运动",
+      "architecture": "指令即参考：训练期用跟踪教师把演示编码为候选控制码，在 MuJoCo 中执行并用冻结运动/文本嵌入对执行结果打分（S + 物理惩罚 + 任务项 B）选择模仿目标；蒸馏到文本策略（主动+稳态分支、姿态门、措辞校正 R0/R1、去噪与移动平均）；推理丢弃教师编码器、演示与评分器，仅留指令+本体感受闭环",
+      "params": "未公开总参数量（文本策略用 Qwen3-Embedding-4B；正文给出主动分支 4 头 d_h=64、80 blocks×5 ticks，稳态分支 5 头 4 残差块）"
+    },
+    "training": {
+      "data": "官方 BONES-SEED 划分：128,351 条训练记录（124,064 拟合 + 4,251 开发），5,033 主 caption + 10,060 改写；15,018 条教师执行；评测合并 Content 7,017 + Repetition 6,888 源、1,744 次执行（仿真 G1）",
+      "compute": "主动分支 7,300 updates（batch 192，含 76 改写）+ 2,800 updates；稳态分支 10 epochs（4,850 updates）；姿态门 850 updates、R0 3,600、L_φ 5,200、R1 4,500（batch 384）；硬件/GPU 未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "50 Hz 为闭环控制/解码频率：T=400 个 32 维控制码按 50 Hz 下发，每个控制 tick 反馈解码器输出一次关节目标；评测取前 T_exec=300 ticks（6 s）。仿真 G1 以 50 Hz 执行；真机 G1 演示为定性，未单列真机频率。",
+      "benchmarks": [
+        {
+          "name": "BONES-SEED 官方合并测试集（仿真 G1 执行动作，Table 1）",
+          "metric": "R@1 / R@2 / R@3 / MMD / FID",
+          "value": "R@1 72.02%、R@2 81.56%、R@3 85.64%、MMD 0.9725、FID 0.1671；ECHO 基线 R@1 65.96%、MMD 1.0058",
+          "note": "9 个系统对比；SemMimic 三项检索率最高、MMD 最低；ECHO FID 更低（0.1556）"
+        },
+        {
+          "name": "BONES-SEED 执行评分消融（三配对种子，Table 6）",
+          "metric": "平均 R@1",
+          "value": "两阶段均启用执行评分 S 70.97% vs 均关闭 68.02%（配对增益 +2.95±1.84 个百分点）",
+          "note": null
+        },
+        {
+          "name": "BONES-SEED 来源拆分（Content / Repetition，Table 5）",
+          "metric": "R@1",
+          "value": "Content 62.20%、Repetition 82.02%",
+          "note": "语义检索增益主要来自 Repetition；Content 与 ECHO 差距不显著（正文 4.2 节）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-ND 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.34482"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.34482v1 [cs.RO] 21 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Zhejiang University"
+      },
+      {
+        "field": "org",
+        "quote": "Westlake University"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 MotionControl：SemMimic 是语言→连续控制码→50 Hz 关节目标的人形全身运动控制策略，无视觉主干、非 VLA/WAM；跟踪教师用可微世界模型训练，归运控。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名策略 SemMimic（文本策略 + 反馈解码器 + 姿态/措辞门），有自身架构与 BONES-SEED 绝对检索成绩，非纯方法/分析/benchmark。"
+      },
+      {
+        "field": "name",
+        "quote": "We introduce SemMimic , a policy that maps language directly to continuous control codes."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use Qwen3-Embedding-4B [ 28 ] for the policy."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The steady branch uses five attention heads and four residual blocks."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The active branch predicts a whole sequence in parallel."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The final token supplies a pooled vector p=f_p(h_L) that conditions a set of learned queries."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "An affine map expands u into N block states. Each block predicts Delta_t consecutive codes."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "T=400 codes of dimension 32 at 50 Hz, with mathcalO_t=o_t-9:t . We score the first T_exec=300 ticks."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The text policy pi_theta maps each instruction to a sequence of T continuous codes."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At every control tick, the frozen decoder D combines the current code z_t with the recent observation history mathcalO_t to produce a joint target a_t ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The history includes joint positions and velocities, base angular velocity, projected gravity and previous actions."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "During training, we execute candidate codes from a tracking teacher in simulation and use the agreement between each resulting motion and the instruction"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "At inference, a feedback decoder combines the predicted codes with body observations to produce joint targets without generating or tracking a reference motion."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We train a tracking teacher on motion recordings through a differentiable world model [ 15 ] and freeze its motion encoder E and feedback decoder D ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The text gate blends the steady and active branches to produce a sequence of continuous control codes."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The text gate operates once per instruction, while the decoder in Equation 1 closes the feedback loop at every tick."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The deployed policy generates codes directly, without sampling candidate motions."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报总参数量；文本策略用 Qwen3-Embedding-4B，Table 2 给出主动/稳态分支结构（4 头 d_h=64、80 blocks×5 ticks；稳态 5 头 4 残差块）"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "T=400 codes of dimension 32 at 50 Hz, with mathcalO_t=o_t-9:t . We score the first T_exec=300 ticks."
+      },
+      {
+        "field": "hzNote",
+        "quote": "We evaluate both G1 adaptations from a standing reset for six seconds at 50 Hz."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On the combined official BONES-SEED test set, we compare the simulated G1 motions produced by SemMimic, six systems that track generated motions"
+      },
+      {
+        "field": "benchmark",
+        "quote": "SemMimic achieves the highest retrieval accuracy at all three ranks and the lowest mean matching distance, with top-one accuracy reaching 72.02% compared with 65.96% for ECHO."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Its R@1 reaches 72.02%, compared with 65.96% for ECHO, the strongest baseline on this metric."
+      },
+      {
+        "field": "benchmark",
+        "quote": "SemMimic 72.02 81.56 85.64 0.9725 0.1671"
+      },
+      {
+        "field": "benchmark",
+        "quote": "ECHO (arXiv) [ 2 ] 65.96 76.50 81.60 1.0058 0.1556"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across three paired training seeds, including text agreement in both rounds of target selection raises mean R@1 from 68.02% to 70.97%."
+      },
+      {
+        "field": "benchmark",
+        "quote": "R@1, Content 43.88 62.20 R@1, Repetition 54.49 82.02"
+      },
+      {
+        "field": "benchmark",
+        "quote": "This demonstration is qualitative. All benchmark scores come from simulation."
+      },
+      {
+        "field": "training.data",
+        "quote": "We follow the official BONES-SEED split [ 5 , 27 ] . Of 128,351 training entries, 36 lack local G1 recordings. We use 124,064 for fitting and reserve 4,251 for development."
+      },
+      {
+        "field": "training.data",
+        "quote": "The training text comprises 5,033 main captions and 10,060 paraphrases. We evaluate 15,018 distinct teacher executions."
+      },
+      {
+        "field": "training.data",
+        "quote": "We combine Content (7,017 sources for held-out activities) and Repetition (6,888 sources for new performances of familiar activities)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train the active branch for 7,300 updates with batches of 192, including 76 paraphrases."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train it for ten epochs (4,850 updates)."
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY-NC-ND 4.0"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文与 arXiv 页面均未给出官方仓库/HF 权重链接，外部检索（GitHub/HF/网页）亦未见 SemMimic 发布入口，weights 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文正文与 arXiv 页面均未给出官方代码仓库；外部检索亦未见，code 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」正文使用官方 BONES-SEED 划分与自建评测列表，但未发布本项目数据/标注；外部检索未见，data 判 unknown（未见公开）。"
+      }
+    ]
+  },
+  {
+    "id": "dexwla",
+    "name": "DexWLA",
+    "aliases": [
+      "DexWLA: Scaling Embodied Foundation Models for Agentic Dexterous Manipulation",
+      "Dexterous World-Language-Action"
+    ],
+    "family": "WAM",
+    "org": "Sharpa Robotics / 上海交通大学（SJTU）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.35449",
+    "summary": "Sharpa 灵巧 WLA 基座：25 Hz，零样本 65%，四仿真 SOTA",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Qwen3-VL-4B 主干（多视角图像/视觉记忆/速度元数据/语言与视觉提示）+ 0.60B flow-matching Action Expert（36 层, d=768, SwiGLU d_ff=2752）；训练期辅助分支：Ovis-U1 DiT Image Expert、36 层 Contact Expert、SALA latent-action tokenizer、3D Tokenizer（DexForesight）、冻结 Contact Encoder（DINOv2/DPFlow/DeformAE）；推理丢弃辅助分支",
+      "actionHead": "Action Expert 经逐层 joint attention 条件于 VLM 主干，输入本体状态、触觉特征与可学习 latent-action/contact/3D queries，去噪 64 步动作块（120 维统一动作空间，60 Hz）；10 Euler 步；每动作块缓存多模态前缀 KV；部署只输出未来动作",
+      "architecture": "两级 agentic 架构的具身基座：DexWLA = 双流 VLM 主干 + flow-matching Action Expert + omni-world 监督（语言 subtask/motion 描述预测、事件级图像预测、潜动作预测、触觉未来接触预测、3D 手流/视觉动力学对齐）；中训练加入视觉提示与 Streaming Memory Encoder；外接 agentic harness（VLM 规划 + critic + 语言/视觉提示）做闭环恢复",
+      "params": "Qwen3-VL-4B 主干 + 0.60B Action Expert（36 层, d=768）；Contact Expert 36 层；总参数量未公开"
+    },
+    "training": {
+      "data": "预训练 28,687 h 过滤操作数据（24,494 h 第一视角人类视频 + 2,362 h 跨本体机器人轨迹 + 1,831 h Sharpa W01 演示），增广后 32,127 h；另 30.1M 语言/多模态 VQA；中训练约 1,033 h Sharpa North 遥操作（增广后 2,508 h，约 271M 帧@30 Hz）+ 约 1,000 h 视觉提示样本",
+      "compute": "预训练约 4 天、中训练约 1 天（bfloat16 + torch.compile；Distributed Muon + AdamW；固定 24,576 token 上下文）；GPU 数量/型号未公开"
+    },
+    "perf": {
+      "controlHz": 25,
+      "hzNote": "25 Hz 为 Sharpa North 真机闭环推理频率（每动作块 64 步@60 Hz，约 1.07 s；推理与执行异步）；单 RTX 4090 优化后每动作块中位延迟 41.0 ms（基线 173.5 ms，4.23×，10 Euler 步；不含记忆/接触编码器的指令条件策略）；agentic 语音打断平均响应 146.6 ms；MoMaInf 仿真 60 Hz 为动作执行率，非策略推理频率。",
+      "benchmarks": [
+        {
+          "name": "Bench2Dex（vision-only，26 任务×4 扰动通道，5,200 episodes）",
+          "metric": "平均成功率（SR）/ LSCR / 综合分",
+          "value": "SR 68.12%（3,542/5,200；None 72.54%、Equi. 62.08%、Inv. 69.08%、Full 68.77%）、LSCR 82.80%、效率 0.943、综合分 77.34（vision-only 第 1）",
+          "note": "Sharpa W01 三个任务平均 SR 41.50%（249/600），领先最强 vision-only/视触觉基线 +13.67%/+9.67%"
+        },
+        {
+          "name": "RoboCasa-GR1（24 桌面任务，1,200 episodes）",
+          "metric": "总体成功率",
+          "value": "85.08%（Nexus-VLA 80.5%、R²-WAM 84.7%）",
+          "note": null
+        },
+        {
+          "name": "DexJoCo（11 任务，Rand-Obj，1,650 episodes）",
+          "metric": "总体成功率",
+          "value": "83.94%（1,385/1,650；TouchWAM-vision-only 80.4%）",
+          "note": "单臂 87.89%（791/900）、双臂 79.20%（594/750）"
+        },
+        {
+          "name": "MoMaInf Kitchen10（10 任务，Unseen-1000，100 episodes/任务）",
+          "metric": "平均成功率",
+          "value": "59.5%（595/1,000；SageVLA-A2 54.9%、OpenWAM 44.1%）",
+          "note": "12 个策略中排名第 1"
+        },
+        {
+          "name": "真机零样本（Sharpa North / 22-DoF W01，10 任务×10 trials）",
+          "metric": "平均成功率",
+          "value": "65%（65/100）；按位置选物 80%、按名称/颜色 60%",
+          "note": "中训练后直接部署，无任务微调"
+        },
+        {
+          "name": "真机接触丰富任务（6 任务×20 trials，微调后）",
+          "metric": "平均成功率",
+          "value": "69.17%（83/120）；pi_0.5 50.83%、GR00T N1.7 47.50%、T-Rex 37.50%、FTP-1 35.00%",
+          "note": "桌面/关节任务 87.50%；精密插入 32.50%（USB 35.0%、Type-C 30.0%）"
+        },
+        {
+          "name": "真机 Block Rearrangement（记忆条件，20 trials：Pos 1/Pos 2 各 10）",
+          "metric": "成功率",
+          "value": "95.0%（19/20：Pos 1 10/10、Pos 2 9/10）；pi_0.5 40.0%、GR00T N1.7/T-Rex 15.0%、FTP-1 5.0%",
+          "note": "Streaming Memory Encoder 消融"
+        },
+        {
+          "name": "真机 Toolbox Packing（5 工具×10 episodes，50 次操作）",
+          "metric": "工具转移率 / 放置率",
+          "value": "转移 54.0%（27/50）、放置 36.0%（18/50）；pi_0.5 18.0%/14.0%、GR00T N1.7 6.0%/4.0%",
+          "note": "无人工重置；逐工具性能见 Figure 14"
+        },
+        {
+          "name": "真机触觉盲抓（10 指尖触觉，20 trials/目标）",
+          "metric": "首次识别率 / 提起率 / 取回率",
+          "value": "首次正确识别 97%（97/100）；提起 75%（75/100）；取回：大硬块 90%（18/20）、网球 85%（17/20）",
+          "note": "头/双腕相机遮挡，仅触觉+本体感受"
+        },
+        {
+          "name": "仿真 3×3 滑块拼图（42 layouts，126 trials；外部扰动）",
+          "metric": "完成率",
+          "value": "Agentic DexWLA 92.1% vs Code-as-Policy 55.6%（+36.5 个百分点）",
+          "note": "harness 用 critic + 视觉提示纠正错位瓦片"
+        },
+        {
+          "name": "真机 Wipe Bowl 后训练扩展（20 trials/split）",
+          "metric": "Seen / Unseen 成功率",
+          "value": "全量 egocentric 数据 Seen 90.0%、Unseen 80.0%（仅遥操作 75.0%/55.0%）",
+          "note": "遥操作:egocentric = 1:10"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）；项目页未给代码/权重许可"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.35449",
+      "site": "https://dexwla.github.io"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.35449v1 [cs.RO] 21 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Sharpa Robotics & SJTU"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WAM：DexWLA 自述 Dexterous World-Language-Action，omni-world modeling 在语言/视觉/触觉/3D 多模态上做世界预测并与动作联合训练；推理时丢弃辅助世界分支只出动作，故归 WAM 而非 WorldModel/VLA。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名具身基座 DexWLA（Qwen3-VL-4B + 0.60B Action Expert + omni-world 监督），有完整架构与四项仿真/真机绝对成绩，非纯方法/benchmark。"
+      },
+      {
+        "field": "name",
+        "quote": "we instantiate the latter as a Dexterous World-Language-Action ( DexWLA ) model."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "DexWLA pairs the Qwen3-VL-4B backbone ( Bai et al., 2025 ) with a flow-matching ( Lipman et al., 2023 ) Action Expert via layer-wise joint attention."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "DexWLA pairs Qwen3-VL-4B (Stream 0, up to three 256x 256 views at 66 tokens each) with a 0.60B Action Expert (Stream 1; 36 layers, d=768 , SwiGLU d_ff=2752 )."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The auxiliary branches in the dashed box provide coarse-to-fine world-modeling supervision over language, future images, latent actions, future contact dynamics, and 3D geometry."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "it takes proprioceptive state and encoded contact features together with learnable latent-action, contact, and 3D queries"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The Action Expert combines this context with proprioceptive state, tactile features ( He et al., 2026 ) , and learned queries to denoise an action chunk."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "each anchor observation defines a 64-step future action chunk ( Zhao et al., 2023 , cf.) at 60 Hz."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "All embodiments share a 120 -dim vector (Table 5 ) over a 64 -step chunk at 60 Hz ( ~ 1.07 s ; 30 Hz trajectories are cubic-spline upsampled)."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "During denoising, only the action tokens change across Euler steps."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We therefore compute the keys and values of the multimodal prefix and latent tokens once per action chunk and reuse them throughout denoising."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "DexWLA couples a VLM backbone and a flow-matching Action Expert via layer-wise joint attention."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The backbone encodes multi-view images, visual memory, velocity metadata, and prompts, while the Action Expert takes encoded contact features"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "They exist only during training and are discarded at deployment, leaving the policy to predict only future actions (Appendix A )."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "DexWLA integrates omni-world modeling and continuous action generation into a unified policy (Figure 7 )."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we integrate contact tokens from the frozen Contact Encoder into the Action Expert and introduce the Contact Expert, a lightweight contact world model"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we equip DexWLA with a Streaming Memory Encoder (SME) that captures temporal context from past head-camera frames."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We develop an agentic harness to support real-time human-robot interaction and closed-loop recovery by connecting DexWLA to the general-purpose VLM"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文给出 Qwen3-VL-4B 主干与 0.60B Action Expert（36 层, d=768），Contact Expert 36 层；未报总参数量。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "On the physical 22-DoF Sharpa W01, DexWLA achieves a zero-shot success rate of 65% across 10 diverse real-world tasks while running inference at 25 Hz ."
+      },
+      {
+        "field": "hzNote",
+        "quote": "DexWLA conducts inference at 25 Hz while achieving 65% zero-shot success rate on a diverse set of 10 tasks"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Median latency per action chunk falls from 173.5 ms to 41.0 ms, a 4.23x speedup."
+      },
+      {
+        "field": "hzNote",
+        "quote": "The harness reacts in 146.6 ms on average, with a median of 140.1 ms (Figure 16 )."
+      },
+      {
+        "field": "hzNote",
+        "quote": "the policy outputs 66-dimensional actions at 60 Hz."
+      },
+      {
+        "field": "benchmark",
+        "quote": "DexWLA achieves 68.12% mean SR (3,542/5,200 stable successes; None 72.54%, Equi. 62.08%, Inv. 69.08%, Full 68.77%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "82.80% mean LSCR, 0.943 efficiency, and a composite Score of 77.34 , ranking #1 among all vision-only policies on the Bench2Dex leaderboard."
+      },
+      {
+        "field": "benchmark",
+        "quote": "As reported in Table 1 (middle), our DexWLA model achieves 85.08% overall success across the 24 RoboCasa-GR1 tabletop tasks, setting a new state of the art."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Our DexWLA model achieves an overall success rate of 83.94% (1,385 / 1,650), outperforming the strongest prior method TouchWAM-vision-only (80.4%) by +3.54%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "As shown in Figure 11 , DexWLA ranks first among 12 policies on MoMaInf Kitchen10, achieving a mean SR of 59.5% (595/1,000 episodes)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across 100 trials (10 per task), DexWLA achieves a mean success rate of 65% (Table 2 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "DexWLA achieves an overall six-task mean success rate of 69.17% (83 / 120 trials), ranking first or tied for first on every single task"
+      },
+      {
+        "field": "benchmark",
+        "quote": "outperforming pi_0.5 (50.83%) by +18.4% , GR00T N1.7 (47.50%) by +21.67% , T-Rex (37.50%) by +31.67% , and FTP-1 (35.00%) by +34.17% ."
+      },
+      {
+        "field": "benchmark",
+        "quote": "DexWLA averages 87.50% -surpassing pi_0.5 (72.50%) by +15.00%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Equipped with decoupled streaming memory, DexWLA achieves near-perfect disambiguation- 10/10 on Pos 1 and 9/10 on Pos 2 ( 95.0% overall)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "DexWLA achieves 54.0% aggregate transfer (27 / 50) and 36.0% aggregate placement (18 / 50), outperforming the strongest external baseline pi_0.5 (18.0% transfer / 14.0% placement)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Sharpa North grasped and correctly identified the requested object on its first attempt in 97% of trials (97/100, Figure 15 d)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "The robot lifted the target clear of the box in 75% of trials (75/100)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Agentic DexWLA solves 92.1% of trials, compared with 55.6% for CaP, a gain of 36.5 percentage points (Figure 18 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "incorporating the full egocentric dataset increases DexWLA’s success rate from 75.0% to 90.0% on Seen bowls ( +15.0% )"
+      },
+      {
+        "field": "training.data",
+        "quote": "Pre-training uses 28,687 hours of filtered manipulation data (Figure 6 ), comprising 24,494 hours of egocentric human videos"
+      },
+      {
+        "field": "training.data",
+        "quote": "2,362 hours of cross-embodiment robot trajectories, and 1,831 hours of Sharpa W01 demonstrations."
+      },
+      {
+        "field": "training.data",
+        "quote": "Mid-training uses approximately 1,033 hours of Sharpa North teleoperation data containing synchronized multi-view images, tactile signals from all ten fingertips"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Both stages jointly optimize action flow matching alongside auxiliary world-modeling losses under modality dropout"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方项目页 https://dexwla.github.io 当前为 “DexWLA — Coming soon” 占位页（2026-12-24 实测），无代码/权重/数据链接；weights 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」arXiv 页面未给代码/权重链接，Hugging Face 检索无 DexWLA 模型页；Bench2Dex 排行榜 PR 注明 “No public policy code or weights are linked in this submission.”，佐证未见公开。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」项目页无代码链接（Coming soon）；GitHub 检索未见官方仓库；Bench2Dex 排行榜 PR 注明未提供公开策略代码/权重；code 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」正文使用自采第一视角视频/Sharpa 遥操作数据与公开基准，未发布本项目数据；项目页无数据链接；data 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "DexWLA Coming soon（来源：官方项目页，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "wbc-agent",
+    "name": "WBC-Agent",
+    "aliases": [
+      "WBC-Agent: Scaling Self-Improving Agents for Humanoid Whole-Body Control"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "University of Southern California（南加州大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.32725",
+    "summary": "USC 人形自改进智能体：四 agent 技能库，WBC-Bench 67%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "规划/开发：Claude Opus 5.5（Exploration 与 Skill Development Agents）；grounding/execution：GPT-6.1 Sol；底层全身控制器为预训练 ScaleBFM（权重全程冻结，masked Cartesian body-part 接口）",
+      "actionHead": "不直接出关节动作：技能程序 p 在控制步 t 指定受约束身体部位 B_t 与根相对笛卡尔位姿目标 G_t，经冻结 ScaleBFM 转为全身关节目标 a_t；Execution Agent 可组合库内技能与外部 VLA/WAM 策略；Program-to-Policy Distillation 用 ACT（ResNet-18 编码、1 s 动作块）从 RGB+本体感受出关节动作",
+      "architecture": "四智能体闭环：Exploration Agent 依技能库生成新挑战/仿真环境/成功判据；Skill Development Agent 用仿真反馈合成/修复/组合技能程序并独立验证入技能库（回归测试门）；Grounding Agent 用 Agentic Grounding 把特权状态程序改为基于感知的执行；Execution Agent 在真机按自然语言组合技能。技能库随自改进增长（1,300+ agent-hours，168 单技能 + 20 长程组合）",
+      "params": "未公开（agent 使用 API 模型 Claude Opus 5.5 / GPT-6.1 Sol；底层 ScaleBFM 为预训练模型，参数量未报）"
+    },
+    "training": {
+      "data": "WBC-Bench 100 任务（5 类，36 长程）用于评测；自改进在仿真中生成挑战/环境；真机 Unitree G1 部署；1,300+ agent-hours 自改进；未发布训练数据",
+      "compute": "1,372 agent-hours（最终检查点；从 175 agent-hours 的 15% 提升到 67%）；仿真 MuJoCo + Isaac Sim；GPU/成本未公开（Table I 报每 episode LLM 时间 13.0 s、成本 $0.033）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "Agent 层无闭环控制频率；正文只称预训练 ScaleBFM 提供实时全身协调，未给 Hz（未公开）。在线 LLM 时间平均 13.0 s/episode（Table I）；真机用 Fast-FoundationStereo 深度（95 分位地面残差 10–15 mm）。",
+      "benchmarks": [
+        {
+          "name": "WBC-Bench（60 任务×4 seeds=240 trials；1,372 agent-hours）",
+          "metric": "成功率",
+          "value": "67%（161/240）；Locomotion & navigation 96%（46/48）、Whole-body manipulation 56%（45/80）、Tabletop 60%（24/40）、Articulated 78%（25/32）、Cross-category 52%（21/40）；Opus 5.5 max 8.8%（21/240）",
+          "note": "WBC-Bench 共 100 任务（36 长程），论文评测 60 任务；真机 Unitree G1 仅定性演示 4 单技能+2 长程任务，未报成功率"
+        },
+        {
+          "name": "WBC-Bench 能力扩展（自改进时长）",
+          "metric": "成功率",
+          "value": "175 agent-hours 15% → 1,372 agent-hours 67%",
+          "note": "技能库 168 单技能 + 20 长程组合"
+        },
+        {
+          "name": "Agentic Grounding vs Program-to-Policy Distillation（4 技能×64 episodes）",
+          "metric": "成功率",
+          "value": "特权程序 99.6%、grounded 87.5%、distilled 77.3%；box_pickup 100/100/100%、open_drawer 100/95.3/100%、place_bottle 98.4/82.8/76.6%、press_button 100/71.9/32.8%",
+          "note": "distilled 为 ACT 学生（ResNet-18，1 s 动作块，1,000 条程序演示/技能）"
+        },
+        {
+          "name": "全身控制器接口消融（5 技能 corner cases）",
+          "metric": "成功率 / 开发成本",
+          "value": "ScaleBFM 100% / $9.1 每技能；dense SONIC 78% / $19.2；three-point SONIC 28% / $22.4",
+          "note": null
+        },
+        {
+          "name": "自改进涌现能力（4 项 grounded 技能）",
+          "metric": "成功率",
+          "value": "主动感知 50%→100%；负载自适应 38%→94%；动态控制模式切换 80%→99%；相机自标定 13%→94%",
+          "note": "论文 IV-E case studies"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开（仓库暂无 LICENSE）；论文 CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.32725",
+      "github": "https://github.com/sihengz02/WBC-Agent",
+      "site": "https://wbc-agent.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.32725v1 [cs.RO] 20 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "University of Southern California"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 EmbodiedAgent：WBC-Agent 是四智能体（Exploration / Skill Development / Grounding / Execution）+ 演化技能库 + Agentic Grounding 的人形自改进系统，归具身智能体。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 agent 系统 WBC-Agent，有完整四智能体架构与 WBC-Bench 绝对成绩（67%，161/240）；底层 ScaleBFM 冻结但 agent 系统本身为新发布，非纯方法/benchmark。"
+      },
+      {
+        "field": "name",
+        "quote": "We introduce WBC-Agent, a framework for scaling humanoid self-improvement through open-ended exploration."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The Exploration and Skill Development Agents use Claude Opus 5.5, while the Grounding and Execution Agents use GPT-6.1 Sol."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Skill programs execute through a pretrained ScaleBFM controller, whose weights remain fixed throughout self-improvement."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we use the masked Cartesian interface of ScaleBFM, a pretrained behavior foundation model [ 33 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the program specifies the body parts to constrain and their Cartesian pose goals"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The pretrained policy pi_BFM combines these goals with robot feedback and action history h_t to produce full-body joint targets a_t ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We train one student per skill with Action Chunking with Transformers [ 38 ] , using an ImageNet-pretrained ResNet-18 [ 7 ] image encoder"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "one-second action chunks, and temporal ensembling during execution."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "WBC-Agent comprises four agents for open-ended self-improvement and deployment: an Exploration Agent, a Skill Development Agent, a Grounding Agent, and an Execution Agent"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Over 1,300 agent-hours of self-improvement, WBC-Agent accumulates 168 individual skills and 20 long-horizon compositions"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we propose Agentic Grounding , in which a Grounding Agent iteratively adapts privileged-state skill programs to perception-based execution"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We also explore Program-to-Policy Distillation , using skill programs as behavioral teachers to generate demonstrations for training or fine-tuning deployable policies."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The evolving skill library guides an Exploration Agent to generate new learning challenges, simulation environments, and success criteria for the Skill Development Agent."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A Skill Development Agent uses simulation feedback to develop and refine skill programs that selectively specify body-part goals"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报 agent 参数量（Claude Opus 5.5 / GPT-6.1 Sol 为 API 模型）；底层 ScaleBFM 为预训练控制器，参数量未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」Agent 层无闭环控制频率；正文只称预训练 ScaleBFM 提供实时全身协调，未给 Hz。"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Mean LLM time is 13 seconds per episode, illustrating how accumulated skills translate additional self-improvement compute into stronger task execution"
+      },
+      {
+        "field": "hzNote",
+        "quote": "95th-percentile floor-plane residuals of 10–15 mm on open floor 1–2 m ahead, compared with 31 mm for native depth."
+      },
+      {
+        "field": "benchmark",
+        "quote": "WBC-Agent (overall) 67% (161/240)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "WBC-Agent achieves 67% overall success on WBC-Bench, reaching 96% on locomotion and navigation tasks (Table I )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Success on WBC-Bench increases from 15% at 175 agent-hours to 67% at 1,372 agent-hours"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across four acquired skills, mean success rates are 99.6% for privileged-state programs, 87.5% for grounded programs, and 77.3% for distilled policies (Table II )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "ScaleBFM achieves a 100% pass rate on corner cases at a development cost of $9.1 per skill, compared with 78% at $19.2 for dense SONIC and 28% at $22.4 for three-point SONIC."
+      },
+      {
+        "field": "benchmark",
+        "quote": "The grounded skill’s success rate improved from 50% to 100% with active perception."
+      },
+      {
+        "field": "benchmark",
+        "quote": "The grounded skill’s success rate improved from 38% to 94% with this adaptation."
+      },
+      {
+        "field": "benchmark",
+        "quote": "The skill’s success rate improved from 80% to 99% with this dynamic switch."
+      },
+      {
+        "field": "benchmark",
+        "quote": "The grounded skill’s success rate improved from 13% to 94%."
+      },
+      {
+        "field": "benchmark",
+        "quote": "We deploy the grounded programs on a physical Unitree G1, demonstrating four individual skills and two long-horizon tasks"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 https://github.com/sihengz02/WBC-Agent 可访问，但 README Release Plan 四项（WBC-Bench、WBC-Agent code、Skill library、Real-world deployment code）均未勾选，当前仅 README/assets；code 判 partial。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Release Plan - [ ] WBC-Bench - [ ] WBC-Agent code - [ ] Skill library - [ ] Real-world deployment code（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库 Release Plan 与项目页均未列权重/checkpoint 发布项；weights 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」WBC-Bench 在官方仓库 Release Plan 中标为未发布；data 判 unknown（未见公开）。"
+      }
+    ]
+  }
+]
