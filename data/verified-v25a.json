@@ -1,0 +1,562 @@
+[
+  {
+    "id": "ego2dex",
+    "name": "Ego2Dex",
+    "aliases": [
+      "Ego2Dex: Learning Dexterous Manipulation through Shared Human–Robot Hand Latents"
+    ],
+    "family": "WAM",
+    "org": "复旦大学 Institute of Trustworthy Embodied AI / Robbyant / 上海创智学院",
+    "released": "2026-12",
+    "venue": "arXiv 2612.39252",
+    "summary": "共享人-机手部潜空间的灵巧操作世界动作模型",
+    "confidence": "high",
+    "framework": {
+      "backbone": "视频 DiT 由 Wan2.2-TI2V-5B 初始化（沿用其视频 VAE 与 UMT5 文本编码器），动作 DiT 从零初始化；双流 Mixture-of-Transformers（MoT）架构（参照 OpenWAM-α），视频流与动作流通过联合自注意力交互",
+      "actionHead": "动作 DiT 以 flow matching 预测 32 步动作块，每步为相对腕部运动（9D）+ 双手 32D 手部潜变量，共 82 维；推理时仅解码动作流，经目标手 Articulation VAE 解码器还原原生关节指令，腕部相对运动转为可执行目标",
+      "architecture": "Articulation VAE（各手独立 Transformer 编/解码器，32D 共享手部潜空间，0.899M）+ 双流 MoT 世界动作模型：视频流预测未来视觉潜变量，动作流预测动作块；先在约 2,000h 人类第一视角演示上预训练，再在目标机器人演示上后训练并条件化本体状态",
+      "params": "Articulation VAE 0.899M（5 个手分支）；视频 DiT 初始化自 Wan2.2-TI2V-5B（5B）；动作 DiT 从零初始化，其规模与整体策略总参数量未公开"
+    },
+    "training": {
+      "data": "约 2,000h 人类第一视角演示（约 800h EgoDex + 1,200h 非公开补充语料）预训练；DexJoCo 每任务 100 条、Bench2Dex 每任务 50 条机器人演示后训练"
+    },
+    "perf": {
+      "controlHz": 30,
+      "hzNote": "「注」30 Hz 为 DexJoCo 控制器与真机执行频率（真机同步推理、动作目标 30 Hz 执行；DexJoCo 30 Hz 控制器每 5 步请求 32 步 chunk）；Bench2Dex 以 20 Hz 执行前 16 个目标，BiDex-100 控制器为 25 Hz",
+      "benchmarks": [
+        {
+          "name": "DexJoCo（11 任务，3 条件平均）",
+          "metric": "成功率（SR）",
+          "value": "57.8%（Ego2Dex）；OpenWAM 55.9%；pi_0.5 39.6%"
+        },
+        {
+          "name": "Bench2Dex（8 任务-手型设置，4 条件平均）",
+          "metric": "成功率（SR）",
+          "value": "32.7%（Ego2Dex）；LingBot-VLA v2 18.9%；GR00T N1.7 (V+P) 12.4%"
+        },
+        {
+          "name": "真实世界 5 任务（每任务 20 试）",
+          "metric": "成功率（SR）",
+          "value": "45.0%（Ego2Dex）；GR00T N1.7 41.0%；pi_0.5 34.0%；LingBot-VLA v2 32.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "closed",
+      "code": "open",
+      "data": "partial",
+      "license": "Apache-2.0（官方 GitHub 仓库）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.39252",
+      "github": "https://github.com/robbyant-research/Ego2Dex",
+      "site": "https://robbyant-research.github.io/Ego2Dex",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.39252v1 [cs.RO] 23 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Institute of Trustworthy Embodied AI, Fudan University"
+      },
+      {
+        "field": "org",
+        "quote": "Robbyant"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名世界动作模型框架 Ego2Dex：Articulation VAE 共享手部潜空间 + 双流 MoT WAM，联合预测未来视觉潜变量与动作块，归 WAM"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名框架/策略 Ego2Dex，有完整架构（Articulation VAE + 双流 MoT WAM）与绝对成绩（DexJoCo 57.8%、Bench2Dex 32.7%、真机 45.0%）；非纯方法改进、非 benchmark/数据集；官方仓库已开代码，权重未公开"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Ego2Dex combines an Articulation VAE with a world–action model, using a common hand-latent action interface for egocentric pretraining and subsequent robot adaptation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We train a world–action model to jointly predict future visual latents and action chunks composed of relative wrist motion and hand latents."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We adopt the dual-stream Mixture-of-Transformers (MoT) architecture following OpenWAM- alpha [ 40 ] , comprising a video DiT and an action DiT"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We initialize the video DiT from Wan2.2-TI2V-5B [ 37 ] and adopt its pretrained video VAE and UMT5 text encoder, while initializing the action DiT from scratch."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We combine relative wrist motion and hand articulation latents into a common action representation."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At inference, the two streams are jointly denoised, but only actions are decoded for control."
+      },
+      {
+        "field": "framework.params",
+        "quote": "giving 0.221M and 0.909M parameters across the five hands, compared with 0.899M for the Articulation VAE."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」视频 DiT 初始化自 Wan2.2-TI2V-5B（5B），动作 DiT 从零初始化，其参数量与整体策略总参数量正文未公开；Articulation VAE 为 0.899M"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The 30 Hz controller requests a 32-step chunk every five steps."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "with synchronous inference and action targets executed at 30 Hz."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The controller executes the first 16 targets of each 32-step chunk at 20 Hz."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」30 Hz 为 DexJoCo 控制器与真机执行频率（真机同步推理、动作目标 30 Hz 执行；DexJoCo 30 Hz 控制器每 5 步请求 32 步 chunk）；Bench2Dex 以 20 Hz 执行前 16 个目标，BiDex-100 控制器为 25 Hz"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Ego2Dex achieves 57.8% overall SR, outperforming OpenWAM by 1.9 percentage points (pp)"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Ego2Dex 67.0 46.7 63.7 scriptstyle+- 1.2 62.7 scriptstyle+- 0.8 46.9 scriptstyle+- 1.0 57.8 scriptstyle+- 1.0"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Ego2Dex achieves 32.7% overall SR across eight task–embodiment settings, outperforming LingBot-VLA v2 by 13.8 pp (Table 2 )."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Egocentric pretraining raises overall success rates from 18.0% to 45.0%, with gains across all five tasks."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Ego2Dex weights are not yet public. The examples assume local copies of the relevant checkpoints.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库 README 明确 Ego2Dex weights are not yet public，仅给评测/后训练代码与本地 checkpoint 目录约定；weights 记 closed"
+      },
+      {
+        "field": "openness.code",
+        "quote": "This repository provides code for post-training and evaluating robot policies on DexJoCo, Bench2Dex, and BiDex-100.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 robbyant-research/Ego2Dex（Apache-2.0）含 ego2dex/、docs/、tests/，可后训练、评测与训练 Articulation VAE；code 记 open"
+      },
+      {
+        "field": "openness.data",
+        "quote": "We construct one million entries from the training split of the additional, non-public egocentric corpus."
+      },
+      {
+        "field": "openness.data",
+        "quote": "Our pretraining corpus comprises approximately 800 h of EgoDex [ 11 ] and 1,200 h of the additional corpus, totaling about 2,000 h of human egocentric demonstrations."
+      },
+      {
+        "field": "openness.data",
+        "quote": "BiDex-100 data Use the LeRobot v2.1 release.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」EgoDex 与 Bench2Dex/BiDex-100 等评测数据公开，但预训练含 1,200h 非公开补充语料（正文称 additional, non-public），故 data 记 partial"
+      },
+      {
+        "field": "openness.license",
+        "quote": "Apache-2.0 license（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/robbyant-research/Ego2Dex"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://robbyant-research.github.io/Ego2Dex"
+      }
+    ]
+  },
+  {
+    "id": "hive",
+    "name": "HIVE",
+    "aliases": [
+      "HIVE: History-Initialized Visuomotor Evolution with a Compact Visual Bottleneck for Robotic Manipulation"
+    ],
+    "family": "WAM",
+    "org": "香港科技大学（广州）/ 深圳大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.38369",
+    "summary": "历史初始化联合视觉-动作生成的流匹配 WAM",
+    "confidence": "high",
+    "framework": {
+      "backbone": "冻结 DINOv3 ViT-B/16（85.66M）提供 196 个 768 维 patch token；ACVB（28.5M 可训练 Transformer）每帧压成 3 个紧凑 token；动作编码器与视觉 token 共享流空间（HIVE 为 768 维，HIVE-small 为 256 维）",
+      "actionHead": "流匹配 Transformer（6 层，宽 768/6 头；HIVE-small 为 256/4 头）将历史动作与观测的联合序列输运到未来；动作 token 由动作解码器解码为 8 步动作块，未来视觉 token 仅作训练监督，推理时仅解码动作",
+      "architecture": "HIVE（History-Initialized Visuomotor Evolution）：以历史动作+观测视觉结果作为 flow 起点（替代高斯噪声），联合预测未来动作与视觉结果；ACVB 压缩 DINOv3 特征并由稠密特征与策略目标监督；因果时序注意力保持动作-结果顺序，所有未来位置并行细化",
+      "params": "HIVE 可训练 96.31M（ACVB 28.5M + Flow Transformer 66.0M 等；另冻结 DINOv3 85.66M）；HIVE-small 可训练 22.69M；HIVE-CLS 67.80M"
+    },
+    "training": {
+      "data": "18 个 RoboTwin 任务（12 个 Franka 第三人称 + 6 个 ARX-X5 第一视角，每 Franka 任务 50 条干净演示）；5 个真机任务（双 ARX A5 + 单臂 Franka）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "「注」正文未报闭环控制频率：HIVE 以 8 步动作块执行（H=F=8），仅报告每 8 步动作块平均推理延迟 32.16 ms（FP32、batch=1、单张 RTX 4090、含 DINOv3，不含相机采集/渲染/执行），故 controlHz 留空；HIVE-N10 为 73.57 ms",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 18 任务平均（12 Franka + 6 ARX-X5）",
+          "metric": "成功率（SR）",
+          "value": "57.06%（HIVE）；HIVE-small 52.11%；HIVE-CLS 39.17%；A2A 35.33%"
+        },
+        {
+          "name": "RoboTwin Franka 12 任务 / ARX-X5 6 任务",
+          "metric": "成功率（SR）",
+          "value": "57.08% / 57.00%（HIVE）；HIVE-small 50.58% / 55.17%"
+        },
+        {
+          "name": "真实世界 5 任务平均（ARX A5 + Franka，每任务 20 试）",
+          "metric": "成功率（SR）",
+          "value": "71%（HIVE）；HIVE-N 57%；HIVE-CLS 44%；A2A 32%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": null
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.38369"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.38369v1 [cs.RO] 23 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: The Hong Kong University of Science and Technology (Guangzhou)"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Shenzhen University"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名世界动作模型 HIVE：历史初始化 flow matching 联合预测未来动作与视觉结果，含 ACVB 视觉瓶颈与因果时序注意力，归 WAM"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 WAM 模型 HIVE（含 HIVE-small 变体），有完整架构（DINOv3 + ACVB + 历史初始化 flow Transformer）与绝对成绩（RoboTwin 18 任务 57.06%、真机 71%），非纯方法改进；未见官方代码/权重公开"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present HIVE (History-Initialized Visuomotor Evolution), a flow-matching framework that uses historical actions and observed visual outcomes as the starting state"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "HIVE transports interaction history toward future actions and visual states (Fig. 2 )."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Frozen DINOv3 ( Siméoni et al., 2025 ) provides pretrained visual priors and native tokens compatible with our Transformer."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we introduce an Action-Centric Visual Bottleneck (ACVB), a lightweight 28.5M-parameter compressor that reduces 196 frozen DINOv3 patch tokens to very few compact"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "HIVE interleaves each action with its subsequent visual observation and transports this sequence toward the joint future."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Causal attention over the interpolated sequence permits preceding transitions and interaction within each visual block, but prevents an action token from accessing its subsequent"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We use H=F=8 , giving source and target matching shapes and transition ordering."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The lightweight HIVE-small variant achieves 52.11% with 22.69M trainable parameters, 76.44% fewer than HIVE and 9.17M fewer than VITA, the next-smallest model with reported counts."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Table 6: Exact trainable parameter counts by module. The frozen DINOv3 backbone (85.66M parameters) is excluded."
+      },
+      {
+        "field": "framework.params",
+        "quote": "HIVE counts refer to the 14-dimensional configuration in Table 6 ."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未报闭环控制频率：HIVE 以 8 步动作块执行（H=F=8），仅报告每 8 步动作块平均推理延迟 32.16 ms（FP32、batch=1、单张 RTX 4090、含 DINOv3，不含相机采集/渲染/执行），故 controlHz 留空；HIVE-N10 为 73.57 ms"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "HIVE also lowers mean full-inference latency from 73.57 to 32.16 ms per eight-action chunk, including DINOv3 (Appendix E.1 )."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "In the original profiling run, HIVE (six steps) and HIVE-N10 (ten steps) require 32.16 and 73.57 ms mean full-inference latency per eight-action chunk"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "These measurements use FP32, batch size one, and eight input frames; they exclude camera acquisition, environment rendering, and robot execution."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "HIVE achieves 57.06% mean success, exceeding HIVE-CLS (39.17%) and the strongest non-HIVE baseline, A2A (35.33%), by 17.89 and 21.72 percentage points."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "HIVE 96.31 57.08 57.00 57.06"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "HIVE 96.31 57.08 57.00 57.06"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "HIVE-small 22.69 50.58 55.17 52.11"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "HIVE ranks first on all five tasks and averages 71% success, compared with 57% for noise-initialized HIVE-N, 49% for HIVE-VS, 44% for HIVE-CLS, and 32% for A2A (Table 3 )."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文与 arXiv 页面均未给出权重/模型卡链接，GitHub 检索未发现官方实现；weights 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文正文未给官方仓库链接，GitHub 检索 HIVE/ACVB/RoboTwin 未发现官方实现；code 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练/评测用 RoboTwin 18 任务与自采 5 项真机数据，论文未说明数据是否公开；data 记 unknown（未见公开）"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate 18 RoboTwin ( Chen et al., 2025 ) tasks: 12 single-arm Franka tasks with a third-person camera and six distinct bimanual ARX-X5 tasks with an egocentric camera."
+      }
+    ]
+  },
+  {
+    "id": "sunyawm",
+    "name": "SunyaWM",
+    "aliases": [
+      "SunyaWM: Dissolving Platonic Forms into Co-Arising State–Action Flow"
+    ],
+    "family": "WAM",
+    "org": "Pusan National University（韩国釜山国立大学）/ Changwon National University（韩国昌原国立大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.38982",
+    "summary": "端到端状态-动作联合补全的世界动作模型",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "从零训练的 Siamese ViT-Tiny（12 层、3 头、patch 14、224²，输出 D=192 潜变量）+ 投影 MLP（192→2048→192）；动作按 f_s 步标准化为动作 token（D_A=f_s·d_a），与视觉 token 组成 2×T 共享网格",
+      "actionHead": "单个 6 层双向 DiT（d=384、6 头、MLP 1536）用 4-mode Masked Rectified Flow 联合去噪缺失状态与动作；测试时固定当前帧与目标帧、一次 ODE 采样 32 个候选轨迹，用同一网络前向自验证排序，执行精英动作均值的第一块后重规划",
+      "architecture": "SunyaWM：端到端 World Action Model，将视觉潜变量与动作放入同一序列联合训练；SIGReg 各向同性先验（无特权坐标轴）、4 模式掩码 Rectified Flow（goal-bridging/forward/inverse/random）、Mutual Phase-Coupled Attention（动作累积相位调制注意力）；无 CEM 搜索、无测试时 BPTT、无剩余步数提示",
+      "params": "主 PushT 模型（ViT-Tiny + 6 层 DiT，d=384、6 头）正文未单列总参数量；缩放实验默认 Scale M 为 23.5M，规模覆盖 XXS 1.65M 至 XL 221.4M"
+    },
+    "training": {
+      "data": "六个环境仿真数据（PushT、TwoRoom、Reacher、OGBench Cube / Puzzle 3×3、DexMimicGen DrawerCleanup），每环境训练一个模型；官方仓库说明数据托管于 LeWAM simulation data collection"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "「注」正文未报闭环控制频率；每次规划采样 32 个候选、执行首个动作块后重规划（all modes replan every five steps），运行时间按每 50 episode 秒数报告（PushT 5.9 s、TwoRoom 12.6 s、DrawerCleanup 313.9 s，单张 L40S），故 controlHz 留空",
+      "benchmarks": [
+        {
+          "name": "六环境七设置 zero-hint 平均（3 seeds × 150 episodes）",
+          "metric": "成功率（SR）",
+          "value": "90.8%（SunyaWM）；最强基线 DINOv2 Diffuser 85.1%"
+        },
+        {
+          "name": "PushT（25/50，zero-hint）",
+          "metric": "成功率（SR）",
+          "value": "95.3% ± 2.5（SunyaWM）；DINOv2 Diffuser 88.7%；LeWM (CEM) 79.3%"
+        },
+        {
+          "name": "TwoRoom（100/150，4× 训练时域，zero-hint）",
+          "metric": "成功率（SR）",
+          "value": "98.0% ± 2.8（SunyaWM）；LeWM (CEM) 8.0%；Fu’s LeWAM Plan 98.7%"
+        },
+        {
+          "name": "OGBench Puzzle 3×3（25/50，zero-hint）",
+          "metric": "成功率（SR）",
+          "value": "96.0% ± 4.3（SunyaWM）；DINOv2 Diffuser 80.7%；LeWM (CEM) 16.0%"
+        },
+        {
+          "name": "DexMimicGen DrawerCleanup（50/100，zero-hint）",
+          "metric": "成功率（SR）",
+          "value": "47.3% ± 0.9（SunyaWM，五 token 变体）；Fu’s LeWAM Policy 58.7%；DINOv2 Diffuser 50.7%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "Apache-2.0（官方模型卡）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.38982",
+      "github": "https://github.com/Thrillcrazyer/BuddhaWM",
+      "site": "https://thrillcrazyer.github.io/BuddhaWM",
+      "hf": [
+        "https://huggingface.co/Thrillcrazyer/SunyaWM"
+      ]
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.38982v1 [cs.CV] 23 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Department of Data Science, The Graduate School of Data Science, Pusan National University, Busan, Republic of Korea"
+      },
+      {
+        "field": "org",
+        "quote": "Department of Artificial Intelligence Engineering, Changwon National University, Changwon, Republic of Korea"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名端到端 World Action Model SunyaWM：联合预测/补全状态与动作并直接输出规划动作，归 WAM"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名端到端 WAM SunyaWM，有完整架构（ViT-Tiny + 6 层双向 DiT、SIGReg、4-mode masked flow、phase-coupled attention）与绝对成绩（六环境七设置 zero-hint 均值 90.8%）；官方代码与 HF 权重已开，非纯方法/分析论文"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "SunyaWM removes these restrictions by placing image latents and actions in one sequence and training the encoder jointly with a single bidirectional Transformer via Rectified Flow"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "SunyaWM ( Figure 6 ) learns latent states and actions in one end-to-end network: a Siamese encoder maps each frame to a visual token"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "SunyaWM realizes these two principles through three components."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Unless noted otherwise, every model in this study uses the same ViT-Tiny encoder with latent dimension D=192 , the same 6 -layer DiT with Mutual Phase-Coupled Attention"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Official LeWM and SunyaWM (evaluated with the single-token checkpoint on DrawerCleanup) share the exact same from-scratch ViT-Tiny backbone: 12 layers, 3 attention heads"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At test time, the same network plans without external search: it fills in candidate trajectories between the current and goal images"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Act: we average elite actions, execute the first block, and replan from the next frame"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Scaling model capacity uniformly from XXS at 1.65M parameters to L at 72.6M parameters breaks through this ceiling decisively."
+      },
+      {
+        "field": "framework.params",
+        "quote": "When fewer than roughly 75 episodes are provided, the default 23.5M Scale M model memorizes the training set:"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」主 PushT 模型（ViT-Tiny + 6 层 DiT，d=384、6 头）正文未单列总参数量；缩放实验默认 Scale M 为 23.5M，规模覆盖 XXS 1.65M 至 XL 221.4M"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未报闭环控制频率；每次规划采样 32 个候选、执行首个动作块后重规划（all modes replan every five steps），运行时间按每 50 episode 秒数报告（PushT 5.9 s、TwoRoom 12.6 s、DrawerCleanup 313.9 s，单张 L40S），故 controlHz 留空"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Each planning cycle calls v_theta twice ( Figure 6 c), with no CEM ( Maes et al., 2026 ) , no BPTT ( Fu et al., 2026 ) , and no critic ."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "All modes replan every five steps."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "In Figure 9 , zero-hint SunyaWM leads at 90.8% mean success across seven settings and six-environment averaging, ahead of DINOv2 Diffuser ( 85.1% )"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "PushT (25/50) 79.3+- 7.4 (25.8s)"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "In Figure 11 a,b, zero-hint SunyaWM holds 98.0% on 100 -step TwoRoom (four times the horizon), vs. 8.0% – 11.3% for LeWM."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "TwoRoom (100/150) 8.0+- 1.6 (117.8s)"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Puzzle 3x3 (25/50) 16.0+- 1.6 (42.3s)"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Its main deficit is 22 -DoF DrawerCleanup ( 47.3% vs. 58.7% ), where five visual tokens restore the oracle-hint lead over BPTT ( 61.3% vs. 56.7% ; Table 5 )."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "DrawerCleanup (50/100) 6.7+- 3.4 (417.6s)"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "SunyaWM-pusht/best.pt（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」HF Thrillcrazyer/SunyaWM 公开预训练 checkpoints（如 SunyaWM-pusht/best.pt），模型卡声明 apache-2.0；weights 记 open"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Official implementation of SunyaWM .（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」GitHub Thrillcrazyer/BuddhaWM 为官方实现，含 train.py、eval/、scripts/、model.py、policy.py；code 记 open"
+      },
+      {
+        "field": "openness.data",
+        "quote": "All datasets are HDF5 files hosted in the LeWAM simulation data collection.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库说明训练/评测数据为公开的 LeWAM simulation data（HF LeWAM/lewam-* 数据集，含 PushT、TwoRoom、Reacher、Cube、Puzzle、Drawer）；data 记 open"
+      },
+      {
+        "field": "openness.license",
+        "quote": "license: apache-2.0（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/Thrillcrazyer/BuddhaWM"
+      },
+      {
+        "field": "links.hf",
+        "quote": "https://huggingface.co/Thrillcrazyer/SunyaWM"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project Pagehttps://thrillcrazyer.github.io/BuddhaWM"
+      }
+    ]
+  }
+]

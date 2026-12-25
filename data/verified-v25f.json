@@ -1,0 +1,204 @@
+[
+  {
+    "id": "rite",
+    "name": "RITE",
+    "aliases": [
+      "Reference Interrupts for Time-Critical Evasion",
+      "Reference Interrupts for Time-Critical Evasion (RITE)"
+    ],
+    "family": "MotionControl",
+    "org": "Tongji University / Peking University / ShanghaiTech University / WorldMind",
+    "released": "2026-12",
+    "venue": "arXiv 2612.33269",
+    "summary": "人形反射层RITE，50Hz闭环，真机避障22/30零跌倒",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "反射层本体无大模型主干：解析式接触预测（头戴 D455 深度 + 自由空间差分 + 弹道/匀速轨迹拟合）+ 最小二乘拟合的闭环执行模板（7 个逃逸动作的位移/跌倒/关节速度概率）+ PPO 训练的执行器 MLP（943 维输入 → 512/256/128 三层 ELU → 线性头）；外接冻结全身跟踪器 SONIC（另测 GMT、TWIST2）",
+      "actionHead": "不直接出电机指令；输出混合参考窗口 r_t=(1-α_t)r_t^from+α_t ρ_k(t-t_0) 并叠加执行器关节偏移 Δq_t（±0.45 rad 内、不按 α_t 缩放），交给冻结跟踪器转成关节指令",
+      "architecture": "任务源与冻结跟踪器之间的 50 Hz 反射层：90 fps 深度流 → 动态点簇与轨迹预测 → 对保持/7 个逃逸动作的立即与延迟启动/切换评分 → 最小 jerk 混合（0.15 s 接管、0.5 s 保持、0.6 s 交回）+ 执行器偏移 → 交回推进中的任务参考当前相位",
+      "params": "未公开（正文只给执行器 MLP 结构：943 维输入 → 512/256/128 三层 ELU → 线性头；接触预测、模板与选择器为解析/拟合模型）"
+    },
+    "training": {
+      "data": "Isaac Lab 中在冻结 SONIC 上从零 PPO 训练执行器；7 个逃逸动作取自 BONES-SEED 并针对冻结跟踪器精修；SONIC 行走模板由 2,048 环境 × 2,500 步的 35,980 个事件拟合；真机 Unitree G1 30 次威胁测试（站立/行走/跳舞各 10）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "反射层与冻结跟踪器在 50 Hz 控制周期内运行（真机跑 SONIC C++ 部署，20 ms 周期）；头戴 D455 深度 90 fps，真机帧到决策中位 17 ms（含 4 ms 评分）、P95 19 ms，落在单个 20 ms 周期内",
+      "benchmarks": [
+        {
+          "name": "仿真 SONIC 全向行走（正面威胁 5,019 次，模拟 D455）",
+          "metric": "避障成功率（无接触且不跌倒）",
+          "value": "75.5%（跌倒率 0.02%）"
+        },
+        {
+          "name": "仿真 SONIC 站立（模拟 D455）",
+          "metric": "避障成功率",
+          "value": "76.7%（跌倒率 0.04%）"
+        },
+        {
+          "name": "仿真 SONIC 日常动作（模拟 D455）",
+          "metric": "避障成功率",
+          "value": "66.8%（跌倒率 0.70%）"
+        },
+        {
+          "name": "仿真 SONIC 留出舞蹈（7 段，模拟 D455）",
+          "metric": "避障成功率",
+          "value": "64.8%（跌倒率 0.17%）"
+        },
+        {
+          "name": "仿真 GMT 跟踪器全向行走（模拟 D455）",
+          "metric": "避障成功率",
+          "value": "47.5%（跌倒率 3.3%）"
+        },
+        {
+          "name": "仿真 TWIST2 跟踪器全向行走（模拟 D455）",
+          "metric": "避障成功率",
+          "value": "54.4%（跌倒率 1.8%）"
+        },
+        {
+          "name": "真机 Unitree G1（30 次威胁：站立/行走/跳舞各 10）",
+          "metric": "避障成功率",
+          "value": "73.3%（22/30），零跌倒",
+          "note": "威胁含大小球、泡沫块、飞盘、纸箱、泡沫杆与露营车；8 次失败归因于快速投掷预警不足与轨迹拟合偏差"
+        },
+        {
+          "name": "仿真 SUGARv2 空手闭环 loco-manipulation（冻结 SONIC，模拟 D455）",
+          "metric": "避障成功率 / 任务完成率",
+          "value": "53.4% / 97.1%",
+          "note": "无 RITE 避障 5.8%；无威胁完成率 97.9%；SUGARv2 完成 373/384（无 RITE 377/384）"
+        },
+        {
+          "name": "仿真 Psi_0 搬箱（n=17 正面威胁 / 30 episodes，模拟 D455）",
+          "metric": "避障成功率 / 任务完成率",
+          "value": "70.6%（12/17）/ 20.0%（6/30）",
+          "note": "无 RITE 避障 0/17；任务完成率从 36.7%（11/30）降至 20.0%（6/30），作者归因于 hand-back 不修正全局位移"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（仅论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.33269",
+      "hf": []
+    },
+    "sources": [
+      "https://arxiv.org/abs/2612.33269"
+    ],
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "We propose Reference Interrupts for Time-Critical Evasion (RITE), a reflex layer between a high-level task source and a frozen whole-body tracker."
+      },
+      {
+        "field": "family",
+        "quote": "「注」RITE 是位于任务源与冻结全身跟踪器之间的具名反射控制层，输出混合参考窗口与关节偏移，归 MotionControl（运控控制器），不是 VLA/WAM。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "RITE uses motion cues to detect incoming threats regardless of object class."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "RITE fits a linear model of closed-loop execution (tracker plus executor) from simulated rollouts on training motions"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "RITE blends the ongoing reference with the selected motion to form the window"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "RITE adds Delta q_t without scaling it by alpha_t . Each offset is bounded by +- 0.45 rad from takeover through hand-back and zero otherwise."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "RITE (orange reflex layer) predicts threat trajectories from head-mounted depth and scores keeping the course against starting one of seven prepared escapes now or later at 50 Hz."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Three ELU layers (512, 256, 128) and a linear head"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文只给执行器网络结构（943 维输入 → 512/256/128 三层 ELU → 线性头），未给总参数量，framework.params 记未公开"
+      },
+      {
+        "field": "training.data",
+        "quote": "We train this network from scratch with PPO [ 19 ] in Isaac Lab [ 17 ] , rewarding the robot for reaching the escape pose"
+      },
+      {
+        "field": "training.data",
+        "quote": "These motions are extracted from BONES-SEED [ 2 ] and refined for the frozen tracker."
+      },
+      {
+        "field": "training.data",
+        "quote": "For the SONIC walking templates, 2,048 environments over 2,500 steps each yielded 35,980 events (190 falls, seed 151)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报训练 GPU 数/卡时，仅报仿真环境规模与真机部署，training.compute 记未公开"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "RITE runs alongside the task source at 50 Hz"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The physical G1 carries the same D455 at 90 fps and runs SONIC’s C++ deployment at 50 Hz."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Median frame-to-decision latency is 17 ms including 4 ms for scoring."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The 95th percentile (19 ms) fits within one 20 ms control period"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "RITE avoids contact without falling in 75.5% of 5,019 frontal walking encounters, 66.8% during everyday actions, and 64.8% across seven held-out dances"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Using the same selector parameters, RITE raises success from 0.3–6.5% to 64.8–76.7% across the four motion sources with departure times T of 0.75–1.20 s (Table II )."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "RITE raises avoidance success from ~ 2% to 47.5% and 54.4% with depth."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "GMT and TWIST2 have higher fall rates (3.3%, 1.8%) than SONIC (0.02%)."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Across the 30 physical trials, RITE avoids 22 threats (73.3%) with zero falls."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "RITE raises evasion success from 5.8% to 53.4% while completion stays at 97.1%"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "RITE avoids 12/17 threats (70.6%) against 0/17 without RITE, while task completion drops from 11/30 (36.7%) to 6/30 (20.0%)."
+      },
+      {
+        "field": "openness",
+        "quote": "「注」论文正文、arXiv 摘要页、GitHub 与 Hugging Face 均未找到官方仓库、权重或项目页；openness 三项记未见公开（unknown）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.33269v1 [cs.RO] 20 Dec 2026"
+      }
+    ]
+  }
+]

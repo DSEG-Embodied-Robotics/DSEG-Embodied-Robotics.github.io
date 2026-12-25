@@ -1,0 +1,185 @@
+[
+  {
+    "id": "gc-wam",
+    "name": "GC-WAM",
+    "aliases": [
+      "GeoFirst: Learning World-Consistent Geometry for Robust Robot Manipulation",
+      "Geometry Consistent World-Action Model"
+    ],
+    "family": "WAM",
+    "org": "中国科学院自动化研究所 · 小米通讯 · 澳门大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.29886",
+    "summary": "以未来深度预测与跨视角一致性学习几何表征的世界动作模型",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Wan2.2-TI2V-5B 视频扩散 DiT 作视频专家；动作专家用 Fast-WAM 的插值动作权重初始化；输入为单帧 RGB 首帧与语言指令",
+      "actionHead": "独立动作专家与视频专家经联合自注意力交互，两者均用 flow matching 训练；动作专家输出 chunked 动作轨迹；部署时保留 RGB-to-action、不生成未来深度",
+      "architecture": "Fast-WAM 之上的统一 Mixture-of-Transformers（MoT）：视频专家预测未来 metric depth（每视角深度归一化后复制为 3 通道送入视频 VAE），动作专家预测动作 chunk；跨视角世界一致性用重投影建立对应 + 双向 InfoNCE（d_c=128，仅施加于首帧 token）；几何优先两阶段训练：Stage 1 仅深度预测 + 跨视角一致性（动作专家冻结），Stage 2 联合优化几何与动作（20k + 20k 步）",
+      "params": "视频专家 Wan2.2-TI2V-5B（5B 级）；动作专家与总参数量未公开"
+    },
+    "training": {
+      "data": "LIBERO Origin / LIBERO Plus（7 个扰动维度）与 RoboTwin 2.0（论文写作 RobotTwin，所有模型仅用 clean data 训练）；具身预训练变体用 OpenWAM-Alpha 开源权重初始化视频 DiT",
+      "compute": "未公开（正文未给 GPU 型号、卡数与训练时长；两阶段各 20k 步，优化器与学习率沿用 Fast-WAM）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "「注」正文未报告闭环控制频率、推理延迟或 action chunk 长度，controlHz 置 null；仅说明部署时保留 RGB-to-action、不生成未来深度",
+      "benchmarks": [
+        {
+          "name": "LIBERO Origin（Spatial / Object / Goal / Long 四套件平均）",
+          "metric": "成功率",
+          "value": "98.5%（从零训练）/ 98.4%（具身预训练）",
+          "note": "Table 1；四套件平均"
+        },
+        {
+          "name": "LIBERO Plus（7 个扰动维度加权平均）",
+          "metric": "成功率",
+          "value": "79.7%（从零训练）/ 82.3%（具身预训练）；较 RGB 基线 +29.8 pp",
+          "note": "Table 1；7 维为 Layout / Camera / Robot / Language / Light / Background / Sensor"
+        },
+        {
+          "name": "RoboTwin 2.0（论文写作 RobotTwin；C2C=Clean2Clean / C2R=Clean2Random）",
+          "metric": "成功率",
+          "value": "C2C 85.4% / C2R 4.7% / 平均 45.1%（从零训练）；C2C 88.5% / C2R 27.5% / 平均 58.0%（具身预训练）",
+          "note": "Table 2；所有模型仅用 clean data 训练"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.29886",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.29886v1 [cs.RO] 18 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者署名单位：中国科学院自动化研究所（Institute of Automation, CAS）、小米通讯（Xiaomi Communications Co Ltd）、澳门大学（University of Macau）"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The video expert is initialized from the Wan2.2-TI2V-5B video foundation model, and the action expert from the interpolated action weights adopted in Fast-WAM."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Both experts are trained with flow matching."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "jointly denoises a future depth-video rollout and the corresponding chunked action trajectory"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "retaining RGB-to-action deployment without future-depth generation"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "GC-WAM is a single unified transformer that, conditioned on a single RGB first-frame observation and a language instruction, jointly denoises a future depth-video rollout"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "jointly predicts future depth video frames and action trajectories through a Mixture-of-Transformers backbone"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The two prediction targets are handled by separate expert modules that interact through joint self-attention"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "GC-WAM replaces RGB video prediction with metric depth prediction as the primary future-state supervision signal"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we introduce a cross-view world consistency objective using an InfoNCE-based geometric consistency loss between different viewpoints"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "first optimizes depth prediction and cross-view consistency with the action expert frozen, then jointly optimizes geometry and action while retaining both geometric objectives"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The video expert is initialized from the Wan2.2-TI2V-5B video foundation model"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」动作专家参数量正文未给；仅说明其权重由 Fast-WAM 的动作权重插值初始化，总参数量亦未公开"
+      },
+      {
+        "field": "hzNote",
+        "quote": "retaining RGB-to-action deployment without future-depth generation"
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」正文未报告闭环控制频率、推理延迟与 action chunk 长度，故 controlHz 置 null"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On LIBERO Origin, GC-WAM reaches 98.5% from scratch and 98.4% with pre-training."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Experiments on LIBERO Plus show that GC-WAM achieves 79.7% average success rate ( +29.8 pp over the RGB baseline) and 82.3% with embodied pre-training"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On RobotTwin [ 26 ] ( Tab. 2 ), GC-WAM reaches 85.4% C2C from scratch and 88.5% C2C with pre-training (C2R: 4.7% to 27.5% ; average 58.0% )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "GC-WAM (Ours) ✗ 85.4 4.7 45.1"
+      },
+      {
+        "field": "training.data",
+        "quote": "All models are trained using clean data only."
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate GC-WAM on LIBERO Origin [ 17 ] and LIBERO Plus [ 16 ]"
+      },
+      {
+        "field": "training.data",
+        "quote": "for GC-WAM, we initialize the video DiT from the open-sourced OpenWAM-Alpha weights [ 18 ]"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Stage 1 (20k steps): video (depth) supervision only, with geometric consistency and no action supervision"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Stage 2 (20k steps): joint video–action supervision, retaining geometric consistency."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未给 GPU 型号、卡数与训练时长，仅给两阶段各 20k 步；优化器与学习率沿用 Fast-WAM"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」arXiv 正文与摘要页均未给代码或项目页链接；GitHub 搜索无官方仓库；OpenReview 投稿版（ICLR 2027 匿名）可复现性声明称仅计划录用后发布代码与权重（We plan to release the code and trained checkpoints upon acceptance），故代码判为未见公开"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」正文仅说明视频专家初始化自 OpenWAM-Alpha 开源权重（非本文发布），未给 GC-WAM 自身权重链接；GitHub 与 Hugging Face 检索无官方模型卡或 checkpoint，故权重判为未见公开"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」正文未给训练数据发布链接，仅使用 LIBERO Origin / LIBERO Plus / RoboTwin 2.0 公开 benchmark 与 OpenWAM-Alpha 预训练；官方入口未见数据集发布，故判为未见公开"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      }
+    ]
+  }
+]

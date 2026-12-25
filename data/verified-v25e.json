@@ -1,0 +1,616 @@
+[
+  {
+    "id": "arcdp",
+    "name": "ArcDP",
+    "aliases": [
+      "Beyond Incremental Trajectory: Diffusion Policy for Visual Navigation Centered on Absolute Trajectory Representations"
+    ],
+    "family": "VLN",
+    "org": "西安电子科技大学（Xidian University）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.36216",
+    "summary": "绝对轨迹表征扩散导航策略，Scene-N1 SR 77.7%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "DINOv2 视觉编码器 [36]（RGB-D 特征，残差 FiLM 调制）+ 共享 Transformer（轨迹生成与候选打分）",
+      "actionHead": "扩散式全轨迹去噪：共享 Transformer 直接预测 M 个绝对轨迹点（位置+朝向），配 scoring head 排序候选；执行适配用 B-spline 与深度热扩散代价做局部几何精修",
+      "architecture": "以机器人本体坐标系下绝对轨迹点为去噪变量（G=I，消除增量误差累积）；OTB 按导航条件构造有序各向异性高斯桥先验初始化；轨迹/条件归一化 + 尺度条件 + 辅助 goal-awareness loss；候选按 score 排序后用深度 SDF 做局部前缀校验与 B-spline 精修；离线模仿学习训练",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "InternData v0.5-Full 离线模仿学习；Scene-N1 含 Cluttered-Easy/Hard 各 10、InternScenes-Home/Commercial 各 20 场景，每场景 100 回合、每任务 6000 回合",
+      "compute": "8×RTX 4090，约 120 小时（lr 3e-4，batch 48/GPU）；本地推理/评估单卡 RTX 4090"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未给闭环控制频率或推理延迟；规划步生成 K 条候选轨迹，仿真在 Isaac Sim 跑 Scene-N1，真机为 Unitree Go2/G1 + RealSense D435i，均只报 SR/SPL 与探索面积/时长",
+      "benchmarks": [
+        {
+          "name": "Scene-N1 PointGoal（Cluttered-Easy/Hard + InternScenes-Home/Commercial 加权平均）",
+          "metric": "SR / SPL",
+          "value": "77.7% / 74.5%"
+        },
+        {
+          "name": "Scene-N1 NoGoal 探索（All 加权平均）",
+          "metric": "探索面积 / 回合时长",
+          "value": "127.6 m² / 63.5 s"
+        },
+        {
+          "name": "真机 PointGoal（Unitree Go2/G1，Lab，每设置 10 次）",
+          "metric": "成功次数",
+          "value": "Go2 8/10；G1 7/10"
+        },
+        {
+          "name": "真机 NoGoal 探索（Unitree Go2/G1，最长距离）",
+          "metric": "最长探索距离",
+          "value": "G1 Hall 43.2 m（4 组平台-场景中 3 组最远）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.36216",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.36216v1 [cs.RO] 22 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Xidian University, Xi’an, China"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "it takes RGB-D features from a visual encoder [ 36 ] , task conditions and scale features as input, and uses a shared Transformer trained by offline imitation learning"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "「注」参考文献 [36] 为 DINOv2（Oquab et al., Learning robust visual features without supervision）"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At inference, OTB samples initialize candidates, which undergo multiple denoising steps under navigation conditions."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Given visual and task context mathcalS_t , the shared Transformer extracts candidate features for a scoring head to evaluate trajectory quality."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A B-spline is fitted to the candidate requiring refinement."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A trajectory that passes the initial check is executed directly; otherwise, it is refined using depth observations and revalidated."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "To address these issues, this paper proposes ArcDP, a diffusion-based visual navigation policy oriented toward absolute trajectory geometric modeling."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "the absolute representation eliminates the internal state dependencies among trajectory points, so that the adjustment only affects the corresponding trajectory point itself"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We propose the Ordered Trajectory Bridge (OTB), a task-conditioned distribution for initializing trajectory generation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "An execution adaptation module is then designed to perform local geometric refinement, providing a feasible track intended for robot dimensions and motion constraints."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未给出模型参数量（仅出现 diffusion model with parameters θ），params 写未公开"
+      },
+      {
+        "field": "training.data",
+        "quote": "The model is trained on InternData v0.5-Full for approximately 120 hours using eight RTX 4090 GPUs, with learning rate 3x 10^-4 and batch size 48 per GPU."
+      },
+      {
+        "field": "training.data",
+        "quote": "Scene-N1 contains 10 Cluttered-Easy, 10 Cluttered-Hard, 20 InternScenes-Home, and 20 InternScenes-Commercial scenes [ 19 , 38 ] , with 100 episodes per scene and 6000 per task."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Local inference and evaluation use a single-GPU RTX 4090 workstation."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未给闭环控制频率；规划步生成 K 条候选轨迹，仿真与真机实验只报 SR/SPL、探索面积/时长与成功次数，controlHz 写未公开"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "We evaluate PointGoal navigation and NoGoal exploration with a Clearpath Dingo on Scene-N1 in NVIDIA Isaac Sim."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」未报推理延迟；真机为 Unitree Go2/G1 + RealSense D435i，仿真为 Isaac Sim 的 Clearpath Dingo，均无 Hz/ms 口径"
+      },
+      {
+        "field": "benchmark",
+        "quote": "ArcDP achieves the highest PointGoal SR and SPL at 77.7%/74.5%."
+      },
+      {
+        "field": "benchmark",
+        "quote": "In NoGoal, ArcDP records 127.6 m 2 of overall explored area and a 63.5 s episode duration."
+      },
+      {
+        "field": "benchmark",
+        "quote": "ArcDP achieves the most successes in Lab: 8/10 on Go2 and 7/10 on G1"
+      },
+      {
+        "field": "benchmark",
+        "quote": "ArcDP travels farthest in three of four platform–scene combinations, including 43.2 m for G1 in Hall."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文未给官方仓库/HF 链接；检索 GitHub 与 Hugging Face 未发现 ArcDP 官方仓库、权重或数据集条目，weights/code/data 均记 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "foco-wam",
+    "name": "FoCo-WAM",
+    "aliases": [
+      "FoCo-WAM: Force-Enhanced Counterfactual World Action Models for LLM-Based Robot Agents"
+    ],
+    "family": "WAM",
+    "org": "OriginFlow · 北京大学 · 加州大学圣地亚哥分校（UCSD）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.34891",
+    "summary": "力增强反事实 WAM，预测接触力并指导 LLM 规划器",
+    "confidence": "high",
+    "framework": {
+      "backbone": "冻结 Wan 2.1 因果视频 VAE（立体视频→因果潜变量）+ 冻结历史编码器（309.2K，2 层 Transformer）；30 帧多模态历史含多视角 RGB、双机械臂状态与 4/10 通道触觉力",
+      "actionHead": "不直接生成动作，而是对候选运动做反事实后果预测：给定 H=15 步（25 Hz 下 600 ms）候选轨迹，FiLM-GRU 解码器预测未来接触力、4 类接触事件概率（对顶接触/接触起始/卡滞/滑移）与每臂合规阻塞；动作条件潜动力学为 3 个 FiLM 残差卷积块（297.7K）",
+      "architecture": "以冻结 Wan 2.1 VAE 潜空间为共享主干：先预训练人体视觉-触觉力先验（1,000 h），再跨本体后训练成单一任务无关双臂模型（统一接口 + 局部接触区 patch + 前缀因果潜 rollout + 尺度归一化势结果损失）；推理时在线因果力校准 + 局部扰动探测 + OOD 不确定性门控，作为 LLM 规划器的 MCP 工具，不改规划器",
+      "params": "后训练总可微调 3.10M（力预测器 198.6K / d=64、动作条件潜动力学 297.7K、辅助历史编码器 309.2K；解码器 2 层 FiLM-GRU 宽 192）"
+    },
+    "training": {
+      "data": "1,000 h 人体视觉-触觉预训练（立体视频 + 3D 手姿 + 五指力，sEMG 估计）；双臂机器人后训练用 10 通道指尖力适配器，真机 Plug Charger 100 条演示",
+      "compute": "未公开（正文未给训练 GPU 与卡时；推理为 bf16 CUDA）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未给闭环控制频率；机器人控制历史 25 Hz、预测 horizon H=15 步（25 Hz 下 600 ms），FoCo-WAM 作为 LLM 规划器工具按查询调用，服务端查询延迟中位 47.2 ms（134 次实时查询，bf16 CUDA）",
+      "benchmarks": [
+        {
+          "name": "RoboDojo 5 个接触丰富双臂任务（每任务 20 组配对初始布局，平均）",
+          "metric": "成功率 SR / 四阶段进度 Prog.",
+          "value": "SR 14.0% / Prog. 42.2（Agent-RGB 9.0%/20.8；Agent-Force 11.0%/24.1）"
+        },
+        {
+          "name": "真机双臂 Plug Charger（LinkerHand L25 五指手，10 组配对初始位姿）",
+          "metric": "成功率",
+          "value": "70%（7/10），Agent-RGB 30%（3/10）"
+        },
+        {
+          "name": "4 个未见接触密集任务（受控工具消融，10 组配对布局/任务）",
+          "metric": "平均进度 / 终端成功率",
+          "value": "Prog. 42.9→55.6；SR 27.5%→42.5%"
+        },
+        {
+          "name": "零样本留出任务（Plug Charger / Deposit Coin 不参与后训练）",
+          "metric": "终端成功率",
+          "value": "Plug Charger 0%→20%；Deposit Coin 30%→60%"
+        },
+        {
+          "name": "人体视觉-触觉力预测（157,447 去污测试段，500 h 预训练）",
+          "metric": "力误差",
+          "value": "15 步（500 ms）241.1 mN；3 步（100 ms）114.1 mN（较 5.5 h 降 17.9%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.34891",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.34891v1 [cs.RO] 21 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: OriginFlow, Beijing, China"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Peking University, Beijing, China"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: University of California, San Diego, La Jolla, CA, USA"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We therefore model dynamics in the latent space of a frozen Wan 2.1 causal video variational autoencoder (VAE) ( Wan Team, 2025 )"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "309.2 K 2 -layer Transformer retained in history encoder (auxiliary diffusion proposal head ( Song et al., 2021 ) disabled during nominal probing)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "「注」历史窗口 L=30 帧，触觉通道 C=4（两指夹爪）/ C=10（五指手）"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The FiLM-GRU decoder outputs future channel forces hatF_s , four contact-event probabilities hatP_s"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "297.7 K; 3 FiLM residual conv blocks, zero-initialized output"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Dual-view 7x7 TCP patch; H=15 steps ( 600  ms at 25  Hz)"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We leave the planner unchanged and interpose FoCo-WAM right before execution ( Figure 2 )."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce FoCo-WAM, a force-enhanced counterfactual world action model that equips an LLM planner with physical foresight before acting."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We pre-train visuo-tactile priors on 1,000 h of human demonstrations and transfer them into a single task-agnostic dual-arm model trained with scale-normalized objectives"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Whenever the planner proposes a contact-critical motion, our tool interface generates nearby feasible trajectory candidates, queries FoCo-WAM to forecast"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "FoCo-WAM evaluates local action perturbations at low latency, calibrates force scale online to unseen contact stiffnesses, and uses uncertainty gating to regulate when"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Before executing a contact-critical primitive, the LLM planner queries FoCo-WAM via the Model Context Protocol (MCP) ( Anthropic, 2024 )"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We build upon a modular robot agent architecture in which a high-level LLM planner controls a bimanual robot through parameterized motion primitives."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A FiLM-conditioned gated recurrent unit (GRU) decoder then fuses tool-frame kinematics"
+      },
+      {
+        "field": "framework.params",
+        "quote": "3.10 M; 128 -D cached context c_t , 2 -layer FiLM-GRU ( width 192 )"
+      },
+      {
+        "field": "framework.params",
+        "quote": "198.6 K / d=64"
+      },
+      {
+        "field": "framework.params",
+        "quote": "297.7 K; 3 FiLM residual conv blocks, zero-initialized output"
+      },
+      {
+        "field": "training.data",
+        "quote": "we leverage 1,000  h of synchronized egocentric stereo video, 3D hand poses, and five-finger forces estimated via wrist surface electromyography (sEMG)."
+      },
+      {
+        "field": "training.data",
+        "quote": "On physical hardware, we post-train FoCo-WAM with ten-channel finger-force adapters on 100 real-world demonstrations of Plug Charger ( Figure 1 , Appendix G )."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未给训练 GPU 型号与卡时；仅报推理用 bf16 CUDA、134 次实时查询"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未给闭环控制频率；25 Hz 是机器人控制历史/预测 horizon 的时间基准（H=15 步=600 ms），FoCo-WAM 作为 LLM 规划器工具按查询调用，故 controlHz 写未公开"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Robot control histories ( 25  Hz) align to the 30  Hz pre-trained temporal grid via causal backward-hold lookup."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Dual-view 7x7 TCP patch; H=15 steps ( 600  ms at 25  Hz)"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "median server-side query latency of 47.2  ms"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Server-side query latency (median / IQR / mean) 47.2  ms / 32.3 – 185.7  ms / 486  ms ( 134 live queries, bf16 CUDA )"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Probing candidate adjustments before committing to contact allows FoCo-WAM to more than double average progress over vision alone to 42.2"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across five contact-rich bimanual tasks in RoboDojo, an LLM agent equipped with FoCo-WAM more than doubles average stage progress over vision alone ( 20.8 to 42.2 out of 100 )"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across 10 matched initial charger and outlet poses ( Table 2 ), FoCo-WAM more than doubles task success from 30% ( 3/10 ) for Agent-RGB to 70% ( 7/10 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across all four unseen contact-intensive tasks ( Table 3 , top), enabling FoCo-WAM improves performance, raising average progress from 42.9 to 55.6"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Holding out Plug Charger or Deposit Coin from post-training and transferring zero-shot from the remaining four tasks lifts terminal success from 0% to 20%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "lowering 15 -step ( 500  ms) force error to 241.1  mN and 3 -step ( 100  ms) error by 17.9% to 114.1  mN."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文称 We will release our code, pre-trained models, and human visuo-tactile dataset，贡献段称 1,000 h 数据集已 open-sourced；未检索到 FoCo-WAM 官方仓库/模型，HF 的 OriginData 预览集未点名且规模不符，均记 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "treeharness",
+    "name": "TreeHarness",
+    "aliases": [
+      "TreeHarness: Verified Task-Decomposed Search Trees for Experience Retrieval and a Causal Data Engine toward Recursive Self-Improvement"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "上海交通大学 · 香港科技大学（广州）· 小米 · 香港科技大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.34417",
+    "summary": "四层任务/动作树搜索 harness，RoboCasa365 78.7%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "VLM 规划/验证器 Qwen3.8-Flash-Next（thinking off，256px 图像）+ 冻结 WAM Awomo-0.5I（另测 Xiaomi-Robotics-1 VLA）；目标层用 SAM3 + VLX-Seek 做物体 grounding",
+      "actionHead": "无独立动作头：动作候选 = WAM 在 Task/Manipulation/Step 三层指令下的采样（每扩展 4 次）+ 解析动作（IK/抓取/放置等）+ 检索/专家候选；VLM 每节点选择并验证，接受首个通过验证的候选",
+      "architecture": "五层系统（VLM 规划器→任务树→动作树→验证器→仿真器）；任务分解为 Task/Subtask/Manipulation/Step 四层，失败归因到断掉的层并回退；搜索树按四层地址索引做经验检索；同 checkpoint 的成功/失败对作为因果数据引擎，训练 LoRA 技能专家并回灌候选",
+      "params": "基座 WAM 参数量未公开；LoRA 专家 rank 8，挂动作 Transformer 100 个宽度 ≥512 线性层，可训练 12,042,240 参数"
+    },
+    "training": {
+      "data": "RoboCasa365 50 个目标任务（18 atomic-seen、16 composite-seen、16 composite-unseen）；官方协议 1,500 cells、agent 协议 250 cells；专家数据从搜索树挖掘（release 78 段/60 training cells，3 技能 × 3 seeds）",
+      "compute": "搜索每 cell 最多 45 分钟、每次运行 12 节点×8 H20 GPU；LoRA 专家单张 H20、1,500 步、3 seeds"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "hzNote": "正文未给闭环控制频率或单步推理延迟；按每 cell 最多 45 分钟搜索预算、每次扩展 8 候选（4 次 WAM 采样）、深度上限 8 计量",
+      "benchmarks": [
+        {
+          "name": "RoboCasa365 官方协议（1,500 cells，预训练厨房，frozen Awomo-0.5I）",
+          "metric": "成功率",
+          "value": "78.7%（无 restore）/ 90.6%（+ checkpoint restore）；原子任务 95.4%"
+        },
+        {
+          "name": "RoboCasa365 agent 协议（250 cells，目标厨房，seeds 1–5）",
+          "metric": "成功率",
+          "value": "75.6%（无 restore）/ 89.6%（+ restore）；Xiaomi-Robotics-1 70.0% / 82.4%"
+        },
+        {
+          "name": "因果数据引擎（release deficit checkpoint，18 个 held-out cells）",
+          "metric": "严格成功率（8 次采样）",
+          "value": "LoRA 专家 62.2% vs 基座 WAM 10.4%（随机段 11.8%）；搜索 75.6%→78.8%"
+        },
+        {
+          "name": "经验检索（150 target-kitchen cells，Awomo-0.5I，无 restore）",
+          "metric": "成功率",
+          "value": "45 min：四层匹配 67% vs Task 匹配 52%；10 min 下四层匹配 +18 点"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.34417",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.34417v2 [cs.RO] 23 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Shanghai Jiao Tong University"
+      },
+      {
+        "field": "org",
+        "quote": "Xiaomi Corporation"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "TreeHarness plans and verifies with Qwen3.8-Flash-Next Qiu et al. (2026) without thinking, and executes with the frozen policy and analytic actions."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We build on two frozen policies, the WAM Awomo-0.5I Awomo-WAM Team (2026) and the VLA Xiaomi-Robotics-1 Xiaomi Robotics Team et al. (2026) ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "In the target tier, our main setting, verifiers see camera views only, ground objects with SAM3 Carion et al. (2026) and VLX-Seek Om AI Lab (2026)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Qwen3.8-Flash-Next, thinking off, 256-pixel images"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At each checkpoint, the WAM prompted at three layers and analytic actions propose action candidates."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Action candidates come from the WAM prompted at multiple task layers and from analytic actions, which improves the exploration of the capability space of the model."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Candidates per expansion 8, of which 4 are WAM draws"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The WAM is instructed at the Task, Manipulation, and Step layers but not at the Subtask layer"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "TreeHarness decomposes a task down to single contact phases, verifies each against the conditions of the success check, attributes a failure to the layer whose condition broke,"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "present TreeHarness , a harness that decomposes each task into Task, Subtask, Manipulation, and Step and attributes every failure to the layer where it occurs."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Five layers from the VLM planner to the simulator, each exposing one interface, so the policy, the VLM, and the verification tools can be replaced."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The data loop stores every search tree and returns retrieved records and admitted experts to the candidates."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A search in a new scene does not know which decompositions and candidates will work, but search trees of similar situations already record what was tried and what was verified."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "TreeHarness indexes every node of these trees by its four-layer address, namely the task, the Subtask goal, the object role and operation of the Manipulation, and the type"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Aggregated over many trees, the outcomes of the search measure what the WAM can and cannot do."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The experts are offered as extra candidates at the Steps of their skills, either after the first base draw or first."
+      },
+      {
+        "field": "framework.params",
+        "quote": "One LoRA Hu et al. (2022) per skill and round, of rank 8 and scale 1, is attached to the 100 linear layers of the action transformer whose widths are at least 512"
+      },
+      {
+        "field": "framework.params",
+        "quote": "is attached to the 100 linear layers of the action transformer whose widths are at least 512 (12,042,240 trainable parameters); all other weights are frozen."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」基座 WAM（Awomo-0.5I）与 VLM 规划器参数量正文未公开；仅报 LoRA 专家可训练 12,042,240 参数"
+      },
+      {
+        "field": "training.data",
+        "quote": "We use the 50 target tasks of RoboCasa365 Nasiriany et al. (2026) , with 18 atomic-seen, 16 composite-seen, and 16 composite-unseen tasks that have no pretraining demonstrations."
+      },
+      {
+        "field": "training.data",
+        "quote": "78 such segments from 60 training cells train a LoRA Hu et al. (2022) expert on the frozen WAM."
+      },
+      {
+        "field": "training.data",
+        "quote": "We focus on three prominent capability deficits identified in the search trees ( tables 9 and 10 ): release, the act phase of placement, and rotation of knobs and faucets."
+      },
+      {
+        "field": "training.compute",
+        "quote": "TreeHarness searches each cell for at most 45 minutes."
+      },
+      {
+        "field": "training.compute",
+        "quote": "12 nodes of 8 H20 GPUs per run"
+      },
+      {
+        "field": "training.compute",
+        "quote": "gradient accumulation over 4 chunks on one H20 GPU, for 1,500 steps, with three seeds per expert."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未给闭环控制频率或单步推理延迟；搜索按每 cell 最多 45 分钟、每次扩展 8 候选（4 次 WAM 采样）、深度上限 8 计量，controlHz 写未公开"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "TreeHarness searches each cell for at most 45 minutes."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Candidates per expansion 8, of which 4 are WAM draws"
+      },
+      {
+        "field": "benchmark",
+        "quote": "TreeHarness without restoring any state reaches 78.7% on the official protocol and 75.6% in unseen kitchens, above the policy alone and agent harnesses on the same policy"
+      },
+      {
+        "field": "benchmark",
+        "quote": "resuming from the checkpoint of the layer whose condition broke raises success to 90.6%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "With Qwen3.8-Flash-Next without thinking and at most 45 minutes per cell, TreeHarness reaches 78.7% with Awomo-0.5I and the highest atomic success of all methods (95.4%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "In target kitchens unseen in pretraining ( table 2 ), TreeHarness without restore reaches 75.6% with Awomo-0.5I, above Auriga (73.2%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Backtracking raises success to 89.6% and 82.4%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "With Xiaomi-Robotics-1 it reaches 70.0%, above PyRUA-Lean (68.4%) and RPent (58.0%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "At the release checkpoints of 18 held-out cells, the expert succeeds in 62.2% of draws against 10.4% for the base WAM and 11.8% with as many random segments"
+      },
+      {
+        "field": "benchmark",
+        "quote": "As an extra release candidate, it raises the search from 75.6% to 78.8% (197 of 250 cells)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "At 45 minutes, success with experience still rises from 52% on the Task to 67% on all four layers"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Within 10 minutes, matching on the Task alone raises success by 10 points and matching on all four layers by 18"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文未给 TreeHarness 官方仓库/HF 链接（仅引用 Awomo-0.5I 与 VLX-Seek 的 GitHub），附录称 the full mapping is released with the code；截至核对未检索到官方发布入口，weights/code/data 均记 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  }
+]

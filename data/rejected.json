@@ -718,5 +718,75 @@
     "id": "2612.29589",
     "date": "2026-12-24",
     "reason": "ShadowMimic：人形运动跟踪器结构化适配框架 + 动力学误差分析，非独立模型"
+  },
+  {
+    "id": "2612.39582",
+    "date": "2026-12-25",
+    "reason": "Intuit-WAM：冻结 WAM 前加直觉记忆+门控做三 regime 调度，WAM 不改不重训"
+  },
+  {
+    "id": "2612.38641",
+    "date": "2026-12-25",
+    "reason": "Not Your Average Joe：acclimation 部署阶段与价值信息探索方法，技能策略不变"
+  },
+  {
+    "id": "2612.39744",
+    "date": "2026-12-25",
+    "reason": "Belief in Hand：FMDPF 估计器 + DTQ RL 变体方法，非模型发布"
+  },
+  {
+    "id": "2612.38709",
+    "date": "2026-12-25",
+    "reason": "ReTone：冻结人形跟踪器上的关节阻抗适配器（tone layer），加模块"
+  },
+  {
+    "id": "2612.38068",
+    "date": "2026-12-25",
+    "reason": "WAM-Guard：WAM 失败监测器（三信号平均），自述 without a new model"
+  },
+  {
+    "id": "2612.37738",
+    "date": "2026-12-25",
+    "reason": "Ordered Action Transport (AT-RoPE)：动作 token 旋转位置编码模块，骨干改进"
+  },
+  {
+    "id": "2612.36925",
+    "date": "2026-12-25",
+    "reason": "CoRe-WAM：CA-DMD 蒸馏 + RAR 推理加速框架，无新模型架构"
+  },
+  {
+    "id": "2612.35284",
+    "date": "2026-12-25",
+    "reason": "AALS-1T：初步版 agentic 技能学习 pipeline，复用现成前沿模型，无独立系统"
+  },
+  {
+    "id": "2612.34237",
+    "date": "2026-12-25",
+    "reason": "Embodied Interaction Harness：实时交互 runtime/harness，自述 not a new foundation model"
+  },
+  {
+    "id": "2612.33364",
+    "date": "2026-12-25",
+    "reason": "Democritus：WAM 语义后训练框架，复用 OpenWAM 不改架构"
+  },
+  {
+    "id": "2612.32280",
+    "date": "2026-12-25",
+    "reason": "MiroHOI：人-机 HOI 数据采集/重建/重定向 pipeline（98.25h 数据集）"
+  },
+  {
+    "id": "2612.29867",
+    "date": "2026-12-25",
+    "reason": "Drift-WAM：沿用 Faster-WAM 架构与初始化，仅改训练目标，training recipe"
+  },
+  {
+    "id": "2612.30814",
+    "date": "2026-12-25",
+    "reason": "Equipment-Aware Whole-Body Learning：设备感知全身学习框架 + 轮地接触建模，无具名模型"
+  },
+  {
+    "id": "2612.29914",
+    "date": "2026-12-25",
+    "reason": "NeuroCRISPR：权重空间编程/压缩系统（G-Schur），weight programming"
   }
 ]

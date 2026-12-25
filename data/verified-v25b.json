@@ -1,0 +1,645 @@
+[
+  {
+    "id": "mimicnow",
+    "name": "MimicNow",
+    "aliases": [
+      "MimicNow: Full-Coverage, Large-Scale Motion Tracking in Minutes via World-Model Curricula",
+      "MimicNow humanoid motion tracker"
+    ],
+    "family": "MotionControl",
+    "org": "University of California, Berkeley / University of Chicago（加州大学伯克利分校 / 芝加哥大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.39768",
+    "summary": "单卡15分钟训满覆盖人形跟踪器：129,514段零失败、50Hz真机",
+    "confidence": "high",
+    "framework": {
+      "backbone": "可微世界模型 f_φ：133 维输入（71 维不变状态 + 29 维动作 + 33 维动力学随机化 ξ）→ 3 层 2,048 隐层 MLP（Linear–LayerNorm–SiLU）→ 70 维零初始化增量，半隐式速度积分（w=0.625），8.82M；反射等变 actor π_θ：目标编码器 730→2048→1024→512→256→32（ELU/tanh），解码器 (32+990)→2048→1024→512→256→29（末层 ×0.01），编码器 4.26M + 解码器 4.86M；双 critic 914→256→128→1（0.53M）；总可训练 18.47M",
+      "actionHead": "确定性前馈策略输出 29 维关节残差 a_t，经 q_target=q_default+Δq(ξ)+α a_t 叠加参考 PD 先验（α_j=0.25 τ_max/k_p）驱动 Unitree G1 29-DoF；输入 10 帧堆叠观测（990 维，含 99 维/帧本体状态与历史动作）+ 730 维目标（未来 10 帧参考，0.02–0.20 s lookahead）；无测试时规划；EMA actor 权重导出",
+      "architecture": "世界模型引导课程 + 可靠区屏障：同一 f_φ 既以约 29 s 筛查全库 129,514 段（ψ_w>0.6，>10× 快于物理仿真），又以 H=32 步想象 BPTT 更新策略；Thompson 采样候选段、1 s 边界携带状态重置缓存、精确左右反射等变 π_θ=(π̃(o,g)+σπ̃(σ(o),σ(g)))/2；离线预训练 SDF 网络在自接触前施加间隙惩罚 c_V（腿间 5 cm/10×，其余 1 cm），使梯度留在世界模型可靠区；EMA 评估",
+      "params": "总可训练 18,473,861：世界模型 f_φ 8,822,854；actor 编码器 4,259,616；actor 解码器 4,856,861；双 critic 534,530（各 256×128 隐层）；动作 29 维"
+    },
+    "training": {
+      "data": "BONES-SEED 129,514 段重定向 Unitree G1 动作（第三方 gated 数据，官方仓库给出该子集 clip 编号）；4,320 并行环境（4,064 训练 + 256 局部搜索）；33 维动力学随机化（摩擦 0.3–1.2、关节偏置 ±0.01 rad、质心偏置）；自碰撞开启；900 s 在线训练；MuJoCo Warp（Newton）",
+      "compute": "单张 RTX 5090，15 分钟/seed（0.25 GPU-h）；10 seeds 共 2.5 GPU-h；900 s 预算从进程启动计到最终 checkpoint（含编译）；官方仓库称 reported runs 先预热约 8 分钟缓存"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "闭环控制 50 Hz：MuJoCo Warp 0.02 s 控制周期（4 个 5 ms 物理子步）；同一 15 分钟策略以 50 Hz 零样本部署到实体 Unitree G1（29-DoF），演示 7 类动态/恢复动作；未报真机量化成功率",
+      "benchmarks": [
+        {
+          "name": "BONES-SEED 全库（129,514 段，MuJoCo Warp 自碰撞评估）",
+          "metric": "失败段数",
+          "value": "0/129,514（10/10 次 15 分钟运行；15 分钟基线 18.0–495.8 段失败）"
+        },
+        {
+          "name": "BONES-SEED 全库归一化回报（15 分钟预算）",
+          "metric": "平均归一化回报 r̄",
+          "value": "0.954（10 seeds；高于全部 6 个 15 分钟基线；SuperMimic 9.8 h 为 0.964）"
+        },
+        {
+          "name": "达到 0 失败所需训练 GPU 时",
+          "metric": "GPU-h",
+          "value": "0.25 GPU-h（1×RTX 5090，15 min，10/10）vs SuperMimic 19.6 GPU-h（2×H100，9.8 h），78.4× 更少"
+        },
+        {
+          "name": "BONES-SEED 跟踪精度与自接触率（同一 MuJoCo Warp 评测器）",
+          "metric": "全局 MPJPE / 局部 MPJPE / 自接触步占比",
+          "value": "68.4 mm / 21.4 mm / 0.24%（去可靠区屏障 13.75%，降 57×；BlinkMimic 2 82.1 mm / 19.4 mm / 10.65%；XMimic 92.6 mm / 21.8 mm / 12.77%）"
+        },
+        {
+          "name": "高自接触子集（6,556 段）",
+          "metric": "自接触步占比 / 全局 MPJPE",
+          "value": "1.12%（去屏障 72.58%，降 65×）/ 48.5 mm（BlinkMimic 2 57.02% / 48.5 mm）"
+        },
+        {
+          "name": "世界模型筛查速度（全库 129,514 段）",
+          "metric": "单次筛查耗时",
+          "value": "28.9 s（世界模型）vs 314.5±4.8 s（物理仿真），>10×；15 分钟预算内 4–5 轮，占 ≤144.3 s（16.0%）"
+        },
+        {
+          "name": "真机零样本部署（Unitree G1，50 Hz）",
+          "metric": "完成动作类别",
+          "value": "7 类：站立起身、交叉步、后退鸭步、舞蹈、网球挥拍、360° 翻转落地、户外跑动翻转（定性演示，未报量化成功率）",
+          "note": "同一 15 分钟 MimicNow 策略零样本部署；无真机成功率统计"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "CC BY 4.0（论文）；Apache License 2.0（官方代码）；BONES-SEED 遵循 BONES Motion Capture Dataset License Agreement（数据）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.39768",
+      "github": "https://github.com/wangyenjen/MimicNow",
+      "site": "https://mimicnow.github.io",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.39768v1 [cs.RO] 23 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: University of California, Berkeley University of Chicago"
+      },
+      {
+        "field": "name",
+        "quote": "We present MimicNow, a humanoid motion-tracking framework that trains in 15 minutes on one consumer GPU and tracks all 129,514 BONES-SEED clips in simulation with zero failures."
+      },
+      {
+        "field": "family",
+        "quote": "「注」MimicNow 是具名的世界模型引导人形运动跟踪框架，产出可零样本部署到 Unitree G1 的全身跟踪策略/控制器，按站内口径归 MotionControl（不是 VLA/WAM）。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "World model f_phi : 133-D input(71-D invariant state + 29-D action + 33-D normalized xi)to 3 hidden layers of 2,048(Linear--LayerNorm--SiLU)to 70-D zero-initialized increments"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Actor tildepi_theta : Goal encoder 730to 2048to 1024to 512to 256to 32(ELU, tanh output)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "decoder(32+990)to 2048to 1024to 512to 256to 29(ELU, final layer scaled 0.01x)."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Twin critics V_psi : Two 914to 256to 128to 1 ELU heads sharing RunningNorm(914)"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Actions add a residual policy output to a reference-PD prior a^prior=(barq_f+1-q_default+0.25(k_d/k_p)bardotq_f+1)/alpha ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Joint PD targets follow q_target=q_default+Delta q(xi)+alpha a_t , with alpha_j=0.25 tau^max_j/k_p,j"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The actor receives a 10-frame stacked observation history(990-D), normalized with RunningNorm(epsilon=10^-2 , frozen after 2x 10^8 rows)."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The goal g_m,t stacks 10 upcoming reference frames f+1dots f+10(0.02–0.20 s lookahead, clamped at clip end)"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "MimicNow addresses both bottlenecks by using the same learned world model for two complementary roles while respecting where its predictions are reliable."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A world-model-guided curriculum screens the full library more than 10x faster than physics simulation and pairs Thompson sampling with carried-state resets"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A reliable-region barrier built from robot collision geometry penalizes close approaches before contact, keeping imagined updates where the model is accurate."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We pair this curriculum with carried-state resets, which preserve tracking drift accumulated from the beginning of a clip, and exact left-right reflection equivariance"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we symmetrize a standard policy network tildepi_theta under left-right reflection"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Using known robot collision geometry, this smooth clearance penalty discourages imagined trajectories from approaching self-contact in the first place"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we use a 5 cm margin(at 10x weight)on the minimum distance between the two legs, and a 1 cm margin on all remaining body pairs to preserve tracking accuracy."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "world-model screening recovers 97% of true failures at Round 1"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Total trainable parameters are 18.47M(Table VI): • World model f_phi : 133-D input(71-D invariant state + 29-D action + 33-D normalized xi)to 3 hidden layers of 2,048"
+      },
+      {
+        "field": "framework.params",
+        "quote": "World model f_phi 8,822,854 Actor encoder 4,259,616 Actor decoder 4,856,861 Twin critics V_psi(2 heads)534,530 Total trainable 18,473,861"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文明确给出总可训练参数 18,473,861 及四项分解；动作输出 29 维，无额外动作头参数。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate MimicNow on the 129,514 retargeted BONES-SEED[2]clips used in SuperMimic[17], running physics simulation in MuJoCo Warp"
+      },
+      {
+        "field": "training.data",
+        "quote": "We run 4,320 parallel environments: 4,064 training environments"
+      },
+      {
+        "field": "training.data",
+        "quote": "The 33-D dynamics randomization vector xi is active throughout the 900 s training run"
+      },
+      {
+        "field": "training.data",
+        "quote": "with self-collisions enabled on the Unitree G1 mesh asset"
+      },
+      {
+        "field": "training.compute",
+        "quote": "b 15-min runs trained on 1 x RTX 5090 with self-collisions enabled(5 seeds for baselines and ablations; 10 seeds for MimicNow)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Across ten 15-minute runs on one RTX 5090, MimicNow achieves 0/129,514 simulated failures"
+      },
+      {
+        "field": "training.compute",
+        "quote": "while wall-clock time <15 min do"
+      },
+      {
+        "field": "training.compute",
+        "quote": "trained in 15 minutes on one RTX 5090 (900 s from process start to the final checkpoint, compilation included) （来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」官方仓库称 reported runs 先跑 warm_cache.py 预热约 8 分钟缓存，900 s 预算从进程启动计到最终 checkpoint（含编译）；未报总卡时以外成本。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Simulation runs in MuJoCo Warp(via Newton)with a 0.02 s control period(50 Hz), 4 physics substeps(5 ms)"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "We deploy one 15-minute MimicNow policy zero-shot on a physical Unitree G1 robot at 50 Hz"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "We deploy one 15-minute MimicNow policy zero-shot on a physical Unitree G1 robot at 50 Hz"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Simulation runs in MuJoCo Warp(via Newton)with a 0.02 s control period(50 Hz), 4 physics substeps(5 ms)"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "In all ten independent 15-minute runs, MimicNow achieves 0 failures."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Compared to SuperMimic’s zero-failure run on two H100 GPUs(9.8 hours, 19.6 GPU-hours), MimicNow reaches full coverage with 78.4x fewer GPU-hours."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Under the same 15-minute budget on one RTX 5090, every baseline still fails on 18.0 to 495.8 clips on average"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "MimicNow attains a higher mean normalized return than all six 15-minute baselines(barR=0.954)."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Adding the reliable-region barrier reduces full-library self-contact steps by 57x(13.75% to 0.24%)while increasing local MPJPE by only 2.0 mm ."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "On the 6,556-clip high-contact subset, the barrier reduces self-contact by 65x(72.58% to 1.12%)at +4.7 mm local MPJPE"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "A single full-library screening pass takes 28.9 s in the world model, more than 10x faster than a standalone full-library evaluation in the physics simulator"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Shown examples include standing up from the floor(Stand Up), close-leg and crouched gaits(Criss-Cross Step , Backward Duck Walk)"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "whole-body coordination(Dance , Tennis Swing), and airborne landings(Flip 360 Hero Landing and an outdoor running flip)."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "`checkpoints/mimicnow_seed{0..9}.pt` are the 10 reported training runs (one per seed, 15 minutes each, the EMA policy). （来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库 checkpoints/ 下有 mimicnow_seed0..9.pt 共 10 个权重（seed0 36,485,893 字节，HTTP 200 实测），对应论文 10 次 15 分钟训练；无 HF 权重页。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "The code is released under the Apache License 2.0. （来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 https://github.com/wangyenjen/MimicNow，Apache 2.0；含训练/评测脚本、配置与 checkpoints。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "This prepares the 129,514-clip subset of BONES-SEED (mirrors included) that the paper uses, given by clip numbers in `configs/bones_seed_paper_129514_indices.txt`. （来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "Data: BONES-SEED is gated on Hugging Face; set `HF_TOKEN`. （来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库发布 129,514 段 BONES-SEED 子集的 clip 编号与下载/准备脚本；数据本体 BONES-SEED 为第三方 gated（需 HF_TOKEN，遵循 BONES 许可），未随仓库附带，故 data 判 partial。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "openness.license",
+        "quote": "The code is released under the Apache License 2.0. （来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "latentbfm",
+    "name": "LatentBFM",
+    "aliases": [
+      "LatentBFM: A Latent-Predictive Behavioral Foundation Model for Zero-Shot Humanoid Whole-Body Control",
+      "Latent-predictive BFM"
+    ],
+    "family": "MotionControl",
+    "org": "Huazhong University of Science and Technology（华中科技大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.39159",
+    "summary": "TD-JEPA 人形行为基座：8.37M 冻结策略 50Hz 零样本控制",
+    "confidence": "high",
+    "framework": {
+      "backbone": "非对称双前向 TD-JEPA：独立编码器 φ（本体感受控制动态，部署用）与 ψ（特权全身状态语义，任务用），d=256 任务嵌入，输出与提示均归一化到半径 κ=√d 的球面；两分支各有 twin-head 预测器 T_φ / T_ψ 互相预测对方未来特征；弱正交正则 η=0.1（比 FB-CPR 弱 1000×）；测试时丢弃 ψ 与两个预测器，仅保留 φ + 冻结策略 π_θ，共 8.37M 参数",
+      "actionHead": "π_θ(φ(h_t), z) 输出 29-DoF Unitree G1 关节目标，由 PD 控制器执行；50 Hz；本体感受 5 帧历史 + 当前提示 z（256 维）→ 关节目标；运动跟踪时以 8 帧 lookahead 平均任务特征更新提示；SLERP 在提示球面上插值生成动作序列；无测试时规划器",
+      "architecture": "在线 BFM：以 TD-JEPA 潜预测替代 FB 表征；共享参考度量 M_ref（固定 2,048 个早期 replay 状态，每步用当前 ψ_k 重编码得 C_ref，M_ref=C_ref+λ_C I）；姿态目标 z_G、运动跟踪 z_E、奖励 z_r 三类零样本接口统一为 z=P_κ(M_ref^{-1} ψ̄)；奖励读取用 WR_M_ref(β) 平滑加权（β=40）；CPR 运动先验 + 物理辅助惩罚（动作率/关节限位/脚倾/打滑）；约 192M 环境步",
+      "params": "部署策略 φ + π_θ 共 8.37M；任务嵌入 d=256（κ=√d）；任务编码器 ψ、双头预测器 T_φ/T_ψ 与训练期网络参数量未公开"
+    },
+    "training": {
+      "data": "MJLab 29-DoF Unitree G1 仿真；32/40 条 LAFAN1 动作 + 在线 RL 交互，约 192M 环境步；奖励推理用 150,000 个 successor states 查询池；5 个配对评测 seed",
+      "compute": "未公开（仅报约 192M 环境步；GPU 型号/卡数/时长未报）"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "MJLab 仿真 50 Hz；冻结策略以 50 Hz 在实体 Unitree G1 上运行（本体感受 5 帧 + 当前提示 → 29-DoF 关节目标，PD 执行），无在机策略更新；未报推理延迟",
+      "benchmarks": [
+        {
+          "name": "29-DoF Unitree G1 姿态目标（30 poses × 2 roll × 5 seeds = 300 trials）",
+          "metric": "保持成功率",
+          "value": "270/300（90.0%）；UFO-192M 241/300；held-out 120/120 vs UFO 114/120"
+        },
+        {
+          "name": "LAFAN1 运动跟踪（862 clips，8 帧 lookahead）",
+          "metric": "平均关节 RMS 误差",
+          "value": "8.02°（UFO-192M 8.85°）；held-out 180 clips 7.23° vs 7.81°"
+        },
+        {
+          "name": "奖励驱动速度跟踪（10 条速度指令）",
+          "metric": "速度 RMSE",
+          "value": "0.1015 m/s（UFO-192M 官方 WR10 0.1673 m/s，降 39.3%）"
+        },
+        {
+          "name": "42 项全身技能（38 default + 4 追加）",
+          "metric": "平均奖励",
+          "value": "0.717（UFO-192M 官方 WR10 0.616，+16.34%）；16 项运动+手臂任务 0.793 vs 0.560（+41.6%，14/16 胜）"
+        },
+        {
+          "name": "连续指令切换（12×10 s 速度指令，120 s rollout）",
+          "metric": "峰值 yaw 漂移 / 分段速度 RMSE",
+          "value": "171.6°（UFO 669.9°，降 74.4%）/ 0.115 m/s（UFO 0.253）"
+        },
+        {
+          "name": "动力学扰动鲁棒性（8 种质量惯量/摩擦/延迟扰动，100 rollouts/设置）",
+          "metric": "速度 RMSE",
+          "value": "全部 8 种低于 UFO；40 ms 延迟 0.124 vs 0.211 m/s（降 41.2%）；踝关节力矩 RMS 降 18.3%、平均功率降 30.7%"
+        },
+        {
+          "name": "技能插值：深蹲深度范围（SLERP，9 固定提示）",
+          "metric": "骨盆高度变化范围",
+          "value": "0.220 m（UFO 0.101 m，2.17×）；crouch 终点 0.561 m（目标 0.550 m，UFO 差 13.1 cm）"
+        },
+        {
+          "name": "线性探针表征质量（10,416 poses 训练 / 3,024 held-out 测试）",
+          "metric": "full-state R²",
+          "value": "0.851（UFO-192M 0.755；angular velocity 0.807 vs 0.662；root height 0.882 vs 0.789）"
+        },
+        {
+          "name": "真机部署（Unitree G1，冻结策略，50 Hz）",
+          "metric": "关节误差 / 执行数",
+          "value": "46 次完整执行、29 个程序；4 个静态姿态 5 次平均 6.50°（held-out guard pose 4.58°）；3 次运动跟踪 RMS 8.21°/8.14°/8.03°；±0.80 rad/s 转向 5/5；sim-to-real 相关 0.970–0.986、RMSE 4.22–5.93°"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.39159",
+      "github": null,
+      "site": null,
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.39159v1 [cs.RO] 23 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Huazhong University of Science and Technology, Wuhan, China"
+      },
+      {
+        "field": "name",
+        "quote": "We propose LatentBFM , which replaces FB with TD-JEPA to jointly learn state and task representations by predicting future latent features"
+      },
+      {
+        "field": "name",
+        "quote": "relaxing heavy orthonormality constraints for a physically richer latent space."
+      },
+      {
+        "field": "family",
+        "quote": "「注」LatentBFM 是具名的人形全身控制行为基础模型（可提示的冻结策略），直接输出 29-DoF 关节目标，按站内口径归 MotionControl（不是 VLA/WAM）。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We design an asymmetric dual-forward TD-JEPA architecture that predicts future full-body task features from proprioceptive history to guide policy learning"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "while jointly predicting future proprioceptive features from privileged full-body states to train the task encoder."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "To generalize zero-shot across arbitrary tasks, we map states to a d -dimensional task embedding psi(s)inmathbbR^d(d=256)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Once z is computed at test time, psi and both predictors are discarded so deployment runs only phi and the frozen policy pi_theta ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Given a prompt, the deployed controller requires only the proprioceptive encoder phi and policy pi_theta , totaling 8.37M parameters."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we adopt TD-JEPA[2]to predict these successor features directly in latent space."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "weighted at eta=0.1 , 1000x weaker than FB-CPR."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At 50 Hz, the onboard encoder and policy map five frames of proprioception and the current prompt to joint targets for the PD controllers."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At each step, the frozen policy maps phi(h_t)and z(alpha_t)to joint targets."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Motion tracking. At 50 Hz , we update the prompt by averaging the task features of the next L_E=8 reference frames."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "on the 29-DoF Unitree G1 in MJLab at 50 Hz."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We resolve this with a shared reference metric M_ref across training and inference to build a unified zero-shot interface with smoothly weighted reward readout."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We share M_ref across online training and test-time inference."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We draw K_rm ref=2,048 states with replacement from early replay and fix the resulting batch R_ref=(s_i)_i=1^K_rm ref throughout training."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "All three zero-shot interfaces share the same mapping z=P_kappa(M_ref^-1barpsi)and differ only in how they construct the target feature summary barpsi ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Following FB-CPR[29]and BFM-Zero[16], we pair TD-JEPA with Conditional Policy Regularization(CPR)and physical auxiliary penalties"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We specify a transition by choosing two endpoint rewards and a schedule."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The schedule alpha_t controls progress along the arc while |z(alpha_t)|_2=kappa . At each step, the frozen policy maps phi(h_t)and z(alpha_t)to joint targets."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "the action value of a prompt-conditioned policy pi_z(cdot)=pi_theta(phi(cdot),z)factors into an inner product with its successor features"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Given a prompt, the deployed controller requires only the proprioceptive encoder phi and policy pi_theta , totaling 8.37M parameters."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Both encoder outputs and all prompts z are normalized onto a sphere mathcalZ_kappa of radius kappa=sqrtd ."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文只报部署策略 φ + π_θ 共 8.37M；任务编码器 ψ、双头预测器 T_φ/T_ψ 与训练期网络参数量未公开；任务嵌入 d=256。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We compare LatentBFM with the official FB-CPR checkpoint UFO-192M(UFO)[36]on the 29-DoF Unitree G1 in MJLab at 50 Hz."
+      },
+      {
+        "field": "training.data",
+        "quote": "Both policies were pretrained for approximately 192 M environment steps."
+      },
+      {
+        "field": "training.data",
+        "quote": "LatentBFM uses 32 of the 40 LAFAN1[11]motions and UFO uses all 40 ."
+      },
+      {
+        "field": "training.data",
+        "quote": "For reward inference, both policies share a pool of 150,000 successor states sampled from LatentBFM’s pretraining replay buffer."
+      },
+      {
+        "field": "training.data",
+        "quote": "we use five paired evaluation seeds in simulation."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Both policies were pretrained for approximately 192 M environment steps."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文只报约 192M 环境步，未给 GPU 型号、卡数或训练时长，training.compute 记未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The same frozen policy runs at 50 Hz on a physical Unitree G1 across all three interfaces, with close sim-to-real agreement and no on-robot policy updates."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "on the 29-DoF Unitree G1 in MJLab at 50 Hz."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "At 50 Hz, the onboard encoder and policy map five frames of proprioception and the current prompt to joint targets for the PD controllers."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Motion tracking. At 50 Hz , we update the prompt by averaging the task features of the next L_E=8 reference frames."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The same frozen policy runs at 50 Hz on a physical Unitree G1 across all three interfaces, with close sim-to-real agreement and no on-robot policy updates."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "LatentBFM holds the target in 270/300 trials(90.0%), including all 241 successful UFO trials and 29 additional trials."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "LatentBFM succeeds in all 120 trials from motions held out during its pretraining, versus 114 for UFO."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "With an eight-frame lookahead, LatentBFM reduces mean joint RMS error from 8.85^circ to 8.02^circ across 862 LAFAN1 clips."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "It improves on UFO in all eight motion families and on the 180 clips from eight motions held out during LatentBFM pretraining(7.23^circ vs. 7.81^circ)."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Across ten velocity commands, LatentBFM reduces velocity RMSE by 39.3% , from 0.1673 to 0.1015 m/s."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Averaged over the final 500 steps of each 750 -step rollout, mean reward rises by 16.34% , from 0.616 to 0.717 ."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Across 16 tasks combining locomotion with arm positioning, LatentBFM increases mean reward by 41.6%(0.560 to 0.793)and outperforms UFO on 14 of 16 tasks."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Across ten paired 120 s rollouts, LatentBFM reduces mean peak absolute yaw drift by 74.4% , from 669.9^circ to 171.6^circ"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "and mean segment-wise velocity RMSE from 0.253 to 0.115 m/s."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "At 40 ms delay, RMSE falls by 41.2% , from 0.211 to 0.124 m/s."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "LatentBFM achieves lower velocity RMSE than UFO under nominal dynamics and all eight perturbations to mass and inertia, friction, or control latency"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "In a separate simulation study across 12 tasks and three paired seeds, LatentBFM reduces RMS ankle torque by 18.3% and mean absolute mechanical power by 30.7%"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Pelvis height decreases monotonically over 0.220 m, 2.17x the range of UFO(Table I)."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "At the crouching endpoint, LatentBFM reaches 0.561 m, within 1.1 cm of the 0.550 m target versus 13.1 cm for UFO."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Full-state R^2 , averaged over 70 physical coordinates, rises from 0.755 to 0.851"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "We recorded 46 completed executions of 29 programs, including repeats."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Across five trials of four static goals, G1 achieves a mean joint error of 6.50^circ"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Across three executions, the time-averaged RMS errors over 29 joints are 8.21^circ , 8.14^circ , and 8.03^circ ."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "For turn commands of +- 0.80 rad/s, G1 turns in the requested direction in all five trials."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "The two-stage squat, arm sequence, and reach yield Pearson correlations of 0.986 , 0.980 , and 0.970"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "joint-angle RMSEs of 4.45^circ , 4.22^circ , and 5.93^circ , respectively."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文、arXiv 页面与项目入口均未给权重/HF 模型卡链接；截至核对日 GitHub 搜索 LatentBFM 无官方仓库、Hugging Face 搜索无模型，weights 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」正文只引用第三方 UFO 仓库（github.com/Roboparty/UFO）与 Kimodo-G1-RP 模型卡，均非本文发布；GitHub 搜索 LatentBFM 无官方实现，code 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练使用 32/40 条 LAFAN1 第三方公开动作与在线仿真交互；作者未发布整理数据包/回放池，data 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  }
+]

@@ -1,0 +1,223 @@
+[
+  {
+    "id": "ai-mp",
+    "name": "AI-MP",
+    "aliases": [
+      "Adaptive Imitated Motion Primitives"
+    ],
+    "family": "MotionControl",
+    "org": "Tohoku University（日本东北大学，Neuro-Robotics Laboratory）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.39146",
+    "summary": "单阶段12风格地形感知人形运控：调频+残差，真机41/42",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "无预训练主干：actor/critic 均为 [512,256,128] ELU MLP；地形感知策略另加 [512,256]→128 的 MLP 编码器，压缩 693 个局部高程采样（1.6×1.0 m 网格、0.05 m 间距）；输入为本体感受、上一动作、速度/风格命令与运动基元状态（关节跟踪偏差、相位 sin/cos、归一化 f）",
+      "actionHead": "输出 24 维动作：频率增量 Δf（更新频率状态 f∈[-5,5]，对应播放速率 λ=1/(1+f/10)∈[0.67,2.0]）+ 23 个关节角残差 Δq，合成关节目标 q_target=q_prim+Δq；由 PD 控制器（Kp/Kd 见正文）跟踪，控制步 60 Hz",
+      "architecture": "单阶段 DRL（PPO + Isaac Lab）框架：12 段平地单速人体运动片段各作一个 motion primitive（循环参考关节角，重定向到 Unitree G1 的 23 个驱动关节）；策略在线调制播放速率（频率调制）并叠加关节角残差，同时跟踪前向速度、偏航率与风格命令；地形感知策略额外读 693 点局部高程；无逐风格奖励/判别器、无额外网络或第二阶段；风格切换按腿部关节最匹配相位初始化并 25 步（0.42 s）线性混合；训练用非对称 actor-critic（critic 看特权信息）、20,000 迭代 × 8,192 并行环境；平坦地形与地形感知两个策略各自覆盖全部 12 风格",
+      "params": "未公开（正文只给 actor/critic MLP 层宽 [512,256,128]、地形编码器 [512,256]→128 与 24 维动作；未报总参数量）"
+    },
+    "training": {
+      "data": "12 段平地单速人体运动片段（每风格 1 段，0.9–8.4 s，共 43 s，含 1–6 步，重定向到 Unitree G1 的 23 个驱动关节）；无其他运动数据（不含变速、变地形或风格过渡片段）；训练地形课程：上下台阶 0.05–0.23 m、随机箱 0.05–0.2 m、崎岖地面、坡度≤0.4",
+      "compute": "未公开（正文只给 PPO 20,000 迭代 × 8,192 并行环境、Isaac Lab 仿真；未报 GPU 型号/数量与训练时长）"
+    },
+    "perf": {
+      "controlHz": 60,
+      "latencyMs": null,
+      "hzNote": "60 Hz 为策略控制步频率（仿真物理 240 Hz）；真机零样本部署同一 terrain-aware 策略，正文未单列机载控制频率或推理延迟。",
+      "benchmarks": [
+        {
+          "name": "仿真平地 · 12 风格速度跟踪（0.5–2.0×名义速度，n=256）",
+          "metric": "成功率 / 最高速度 / NVE / MPJPE",
+          "value": "成功率 99.9%（最差条件 98.0%）；最高速度 1.89× v_nom；NVE 4.4%（>v_nom）/ 7.6%（≤v_nom）；MPJPE 41.4 mm",
+          "note": "Table III；DeepMimic 对照 99.6%/89.5%、1.42×、11.1%/19.8%、46.8 mm；去频调制消融最高速度 1.37×"
+        },
+        {
+          "name": "仿真楼梯（0.18 m 台阶、0.3 m 踏面，1.0 m/s 指令，n=256）",
+          "metric": "成功率 / NVE / MPJPE",
+          "value": "成功率 99.8%（最差风格 98.8%）；NVE 32.9%；MPJPE 上肢 43.6 mm / 下肢 99.0 mm",
+          "note": "Table IV；DeepMimic 98.2%/94.5%、NVE 20.0%、MPJPE 63.3/132.1 mm；blind 消融 81.7%/31.2%"
+        },
+        {
+          "name": "仿真 · 8 字路径风格切换（10 m 半径，10 min）",
+          "metric": "行走距离 / 风格切换次数 / 跌倒 / 路径偏差",
+          "value": "768 m、106 次风格切换、0 跌倒；平均路径偏差 0.16 m（最大 0.80 m）；平均航向误差 0.10 rad",
+          "note": "覆盖全部 12 风格、速度 0.31–3.59 m/s（0.51–1.98× v_nom）；Sec. VI-C"
+        },
+        {
+          "name": "仿真 · 匹配速度能耗 CoT",
+          "metric": "CoT（绝对值）与相对 end-to-end DRL 的降幅",
+          "value": "平地比 end-to-end 低 42–50%、楼梯低 18–33%；Normal Walk 最低 CoT 0.482@0.97 m/s，Run 0.724@1.6 m/s；end-to-end CoT 0.88–0.99",
+          "note": "vs DeepMimic 平地低 28–37%、楼梯低 19–29%；Sec. VI-D/VI-E"
+        },
+        {
+          "name": "真机 Unitree G1 · 户外楼梯（5×0.15 m 台阶、0.45 m 踏面，0.4 m/s）",
+          "metric": "跨越成功率（7 种风格 × 3 上 3 下）",
+          "value": "41/42 次成功（21/21 上、20/21 下）；NVE 11.6%（平地接近）/20.1%（上）/17.3%（下）",
+          "note": "Table V；唯一失败为 Frankenstein Walk 下楼梯时航向漂移约 35° 后仰倒；Wilson 95% CI 0.88–1.00"
+        },
+        {
+          "name": "真机 Unitree G1 · 风格辨识度（Table VI）",
+          "metric": "与自身参考片段的 MPJPE 优势（margin）",
+          "value": "每次跨越最接近的参考片段均为指令风格；margin 9 mm（Limping Walk）至 79 mm（Mummy Walk）；平地 margin 20–88 mm",
+          "note": "Table VI；7 种风格在真实楼梯上仍可区分（Fig. 9）"
+        }
+      ],
+      "noBenchmarkNote": null
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）；项目页/仓库未见代码、权重或数据许可"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.39146",
+      "github": null,
+      "hf": [],
+      "site": "https://tohoku-neurobotics.github.io/aimp"
+    },
+    "sources": [
+      "https://arxiv.org/abs/2612.39146",
+      "https://tohoku-neurobotics.github.io/aimp"
+    ],
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "We present Adaptive Imitated Motion Primitives (AI-MP), a single-stage framework that trains one policy for 12 styles from one flat-ground, single-speed clip each (0.9–8.4 s)."
+      },
+      {
+        "field": "family",
+        "quote": "「注」AI-MP 是具名单阶段人形运动控制策略/控制器：12 种风格共享一个 MLP 策略，在线调制运动基元播放速率并叠加 23 维关节角残差，经 PD 跟踪输出关节目标；有自身架构与仿真/真机成绩，归 MotionControl，不是 VLA/WAM/世界模型。"
+      },
+      {
+        "field": "org",
+        "quote": "Authors are with the Neuro-Robotics Laboratory, Department of Robotics, Graduate School of Engineering, Tohoku University, Sendai 980-8579, Japan"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.39146v1 [cs.RO] 23 Dec 2026"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "using [512, 256, 128] ELU MLPs for both actor and critic."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A multilayer perceptron (MLP) encoder with hidden layers [512, 256] compresses these samples into a 128-dimensional latent feature and is trained end-to-end with the actor."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy outputs a 24-dimensional action consisting of the frequency increment Delta f and 23 joint-angle residuals Deltaq , yielding joint targets q^target=q^prim+Deltaq ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "AI-MP employs a motion primitive module alongside a learned neural network policy (Fig. 2 )."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The policy adapts the commanded primitive online through frequency modulation , which changes cadence by scaling the clip’s playback rate"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "and joint-angle residuals, which reshape the motion for balance, steering, and uneven terrain."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "With 12 primitives of 0.9–8.4 s each ( 43 s in total), one policy executes all styles, switches between them, and tracks speed and heading commands."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We train two separate policies with this framework, both covering all 12 styles."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文只给 actor/critic MLP 层宽 [512,256,128]、地形编码器 [512,256]→128 与 24 维动作；未报总参数量，params 记未公开，不估算。"
+      },
+      {
+        "field": "training.data",
+        "quote": "Each clip demonstrates locomotion on flat ground at a single speed, lasts T_c (0.9–8.4 s across the 12 clips used here), and contains one to six strides."
+      },
+      {
+        "field": "training.data",
+        "quote": "No other motion data are used: no clip shows a style at another speed, on other terrain, or in transition to another style."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Both policies are trained with proximal policy optimization (PPO) [ 45 ] in Isaac Lab [ 46 ] for 20 000 iterations across 8192 parallel environments"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文只给 PPO 20,000 迭代 × 8,192 并行环境、Isaac Lab 仿真；未报 GPU 型号/数量与训练时长，compute 记未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "At each control step ( 60 Hz , physics simulation at 240 Hz ), the policy modulates the primitive’s playback rate"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」60 Hz 为策略控制步频率（仿真物理 240 Hz）；真机零样本部署同一 terrain-aware 策略，正文未单列机载控制频率或推理延迟。"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Across speed commands of 0.5–2.0 v^nom_c (0.1 v^nom_c steps), it succeeds in 99.9% of episodes on average and 98.0% in the worst condition (Table III )."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Overall, frequency modulation raises the top speed in every gait (Fig. 4 ), from 1.37 to 1.89 v^nom_c on average."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "At a 1.0 m/s command on stairs with 0.18 m risers and 0.3 m treads, it completes 99.8% of episodes (98.8% for the worst gait)"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Blind AI-MP succeeds in every flat-ground episode but in only 81.7% of stair episodes (31.2% for the worst gait, Table IV )."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "The robot travels 768 m without falling through 106 style changes, covering all 12 styles and speed commands of 0.31–3.59 m/s (0.51–1.98 v^nom_c )."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Where the speeds overlap, AI-MP’s CoT on flat ground is 42–50% below the end-to-end policy’s and 28–37% below DeepMimic’s."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "On stairs, it is 18–33% and 19–29% below them, indicating that AI-MP’s advantage does not stem from its slower climbing."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Normal Walk has a U-shaped CoT curve with a minimum of 0.482 at 0.97 m/s , close to its nominal speed of 0.94 m/s ."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "The robot completes 41 of 42 stair crossings (Wilson 95% confidence interval 0.88–1.00)"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "The robot moves more slowly than commanded, particularly on the stairs (NVE 11.6% on the flat-ground approach, 20.1% in ascent, and 17.3% in descent)."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "In every stair crossing, the reference clip closest to the measured motion is the commanded style, by a mean margin over the nearest other clip of 9 mm (Limping Walk) to 79 mm"
+      },
+      {
+        "field": "openness",
+        "quote": "「注」2026-12-25 检索论文正文、官方项目页与托管该页的 GitHub 仓库 tohoku-neurobotics/aimp（仅 index.html/static 网页源码）：未见训练代码、权重、数据或 checkpoint 入口，三项均记 unknown；不把项目页仓库当代码开源。"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project website: https://tohoku-neurobotics.github.io/aimp ."
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：AI-MP 是具名控制器/策略系统（单阶段 PPO 训练一个 MLP 策略 + 运动基元模块），有自身架构（频率调制 + 关节角残差、地形高程编码器）与绝对成绩（平地 99.9% 成功、1.89× 名义速度、楼梯 99.8%、真机 41/42 过阶）；交付可部署到 Unitree G1 的具名控制器，非纯训练技巧/加模块/分析论文。"
+      },
+      {
+        "field": "confidence",
+        "quote": "「注」架构、闭环频率、仿真与真机成绩均有正文逐字引文；参数总量与训练算力未公开、开源三项均未见公开，且属框架/控制器边界项，confidence 记 medium。"
+      }
+    ]
+  }
+]

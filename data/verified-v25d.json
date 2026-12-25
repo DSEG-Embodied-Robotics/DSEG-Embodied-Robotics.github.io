@@ -1,0 +1,659 @@
+[
+  {
+    "id": "wheremoves",
+    "name": "WhereMoves",
+    "aliases": [
+      "WhereMoves: Informative and Efficient Point Trajectory WAMs by Anticipating Where Motion Will Occur"
+    ],
+    "family": "WAM",
+    "org": "University of California, Davis / Toyota Motor NA InfoTech Labs / Vanderbilt University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.36837",
+    "summary": "预测何处发生运动的点轨迹WAM，RoboCasa 56.7%、FLOPs省6×",
+    "confidence": "high",
+    "framework": {
+      "backbone": "WhereMoves 选择器：DINOv3 ViT-S/16 初始化并全量微调的 transformer（384 维），图像 patch token + 可学习 representative token，2D RoPE 仅加在图像 patch；下游 RoboCasa 点轨迹 WAM：DINOv3 ViT-S 图像编码器 + 6 层 768 维 12 头解码器（256 scene tokens/相机），CLIP ViT-B/32 文本编码器冻结",
+      "actionHead": "选择器本身不出动作：输出 K 个代表像素位置与 K+1 运动组分配；点轨迹 WAM 的线性头对每个点预测 32 步未来 3D 位移；下游扩散策略（12 层 512 宽 8 头，116.3M）以 256 条/相机轨迹为条件预测 32 个 7 维动作，执行前 16 个后重规划",
+      "architecture": "先预测何处发生未来运动：K 个代表像素 + 逐像素运动组（0 为背景组），只对代表像素生成轨迹，再按运动组把位移传播到其余像素；训练用未来轨迹 K-medoids 聚类生成代表像素/组别监督，InfoNCE 对比学习优化运动组嵌入",
+      "params": "WhereMoves 选择器 22,477,962 可训练参数；RoboCasa 点轨迹 WAM 118.5M（不含冻结 CLIP）；下游扩散策略 116.3M"
+    },
+    "training": {
+      "data": "5.5M+ 图像（约 232k 视频）：RoboCasa 5.3M、Syn4D 92k、SynthVerse 61k、Im2Flow2Act 60k；RoboCasa 轨迹 WAM 用 69,311 条示范（1,198 人类 + 68,113 MimicGen，24 任务）；扩散策略用 1,198 条人类示范",
+      "compute": "选择器：8× NVIDIA 6000 Ada、32 小时、2 epochs（301,470 iters）、batch 256；轨迹 WAM：8 GPU、100k 步、batch 256；策略：4 GPU、50k 步、batch 256"
+    },
+    "perf": {
+      "controlHz": 20,
+      "latencyMs": null,
+      "hzNote": "20 Hz 为论文给出的轨迹预测/动作步率（预测未来 32 步 @20 Hz，即每步 50 ms）；扩散策略每次预测 32 步动作、执行前 16 步后重规划（约 1.25 Hz 重规划）。正文未单独写「闭环控制频率」或推理延迟；Table 4 给 RTX 3090 上生成/选择 GFLOPs 与 ms，生成 4 条比 256 条省 >6× FLOPs、2.5× 延迟。",
+      "benchmarks": [
+        {
+          "name": "RoboCasa 24 任务（K=256 轨迹/相机）",
+          "metric": "任务成功率",
+          "value": "WhereMoves 56.7%（+lang 58.4%）；Base DP 23.4%、Random 21.9%、Grid 22.9%、DINOv2 23.7%、DINOv3 22.9%、SAM 3 29.2%、Random 2048→256 49.8%、Grid 2048→256 50.7%",
+          "note": "Table 4；每任务 50 rollouts；RTX 3090 测生成/选择开销"
+        },
+        {
+          "name": "RoboCasa 24 任务（K=8 轨迹/相机）",
+          "metric": "任务成功率",
+          "value": "WhereMoves 54.3%（+lang 57.3%）；Random 5.8%、Grid 1.2%、DINOv2 13.8%、DINOv3 12.9%、SAM 3 9.3%",
+          "note": "Table 4；低 K 下学习选择器优势最大"
+        },
+        {
+          "name": "Im2Flow2Act 4 任务（off-the-shelf 策略，K=128）",
+          "metric": "任务成功率",
+          "value": "WhereMoves 95%/95%/75%/85%（Pick&Place/Pouring/Drawer/Cloth，均值 87.5%）；K=8 上采样至 128：100%/90%/85%/85%（均值 90.0%）；1024→128 基线 100%/95%/95%/90%",
+          "note": "Table 5；每任务 20 rollouts；直接用 Im2Flow2Act 已发布策略"
+        },
+        {
+          "name": "分布内轨迹重建（Im2Flow2Act 2D / RoboCasa 3D / SynthVerse 2D / Syn4D 3D，13 个 K 平均）",
+          "metric": "ADE / FDE / PWT（learned assignment）",
+          "value": "WhereMoves：2.44/4.37/85.06；7.17/13.38/94.75；360.11/530.89/54.52；103.28/150.45/61.05（oracle assignment：0.84/1.86/92.39；4.00/7.43/97.16；142.02/195.73/61.14；59.47/86.07/70.59）",
+          "note": "Table 2；PWT 为阈值内点比例，越高越好"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "open",
+      "license": "代码 MIT；权重 dinov3-license；数据沿用上游条款（RoboCasa/Syn4D/TAP-Vid/LIBERO CC BY 4.0，SynthVerse CC BY-NC-SA 4.0）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.36837",
+      "github": "https://github.com/UCDvision/wheremoves",
+      "site": "https://reachomk.github.io/wheremoves",
+      "hf": [
+        "reachomk/wheremoves-models",
+        "reachomk/wheremoves-data"
+      ]
+    },
+    "sources": [
+      "https://arxiv.org/abs/2612.36837",
+      "https://reachomk.github.io/wheremoves/",
+      "https://github.com/UCDvision/wheremoves",
+      "https://huggingface.co/reachomk/wheremoves-models",
+      "https://huggingface.co/datasets/reachomk/wheremoves-data"
+    ],
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.36837v1 [cs.CV] 22 Dec 2026"
+      },
+      {
+        "field": "name",
+        "quote": "We introduce WhereMoves to learn where future motion will occur before predicting how it will unfold."
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WAM：具名点轨迹世界-动作模型（学习何处发生未来运动并预测轨迹），有选择器/轨迹 WAM/策略架构与 RoboCasa 闭环成功率；非纯加速或加模块论文。"
+      },
+      {
+        "field": "family",
+        "quote": "World-action models (WAMs) are only useful for robots if they anticipate informative changes in the scene."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "f_theta is parameterized as a ViT-S initialized from DINOv3."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We initialize the model using the same architecture and weights as DINOv3 ViT-S, including the CLS token and registers."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A shared DINOv3 ViT-S image encoder is initialized with pretrained weights and fully finetuned."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We train a single trajectory prediction model jointly across all 24 RoboCasa tasks."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A linear output projection predicts all 32 future 3D displacements for each point."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At inference, the policy predicts 32 actions and executes the first 16 before replanning."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We train a point trajectory WAM (described in Appendix) that supports K=1...2048 for three cameras, anticipating 32 steps of the future at 20 Hz."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We formulate this as jointly localizing pixels representing distinct and informative future motions and grouping pixels with redundant future motion."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We combine these subtasks by generating trajectories for the small set of localized pixels and then propagating those trajectories to other pixels within each motion group."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we predict K+1 motion groups, where the additional motion group represents ”background” pixels with static or irrelevant motion."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Trainable parameters 22,477,962"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Parameters, excluding frozen CLIP 118.5M"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Trainable parameters 116.3M"
+      },
+      {
+        "field": "training.data",
+        "quote": "We use 4 datasets of point trajectories to train our model, detailed in Table 1 ."
+      },
+      {
+        "field": "training.data",
+        "quote": "We train on simulator-ground-truth trajectories from 69,311 demonstrations: 1,198 human demonstrations and 68,113 MimicGen demonstrations."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We trained our model (initialized with DINOv3 ViT-S) on over 5.5M images sampled from almost 232,000 videos from datasets listed in Table 1 ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We trained it on eight NVIDIA 6000 Ada GPUs for 32 hours."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "anticipating 32 steps of the future at 20 Hz."
+      },
+      {
+        "field": "hzNote",
+        "quote": "At inference, the policy predicts 32 actions and executes the first 16 before replanning."
+      },
+      {
+        "field": "hzNote",
+        "quote": "generating four trajectories consumes over 6 x less FLOPs and 2.5 x less latency at inference time compared to generating 256."
+      },
+      {
+        "field": "benchmark",
+        "quote": "WhereMoves (ours) 144.8 47.8 13.5 3.9 56.7% WhereMoves + lang. 144.8 60.8 13.5 4.5 58.4%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "WhereMoves (ours) 21.1 10.7 4.3 2.7 54.3% WhereMoves + lang. 21.1 21.6 4.3 3.2 57.3%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "WhereMoves (ours) 95% 95% 75% 85% WhereMoves + lang. 90% 100% 80% 90%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "WhereMoves (ours) ✗ 2.44 4.37 85.06 7.17 13.38 94.75 360.11 530.89 54.52 103.28 150.45 61.05"
+      },
+      {
+        "field": "benchmark",
+        "quote": "reducing WAM FLOPs by over 6x from generating 64x less trajectories."
+      },
+      {
+        "field": "openness.code",
+        "quote": "官方仓库 https://github.com/UCDvision/wheremoves，README 写明 WhereMoves source code is MIT-licensed（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "HF 模型卡 reachomk/wheremoves-models 发布 Standard/Language-conditioned point selector、RoboCasa trajectory WAM 与 action policy 的 Safetensors 权重，License: dinov3-license（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "HF 数据集 reachomk/wheremoves-data 发布 query images、motion groups、representative pixels 与轨迹评测窗口；上游数据集沿用各自条款（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "WhereMoves source code is MIT-licensed. Upstream code, assets, datasets and model weights have their own terms.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "confidence",
+        "quote": "「注」参数（22.48M/118.5M/116.3M）、20 Hz 步率与 RoboCasa/Im2Flow2Act 成功率、轨迹指标均有正文逐字引文；官方仓库/HF 权重与数据均已核实，confidence=high。"
+      }
+    ]
+  },
+  {
+    "id": "state-wam",
+    "name": "State-WAM",
+    "aliases": [
+      "Visual Memory as Evidence: Persistent Task-State Reasoning in World-Action Models"
+    ],
+    "family": "WAM",
+    "org": "Nanyang Technological University / SenseTime Research / Tongji University / Imperial College London / S-Lab, NTU / ACE Robotics",
+    "released": "2026-12",
+    "venue": "arXiv 2612.36341",
+    "summary": "视觉记忆+循环任务状态WAM，RoboMME 53.75%、真机61.7%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Fast-WAM 的 Mixture-of-Transformers（MoT）骨干：Video DiT + Action DiT；RSR 读取 Video DiT 第 16 块前 clean-observation token 的 value 特征；VAE 与文本编码器冻结",
+      "actionHead": "Action DiT 通过 State Modulator 的 AdaLN 接收循环状态：两条独立 cross-attention 分支以 action 特征为 query 读出 progress/referential 状态，经 MLP 产生 token-wise scale/shift 偏移并加到 FFN AdaLN；推理时每次 16 步 action chunk 更新一次状态、跨 10 步去噪固定；真机每次请求执行 16 个动作",
+      "architecture": "在采样式视觉 KV cache（anchor + 均匀采样 + 近期观测块）之外，加入 Recurrent State Reasoner（指令条件 Evidence Reader + 两个 GRU 分别维护 4 个 progress 槽与 4 个 referential 槽，各 256 维）与轻量 State Modulator；训练用 progress（计数/增量/stage）与 referential（可见性/bbox）结构化辅助监督，TBPTT 最多 4 个连续控制请求",
+      "params": "未公开（正文未报总参数量；RSR 为 4+4 个 256 维状态槽、两个 GRU；State Modulator 为轻量 AdaLN 模块）"
+    },
+    "training": {
+      "data": "RoboMME 16 个历史依赖任务（Counting/Permanence/Reference/Imitation 四套件，每任务 100 条示范，50 held-out episodes，3 个推理噪声种子）；真机 Piper 6-DoF 机械臂四任务，700 条遥操作示范（PutCubes 100，其余各 200），每任务 15 次试验",
+      "compute": "8× NVIDIA A800，80k 步两阶段（40k WAM + 40k 联合），有效 batch 32；峰值 lr 1e-4 / 3e-5；TBPTT 最多 4 个连续控制请求；真机推理 RTX 6000 Ada"
+    },
+    "perf": {
+      "controlHz": 20,
+      "latencyMs": null,
+      "hzNote": "真机全部模型在 NVIDIA RTX 6000 Ada 上以 20 Hz 机器人控制运行；每次请求执行 16 个动作，循环状态每 16 步 action chunk 更新一次、跨 10 步去噪固定；正文未给推理延迟或重规划频率",
+      "benchmarks": [
+        {
+          "name": "RoboMME（16 任务，4 套件）总体平均",
+          "metric": "任务成功率",
+          "value": "State-WAM 53.75% ± 0.45（RTP 48.63%、Mem4Act 49.88%、FlowMem 48.00%、LaST0 46.25%、FrameSamp+Modul 44.51%、LingBot-VA 40.38%、Fast-WAM 10.04%、pi_0.5 17.93%）",
+          "note": "Table 1；3 个推理噪声种子，50 held-out episodes/任务"
+        },
+        {
+          "name": "RoboMME 四套件分项",
+          "metric": "任务成功率",
+          "value": "Imitation 68.50%、Permanence 57.50%、Reference 39.33%、Counting 49.67%",
+          "note": "Table 1；State-WAM 在三项最高"
+        },
+        {
+          "name": "真机 Piper 6-DoF（4 任务，每任务 15 次）",
+          "metric": "任务成功率",
+          "value": "State-WAM 61.67%（PutCubes 9/15、TrackCube 8/15、RepickBlock 6/15、DrawPattern 14/15）；FrameSamp+Modul 43.33%、pi_0.5 18.33%",
+          "note": "Table 3；RTX 6000 Ada、20 Hz 控制"
+        },
+        {
+          "name": "消融（RoboMME 总体平均）",
+          "metric": "任务成功率",
+          "value": "Visual-Memory WAM 41.58%、w/o temporal recurrence 45.38%、w/o structured supervision 42.00%、w/o State Modulator 48.04%、Full 53.75%",
+          "note": "Table 2；3 seeds"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（仅论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.36341",
+      "hf": []
+    },
+    "sources": [
+      "https://arxiv.org/abs/2612.36341"
+    ],
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.36341v1 [cs.CV] 22 Dec 2026"
+      },
+      {
+        "field": "name",
+        "quote": "We introduce State-WAM , a video-pretrained world–action model that complements visual memory with persistent task-state reasoning."
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WAM：具名世界-动作模型（Fast-WAM MoT Video DiT + Action DiT），在视觉记忆上加入循环任务状态推理与 State Modulator，有 RoboMME 与真机成绩；为端到端训练的新 WAM 架构，非纯加模块/训练技巧。"
+      },
+      {
+        "field": "family",
+        "quote": "To realize this design, we introduce State-WAM , which augments a video-pretrained WAM with a Recurrent State Reasoner (RSR) while retaining its sampling-based visual KV cache."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Our backbone follows the Mixture of Transformers (MoT) architecture of Fast-WAM [ 24 ] , comprising a Video DiT and an Action DiT."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The Action DiT continues to attend to their cached video keys and values, preserving access to historical visual evidence for action generation."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Meanwhile, RSR reads the value features of current clean-observation tokens at an intermediate Video DiT layer l_e ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The Evidence Reader extracts clean-observation value features before Video DiT block 16"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the State Modulator applies additive scale and shift offsets to the Action DiT FFN AdaLN."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At inference, recurrent states are reset at episode boundaries and updated once per 16-step action chunk, remaining fixed across 10 denoising steps."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Specifically, RSR comprises an instruction-grounded Evidence Reader built from multi-head attention layers and a Recurrent State Updater with two GRUs."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We instantiate RSR with four progress and four referential state slots, each with a 256-dimensional hidden state, updated by separate GRUs."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A lightweight State Modulator further incorporates the maintained progress and referential states into the Action DiT for action generation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We therefore introduce structured auxiliary supervision, in addition to the action objective, to guide the recurrent states toward two complementary aspects of task information"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」未公开总参数量：正文只给 RSR 4+4 个 256 维状态槽、两个 GRU 与轻量 State Modulator，未报模型总参数。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate State-WAM on RoboMME [ 3 ] , comprising 16 history-dependent manipulation tasks across four suites, and on four real-world manipulation tasks."
+      },
+      {
+        "field": "training.data",
+        "quote": "We use the official training split with 100 demonstrations per task and evaluate on 50 held-out test episodes per task."
+      },
+      {
+        "field": "training.data",
+        "quote": "We collect 700 teleoperated demonstrations: 100 for PutCubes and 200 for each remaining task, with count and bounding-box annotations providing structured task-state supervision."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train for 80k optimization steps using a two-stage strategy: 40k steps of WAM training with a peak learning rate of 10^-4 , followed by 40k steps of joint training"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Training uses eight NVIDIA A800 GPUs with an effective batch size of 32."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "All models run on an NVIDIA RTX 6000 Ada GPU with 20 Hz robot control."
+      },
+      {
+        "field": "hzNote",
+        "quote": "At inference, recurrent states are reset at episode boundaries and updated once per 16-step action chunk, remaining fixed across 10 denoising steps."
+      },
+      {
+        "field": "benchmark",
+        "quote": "State-WAM achieves 53.75% overall success, outperforming the strongest WAM baseline RTP (48.63%)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "State-WAM (Ours) WAM 68.50 +- 1.00 57.50 +- 0.87 39.33 +- 0.76 49.67 +- 0.76 53.75 +- 0.45"
+      },
+      {
+        "field": "benchmark",
+        "quote": "As shown in Table 3 , State-WAM achieves 61.67% mean success over 15 trials per task, outperforming FrameSamp+Modul (43.33%) and pi_0.5 (18.33%)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "State-WAM (Ours) 9/15 8/15 6/15 14/15 61.67"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Removing the recurrent task-state pathway reduces success to 41.58%, demonstrating its benefit beyond visual memory alone."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Visual-Memory WAM 59.33 47.33 32.17 27.50 41.58 +- 1.51"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文正文与 arXiv 页面均未给代码/项目页/HF 链接；GitHub 搜索与 Hugging Face 检索未发现官方仓库或模型卡，代码记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方渠道未见 State-WAM 权重/checkpoint 发布，权重记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文使用 RoboMME 与自采真机数据，但未发布演示或数据资产，数据记 unknown（未见公开）。"
+      },
+      {
+        "field": "confidence",
+        "quote": "「注」20 Hz 真机控制与 RoboMME/真机成绩均有正文逐字引文；总参数量未公开、官方代码/权重/数据未找到，confidence=medium。"
+      }
+    ]
+  },
+  {
+    "id": "4dtac",
+    "name": "4DTac",
+    "aliases": [
+      "4DTac: Imagining Touch from Visual Geometry for Contact-Rich Manipulation"
+    ],
+    "family": "WAM",
+    "org": "Arizona State University / Neural Motion Inc. / Physical AI Stealth Startup",
+    "released": "2026-12",
+    "venue": "arXiv 2612.36281",
+    "summary": "几何渲染触觉的免传感器WAM，UniVTAC 82.8%、真机73.3%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "flex-pi 的 Mixture-of-Transformers（MoT）：5B video expert 共享处理 RGB/DINOv3/3D pointmap，1B action expert；RGB 与 pointmap 经冻结 Wan2.2 VAE；新增 1.03B 触觉专家（30 层、宽 1024）从 N0-TWAM 触觉专家初始化；Stage 1 渲染器为 1.9M 参数 3D-aware 网络（MoGe-3 几何 token + 18 维运动学条件）",
+      "actionHead": "触觉流与 video/DINOv3/pointmap 流、动作 chunk（H=32）联合 flow matching 去噪，λ_T=1；推理 4 步 flow matching 联合去噪所有流与动作；UniVTAC 执行 4/32 步、LIBERO 执行 10/32 步后重规划；UR5 用 real-time chunking",
+      "architecture": "三阶段：Stage 0 从特权网格/位姿渲染伪触觉画布 (d, s_x, s_y)（128×128×3，GelSight 格式）；Stage 1 1.9M 渲染器从相机 MoGe-3 几何与正运动学推断画布；Stage 2 画布经冻结 Wan2.2 VAE 编码为触觉 token（每 clip 192 个），以 [V|D|P|T|A] 序列由独立触觉专家与 video/action 专家共享联合注意力处理",
+      "params": "1.9M 渲染器 + 1.03B 触觉专家；flex-pi 底座 5B video + 1B action（合计约 7.03B 可训练参数）；Code-as-Policies 分支用 ResNet-18 估计标量接触量"
+    },
+    "training": {
+      "data": "UniVTAC 8 任务 800 条成功示范（100/任务），100 新 seeds/任务；LIBERO 1,711 条示范（15 条无法对齐被排除）；LIBERO-Plus 10,030 扰动任务零样本；真机 UR5 数字孪生 3 任务 2,500 条示范、1,127,968 帧（20 Hz），20 trials/任务",
+      "compute": "UniVTAC 与 LIBERO 训练 5,000 步、batch 384、8 GPUs；UR5 策略服务器 RTX 4090 + MoGe-3 另用 RTX 4090；4DTac 每次推理 723 ms 中位 / 735 ms p95（约 1.4 Hz）"
+    },
+    "perf": {
+      "controlHz": 20,
+      "latencyMs": 723,
+      "hzNote": "UR5 真机动作以 20 Hz 下发（joint servo 125 Hz），real-time chunking 下每 chunk 中位执行 14 个动作；4DTac 每次推理 723 ms 中位 / 735 ms p95（约 1.4 Hz），32 步 chunk、4 步 flow matching。仿真：UniVTAC 执行 4/32 步、LIBERO 执行 10/32 步后重规划；正文未给仿真闭环频率",
+      "benchmarks": [
+        {
+          "name": "UniVTAC（8 触觉任务，100 seeds/任务）",
+          "metric": "任务成功率",
+          "value": "flex-pi + 4DTac 82.8%（flex-pi 78.8%，p=0.0004）；TacDyn-WAM 81.5%（读模拟传感器，每任务一策略）；N0-TWAM 84.5%（读传感器，每任务一模型；其多任务发布版 74.1%）",
+          "note": "Table 3；无触觉传感器；flex-pi 与 4DTac 共享配方/种子/单 checkpoint"
+        },
+        {
+          "name": "LIBERO（4 套件平均，50 fixed initial states/任务）",
+          "metric": "任务成功率",
+          "value": "flex-pi + 4DTac 98.7%（flex-pi 98.5%；pi_0.5 96.9%、OpenVLA-OFT 97.1%、Cosmos-Policy 98.5%、ImageWAM 98.4%）",
+          "note": "Table 1；LIBERO 非触觉导向，非配对比较"
+        },
+        {
+          "name": "LIBERO-Plus（10,030 扰动任务）",
+          "metric": "任务成功率",
+          "value": "flex-pi + 4DTac 92.3%（flex-pi 88.6%；OpenVLA-OFT 69.6%）；相机扰动 91.7%；Phoenix-MWA + 4DTac 95.5%（无测试期指令归一化 95.0%）",
+          "note": "Table 2；零样本；Phoenix-MWA 配对增益 +0.34 pp（p=0.069），接触密集子集 +1.52 pp（p=0.0014）"
+        },
+        {
+          "name": "Code-as-Policies + 4DTac（UniVTAC）",
+          "metric": "任务成功率",
+          "value": "97.4%（无 4DTac 用固定接触默认值 64.0%）",
+          "note": "Table 3；代码控制器读 4DTac 推断的接触量，不增加策略容量"
+        },
+        {
+          "name": "真机 UR5（3 任务，每任务 20 trials；仅数字孪生训练，零样本）",
+          "metric": "任务成功率",
+          "value": "flex-pi + 4DTac 73.3%（Block Stacking 100%、Paper Cup Stacking 85%、Socket Plugging 35%）；flex-pi 63.3%（95%/75%/20%）；Code-as-Policies + 4DTac 95.0%（100%/95%/90%）",
+          "note": "Table 4；flex-pi 配对 44/60 vs 38/60，pooled p=0.33 不显著；无触觉传感器"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "代码 MIT；checkpoint CC BY-NC-SA 4.0（触觉专家由 N0-TWAM-base 初始化）；论文 arXiv 非独占许可"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.36281",
+      "github": "https://github.com/Haoming99/4DTac",
+      "site": "https://haoming99.github.io/4DTac",
+      "hf": [
+        "Haoming99/4DTac"
+      ]
+    },
+    "sources": [
+      "https://arxiv.org/abs/2612.36281",
+      "https://haoming99.github.io/4DTac/",
+      "https://github.com/Haoming99/4DTac",
+      "https://huggingface.co/Haoming99/4DTac"
+    ],
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.36281v1 [cs.RO] 22 Dec 2026"
+      },
+      {
+        "field": "name",
+        "quote": "We present 4DTac, which lets robot policies perceive and predict contact without tactile hardware by treating touch as 3D geometry."
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WAM：具名系统 4DTac 把渲染触觉作为 4D 模态接入 flex-pi 世界动作模型，联合预测触觉/视频/3D pointmap/动作；有自身 1.9M 渲染器 + 1.03B 触觉专家架构与 UniVTAC/LIBERO/真机成绩，按 tactile WAM 归 WAM（非仅触觉表征模块）。"
+      },
+      {
+        "field": "family",
+        "quote": "A dedicated tactile expert that integrates the rendered signals into a world action model as a 4D tactile modality"
+      },
+      {
+        "field": "family",
+        "quote": "jointly predicting tactile dynamics, video, 3D pointmaps, and actions."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "On flex- pi , 4DTac adds the 1.9 M-parameter renderer and a 1.03 B tactile expert (5 B video and 1 B action experts; Sec. 3 )."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The tactile tokens T enter the sequence as [V | D | P | T | A] and are processed by a dedicated MoT expert (30 layers, width 1024, 1.03B parameters)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The renderer has 1.9M parameters and is trained on each pad tile"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The tactile stream is trained like video: the first latent frame is clean context, and the remaining two are denoised with flow matching,"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We execute 4 of the 32 predicted actions on UniVTAC and 10 on LIBERO before re-planning; on the UR5, chunks run asynchronously with real-time chunking [ 5 ] ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Stage 0 computes a pseudo-tactile target from privileged simulator geometry ( Sec. 3.2 )."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Stage 1 trains a lightweight renderer to reproduce that target from inputs a real robot has, camera-derived geometry and forward kinematics ( Sec. 3.3 )."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Stage 2 keeps the flex- pi backbone and adds touch the way flex- pi adds pointmaps, as one more stream that the model observes and forecasts."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We freeze f_psi , render a canvas for each of the 9 frames of a clip, and encode the canvases with the frozen Wan2.2 VAE, so tactile latents share the latent space of video."
+      },
+      {
+        "field": "framework.params",
+        "quote": "On flex- pi , 4DTac adds the 1.9 M-parameter renderer and a 1.03 B tactile expert (5 B video and 1 B action experts; Sec. 3 )."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The renderer has 1.9M parameters and is trained on each pad tile"
+      },
+      {
+        "field": "training.data",
+        "quote": "UniVTAC [ 9 ] simulates GelSight sensors in 8 tasks designed around touch; we train one checkpoint on 800 successful demonstrations (100 per task)"
+      },
+      {
+        "field": "training.data",
+        "quote": "The dataset has 2,500 demonstrations and 1,127,968 frames at 20 Hz with two 512x 512 RGB views"
+      },
+      {
+        "field": "training.compute",
+        "quote": "On UniVTAC and LIBERO, we train for 5,000 steps with batch size 384 on 8 GPUs (details in the Appendix)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Latency per inference (4DTac) 723 ms median, 735 ms p95"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Actions are issued at 20 Hz and tracked by the UR’s joint servo ( servoJ ) at 125 Hz"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Execution real-time chunking [ 5 ] ; median 14 actions per chunk"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Chunk / flow steps / CFG 32 actions / 4 / 1.0"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Latency per inference (4DTac) 723 ms median, 735 ms p95"
+      },
+      {
+        "field": "benchmark",
+        "quote": "With no sensor, adding 4DTac raises flex- pi from 78.8% to 82.8% ( p=0.0004 ), mostly on Put Bottle in Shelf (11.1% to 30.0%), while Grasp Classify drops (98.8% to 94.3%)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "flex- pi + 4DTac (ours) Rendered 88.0 99.0 98.0 30.0 99.0 54.0 100.0 94.3 82.8"
+      },
+      {
+        "field": "benchmark",
+        "quote": "4DTac reaches 98.7% on average ( Tab. 1 ), above every listed VLA policy and world action model, though not on every suite."
+      },
+      {
+        "field": "benchmark",
+        "quote": "flex- pi + 4DTac (ours) 99.0 99.8 99.2 96.8 98.7"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Zero-shot, 4DTac reaches 92.3% over all 10,030 perturbed tasks, against 69.6% for OpenVLA-OFT, and keeps 91.7% under camera shifts (65.1% for the best VLA)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "flex- pi + 4DTac (ours) 98.7 ∗ 91.7 75.0 96.7 99.8 99.0 99.4 88.3 92.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Phoenix-MWA [ 2 ] + 4DTac reaches 99.1% on LIBERO and 95.5% on all 10,030 LIBERO-Plus variants (95.0% without test-time instruction normalization)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "its code controllers rise from 64.0% with fixed contact defaults to 97.4% with the quantities 4DTac infers"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Code-as-Policies + 4DTac (ours) † 4DTac contact 100.0 100.0 99.0 94.0 98.9 87.0 100.0 100.0 97.4"
+      },
+      {
+        "field": "benchmark",
+        "quote": "As shown in Tab. 4 , adding 4DTac raises flex- pi from 63.3% to 73.3% with the same data and schedule and improves every task, by 1, 2, and 3 of 20 trials"
+      },
+      {
+        "field": "benchmark",
+        "quote": "flex- pi [ 57 ] 95 75 20 63.3 flex- pi + 4DTac (ours) 100 85 35 73.3"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Fine-tuned only in a digital twin, flex- pi + 4DTac raises zero-shot success over flex- pi on a real UR5 arm without tactile sensors from 63.3% to 73.3%."
+      },
+      {
+        "field": "openness.code",
+        "quote": "官方仓库 https://github.com/Haoming99/4DTac，README 写明 Code is released under the MIT License（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "HF 模型卡 Haoming99/4DTac 发布 UniVTAC/LIBERO/real_* 策略 checkpoints 与 renderer，License: cc-by-nc-sa-4.0（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "仓库含 UniVTAC/LIBERO 数据构建脚本与 UR5 数字孪生场景/演示生成器（twin/twingen），HF 仅发布 checkpoints 与配置，未发布完整训练数据集；数据记 partial（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "Code is released under the MIT License；released policy checkpoints ... distributed under CC BY-NC-SA 4.0（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "confidence",
+        "quote": "「注」参数（1.9M/1.03B/5B/1B）、20 Hz 真机动作率与 UniVTAC/LIBERO/LIBERO-Plus/真机成绩均有正文逐字引文；官方代码与 HF 权重已核实，confidence=high。"
+      }
+    ]
+  }
+]
