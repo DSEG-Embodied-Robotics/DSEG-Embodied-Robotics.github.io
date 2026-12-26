@@ -1,0 +1,227 @@
+[
+  {
+    "id": "dapr",
+    "name": "DAPR",
+    "aliases": [
+      "Density-Aware Policy Adaptation for Reference-Guided Whole-Body Loco-Manipulation"
+    ],
+    "family": "MotionControl",
+    "org": "Harbin Institute of Technology（哈尔滨工业大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.32859",
+    "summary": "密度感知参考引导人形全身运控策略，7 任务 SR 64.90%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "InterMimic teacher 架构作为参考引导 base policy 主干（actor/critic 保留原 MLP），经 FiLM 注入在线估计的物体密度；密度估计器为 GRU 编码器 + MLP 回归头（训练后冻结）；参考依赖预测器为 GRU–MLP",
+      "actionHead": "无独立动作头：base policy 输出 a_base，residual policy 以密度估计、区域约束 mask m_t 与选项相位 τ_t 为条件输出 a_res，最终 a_t = clip(a_base + α·tanh(a_res), −1, 1)，α>0 控制残差幅度；动作空间维度/控制接口未公开",
+      "architecture": "两互补机制：① Density-Aware Execution Adaptation——从最近交互历史在线估计物体密度，FiLM 条件化参考引导 base policy；② Reference Reliance Adaptation——身体分 K=7 区域（双手、双臂、躯干、双腿脚），用 64 种区域约束 mask 做反事实 rollout 构造依赖目标，训练 GRU–MLP 预测区域依赖 λ_t 并映射为 mask，引导残差策略选择性放松参考约束；反事实监督随策略更新迭代重生成",
+      "params": "未公开（仅给出 GRU+MLP 结构、K=7 区域、M=3 放松上限、64 个候选配置等设计参数，未给总参数量）"
+    },
+    "training": {
+      "data": "Isaac Gym（InterMimic 环境）+ OMOMO HOI 示范；7 个全身 HOI 任务（Suitcase / LargeBox / Trashcan / SmallBox / PlasticBox / LargeTable / WhiteChair）；训练密度 200/400/600/800；每任务 30 条参考 × 16 rollouts × 密度条件 = 480 episodes",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未公开：论文正文无 Hz/控制频率数值；实验仅在 Isaac Gym（InterMimic 环境）仿真，未报告仿真步长或闭环控制频率",
+      "benchmarks": [
+        {
+          "name": "7 个全身 HOI 任务（Table 1，Seen 密度，宏平均）",
+          "metric": "成功率 SR（%）",
+          "value": "64.90%（InterMimic Teacher 38.47%；Domain Randomization 50.13%；Oracle Density-Conditioned 56.87%）"
+        },
+        {
+          "name": "7 个全身 HOI 任务（Table 1，Unseen 密度，宏平均）",
+          "metric": "成功率 SR（%）",
+          "value": "62.81%（InterMimic Teacher 37.04%；Domain Randomization 48.44%；Oracle Density-Conditioned 55.94%）"
+        },
+        {
+          "name": "7 个全身 HOI 任务 × 4 密度区间（Table 2，宏平均）",
+          "metric": "成功率 SR（%）",
+          "value": "Default 63.39%；Seen Shift 65.40%；Unseen Interp. 65.33%；Unseen Extrap. 59.57%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.32859",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.32859v1 [cs.RO] 20 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Harbin Institute of Technology"
+      },
+      {
+        "field": "name",
+        "quote": "To address these challenges, we propose DAPR, a density-aware policy adaptation framework for reference-guided whole-body loco-manipulation."
+      },
+      {
+        "field": "family",
+        "quote": "「注」收录判定：DAPR 为具名参考引导人形全身运控控制器（在线密度估计 + FiLM base policy + 反事实参考依赖 + 残差策略），摘要自述架构并有 7 任务成绩；无语言输入归 MotionControl。虽以 InterMimic 为 base，但定义完整部署期控制器，非纯训练技巧/分析，故收"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "DAPR first infers object density online from recent interaction history and leverages the inferred density to condition a reference-guided base policy."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The framework then learns body-region-wise reference reliance from counterfactual rollouts to guide a residual policy in selectively adapting whole-body behavior."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Density-Aware Execution Adaptation accounts for changes in interaction dynamics, while Reference Reliance Adaptation adjusts body-region-wise reliance on the HOI reference."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We partition the humanoid body into K=7 regions: the left and right hands, left and right arms, torso, and left and right leg-and-foot regions."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "With K=7 and M=3 , this yields 64 candidate configurations."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We adopt the InterMimic teacher architecture ( Xu et al., 2025 ) as the reference-guided base policy backbone and augment it with density conditioning."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The actor and critic retain the original MLP backbone, while the inferred density is injected through feature-wise linear modulation (FiLM)."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Specifically, f_phi consists of a GRU encoder followed by an MLP regression head."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The estimator is trained with mean squared error (MSE) and is frozen during subsequent policy learning and deployment."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The residual policy is optimized on top of the fixed density-conditioned base policy, using the regional constraint mask to guide corrective behavior"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The final action is a_t=operatornameclipleft(a_t^base+alphatanh(a_t^res),-1,1right),"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "where alpha>0 controls the residual magnitude."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Thus, the base policy adapts execution to inferred object dynamics, while the residual policy selectively adjusts whole-body behavior"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文仅给出 GRU+MLP 结构、K=7 区域、M=3 放松上限与 64 个候选配置，未报告总参数量，params 中的总参数量记为未公开"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」论文正文无 Hz/控制频率数值（全文检索无 Hz），实验仅在 Isaac Gym 仿真，未报告仿真步长或闭环频率，controlHz 记 null"
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」controlHz 未公开；hzNote 记录论文未给出任何控制频率数值，不以底层仿真步长或训练频率冒充"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Success rate (SR, %) across seven whole-body HOI tasks under seen and unseen object densities."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Each entry reports Seen / Unseen SR."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "DAPR achieves the highest macro-average SR under both seen and unseen densities, reaching 64.90% and 62.81%, respectively"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "InterMimic Teacher 51.35 / 47.62 60.21 / 60.30 10.47 / 10.26 47.76 / 45.61 35.78 / 35.69 26.46 / 24.99 37.24 / 34.81 38.47 / 37.04"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Domain Randomization 65.31 / 63.23 84.74 / 80.76 8.91 / 8.61 65.94 / 65.77 48.96 / 45.52 35.21 / 34.84 41.82 / 40.39 50.13 / 48.44"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Oracle Density-Conditioned 75.62 / 74.76 73.33 / 72.26 27.60 / 27.01 73.80 / 73.84 71.88 / 70.30 32.08 / 31.60 43.75 / 41.79 56.87 / 55.94"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "DAPR 76.88 / 74.27 84.84 / 81.48 34.22 / 33.38 85.99 / 86.18 77.97 / 73.33 37.86 / 37.24 56.51 / 53.77 64.90 / 62.81"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Performance and reference coverage across density regimes."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "DAPR 63.39 / 71.90 65.40 / 71.11 65.33 / 71.06 59.57 / 70.20"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "DAPR achieves nearly identical SR under seen-shift and unseen-interpolation densities, with 65.40% and 65.33%, respectively"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Under unseen extrapolation, its SR decreases to 59.57% but remains the highest among all compared methods."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Despite not observing the ground-truth density, DAPR achieves higher macro-average SR than the oracle policy under both seen and unseen densities."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "We use Success Rate (SR, %) as the primary evaluation metric."
+      },
+      {
+        "field": "training.data",
+        "quote": "We conduct experiments in the Isaac Gym environment used by InterMimic ( Xu et al., 2025 )"
+      },
+      {
+        "field": "training.data",
+        "quote": "using human–object interaction demonstrations from OMOMO ( Li et al., 2023 ) as HOI references."
+      },
+      {
+        "field": "training.data",
+        "quote": "The evaluation covers seven object-interaction tasks involving diverse whole-body behaviors, including lifting, carrying, dragging, and placing objects."
+      },
+      {
+        "field": "training.data",
+        "quote": "Training uses densities 200,400,600,800 , which induce substantially different interaction dynamics."
+      },
+      {
+        "field": "training.data",
+        "quote": "For each task, we evaluate 30 fixed HOI references with 16 randomized rollouts per reference and density condition, yielding 480 episodes per method/task/density condition."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报告训练 GPU 型号、卡数或卡时，training.compute 记未公开"
+      },
+      {
+        "field": "weights",
+        "quote": "「注」论文正文与 arXiv 摘要页均未给出 HF 模型页或 checkpoint 下载；外部检索未见 DAPR 官方权重发布，weights 判 unknown"
+      },
+      {
+        "field": "code",
+        "quote": "「注」论文正文与 arXiv 摘要页均未给出代码仓库链接；外部检索未见官方 GitHub/HF 发布（human-motion-arxiv-daily 列表 Code 亦为 null），code 判 unknown"
+      },
+      {
+        "field": "data",
+        "quote": "「注」实验使用 Isaac Gym/InterMimic 环境与 OMOMO 公开数据，论文未给出本项目数据发布入口，data 判 unknown"
+      }
+    ]
+  }
+]

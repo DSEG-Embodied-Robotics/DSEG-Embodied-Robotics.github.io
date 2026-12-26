@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-25",
-  "count": 424,
+  "generatedAt": "2026-12-26",
+  "count": 433,
   "entries": {
     "4dtac": {
       "sha256": "043e47cf7a813ed4",
@@ -306,6 +306,11 @@
       "sha256": "50d4f4130e952477",
       "evidence": 11,
       "benchmarks": 2
+    },
+    "dapr": {
+      "sha256": "4c87c970e3180705",
+      "evidence": 42,
+      "benchmarks": 3
     },
     "dash": {
       "sha256": "088dcac06a550001",
@@ -707,6 +712,11 @@
       "evidence": 12,
       "benchmarks": 2
     },
+    "gram": {
+      "sha256": "76c1c30d80cad085",
+      "evidence": 46,
+      "benchmarks": 6
+    },
     "graph2act-vla": {
       "sha256": "46f518e4c2aed75b",
       "evidence": 31,
@@ -861,6 +871,11 @@
       "sha256": "609ed7544b3d2ba9",
       "evidence": 19,
       "benchmarks": 4
+    },
+    "jasper": {
+      "sha256": "4b6d7f3e75d323dd",
+      "evidence": 29,
+      "benchmarks": 6
     },
     "jepa-dots-2": {
       "sha256": "58a9924c61cd86cf",
@@ -1147,6 +1162,11 @@
       "evidence": 22,
       "benchmarks": 2
     },
+    "mwms": {
+      "sha256": "7c86da96016867dd",
+      "evidence": 75,
+      "benchmarks": 5
+    },
     "myodyssey": {
       "sha256": "53a0fb4ac50a1a5c",
       "evidence": 9,
@@ -1252,6 +1272,11 @@
       "evidence": 13,
       "benchmarks": 3
     },
+    "origin-0": {
+      "sha256": "f9bf8085cc58de1f",
+      "evidence": 28,
+      "benchmarks": 6
+    },
     "otter": {
       "sha256": "ff2f3c3dd880b977",
       "evidence": 13,
@@ -1301,6 +1326,11 @@
       "sha256": "cf1f3abc4e4a983a",
       "evidence": 36,
       "benchmarks": 4
+    },
+    "per": {
+      "sha256": "18a1d68ed252861a",
+      "evidence": 43,
+      "benchmarks": 3
     },
     "perceptive-whole-body-loco-manipulation": {
       "sha256": "4307854bc4887ccd",
@@ -1697,6 +1727,11 @@
       "evidence": 30,
       "benchmarks": 10
     },
+    "ssparc": {
+      "sha256": "dc53764c5e705cb3",
+      "evidence": 50,
+      "benchmarks": 5
+    },
     "stance": {
       "sha256": "4ff31d1803c0591f",
       "evidence": 26,
@@ -1720,6 +1755,11 @@
     "steer-s1": {
       "sha256": "e6282572d6e5a126",
       "evidence": 25,
+      "benchmarks": 5
+    },
+    "steerwbc": {
+      "sha256": "2a88873db0100b7b",
+      "evidence": 59,
       "benchmarks": 5
     },
     "stemvla": {
@@ -1961,6 +2001,11 @@
       "sha256": "f9740aa96ce1899d",
       "evidence": 8,
       "benchmarks": 2
+    },
+    "voxwam": {
+      "sha256": "b4ba832b7e9f369d",
+      "evidence": 59,
+      "benchmarks": 5
     },
     "voyager": {
       "sha256": "9e3eb59d5a1ce3f9",

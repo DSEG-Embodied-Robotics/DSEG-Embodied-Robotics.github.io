@@ -1,0 +1,398 @@
+[
+  {
+    "id": "origin-0",
+    "name": "ORIGIN-0",
+    "org": "ZYT AI（ZYT AI Team）",
+    "released": "2026-12",
+    "family": "WAM",
+    "summary": "1B 物理AI基座：潜空间世界建模+动作生成，跨驾驶/操作",
+    "confidence": "high",
+    "framework": {
+      "backbone": "World Transformer（WoT）：ViT-free 时空动作主干，宽度 1024、12 层、512 个 latent state token，270M 参数；从零训练，不用预训练 ViT/VLM/视频模型",
+      "actionHead": "Flow-Matching Action Decoder（430M，x-prediction，10 个坐标专用 MLP 头）：通用动作接口把执行视为连续时间查询，输出 K×G×10 动作张量（位姿增量 + 夹爪，或绝对关节角）；推理仅解码动作、不生成像素",
+      "architecture": "RAW（Representation-Action-World）动作中心预训练：5 个同构 12 层 Transformer 模块共享同一 block 设计，通过 512 token 状态 latent 与 32 token 动作 latent 通信——World Transformer、逆动力学编码器（仅训练）、前向动力学预测器（多 chunk rollout）、潜动作预测器、流匹配动作解码器；损失为动作重建 + 潜状态预测 + 潜动作预测三项，目标侧 stop-gradient 防坍缩",
+      "params": "1.3B（训练全图）；1.1B（多 chunk rollout）；0.9B（单 chunk 推理）；论文摘要与结论称 1B 规模"
+    },
+    "training": {
+      "data": "27,888 小时跨域数据联合预训练（驾驶 8,741 h、导航 1,769 h、操作 17,378 h，含第一人称视频；摘要称约 28,000 小时）；下游用 LIBERO/RoboTwin 2.0/RoboDojo 公开演示微调"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未给统一闭环控制频率：RoboTwin 输出 1 s 动作块、以 15 Hz 执行；AlpaSim 10 Hz 物理步长、2 Hz 预填、1 Hz 重规划；RoboDojo 环境 25 Hz 控制；真机未报频率。",
+      "benchmarks": [
+        {
+          "name": "Waymo WOD-E2E（test set，开环规划）",
+          "metric": "RFS",
+          "value": "8.22（spotlight 7.50）"
+        },
+        {
+          "name": "NVIDIA AlpaSim（441 场景，闭环驾驶）",
+          "metric": "官方场景分",
+          "value": "85.2（后训练仅调动作解码器；预训练直出 80.5）"
+        },
+        {
+          "name": "LIBERO-Plus（10,030 扰动任务，零样本）",
+          "metric": "成功率 SR",
+          "value": "78.1%"
+        },
+        {
+          "name": "RoboTwin 2.0（50 任务，clean/random 平均）",
+          "metric": "平均成功率",
+          "value": "73.69%（clean 85.76% / random 61.62%）",
+          "note": "论文 Table 9 口径；官方 README 另报 77.28%（85.04%/69.52%），见 conflicts"
+        },
+        {
+          "name": "RoboDojo（42 任务，3 seeds 平均）",
+          "metric": "成功率 SR / 官方分",
+          "value": "21.75% / 27.07",
+          "note": "官方 README 另报 23.72% / 28.84，见 conflicts"
+        },
+        {
+          "name": "真机零样本部署（AgileX PiPER 3 任务；Unitree Go2-W 导航）",
+          "metric": "任务完成（定性）",
+          "value": "PiPER 3/3 任务完成；Go2-W 室内外导航定性演示（图 22）",
+          "note": "论文只给定性完成/演示，未报真机成功率或闭环频率"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "ZYT ORIGIN-0 License（自定义，商用/移动实体需另签协议；论文 arXiv 永久非独占许可）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.40796",
+      "github": "https://github.com/ZYT-AIM/ORIGIN-0",
+      "site": "https://zyt-aim.github.io/ORIGIN-0/",
+      "hf": []
+    },
+    "conflicts": [
+      {
+        "field": "perf.benchmarks.RoboTwin2.0",
+        "note": "论文 Table 9 与官方仓库 README 对同一 1.3B 模型给了两组数值；页面采用论文口径，官方 README 数值列此备查。",
+        "values": [
+          {
+            "v": "73.69%（clean 85.76% / random 61.62%）",
+            "src": "论文 Table 9（ORIGIN-0 1.3B）"
+          },
+          {
+            "v": "77.28%（clean 85.04% / random 69.52%）",
+            "src": "官方仓库 ZYT-AIM/ORIGIN-0 README"
+          }
+        ]
+      },
+      {
+        "field": "perf.benchmarks.RoboDojo",
+        "note": "论文 Table 10 与官方仓库 README 数值不同；页面采用论文口径，官方 README 数值列此备查。",
+        "values": [
+          {
+            "v": "SR 21.75% / score 27.07",
+            "src": "论文 Table 10（ORIGIN-0，3 seeds 平均）"
+          },
+          {
+            "v": "SR 23.72% / score 28.84",
+            "src": "官方仓库 ZYT-AIM/ORIGIN-0 README"
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "Together, they give rise to ORIGIN-0 , the first physics-native foundation model pretrained in a truly end-to-end regime"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We introduce World Transformer (WoT) , a foundational space–time–action backbone designed for native 4D modeling across arbitrary sensor configurations"
+      },
+      {
+        "field": "framework.backbone.modules",
+        "quote": "World Transformer (WoT) f_phi(x_0:t) 512x 1024 270M Always"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "All five RAW modules in ORIGIN-0 share a homogeneous Transformer block design: hidden width C=1024 , depth L=12 layers per module"
+      },
+      {
+        "field": "framework.architecture.raw",
+        "quote": "Through self-supervised next-latent prediction over physical interaction sequences while decoding actions alone without pixel generation"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "ORIGIN-0 introduces a generalist action interface that treats physical execution as a continuous-time query process"
+      },
+      {
+        "field": "framework.actionHead.decoder",
+        "quote": "we employ an x -prediction flow-matching surrogate"
+      },
+      {
+        "field": "framework.actionHead.flow",
+        "quote": "Flow-Matching Action Decoder p_theta(u_tmids_t,a_t) K_tx Gx 10 430M Always"
+      },
+      {
+        "field": "framework.params",
+        "quote": "the full training graph totals 1.3 B parameters; discarding the training-only inverse dynamics encoder leaves 1.1 B active parameters"
+      },
+      {
+        "field": "training.data",
+        "quote": "which unify 28,000 hours of driving, manipulation, navigation, and egocentric data for joint pretraining"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」未给统一闭环控制频率：RoboTwin 输出 1 s 动作块、以 15 Hz 执行；AlpaSim 10 Hz 物理步长、2 Hz 预填、1 Hz 重规划；RoboDojo 环境 25 Hz 控制；真机未报频率。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "outputs 1 s action chunks executed at 15 Hz"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "producing five-second predicted trajectory via latent-space imagination and re-planning at 1 Hz"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "rolling out each scene for 20 s at 10 Hz physics resolution"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "the environment features dual ARX X5 arms controlled at 25 Hz"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "ORIGIN-0 achieves an overall RFS of 8.22 on the WOD-E2E test set and 7.50 on the spotlight scenarios"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "the pretrained ORIGIN-0 achieves an AlpaSim score of 80.5"
+      },
+      {
+        "field": "perf.benchmarks[1].post",
+        "quote": "This adaptation lifts the AlpaSim score from 80.5 to 85.2"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "ORIGIN-0 achieves a zero-shot success rate of 78.1% across the 10,030 perturbed task variants on LIBERO-Plus"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "ORIGIN-0 achieves the highest average success rate among the compared VLA and WAM models on RoboTwin 2.0, reaching 73.69% ( 85.76% on the clean set and 61.62% on the random set)"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "reaching an overall success rate of 21.75% and an official score of 27.07 (averaged over three seeds)"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "ORIGIN-0 completes all three tasks in the zero-shot setting using only the wrist-mounted fisheye view"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库 ZYT-AIM/ORIGIN-0 仅含 README、LICENSE 与 website/ 项目页，README 标 Code coming soon；Hugging Face ZYT-AI 组织下未见 ORIGIN-0 模型页，权重判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code coming soon（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」约 28,000 小时预训练语料未随官方仓库发布，仓库无数据下载链接；RoboTwin/LIBERO/RoboDojo 为公开 benchmark，data 判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "ZYT ORIGIN-0 License（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license.terms",
+        "quote": "「注」官方 LICENSE 为自定义 ZYT ORIGIN-0 License：条款覆盖模型权重与推理代码，允许使用/修改/分发，但商用需在界面显著标注、用于移动实体商用需另签协议；论文本身为 arXiv 永久非独占许可"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.40796v1 [cs.AI] 24 Dec 2026"
+      }
+    ]
+  },
+  {
+    "id": "jasper",
+    "name": "JASPER",
+    "org": "Sentience Inc. / Independent Researcher",
+    "released": "2026-12",
+    "family": "WAM",
+    "summary": "端到端潜世界动作模型，测试时想象未来引导动作去噪",
+    "confidence": "high",
+    "framework": {
+      "backbone": "自建共享视觉编码器 f_θ（卷积骨干 + spatial-softmax keypoints + 小 MLP，输出 d=192 潜变量），从零端到端训练，无预训练/无冻结主干、无语言模型；三流 MoT 宽 192（4 层 4 头）/512（8 层 8 头）",
+      "actionHead": "与未来潜变量联合的 rectified flow matching 动作头（共享同一 MoT，动作流可读历史与全部未来 token）；输出动作块 H=10（DOMINO 30），执行前 H_exec=5（DOMINO 8）步后重规划，推理 8 次 Euler 去噪",
+      "architecture": "端到端 latent world-action model：同一编码器编码历史与未来帧；三流 Mixture-of-Transformers 分别处理历史、未来潜变量、动作块，单向注意力掩码（未来 token 永不看动作，动作 token 看历史+全部未来）；未来流为动作无关的纯视觉世界模型，动作在每步去噪读想象未来；clean-latent 损失重加权 + noised-input stop-gradient 防表征坍缩，SIGReg + 运动差分正则",
+      "params": "19.5M（ToolHang / Square / PushT）；125M（DOMINO，预测器更宽更深）"
+    },
+    "training": {
+      "data": "40 项仿真操作任务从零训练：DOMINO 35 项动态双臂任务（多任务单策略）、IMBench peg insertion（100 条演示）、PushT、ToolHang、robomimic Square（PH/MH）"
+    },
+    "perf": {
+      "controlHz": 20,
+      "hzNote": "20 Hz 为 arm 任务（DOMINO/ToolHang/Square/peg insertion）执行步率，PushT 10 Hz；每次查询执行 H_exec=5 步后重规划（DOMINO 执行 8 步，约 2.5 Hz 重规划），8 次 Euler 去噪；未报推理延迟。",
+      "benchmarks": [
+        {
+          "name": "40 项操作任务平均（DOMINO 35 + peg/PushT/ToolHang/Square PH/MH）",
+          "metric": "平均成功率",
+          "value": "36.1%（Masked future 35.1%；Two-stage VAE 30.2%；LeWAM 29.6%；DP small 20.5% / full 19.9%）"
+        },
+        {
+          "name": "DOMINO（35 项动态双臂任务，100 episodes/任务）",
+          "metric": "平均成功率",
+          "value": "31.1%（PUMA 32.1%；π0.5 29.9%；DP small 13.7% / full 12.7%）"
+        },
+        {
+          "name": "PushT",
+          "metric": "成功率",
+          "value": "50.5%（Masked future 35.7%；DP full 58.3%）"
+        },
+        {
+          "name": "IMBench peg insertion（扰动恢复）",
+          "metric": "成功率",
+          "value": "56.0%（Masked future 42.0%；LeWAM 58.0%）"
+        },
+        {
+          "name": "ToolHang",
+          "metric": "成功率",
+          "value": "80.0%（Masked future 76.5%；Two-stage VAE 49.6%）"
+        },
+        {
+          "name": "Square（robomimic，PH / MH）",
+          "metric": "成功率",
+          "value": "PH 91.8% / MH 74.7%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.40588",
+      "site": "https://sentience.run/jasper",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "We present JASPER, an end-to-end latent world-action model that jointly learns the encoder, an action-unconditioned future predictor, and a policy"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Every history and future image is encoded independently by the same encoder f_theta , consisting of a convolutional backbone with spatial-softmax keypoints followed by a small MLP"
+      },
+      {
+        "field": "framework.backbone.scratch",
+        "quote": "The encoder is trained from scratch end-to-end, with no pixel decoder and no frozen backbone."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "JASPER jointly learns the encoder, an action-unconditioned future predictor, and the policy in a three-stream Mixture-of-Transformers"
+      },
+      {
+        "field": "framework.architecture.mask",
+        "quote": "The future latent stream attends to the history and to other future tokens, but never to action tokens."
+      },
+      {
+        "field": "framework.architecture.inference",
+        "quote": "At test time, JASPER executes in closed loop without pixel decoding, auxiliary regularizer modules, or rollout search."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "JASPER therefore generates both future latents s and actions a via rectified flow matching"
+      },
+      {
+        "field": "framework.actionHead.exec",
+        "quote": "the robot executes the first H_execleq H actions in the environment before re-encoding new observations and replanning"
+      },
+      {
+        "field": "framework.actionHead.euler",
+        "quote": "N Euler steps at inference 8 8"
+      },
+      {
+        "field": "framework.params",
+        "quote": "On ToolHang, Square and PushT JASPER has 19.5M parameters, against 21M and 263M for the two Diffusion Policies."
+      },
+      {
+        "field": "framework.params.domino",
+        "quote": "On DOMINO the predictor is wider and deeper (Table 5 ), for 125M parameters in total."
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate on 40 tasks from four simulated benchmarks."
+      },
+      {
+        "field": "training.data.domino",
+        "quote": "DOMINO ( Fang et al., 2026 ) contributes 35 dynamic bimanual tasks in which the target objects move while the robot acts"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」20 Hz 为 arm 任务（DOMINO/ToolHang/Square/peg insertion）执行步率，PushT 10 Hz；每次查询执行 H_exec=5 步后重规划（DOMINO 执行 8 步，约 2.5 Hz 重规划），8 次 Euler 去噪；未报推理延迟。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The arm tasks run at 20 Hz, so with delta=5 the two future latents are 0.25 s and 0.5 s ahead; PushT runs at 10 Hz."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "all methods execute 8 actions per query"
+      },
+      {
+        "field": "perf.hzNote.chunk",
+        "quote": "H_exec actions executed per chunk 5 8"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Replacing the learned latent with a frozen VAE latent lowers the average success from 36.1% to 30.2%."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "JASPER is ahead of both Diffusion Policies on every one of the 35 tasks and reaches 31.1% on average"
+      },
+      {
+        "field": "perf.benchmarks[1].vs",
+        "quote": "JASPER reaches 31.1%, against 32.1% for the released PUMA checkpoint and 29.9% for pi_0.5 fine-tuned on DOMINO."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "lowers success from 50.5% to 35.7% on PushT and from 56.0% to 42.0% on peg insertion"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "from 80.0% to 49.6% on ToolHang"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "Square (PH) 91.8 +- 1.6 92.2 +- 2.5 74.4 +- 2.5"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "Square (MH) 74.7 +- 6.1 75.6 +- 2.8 59.6 +- 4.8"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文正文未给代码/权重链接；官方项目页 sentience.run/jasper 仅有 Paper (PDF) 入口；GitHub 与 Hugging Face 检索均未见 JASPER 官方仓库或模型卡，weights 判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Paper (PDF)（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」使用 DOMINO、IMBench、PushT、ToolHang、robomimic 等公开 benchmark/仿真任务，未另发数据包，data 判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.40588v1 [cs.RO] 24 Dec 2026"
+      }
+    ]
+  }
+]

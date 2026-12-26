@@ -1,0 +1,646 @@
+[
+  {
+    "id": "gram",
+    "name": "GRAM",
+    "aliases": [
+      "Geometric Relational Action Model for Robotic Manipulation",
+      "Geometric Relational Action Model"
+    ],
+    "family": "VLA",
+    "org": "香港科技大学（HKUST）· 小鹏机器人（XPENG Robotics）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.40603",
+    "summary": "以几何关系建模缓解视觉目标捷径的 VLA，含 RoboCasa-Geom 基准",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Qwen2.5-VL-3B（沿用 DIAL 主干、视觉目标预测与动作专家）；几何输入为 FoundationStereo 双目深度反投影的相机系 pointmap，经自注意力编码",
+      "actionHead": "流匹配动作专家；条件为视觉目标 token、观测 token 与 target/actor/relation/proposal token 拼接；仿真 chunk H=16（执行全部 16 步），真机 H=50（42 维动作）；推理 4 步去噪",
+      "architecture": "三阶段统一 VLA：①几何感知（FoundationStereo 深度→pointmap→自注意力）；②关系建模（actor token 由本体状态查询手部几何，target token 由 LLM 定位指令对象，成对枚举 target–actor 关系 token）；③动作提议生成（proposal token 交叉注意力检索关系，与全部 token 一起条件化动作专家）；辅助损失监督 actor/target/relation/proposal 的 3D 坐标，配合视觉目标损失与 flow matching 动作损失",
+      "params": "策略参数 6.32B + 冻结 FoundationStereo 0.37B（Table A3）；仿真几何编码器为 VLM 视觉编码器的可训练副本，真机改用 4 层 61M 参数几何 Transformer（真机总参数未单列）"
+    },
+    "training": {
+      "data": "仿真：RoboCasa GR1 Tabletop 24 任务（每任务 1,000 条轨迹）与 RoboCasa-Geom-Train 受控增强；真机：IRON 人形约 60k 条遥操作轨迹（不微调）",
+      "compute": "80k iterations、batch size 256（仿真与真机同）；正文未给训练 GPU 型号与卡数；推理延迟在单张 NVIDIA H200 上测得"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": 316,
+      "hzNote": "「注」正文未报告闭环控制频率，controlHz 置 null；每次策略调用 316 ms（含双目 FoundationStereo 深度估计），仿真一次执行全部 16 个预测动作、摊薄 19.8 ms/环境步；真机 action chunk H=50；推理延迟测于单张 NVIDIA H200",
+      "benchmarks": [
+        {
+          "name": "RoboCasa GR1 Tabletop（官方 benchmark，24 任务）",
+          "metric": "成功率",
+          "value": "77.0%",
+          "note": "Table 1；每任务 50 episodes；对比 FastWAM 73.3% / X-WAM 71.0% / DIAL 70.2%"
+        },
+        {
+          "name": "RoboCasa GR1 Tabletop OOD 变体（Appearance / Combination / Object Types）",
+          "metric": "成功率",
+          "value": "75.8% / 82.1% / 53.2%",
+          "note": "Table 1；分别对应 unseen appearance（18 任务）、unseen combinations（14 任务）、unseen object types（32 任务）；DIAL 为 73.4% / 77.9% / 50.3%"
+        },
+        {
+          "name": "RoboCasa-Geom（8 类空间泛化评测，1,549 测试用例）",
+          "metric": "成功率",
+          "value": "单轴 Z 71.1% / Y 65.3% / X 61.3%；组合 Z×Y 62.2% / Z×X 61.1% / Y×X 61.1%；相对 Y 77.1% / X 73.4%",
+          "note": "Table 1；24 任务、每用例 10 episodes；GRAM 在全部 8 类中最高，较次优在 Z、Z×Y、Z×X 约高 10%"
+        },
+        {
+          "name": "真机 IRON 人形 Task 1 绝对高度变化（88–96 cm 五档）",
+          "metric": "成功率（每档 10 次，Avg 为均值）",
+          "value": "3/10、8/10、7/10、6/10、9/10；Avg 66.0%",
+          "note": "Table 2；对比 DIAL 38.0% / π0.5 36.0% / GR00T N1.6 28.0%；五档中仅 90 cm 出现在训练数据"
+        },
+        {
+          "name": "真机 IRON 人形 Task 2 相对高度变化（物体/容器下垫书）",
+          "metric": "成功率（每档 10 次，Avg 为均值）",
+          "value": "8/10、7/10、9/10、10/10、5/10；Avg 78.0%",
+          "note": "Table 2；对比 DIAL 40.0% / π0.5 28.0% / GR00T N1.6 14.0%；无训练轨迹在容器下垫书"
+        },
+        {
+          "name": "真机 IRON 人形 Task 3 结构高度理解（按指令放书架层）",
+          "metric": "成功率（每档 10 次，Avg 为均值）",
+          "value": "Top Tier In Shelf 5/10、Correct Tier 4/10；Bottom Tier In Shelf 6/10、Correct Tier 5/10；Avg 50.0%",
+          "note": "Table 2；对比 π0.5 45.0% / DIAL 27.5% / GR00T N1.6 10.0%；训练中约 4% 书架轨迹指明层数"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.40603",
+      "github": null,
+      "hf": [],
+      "site": "https://xpeng-robotics.github.io/gram/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.40603v1 [cs.RO] 24 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者署名单位：香港科技大学（HKUST）、小鹏机器人（XPENG Robotics）；论文正文署名单位为 HKUST 与 XPENG Robotics"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "GRAM is implemented on the DIAL codebase and shares its backbone Qwen2.5-VL-3B [ 2 ] , its visual-goal prediction and its action expert"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we use Qwen2.5-VL-3B [ 2 ] as the VLM backbone."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use FoundationStereo [ 42 ] to estimate a depth map from the stereo images, and we back-project it into a pointmap p_t using the camera intrinsics [ 41 ] ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We first encode the pointmap p_t using self attention [ 37 ] to form the geometric space for both branches"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "All token representations condition the flow matching action expert."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "GRAM concatenates the aforementioned representations to condition the action expert"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At test time, it uses 4 denoising steps and executes all 16 predicted actions."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy predicts a chunk of H=50 actions, and each action has 42 dimensions."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we propose a Geometric Relational Action Model (GRAM), a unified model that integrates geometric perception, relational modeling, and action proposal generation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "GRAM comprises three stages: (i) Geometric perception establishes a geometric latent space that supports subsequent relational modeling and action proposal generation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "GRAM introduces a set of target tokens to identify objects referenced in the instruction."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we explicitly model their geometric relations by enumerating all target–actor token pairs."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Decoding these relations into a small set of action proposals makes geometric information more directly usable for guiding the prediction of a full action chunk."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We train GRAM with auxiliary objectives to ensure that its latent representations encode task-relevant geometry and provide guidance for action generation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The pointmap is encoded by a trainable copy of the vision encoder of the VLM."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The relational representation is supervised by the displacements from the acting hand to the grasp and release targets."
+      },
+      {
+        "field": "framework.params",
+        "quote": "GRAM (Ours) 6.32 + 0.37 16 / 16 316.4 19.8 77.0"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Params: policy parameters + frozen modules run on the server per call (FoundationStereo [ 42 ] , 0.37 B, for GRAM and SpatialVLA-Qwen3"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The pointmap is encoded by 4 transformer layers trained from scratch with 61M parameters, instead of a trainable copy of the VLM vision encoder."
+      },
+      {
+        "field": "hzNote",
+        "quote": "GRAM costs 316 ms per policy call, including FoundationStereo depth estimation on the stereo pair."
+      },
+      {
+        "field": "hzNote",
+        "quote": "Because GRAM executes all 16 predicted actions, its amortized cost is 19.8 ms per environment step"
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」正文未报告闭环控制频率，controlHz 置 null；仅报告每次策略调用 316 ms（含双目深度估计）、摊薄 19.8 ms/环境步；真机 action chunk H=50；延迟测于单张 NVIDIA H200（Table A3）"
+      },
+      {
+        "field": "benchmark",
+        "quote": "We report success rates (%) on the official RoboCasa GR1 Tabletop benchmark, its OOD variants involving unseen setups, and the proposed RoboCasa-Geom."
+      },
+      {
+        "field": "benchmark",
+        "quote": "GRAM (Ours) 77.0 75.8 82.1 53.2 71.1 65.3 61.3 62.2 61.1 61.1 77.1 73.4"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On RoboCasa-Geom, GRAM achieves the best performance across all eight evaluation categories, with the largest gains in settings involving height variations."
+      },
+      {
+        "field": "benchmark",
+        "quote": "This yields 1,549 test cases across the 24 tasks."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Each task is evaluated over 50 episodes."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Each test case is evaluated over 10 episodes."
+      },
+      {
+        "field": "benchmark",
+        "quote": "As shown in Tab. 2 , GRAM performs best overall under absolute height variations, particularly at lower table heights"
+      },
+      {
+        "field": "benchmark",
+        "quote": "demonstrates a substantial advantage under relational height variations, especially when the placement target is raised."
+      },
+      {
+        "field": "benchmark",
+        "quote": "GRAM (Ours) 3/10 8/10 7/10 6/10 9/10 66.0 8/10 7/10 9/10 10/10 5/10 78.0 5/10 4/10 6/10 5/10 50.0"
+      },
+      {
+        "field": "benchmark",
+        "quote": "The three tasks evaluate model performance on a real humanoid robot under different types of height variation."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Each entry reports the number of successful trials out of 10 for each test case, while Avg reports the mean success rate (%)."
+      },
+      {
+        "field": "training.data",
+        "quote": "We train all models on the official training data and evaluate them on the standard GR1 Tabletop benchmark and three out-of-distribution variants"
+      },
+      {
+        "field": "training.data",
+        "quote": "We train all models on a mixture of the official training data and RoboCasa-Geom-Train, and evaluate them on RoboCasa-Geom (1,549 test cases across 24 tasks)."
+      },
+      {
+        "field": "training.data",
+        "quote": "The real-world models are trained on about 60k teleoperated trajectories collected on the IRON humanoid robot."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train GRAM for 80k iterations with a batch size of 256."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We use an input image resolution of 224x 224 and an action chunk length of H=16 for simulation experiments, and 588x 336 and H=50 for real-world experiments."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未给训练 GPU 型号与卡数；仅说明推理延迟在单张 NVIDIA H200 上测得（Table A3）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」arXiv 正文与摘要页未给代码链接；项目页 https://xpeng-robotics.github.io/gram/ 的 Code 按钮为禁用占位（aria-disabled），XPENG-Robotics GitHub 组织下无 GRAM 仓库，Hugging Face 未检索到对应模型；code 记 unknown"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」正文与项目页均未给权重/checkpoint 链接；项目页 Code 为禁用占位，GitHub 与 HF 均未找到官方发布，weights 记 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」仿真用公开 RoboCasa GR1 Tabletop 与自建 RoboCasa-Geom-Train 增强集，真机用 IRON 约 60k 条自采遥操作轨迹；正文与项目页均未给数据发布链接，data 记 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」项目页：https://xpeng-robotics.github.io/gram/（正文写 “The project page is available here.”，链接指向该页；页面 Code 按钮为禁用占位）"
+      }
+    ]
+  },
+  {
+    "id": "mwms",
+    "name": "MWMs",
+    "aliases": [
+      "Motion World Models for Robot Control",
+      "Motion World Models",
+      "MWMs-Plus",
+      "Motion Dreamer"
+    ],
+    "family": "WAM",
+    "org": "石溪大学（Stony Brook University）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.41448",
+    "summary": "视频扩散 LoRA 联合预测 RGB/运动/深度并输出动作块的 WAM",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Wan2.2-TI2V-5B 图像-文本到视频扩散 DiT 作 Motion Dreamer（仅训练 LoRA，底座/VAE/文本编码器冻结）；6 层 Action Expert（宽 768、12 头）",
+      "actionHead": "Transformer Action Expert 取 DiT 末层单次前向特征（不解码视频），拼接语言 token、机器人状态 token 与 17 个动作 query，输出 17 步动作块；每维 256 个均匀 bin 做离散分类，执行 12 步后重规划",
+      "architecture": "两阶段：Stage 1 以 LoRA 将 Wan2.2-TI2V-5B 适配为 Motion Dreamer，用 view tiling 把多相机视角与 RGB/稠密像素运动/相对深度排进同一图像网格联合预测；Stage 2 联合训练 Action Expert 与 LoRA，仅用动作 bin 交叉熵；推理只用单次 DiT 前向特征，不解码未来 RGB/运动/深度；MWMs-Plus 增加视图一致性 KL、rank-64 LoRA、Fourier 状态编码与噪声重采样",
+      "params": "Wan2.2-TI2V-5B 主干（5B 级，冻结）；Motion Dreamer LoRA（基础 rank-32；MWMs-Plus rank-64）；6 层 Action Expert（宽 768、12 头）；总参数量未公开"
+    },
+    "training": {
+      "data": "CALVIN ABC（Stage 1 含未标注序列；仅用 ABC 训练）；真机 xArm7 水果装篮 8,770 clips、水果对齐 6,751 clips（15 Hz），Galaxea A1X 叠锅 376 episodes→397 clips（374 训练/23 验证）；DROID 子集仅用于预测质量评测",
+      "compute": "CALVIN Stage 1 64,000 步（global batch 192）、Stage 2 20,000 步（batch 64）；真机 Stage 2 2 epochs、batch 64；正文未给训练 GPU 型号与卡数；评测在 RTX A5000，延迟在 RTX 5090 测得"
+    },
+    "perf": {
+      "controlHz": 15,
+      "latencyMs": 97.0,
+      "hzNote": "「注」真机 xArm7 与 Galaxea A1X 策略均以 15 Hz 闭环运行（A1X 底层控制器插值到 200 Hz）；CALVIN 仿真控制频率正文未给（预测 17 步、执行 12 步后重规划）；RTX 5090 上 MWMs-Plus 缓存文本 97.0 ms/plan、8.1 ms/action，实时编码 136.5 ms/plan、11.4 ms/action",
+      "benchmarks": [
+        {
+          "name": "CALVIN ABC→D（1,000 条指令链，每链最多 5 任务）",
+          "metric": "平均完成序列长度（Avg. len.，满分 5）",
+          "value": "MWMs 4.63（最优 ckpt 4.625）/ MWMs-Plus 4.74（4.743）；MWMs-Plus 五段链成功率 99.8/98.1/95.7/92.2/88.5%",
+          "note": "Table 1；仅用 CALVIN ABC 训练；执行 12 个动作后重规划；RTX A5000 上 MWMs-Plus 4.743，RTX 5090 4.721"
+        },
+        {
+          "name": "真机水果装篮（xArm7，10 episodes，每 episode 最多 5 个水果）",
+          "metric": "连续装入水果数（最多 5）/ 总装入数 / 全部装入 episode 数",
+          "value": "MWMs 3.30±1.83 个/episode、33/50、4/10；RGB 世界模型 1.70±1.34、17/50、0/10",
+          "note": "Table 6；每 episode 最多 900 控制步（60 s @ 15 Hz）；相同初始布局"
+        },
+        {
+          "name": "真机水果对齐（xArm7，10 个固定布局）",
+          "metric": "平均对齐误差（cm）/ 2 cm 容差内水果数 / 全部对齐 episode 数",
+          "value": "MWMs 4.74±3.86 cm、32/50（≤2 cm）、0/10；π0.5 3.87±3.70 cm、29/50、2/10；RGB 世界模型 5.19±4.40 cm、28/50、0/10",
+          "note": "Table 7；初始布局平均误差约 12.4 cm；每水果最多 60 s"
+        },
+        {
+          "name": "真机双臂叠锅（Galaxea A1X，10 trials）",
+          "metric": "成功率",
+          "value": "MWMs 30%（3/10）；π0.5 10%（1/10）；RGB 世界模型 0%（0/10）",
+          "note": "Table 8；自动评分：水平 4 cm、高度 2.5 cm 容差；每 trial 最多 120 s、12 动作/重规划"
+        },
+        {
+          "name": "Motion Dreamer 预测质量（CALVIN / DROID 验证集）",
+          "metric": "PSNR（dB，运动/深度预测）",
+          "value": "CALVIN：motion 19.96 / depth 20.58（RGB+M+D；RGB+M 的 motion 为 20.03）；DROID：motion 17.41 / depth 19.92",
+          "note": "Table 9；对比从 RGB-only 预测提取（CALVIN 18.88/8.92；DROID 17.26/18.06）；RGB 质量用 DreamSim 衡量，加运动+深度目标在各去噪步数下均更低"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "代码 MIT（官方仓库）；HF 模型卡 MIT；论文 arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.41448",
+      "github": "https://github.com/LostXine/MWMs",
+      "hf": [
+        "variante/MWMs-CALVIN"
+      ],
+      "site": "https://lostxine.github.io/MWMs/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.41448v1 [cs.RO] 24 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者署名单位：石溪大学计算机系（Department of Computer Science, Stony Brook University）"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We adapt Wan2.2-TI2V-5B [ 45 ] into a Motion Dreamer by training only low-rank adaptation (LoRA) parameters [ 19 ] in its DiT."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "One pretrained video VAE and diffusion transformer (DiT) then process appearance, motion, and geometry together, without modality-specific branches or cross attention between them."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A transformer Action Expert then combines the Motion Dreamer’s internal features with language and proprioception to predict action chunks."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "we extract the last DiT block’s features in one pass per observation, bypassing iterative video denoising and VAE decoding."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Its input concatenates language tokens L , DiT features F_t , a robot-state token S_t , and learned action queries Q ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The H queries in Q each correspond to one action in the chunk."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The query outputs give distributions p_t over 256 uniform bins for each normalized action dimension."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy observes two RGB views, the instruction, and robot state, predicts 17 actions, and executes 12 before replanning."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce Motion World Models (MWMs), a framework for language-conditioned robot control that jointly predicts future RGB frames, dense pixel motion, and relative depth"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We train MWMs in two stages."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "In stage 2, joint training updates the Action Expert parameters theta together with the stage-1 LoRA phi , using only a cross-entropy loss mathcalL_CE on demonstrated action bins."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The base DiT, VAE, and text encoder remain frozen in both stages."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "At inference, the Action Expert reads Motion Dreamer features from a single forward pass and predicts an action chunk directly"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A shared backbone retains the pretrained base weights and avoids the extra parameters and inference overhead of separate modality branches."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We express RGB, dense pixel motion, and depth as three-channel images for the shared video model."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "MWMs-Plus also increase the stage-1 LoRA rank while preserving its initial output, then continue training all adapter parameters."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The predicted motion and geometry make future scene changes explicit, providing richer cues for robot control than RGB alone."
+      },
+      {
+        "field": "framework.params",
+        "quote": "We adapt Wan2.2-TI2V-5B [ 45 ] into a Motion Dreamer by training only low-rank adaptation (LoRA) parameters [ 19 ] in its DiT."
+      },
+      {
+        "field": "framework.params",
+        "quote": "We jointly train the six-layer Action Expert (width 768, 12 heads, 17-step chunks, 256 bins, MLP projection) and the continued rank-32 LoRA for two epochs."
+      },
+      {
+        "field": "framework.params",
+        "quote": "LoRA rank / target layers 32 / q,k,v,o , FFN 32, continued 64 (32 continued + 32 new)"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」总参数量与可训练参数量正文未公开；仅给 Wan2.2-TI2V-5B 主干（5B 级）、LoRA rank 与 Action Expert 层数/宽度"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Policies run at 15 Hz and output 7D actions: base-frame end-effector velocity and gripper opening."
+      },
+      {
+        "field": "hzNote",
+        "quote": "Policies run at 15 Hz and output 14D absolute joint and gripper targets (seven per arm), interpolated to 200 Hz by a low-level controller."
+      },
+      {
+        "field": "hzNote",
+        "quote": "With cached instruction embeddings, MWMs-Plus match VPP in latency per plan and achieve lower latency per executed action (8.1 ms), fitting within 10.85 GiB of GPU memory."
+      },
+      {
+        "field": "hzNote",
+        "quote": "When encoding text at every plan, MWMs-Plus match VPP per executed action and run faster per plan and per action than FLOWER, AVA-VLA, and GeomVLA."
+      },
+      {
+        "field": "hzNote",
+        "quote": "「注」真机 xArm7 与 Galaxea A1X 策略均以 15 Hz 闭环运行；CALVIN 仿真控制频率正文未给（预测 17 步、执行 12 步后重规划）；RTX 5090 上 MWMs-Plus 缓存文本 97.0 ms/plan、8.1 ms/action，实时编码 136.5 ms/plan、11.4 ms/action"
+      },
+      {
+        "field": "benchmark",
+        "quote": "We evaluate language-conditioned manipulation on CALVIN ABC rightarrow D, training on scenes A, B, and C and testing on scene D."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Each seed is evaluated on 1,000 instruction chains of up to five tasks; average sequence length measures the number completed before failure."
+      },
+      {
+        "field": "benchmark",
+        "quote": "the best evaluated MWMs and MWMs-Plus checkpoints reach 4.625 and 4.743, respectively."
+      },
+      {
+        "field": "benchmark",
+        "quote": "MWMs (Ours) x 99.5 97.3 93.6 89.1 83.0 4.63 MWMs-Plus (Ours) x 99.8 98.1 95.7 92.2 88.5 4.74"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Both stage 1 and stage 2 training use only CALVIN ABC , with no extra datasets in either stage."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Re-running MWMs-Plus on an RTX A5000 reproduces all 1,000 action hashes and the 4.743 score."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On an RTX 5090, minor floating-point differences yield 4.721 ( Tab. S5 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "In fruit packing, MWMs pack nearly twice as many fruits as RGB world models (33 vs. 17) and pack all five in 4 of 10 episodes ( Tab. 6 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Packed counts consecutive fruits placed before the first failure (at most five); means and sample standard deviations cover ten episodes."
+      },
+      {
+        "field": "benchmark",
+        "quote": "RGB world models 1.70color[rgb]0.5016,0.5252,0.6197scriptstyle +- 1.34 17/50 0/10"
+      },
+      {
+        "field": "benchmark",
+        "quote": "MWMs 3.30color[rgb]0.5016,0.5252,0.6197scriptstyle +- 1.83 33/50 4/10"
+      },
+      {
+        "field": "benchmark",
+        "quote": "up to 900 control steps (60 s at 15 Hz)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "In fruit alignment, MWMs reach lower mean error and place more fruits within 2 cm ( Tab. 7 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Mean error averages the five fruit-to-slot distances, which start at about 12.4 cm."
+      },
+      {
+        "field": "benchmark",
+        "quote": "RGB world models 5.19color[rgb]0.5016,0.5252,0.6197scriptstyle +- 4.40 2.80color[rgb]0.5016,0.5252,0.6197scriptstyle +- 1.62 (28/50) 0/10"
+      },
+      {
+        "field": "benchmark",
+        "quote": "MWMs 4.74color[rgb]0.5016,0.5252,0.6197scriptstyle +- 3.86 3.20color[rgb]0.5016,0.5252,0.6197scriptstyle +- 1.32 (32/50) 0/10"
+      },
+      {
+        "field": "benchmark",
+        "quote": "pi_0.5 3.87color[rgb]0.5016,0.5252,0.6197scriptstyle +- 3.70 2.90color[rgb]0.5016,0.5252,0.6197scriptstyle +- 1.79 (29/50) 2/10"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Table 8 : Real-world bimanual pot-on-stove transfer with Galaxea A1X."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Successes over ten trials, scored automatically by horizontal (4 cm) and height (2.5 cm) tolerances."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Method Successes uparrow (of 10) Success rate uparrow (%) RGB world models 0/10 0 MWMs 3/10 30 pi_0.5 1/10 10"
+      },
+      {
+        "field": "benchmark",
+        "quote": "In the bimanual task, MWMs achieve the highest success rate (3 of 10 trials), whereas RGB world models complete no transfers ( Tab. 8 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Each of ten trials runs for up to 120 s, executing 12 actions per replanning step."
+      },
+      {
+        "field": "benchmark",
+        "quote": "From RGB 18.88 8.92 RGB+M 20.03 – RGB+M+D 19.96 20.58 DROID From RGB 17.26 18.06 RGB+M+D 17.41 19.92"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Table 9 : Direct prediction versus extraction from RGB. PSNR (dB) of motion and depth images; From RGB extracts them from RGB-only predictions."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Adding motion and depth targets lowers RGB DreamSim at every denoising budget on both datasets ( Fig. 8 )."
+      },
+      {
+        "field": "training.data",
+        "quote": "Both stage 1 and stage 2 training use only CALVIN ABC , with no extra datasets in either stage."
+      },
+      {
+        "field": "training.data",
+        "quote": "Stage 1 also uses its unannotated sequences, with the placeholder prompt “complete the task”."
+      },
+      {
+        "field": "training.data",
+        "quote": "The alignment policies use 6,751 clips at 15 Hz: 4,622 per-fruit alignment clips and 2,129 lifting clips."
+      },
+      {
+        "field": "training.data",
+        "quote": "The packing policies use a larger multitask set of 8,770 clips."
+      },
+      {
+        "field": "training.data",
+        "quote": "We collected 376 episodes at 15 Hz and trimmed idle segments to obtain 397 clips (374 training, 23 validation)."
+      },
+      {
+        "field": "training.data",
+        "quote": "We train separate stage 1 checkpoints on CALVIN ABC and on a DROID [ 23 ] subset"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Stage 1 (multimodal video adaptation) adapts Wan2.2-TI2V-5B with LoRA on tiled clips."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Optimizer steps 64,000 20,000 Learning-rate schedule constant 20,000-step one-cycle cosine 40,000-step one-cycle cosine"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Warm-up – 150 steps Global batch 192 64 Gradient clipping – norm 1.0"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Both stop after 20,000 optimizer steps, but MWMs-Plus use a one-cycle cosine learning-rate schedule configured for 40,000 steps, whereas MWMs use a 20,000-step schedule."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We jointly train the six-layer Action Expert (width 768, 12 heads, 17-step chunks, 256 bins, MLP projection) and the continued rank-32 LoRA for two epochs."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We evaluate our policies on NVIDIA RTX A5000 GPUs."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未给训练 GPU 型号与卡数；CALVIN 评测在 RTX A5000，延迟在 RTX 5090 上测得"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "We release the code and models at https://lostxine.github.io/MWMs/ ."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The three CALVIN checkpoints are available on Hugging Face at variante/MWMs-CALVIN（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "motion_dreamer_calvin_lora.safetensors, mwms_calvin.safetensors, mwms_plus_calvin.safetensors（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Official implementation of Motion World Models for Robot Control, covering the CALVIN Motion Dreamer（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "https://github.com/LostXine/MWMs（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」CALVIN ABC 为公开基准，官方仓库提供数据准备脚本（scripts/calvin/00_prepare_data.py）与 H5 构建流程；自采真机 xArm7/Galaxea A1X 演示未随仓库发布，HF 仅发布 CALVIN checkpoints，故 data 记 partial"
+      },
+      {
+        "field": "openness.data",
+        "quote": "This source package requires CALVIN data and Wan weights for training.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "openness.license",
+        "quote": "MIT License（GitHub 仓库 LICENSE；HF 模型卡 license: mit）（来源：官方仓库，非论文正文）"
+      }
+    ]
+  }
+]

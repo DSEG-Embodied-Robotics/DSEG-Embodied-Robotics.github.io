@@ -788,5 +788,100 @@
     "id": "2612.29914",
     "date": "2026-12-25",
     "reason": "NeuroCRISPR：权重空间编程/压缩系统（G-Schur），weight programming"
+  },
+  {
+    "id": "2612.41454",
+    "date": "2026-12-26",
+    "reason": "WAM Beats VLA：受控对比/分析论文，Q-VLA/W-WAM 只是对照实例"
+  },
+  {
+    "id": "2612.40741",
+    "date": "2026-12-26",
+    "reason": "R3M-WAM：LaWAM/LingBot-VA 上加循环记忆适配器 + 非去噪辅助监督，加模块"
+  },
+  {
+    "id": "2612.41247",
+    "date": "2026-12-26",
+    "reason": "PPATO：轨迹优化与物理重定向方法 + 数据引擎，非具名模型"
+  },
+  {
+    "id": "2612.40758",
+    "date": "2026-12-26",
+    "reason": "Hi-H2H：GR00T N1.7/FasterWAM 骨干上的人体动作中训练框架 + 采集系统"
+  },
+  {
+    "id": "2612.40558",
+    "date": "2026-12-26",
+    "reason": "SuTaR：触觉残差后训练方法（adapter + surrogate 监督）"
+  },
+  {
+    "id": "2612.39884",
+    "date": "2026-12-26",
+    "reason": "SwiftRTC：既有 WAM 的 RTC 推理加速，无新模型"
+  },
+  {
+    "id": "2612.39999",
+    "date": "2026-12-26",
+    "reason": "BudgetMix：策略爬山中的数据混合预算分配方法，无具名模型"
+  },
+  {
+    "id": "2612.37306",
+    "date": "2026-12-26",
+    "reason": "Ego4Wrist：头部→腕部视频合成数据管线（22B 视频扩散微调）"
+  },
+  {
+    "id": "2612.36909",
+    "date": "2026-12-26",
+    "reason": "RAWD：训练期注意力自蒸馏框架，复用 Qwen-Drive/DriveVLA-W0"
+  },
+  {
+    "id": "2612.34892",
+    "date": "2026-12-26",
+    "reason": "PILOT：off-policy actor-critic 在线多任务 RL 框架，无独立策略架构"
+  },
+  {
+    "id": "2612.34230",
+    "date": "2026-12-26",
+    "reason": "VLA-PIM：GPU+LPDDR5X PIM 硬件加速器协同设计（cs.AR）"
+  },
+  {
+    "id": "2612.33834",
+    "date": "2026-12-26",
+    "reason": "JEPA 表征注入：冻结 pi_0.5 上的表征对比与条件注入模块，加模块"
+  },
+  {
+    "id": "2612.32777",
+    "date": "2026-12-26",
+    "reason": "TTR：失败感知示范增广框架，产出增广示范非独立模型"
+  },
+  {
+    "id": "2612.33284",
+    "date": "2026-12-26",
+    "reason": "Lagrange：MuJoCo Warp 拓扑感知编译与运行时层，仿真/训练加速"
+  },
+  {
+    "id": "2612.33252",
+    "date": "2026-12-26",
+    "reason": "Certified Exciting Trajectories：人形系统辨识激励轨迹设计，分析方法"
+  },
+  {
+    "id": "2612.32977",
+    "date": "2026-12-26",
+    "reason": "Intent-Aware Selective Correction：冻结 VLA 的推理时纠偏方法"
+  },
+  {
+    "id": "2612.32191",
+    "date": "2026-12-26",
+    "reason": "PACEM：动作库自增广选样/排序方法，非模型/策略/控制器"
+  },
+  {
+    "id": "2612.32134",
+    "date": "2026-12-26",
+    "reason": "CodeMotion：agentic 数据生成管线，产物为训练数据非具名模型"
+  },
+  {
+    "id": "2612.31783",
+    "date": "2026-12-26",
+    "reason": "When Does a Spare Arm Steady the Torso：配重分析论文，仅测无名控制器"
   }
 ]

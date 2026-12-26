@@ -1,0 +1,636 @@
+[
+  {
+    "id": "voxwam",
+    "name": "VoxWAM",
+    "aliases": [
+      "VoxWAM-WM",
+      "VoxWAM Policy",
+      "VoxWAM: 4D Semantic Occupancy Fields for World-Action Manipulation from Multi-View RGB"
+    ],
+    "family": "WAM",
+    "org": "University of Macau / Meituan / Northwestern University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.40194",
+    "summary": "0.8B 3D占用WAM，LIBERO 98.65%，权重+代码开源",
+    "confidence": "high",
+    "framework": {
+      "backbone": "因果 3D Occupancy VAE（140.63M，控制路径只用 57.45M 编码器）+ 4D 时空 DiT 世界主干（全上下文旗舰 160.35M，含 41.93M world-context/cross-attention；与 53.32M 动作专家合计 213.67M 4D DiT 核；单流剖面版 DiT 核 171.74M）+ 冻结 DA3 深度先验与 Florence-2 视觉语言 token；策略初始化自预训练世界主干，不用 web 视频生成骨干或大规模外部机器人语料",
+      "actionHead": "具身掩码 direct action flow 动作专家（53.32M，宽 384/16 层/6 头）对 H=20 动作 chunk 做 10 步 Euler 去噪；每臂编码平移 + rot6D + 夹爪开合（式 A.13），单臂/双臂共用一套动作空间；推理绕过未来世界模拟与 3D 体素解码",
+      "architecture": "3D-native WAM：共享因果 3D Occupancy VAE 把标定多视角 RGB 提升为 2 cm、19 类度量语义占用场 → VoxWAM-WM 以扫掠 3D 机器人体积为条件，在双 Eulerian 状态转移 + Lagrangian 3D 位移监督下预测 4D 演化 → 占用原生策略用 causal-isolated pre-RoPE memory routing 单次 prefill 直接出动作；覆盖 5 种本体、无硬件深度",
+      "params": "策略 0.8B（全上下文 801.21M；单流 758.97M）；4D DiT 核 0.2B（全上下文 213.67M，含 53.32M 动作专家；单流 171.74M）；VAE 140.63M；全驻留 RGB-to-action 栈 1.28B（1,280.30M）"
+    },
+    "training": {
+      "data": "从零预训练 3D Occupancy VAE、感知前端与 VoxWAM-WM：6,090 条轨迹（RoboTwin 2.0 2,432 条 clean 双臂 50 任务 + LIBERO 1,960 条单臂 40 任务 + 五本体场景 1,698 条 20 任务）；无 web 视频生成骨干或大规模外部机器人语料；闭环评测 LIBERO 2,000 trials、LIBERO-Plus 10,030 OOD、RoboTwin 2.0 clean+randomized",
+      "compute": "未公开（正文未报训练 GPU 型号与卡时；只报推理单卡 RTX 5090 D 延迟）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": 184,
+      "hzNote": "「注」正文全文未出现 Hz，未报闭环控制频率，controlHz 记 null；只报单张 RTX 5090 D 上单流模型 10 步动作去噪的端到端延迟：编译后 P50 184.0 ms（P95 185.39 ms，动作专家 29.83 ms），eager P50 249.20 ms；全上下文旗舰延迟未单报",
+      "benchmarks": [
+        {
+          "name": "LIBERO（4 suites 平均，2,000 trials）",
+          "metric": "成功率",
+          "value": "98.65%"
+        },
+        {
+          "name": "LIBERO-Plus（全部 10,030 OOD 场景；Camera Viewpoints 1,599）",
+          "metric": "成功率",
+          "value": "82.51%（8,276/10,030）；Camera Viewpoints 85.62%（1,369/1,599）；Lighting 92.73%；Sensor Noise 91.57%"
+        },
+        {
+          "name": "RoboTwin 2.0（Clean / Randomized；50 clean + 500 randomized demos/task）",
+          "metric": "成功率",
+          "value": "92.8% / 92.3%"
+        },
+        {
+          "name": "RGB-to-field 3D 语义占用感知（96 held-out 多域帧，A/B/C 各 32）",
+          "metric": "post-VAE 语义 IoU",
+          "value": "93.23%（direct 92.85%）；LIBERO 95.68%、target recall 92.74%"
+        },
+        {
+          "name": "4D 世界模拟（最终 horizon F8，RoboTwin/LIBERO/五本体）",
+          "metric": "dynamic new-position F1 / 3D displacement EPE",
+          "value": "specialized 70.65%–75.17%（unified 63.14%–69.69%）；2.83–5.15 cm"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0（官方仓库与 HF；论文 CC BY-SA 4.0）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.40194",
+      "github": "https://github.com/yanty123/voxwam",
+      "site": "https://yanty123.github.io/voxwam/",
+      "hf": [
+        "https://huggingface.co/yanty123/voxwam"
+      ]
+    },
+    "conflicts": [
+      {
+        "field": "perf.benchmarks.LIBERO / LIBERO-Plus",
+        "note": "论文主表（window-coupled base 配方）与官方发布 checkpoint（Route C，boundary-complete + synced lang 配方）是两套配方；页面 benchmarks 采用论文主表口径，官方仓库/项目页/发布 checkpoint 另给一组数字（其中 LIBERO-Plus/Camera 对应论文 Table S11）。",
+        "values": [
+          {
+            "v": "LIBERO 98.65%；LIBERO-Plus 82.51%（Camera 85.62%）",
+            "src": "论文 Table 1 / Sec 4.1（window-coupled base 主表）"
+          },
+          {
+            "v": "LIBERO 98.35%（1,967/2,000）；LIBERO-Plus 87.34%（8,760/10,030）；Camera 92.62%（1,481/1,599）",
+            "src": "官方仓库 README / 项目页（发布 checkpoint，Route C；LIBERO-Plus 87.34% 与 Camera 92.62% 对应论文 Table S11 的 boundary-complete & synced lang 配方）"
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.40194v1 [cs.RO] 24 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：University of Macau / Meituan / Northwestern University（论文首页）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WAM：VoxWAM 以 4D 语义占用场预测动作条件下的未来状态并直接输出动作（VoxWAM-WM + occupancy-native world–action policy），归 WAM。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名世界–动作模型 VoxWAM（VoxWAM-WM + 0.8B 策略），有完整架构（3D Occupancy VAE / 4D DiT / action expert）与 LIBERO、LIBERO-Plus、RoboTwin 2.0 绝对成绩，官方仓库+HF 已发布权重；非纯方法改进/综述/benchmark。"
+      },
+      {
+        "field": "name",
+        "quote": "We present VoxWAM, a 3D-native world–action framework operating purely from calibrated multi-view RGB, language, and proprioception without hardware depth sensors."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "an action-conditioned 4D world model ( VoxWAM-WM ) built on a time-preserving causal 3D Occupancy VAE"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Full-context VoxWAM retains 41.93M multimodal world-context / cross-attention layers inside the 160.35M world trunk ( 213.67M 4D DiT core with the 53.32M action expert)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "latency-profiled single-stream configuration ( 171.74M DiT core, 758.97M policy, 1,238.06M full resident RGB-to-action stack)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Trained without web-video generative backbones or large-scale external robot corpora"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "To avoid multi-frame 3D decoding latency and separate embodiment heads, we unify single-arm and bimanual commands"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the 10 -step action expert ( 53.32M , identical in width and depth across single-stream and full-context variants)"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert has width 384 , 16 layers, and six heads."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "For each arm with anchor pose (p_0,R_0) , target pose (p_j,R_j) , and opening g_jin[0,1] , we encode"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Policy inference computes one clean prefill, initializes the masked action chunk from Gaussian noise, and takes ten Euler updates from gamma=0 to 1 ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A shared causal 3D Occupancy VAE connects calibrated RGB-to-field perception, robot-conditioned 4D world modeling, and direct action generation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "routing observation-only pre-RoPE keys and values to a lightweight embodiment-masked action expert"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a 4D spatiotemporal DiT uniformly on swept 3D robot volumes"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Dual Eulerian–Lagrangian 4D dynamics."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "supervising fixed-coordinate state transitions alongside continuous 3D material transport"
+      },
+      {
+        "field": "framework.params",
+        "quote": "a compact occupancy-native world–action policy ( 0.8B policy; 0.2B 4D DiT core)"
+      },
+      {
+        "field": "framework.params",
+        "quote": "totaling 801.21M policy and 1,280.30M full resident stack; only the 57.45M encoder of the 140.63M VAE executes on the control path"
+      },
+      {
+        "field": "framework.params",
+        "quote": "0.8B world–action policy ( 0.2B 4D DiT core; 1.28B full resident RGB stack)"
+      },
+      {
+        "field": "training.data",
+        "quote": "We pretrain the 3D Occupancy VAE, perception frontend, and VoxWAM-WM from scratch on 6,090 trajectories"
+      },
+      {
+        "field": "training.data",
+        "quote": "RoboTwin 2.0 [ 6 ] ( A , 2,432 clean demos, 50 bimanual tasks)"
+      },
+      {
+        "field": "training.data",
+        "quote": "LIBERO [ 19 ] ( B , 1,960 demos, 40 single-arm tasks)"
+      },
+      {
+        "field": "training.data",
+        "quote": "five-embodiment scenes ( C , 1,698 demos, 20 tasks)"
+      },
+      {
+        "field": "training.data",
+        "quote": "Closed-loop policies are evaluated on standard LIBERO ( 2,000 trials), full LIBERO-Plus [ 9 ] ( 10,030 OOD scenarios; 1,506 subset for ablations), and RoboTwin 2.0"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报训练 GPU 型号与卡时；只报推理单卡 RTX 5090 D 延迟，training.compute 记为未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文全文未出现 Hz 数值，未报闭环控制频率；controlHz 记 null（不按 184 ms 延迟反推 Hz）。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "running in 184.0 ms P50 ( 29.8 ms action expert) on one RTX 5090 D"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "cuts end-to-end P50/P95 from 253.71/256.92 ms to 183.98/185.39 ms"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "by 3.36x ( 100.18 rightarrow 29.83 ms)"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Across 50 uninterrupted calls after ten warmups, eager execution yields P50/P95 of 249.20/254.24 ms"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」184.0 ms 为单流剖面模型（758.97M policy / 171.74M DiT 核）编译后的端到端 P50；eager 249.20 ms；全上下文旗舰（801.21M / 213.67M）延迟未单报；正文无 Hz。"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "VoxWAM (RGB) achieves 98.65% on standard LIBERO, 82.51% ( 8,276/10,030 ) across full LIBERO-Plus—setting the highest Camera Viewpoints score at 85.62%"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "the highest Camera Viewpoints score at 85.62% ( 1,369/1,599 )"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "alongside 92.73% Lighting and 91.57% Sensor Noise"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "and 92.8% / 92.3% on clean/randomized RoboTwin 2.0"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "LIBERO averages four suites; RoboTwin 2.0 trains jointly on 50 clean + 500 randomized demos/task."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "multi-scale volumetric enhancement reaches 92.85% direct ( 93.23% post-VAE) multi-domain IoU ( 3.84% FP/GT)"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "reaches 95.68% post-VAE IoU and 92.74% target recall"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "VoxWAM-WM reaches 70.65%–75.17% specialized ( 63.14%–69.69% unified) dynamic new-position F1 (up to +24.5 pp over unconditioned 4D flow) and 2.83–5.15 cm 3D displacement EPE"
+      },
+      {
+        "field": "conflicts",
+        "quote": "this combined recipe improvement lifts full 10,030 -scenario LIBERO-Plus accuracy by +4.83 pp from 82.51% to 87.34% ( 8,760/10,030 , zero execution errors"
+      },
+      {
+        "field": "conflicts",
+        "quote": "pushing Camera Viewpoints by +7.00 pp to 92.62% ( 1,481/1,599 ; 94.6% on subset Camera)"
+      },
+      {
+        "field": "conflicts",
+        "quote": "Standard LIBERO (4 suites): 98.35% (1,967/2,000)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "conflicts",
+        "quote": "Full official LIBERO-Plus: 87.34% (8,760/10,030)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "conflicts",
+        "quote": "LIBERO-Plus Camera Viewpoints: 92.62% (1,481/1,599)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The model repository stores one folder per checkpoint in inference-only SafeTensors format.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」HF yanty123/voxwam 已上传 5 个 SafeTensors 包（VAE 140.6M、History Codec 1.9M、Perc 2.4M、WM 160.4M、Policy 801.2M）；weights 判 open。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Official LIBERO Inference Release — Calibrated RGB-to-3D Semantic Occupancy Perception, Action-Conditioned 4D World Simulation (VoxWAM-WM).（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 yanty123/voxwam 含推理/评测代码、configs、examples、tests 与权重下载脚本（Apache-2.0）；仅 LIBERO 推理发布，训练代码未公开；code 判 open。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库、项目页与 HF 均未发布训练/评测数据集；训练数据来自 RoboTwin 2.0、LIBERO 与自建五本体场景，data 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "Licensed under the Apache License, Version 2.0（来源：官方仓库 LICENSE，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」官方仓库 LICENSE 与 HF 模型卡均标 Apache-2.0；论文为 CC BY-SA 4.0。"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/yanty123/voxwam"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」官方仓库可访问（2026-12-03 创建，2026-12-25 更新），含 LIBERO 推理发布。"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://yanty123.github.io/voxwam/"
+      },
+      {
+        "field": "links.hf",
+        "quote": "https://huggingface.co/yanty123/voxwam"
+      },
+      {
+        "field": "links.hf",
+        "quote": "「注」HF 模型页可访问，含 5 个 checkpoint 子目录与 SafeTensors 文件。"
+      }
+    ]
+  },
+  {
+    "id": "steerwbc",
+    "name": "SteerWBC",
+    "aliases": [
+      "SteerWBC: Precise and Steerable Whole-Body Control for Humanoids",
+      "Steerable Whole-Body Controller"
+    ],
+    "family": "MotionControl",
+    "org": "Peking University / BIGAI / Shandong University / Beijing Institute of Technology / USTC / Beihang University / Tsinghua University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.40660",
+    "summary": "50Hz 人形全身控制器，腕误差 7mm，真机闭环 68.3%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Target–State masked Transformer：3 层 pre-norm、宽 128、4 头、约 1M 参数；6 个关键点槽位（pelvis/head/双腕/双踝）经共享 goal MLP 编码（含 heading-frame 位姿误差与目标窗口），0.32 s 关节/根历史经两个 state MLP 编码；无视觉骨干（闭环时由外部 GR00T N1.7 提供目标轨迹）",
+      "actionHead": "动作头从 joint-state token 解码 29-DoF 关节位置偏移，作为 50 Hz PD 目标输出；夹爪走独立通道；6-bit 掩码支持 8 种命令模式",
+      "architecture": "单策略全身控制器：命令相关精度监督（被命令关键点用 coarse/fine 指数核精确跟踪，支撑身体粗引导，未命令手臂自由平衡）+ 显式 heading-frame 位姿误差反馈；masked attention 屏蔽未激活槽位；PPO 在 mjlab 中直接 RL 训练（200 Hz 物理 / 50 Hz 控制），不模仿全身参考",
+      "params": "约 1M（3 层、宽 128、4 头 masked Transformer；动作头共享）"
+    },
+    "training": {
+      "data": "90.9 h、50 Hz loco-manipulation 语料（80% 回放 mocap + 20% 仿真 locomotion rollouts，14.1 h；76.8 h 训练 + 9.8 h 测试，测试按不相交动作族划分），源自 G1 重定向的 MotionDecode 与 BONES-SEED；评测另用 1,383 条未见动作（9.8 h）、EgoDex、HiFi-UMI-2K、H1-2 与 SIMPLE 358 条演示",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "「注」50 Hz 为 SteerWBC 控制器闭环频率（29-DoF 关节位置偏移作 PD 目标；训练 200 Hz 物理 / 50 Hz 控制）；真机闭环视觉运动时 GR00T N1.7 以 20 Hz 预测 0.80 s chunk，再重采样到 50 Hz 交给 SteerWBC，20 Hz 不计入 controlHz",
+      "benchmarks": [
+        {
+          "name": "1,383 条未见 loco-manipulation 测试动作（9.8 h，MuJoCo；Table III）",
+          "metric": "腕部位置误差 / 跟踪成功率 SR",
+          "value": "6 点模式 7.02 mm / 0.94°，SR 100.00%；双腕 7.22 mm / 0.91°，SR 99.93%；骨盆+双腕 7.11 mm，SR 100.00%；基线 Anchor 1（5-pt global）20.01 mm、ScaleBFM-XL 49.89 mm",
+          "note": "Table III；6 点模式另报 pelvis 7.17 mm / 0.67°；ScaleBFM-XL 为 matched sparse both wrists"
+        },
+        {
+          "name": "SIMPLE 358 条演示任务回放（MuJoCo；Table V）",
+          "metric": "整体成功率 / 腕部位置误差",
+          "value": "88.8% / 10.16 mm（Anchor 1 75.7% / 30.65 mm；ScaleBFM-M 44.4% / 60.24 mm；SONIC v1.1 17.0% / 244.67 mm）",
+          "note": "4 个任务：XMovePick / Handover / PickBetweenTables / CarryBox"
+        },
+        {
+          "name": "Isaac Sim 闭环视觉运动控制（GR00T N1.7，3 任务 × 50 trials；Table VI）",
+          "metric": "平均任务成功率",
+          "value": "86.7%（Pick & place 84% / Stack blocks 78% / Open drawer 98%；Anchor 1 56.0%、ScaleBFM-M 36.0%、SONIC v1.1 0.0%）"
+        },
+        {
+          "name": "真机 Unitree G1（Table VII）",
+          "metric": "成功率",
+          "value": "开环回放 53/60（88.3%）；闭环 GR00T N1.7 41/60（68.3%）；回放腕部位置误差 11.1–15.9 mm",
+          "note": "正文写 41 of 60 closed-loop trials（68.3%）；Table VII 分数栏印作 41/53，与正文及 68.3% 不一致，采用正文/百分比口径 41/60"
+        },
+        {
+          "name": "跨演示源腕部跟踪（EgoDex / HiFi-UMI-2K / H1-2；Table IV）",
+          "metric": "成功率 SR / 腕部位置误差",
+          "value": "SR ≥99.94%；HiFi-UMI-2K / H1-2 双腕平均位置误差均 <10 mm（ScaleBFM-M >65 mm）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开（官方仓库无 LICENSE；论文 arXiv.org perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.40660",
+      "github": "https://github.com/zhangjingze21/SteerWBC",
+      "site": "https://steerwbc.github.io/",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.40660v1 [cs.RO] 24 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：Peking University / BIGAI / Shandong University / Beijing Institute of Technology / USTC / Beihang University / Tsinghua University（论文首页）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 MotionControl：SteerWBC 是直接输出 29-DoF 关节位置目标的人形全身控制器（RL 训练、无视觉主干），不是 VLA/WAM；闭环视觉运动实验中它只作 GR00T N1.7 的执行层，归运控。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名全身控制器 SteerWBC，有自身架构（Target–State masked Transformer + 命令相关精度监督 + heading-frame 误差）与多组成绩（1,383 动作跟踪、SIMPLE 回放、Isaac Sim 闭环、Unitree G1 真机）；非纯方法改进/综述/benchmark。"
+      },
+      {
+        "field": "name",
+        "quote": "We present SteerWBC, a whole-body controller built to execute sparse keypoint trajectories steerably and precisely."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A 3-layer pre-norm masked Transformer of width 128 with 4 heads and ~ 1 M parameters excludes inactive slots from keys and values while keeping state tokens visible"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Our Target–State Transformer therefore encodes each of the six keypoint slots, including its pose errors, with a shared goal MLP"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "a shared goal MLP, embeds 0.32 s joint and root histories with two state MLPs, and adds token-identity embeddings"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Observation o_t bundles active target windows, heading-frame pose errors (Section III-C ), and proprioceptive history"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "an action head decodes 29-DoF offsets from the joint-state token"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "policy pi_theta(a_tmid o_t,m) outputs 29-DoF joint-position offsets as 50 Hz PD targets, while grippers run on an independent channel"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "gated by a 6-bit binary mode mask m across eight command modes"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We train a single masked Transformer directly with RL on a curated, physics-verified loco-manipulation corpus to track any of eight subsets of six keypoints"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "to track any of eight subsets of six keypoints spanning the pelvis, head, wrists, and ankles."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "uses command-dependent supervision to focus precision on commanded keypoints while letting the supporting body coordinate and uncommanded arms balance"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "feeds explicit heading-frame pose errors to suppress global drift"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We train one policy from scratch via parallel asymmetric actor-critic PPO [ 40 ] in mjlab on MimicLite [ 41 ] at 200 Hz physics and 50 Hz control."
+      },
+      {
+        "field": "framework.params",
+        "quote": "A 3-layer pre-norm masked Transformer of width 128 with 4 heads and ~ 1 M parameters"
+      },
+      {
+        "field": "training.data",
+        "quote": "We construct this 90.9 h, 50 Hz curated loco-manipulation corpus in three stages"
+      },
+      {
+        "field": "training.data",
+        "quote": "we mix 80% replayed mocap with 20% simulated locomotion rollouts totaling 14.1 h, forming a 90.9 h corpus"
+      },
+      {
+        "field": "training.data",
+        "quote": "From G1-retargeted MotionDecode [ 38 ] and BONES-SEED [ 39 ] mocap"
+      },
+      {
+        "field": "training.data",
+        "quote": "The resulting dataset comprises 76.8 h of training data and 9.8 h of test data across disjoint motion families."
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate SteerWBC in MuJoCo on 1,383 held-out motions ( ~ 9.8 h) from motion families unseen during training."
+      },
+      {
+        "field": "training.data",
+        "quote": "We use the full EgoDex test split [ 1 ] and 300 demonstrations each from HiFi-UMI-2K [ 4 ] and Humanoid Everyday H1-2 [ 5 ] ."
+      },
+      {
+        "field": "training.data",
+        "quote": "In MuJoCo, we replay 358 demonstrations spanning four manipulation tasks from SIMPLE [ 6 ] ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报训练 GPU 型号与卡时，training.compute 记为未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "in mjlab on MimicLite [ 41 ] at 200 Hz physics and 50 Hz control"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "policy pi_theta(a_tmid o_t,m) outputs 29-DoF joint-position offsets as 50 Hz PD targets, while grippers run on an independent channel"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "In closed loop, a task-specific GR00T N1.7 policy predicts 0.80 s chunks of relative poses at 20 Hz from wrist RGB images and proprioception."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」50 Hz 为 SteerWBC 控制器闭环频率（29-DoF 关节位置偏移作 PD 目标；训练 200 Hz 物理 / 50 Hz 控制）；真机闭环视觉运动时 GR00T N1.7 以 20 Hz 预测 0.80 s chunk，再重采样到 50 Hz 交给 SteerWBC，20 Hz 不计入 controlHz。"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Across 1,383 unseen loco-manipulation test motions (9.8 h), SteerWBC achieves 7.0–7.2 mm wrist error (nearly 3x lower than Anchor 1 and 7x lower than ScaleBFM)"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "SteerWBC (six-point) 7.02 0.94 7.17 0.67 100.00"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "SteerWBC 7.22 0.91 – – 99.93"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "SteerWBC 7.11 0.91 6.46 0.75 100.00"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Anchor 1 (5-pt, global) 20.01 3.14 15.32 1.61 100.00"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "ScaleBFM-XL 49.89 4.76 – – 99.42"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "SteerWBC achieves the highest overall replay success rate of 88.8% (Table V )."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Overall success (%) uparrow 17.0 44.4 75.7 88.8"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Wrist pos. error (mm) downarrow 244.67 60.24 30.65 10.16"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Task replay success rates (%) and wrist errors on 358 SIMPLE demonstrations."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Its average success rate of 86.7% exceeds that of Anchor 1, the strongest baseline, by 30.7 percentage points."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "SONIC v1.1 0 0 0 0.0 ScaleBFM-M 18 2 88 36.0 Anchor 1 76 42 50 56.0 SteerWBC 84 78 98 86.7"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Closed-loop task success rates (%) with GR00T N1.7 in Isaac Sim (50 trials per task and controller)."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "SteerWBC succeeds in 53 of 60 open-loop replay trials, including 17 of 20 pen insertions, and in 41 of 60 closed-loop trials with randomized object placements (Table VII )."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Overall 88.3% 53/60 41/53 68.3%"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Across replay tasks, mean wrist position errors measured by motion capture range from 11.1 to 15.9 mm and orientation errors from 2.9^circ to 3.6^circ ."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "SteerWBC achieves a wrist tracking success rate of at least 99.94% on each of the three datasets"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "On HiFi-UMI-2K and H1-2, mean wrist position error stays below 10 mm in both single- and dual-wrist modes."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "In dual-wrist mode, the corresponding errors for ScaleBFM-M exceed 65 mm on both datasets."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库、项目页与 Hugging Face 均未发布 SteerWBC 权重/checkpoint；README 只给浏览器 MuJoCo 实时演示与视频，weights 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We plan to release the full training and deployment code here after the paper is accepted.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 https://github.com/zhangjingze21/SteerWBC 当前仅 README.md，无训练/推理代码文件；README 写明论文接收后发布完整训练与部署代码；项目页提供浏览器 MuJoCo Live Demo；code 判 partial。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库与项目页未发布训练/评测数据集；训练用 MotionDecode 与 BONES-SEED 公开动捕数据及自建仿真语料，data 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」官方仓库无 LICENSE 文件（GitHub API license 为 null）；论文为 arXiv.org perpetual non-exclusive license，代码许可未公开。"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/zhangjingze21/SteerWBC"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」官方仓库可访问（2026-12-25 创建），当前仅 README.md，代码待论文接收后发布。"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://steerwbc.github.io/"
+      },
+      {
+        "field": "links.hf",
+        "quote": "「注」Hugging Face 未检索到 SteerWBC 模型/权重页；links.hf 记空。"
+      }
+    ]
+  }
+]
