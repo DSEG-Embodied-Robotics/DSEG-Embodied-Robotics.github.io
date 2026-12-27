@@ -883,5 +883,115 @@
     "id": "2612.31783",
     "date": "2026-12-26",
     "reason": "When Does a Spare Arm Steady the Torso：配重分析论文，仅测无名控制器"
+  },
+  {
+    "id": "2612.41128",
+    "date": "2026-12-27",
+    "reason": "MF-OPD：flow VLA 的多任务 on-policy 蒸馏后训练框架"
+  },
+  {
+    "id": "2612.41035",
+    "date": "2026-12-27",
+    "reason": "WSP4VLA：VLA 权重空间编程的跨任务迁移与能力保留分析"
+  },
+  {
+    "id": "2612.40948",
+    "date": "2026-12-27",
+    "reason": "SplatWorlds：3DGS 合成数据引擎 + SplatWorlds-1K 数据集/benchmark"
+  },
+  {
+    "id": "2612.40282",
+    "date": "2026-12-27",
+    "reason": "PAIR：VLA 上增加交互路由模块，无具名模型"
+  },
+  {
+    "id": "2612.40954",
+    "date": "2026-12-27",
+    "reason": "EmbodiedPerf：benchmark 套件 + 测量方法学 + 调度 runtime"
+  },
+  {
+    "id": "2612.40013",
+    "date": "2026-12-27",
+    "reason": "Virtual Hand：test-time grasp canonicalization，测试期外挂方法"
+  },
+  {
+    "id": "2612.39048",
+    "date": "2026-12-27",
+    "reason": "MARLIN-VLA：三骨干上加 SEMM 运动图与 SEAL 辅助监督，加模块"
+  },
+  {
+    "id": "2612.38688",
+    "date": "2026-12-27",
+    "reason": "Predicting What Matters：action-risk halting 仅替换潜预测接受规则"
+  },
+  {
+    "id": "2612.38580",
+    "date": "2026-12-27",
+    "reason": "Trust Region Q-Adjoint Matching：旋转群上 RL 理论/方法改进"
+  },
+  {
+    "id": "2612.38437",
+    "date": "2026-12-27",
+    "reason": "NUDGE：冻结 VLA 的 per-step 动作纠偏头（0.56M），加模块"
+  },
+  {
+    "id": "2612.38396",
+    "date": "2026-12-27",
+    "reason": "Driving-OPD：SFT + 方差感知 RL + OPD 三阶段后训练框架"
+  },
+  {
+    "id": "2612.40092",
+    "date": "2026-12-27",
+    "reason": "Blink：第一视角视频标注/加速系统，非模型"
+  },
+  {
+    "id": "2612.37227",
+    "date": "2026-12-27",
+    "reason": "COMET：hypernetwork 输出条件 LoRA 的元学习适配框架 + Ladder 评测"
+  },
+  {
+    "id": "2612.36454",
+    "date": "2026-12-27",
+    "reason": "Alignment-Keyed Replay：phase-aware replay 检索 key 方法"
+  },
+  {
+    "id": "2612.36440",
+    "date": "2026-12-27",
+    "reason": "PIVOT：training-free 进度估计器，未训练独立 reward model"
+  },
+  {
+    "id": "2612.36153",
+    "date": "2026-12-27",
+    "reason": "LVP：training-free/verifier-free test-time scaling 框架"
+  },
+  {
+    "id": "2612.35707",
+    "date": "2026-12-27",
+    "reason": "RT-Glance：驾驶 VLA 上下文自适应推理加速框架"
+  },
+  {
+    "id": "2612.35168",
+    "date": "2026-12-27",
+    "reason": "Visual Projection/VSD：training-free 失败检测诊断方法"
+  },
+  {
+    "id": "2612.35018",
+    "date": "2026-12-27",
+    "reason": "Observing and Steering Affordance：冻结 VLA 线性探针 + 激活引导"
+  },
+  {
+    "id": "2612.34384",
+    "date": "2026-12-27",
+    "reason": "AfterImage：pi_0/pi_0.5 上加 CORA 注意力模块（295K），加模块"
+  },
+  {
+    "id": "2612.34207",
+    "date": "2026-12-27",
+    "reason": "Same Policy, Better View (UGVS)：冻结 VLA 测试时视角搜索"
+  },
+  {
+    "id": "2612.33472",
+    "date": "2026-12-27",
+    "reason": "No Single Recipe (CHEF)：后训练配置选择 agentic 方法"
   }
 ]

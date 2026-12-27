@@ -1,0 +1,668 @@
+[
+  {
+    "id": "auriga-atom",
+    "name": "Auriga-Atom",
+    "aliases": [
+      "Auriga-Atom: Hierarchical Composition of Deliberative Planners and Action Models for Bimanual Manipulation",
+      "Auriga + Auriga-Atom"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "StellarEdge AI",
+    "released": "2026-12",
+    "venue": "arXiv 2612.40608",
+    "summary": "四层分层控制架构+双臂原子 VLA，RoboDojo 52.3%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "WALL-OSS 基础上：Qwen3.5 VLM（HF config：32 层文本、hidden 2560、vocab 248320；24 层 ViT hidden 1024）+ flow-matching action expert；每 4 层通过 joint attention 耦合 VLM 上下文与动作 token",
+      "actionHead": "flow-matching 动作专家，一次生成 32 步双臂动作块（32×26：每臂 10 维平移/旋转/夹爪 + 6 维 padding，执行 20 个臂通道）；推理从高斯噪声积分速度场生成 32 步动作；按 preset 执行 chunk 前缀（宏 preset 16 步，M4–M5 为 24/14 步）后重规划",
+      "architecture": "四层分层控制架构（Planning / Delegation & Supervision / Action Generation / Actuation）把冻结 System 2 规划器与冻结 System 1 动作模型通过三个权重解耦接口连接：I1 结构化条件+epoch 记忆、I2 运行时监督（空闲臂夹紧+校准置信度门控+关键帧视觉检查）、I3 参数无关边界轨迹精修；Auriga-Atom 为 System 1 原子动作模型，另有只读置信度 Judge 与闭式 Trajectory Refiner；训练按三层指令（L3 全局/L2 子任务/L1 双臂原子命令）做 bimanual atom 掩码",
+      "params": "Auriga-Atom 5.32B（HF safetensors 统计 total 5,323,759,872；来源：官方模型卡，非论文正文）；另附 8.15M 参数只读置信度 Judge（正文）；正文未披露动作模型总参数量"
+    },
+    "training": {
+      "data": "3,500 条仿真演示（RoboDojo 35 任务 × 100 条，双臂 ARX X5）；训练时按 L3/L2/L1 三层指令与 bimanual atom 掩码；Judge 另用闭环 rollout 监督"
+    },
+    "perf": {
+      "controlHz": 25,
+      "hzNote": "「注」25 Hz 为 RoboDojo/RoboAtomic 的闭环控制频率（250 Hz PhysX 物理、25 Hz 控制；pi_phi 在 25 Hz 原生速率下预测 32 步动作块并执行 chunk 前缀）；Auriga-Atom 推理本身未单报延迟/Hz",
+      "benchmarks": [
+        {
+          "name": "RoboAtomic（12 个动作模型，718 settings/model）",
+          "metric": "综合分（RoboAtomic Total，0–100）",
+          "value": "45.97（第一；WALL-OSS 38.95、Rex-M1-preview 32.44；D1–D6 六维；3D/2D 视觉扰动下保留 95.8% clean 性能）",
+          "note": "718 settings/model、4 tracks、6 维（D1 Verb 15% / D2 Spatial 20% / D3 Grasp 20% / D4 Long 15% / D5 Visual 10% / D6 Bimanual 20%）；250 Hz PhysX、25 Hz 控制"
+        },
+        {
+          "name": "RoboDojo 16-task active suite（800 aligned episodes）",
+          "metric": "完成率 SR / 官方 Score",
+          "value": "52.25%（418/800，Score 58.04；System 2 only 49.50%，396/800，Score 55.51；4 个外部动作模型 47.25%–49.12%）",
+          "note": "16 任务 × 50 official layouts = 800 episodes/row；Auriga + Auriga-Atom，System 2 为 gpt-6.2-sol；总 token 2.37M，较 System 2 only 少 14.1%"
+        },
+        {
+          "name": "规划器替换探针（45 episodes，gate-disabled）",
+          "metric": "完成率",
+          "value": "88.9%（40/45；gpt-6.3-astra 替换 gpt-6.2-sol；升级规划器单独 80.0%，36/45；原 53.3%，24/45）",
+          "note": "无需重训 Auriga-Atom；gate-disabled probe"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "Apache-2.0（Auriga-Atom 代码/权重/Judge）；MIT（Auriga harness 与 RoboAtomic 基准）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.40608",
+      "github": "https://github.com/StellarEdge-AI/Auriga-Atom",
+      "site": "https://auriga.stelledge.com/atom/",
+      "hf": [
+        "https://huggingface.co/StellarEdge/Auriga-Atom"
+      ]
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.40608v1 [cs.RO] 24 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "StellarEdge AI Technical Team"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 EmbodiedAgent：论文核心是四层分层控制架构（System 2 规划器 + System 1 动作模型 + 三接口 + 记忆/监督/委派），Auriga-Atom 为其中冻结的 VLA 动作模型；属规划/工具调用/记忆的分层 agent 系统。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名分层控制/agent 系统 Auriga + Auriga-Atom，有完整架构（四层控制 + 三权重解耦接口 + 双臂原子 VLA）与 RoboAtomic/RoboDojo 绝对成绩；官方仓库+HF 已开权重与推理代码；非纯方法改进/benchmark。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Building on WALL-OSS [ 45 ] , Auriga-Atom pairs a Qwen3.5 vision-language model (VLM) [ 34 ] with an action expert ( Fig. 3 )."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Every fourth layer couples the two streams through joint attention ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Auriga-Atom pairs a pretrained vision-language context encoder with a flow-matching action expert ( Sec. 3.1 ) trained on three-level bimanual atomic decompositions ( Sec. 3.2 )."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The expert models a 32-step action chunk A=(a_1,ldots,a_32)inmathbbR^32x 26 ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert integrates the learned velocity field from Gaussian noise to generate 32 bimanual actions."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The controller executes a preset-configured prefix of the chunk (16 steps in macro presets M1–M3, and 24 or 14 steps under two-gear presets M4–M5; Tab. 4 )"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We extend the Auriga harness into a four-layer hierarchical control architecture that composes frozen System 2 planners with frozen System 1 action models"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "structured conditioning with epoch memory, runtime supervision with idle-arm clamping and calibrated confidence gating, and parameter-free boundary trajectory refinement."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We instantiate this stack in simulation with Auriga-Atom , a bimanual atomic action model paired with a closed-form Trajectory Refiner and a read-only confidence Judge"
+      },
+      {
+        "field": "framework.params",
+        "quote": "An 8.15M-parameter Judge attaches to frozen Auriga-Atom ( Fig. 7 ) and estimates, at each action-model inference t within an L2 subtask attempt s"
+      },
+      {
+        "field": "framework.params",
+        "quote": "safetensors metadata total 5,323,759,872（5.32B，F32；来源：官方模型卡/HF，非论文正文）"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未披露 Auriga-Atom 总参数量；HF 模型卡 safetensors 统计 total 5,323,759,872（约 5.32B），另报 8.15M 参数只读 Judge。"
+      },
+      {
+        "field": "training.data",
+        "quote": "The annotation corpus comprises 100 demonstrations for each of 35 RoboDojo tasks, or 3,500 episodes recorded with a simulated dual-arm ARX X5 robot."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "At the 25 Hz native rate, pi_phi predicts 32-step action chunks from the head and wrist views ( Sec. 3 ), and a prefix of each chunk is executed before it replans."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "250 Hz bimanual PhysX simulation (25 Hz control)"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "250 Hz physics, 25 Hz control"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」25 Hz 为 RoboDojo/RoboAtomic 的闭环控制频率（250 Hz PhysX 物理、25 Hz 控制；pi_phi 在 25 Hz 原生速率下预测 32 步动作块并执行 chunk 前缀）；Auriga-Atom 推理本身未单报延迟/Hz。"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Auriga-Atom ranks first overall at 45.97 , leading runner-up Wall-OSS (38.95) by +7.02 points"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "retaining 95.8% of its clean performance under 3D and 2D visual perturbations"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Auriga-Atom (Ours) VLA 45.97 28.57 31.23 65.21 43.19 74.54 42.34"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Auriga + Auriga-Atom reaches 52.25% SR (418/800, Score 58.04) at 2.37M total tokens—outperforming System 2 only (396/800, 49.50%, Score 55.51, 2.76M"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "substituting a stronger frozen planner lifts coupled completion from 53.3% to 88.9% (vs. 80.0% for the upgraded planner alone) without retraining Auriga-Atom."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "We release the inference code, action weights and JiL Judge weights under Apache 2.0（来源：官方仓库/HF，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」HF StellarEdge/Auriga-Atom 已上传 model.safetensors（21.3 GB，5.32B 参数）、judge.pt（32.6 MB）与 processor/normalizer，Apache-2.0；weights 判 open。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "This repository contains the standalone action model.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 StellarEdge-AI/Auriga-Atom（Apache-2.0）含 auriga_atom/、examples/、tests/ 推理代码；Auriga harness 仓库 StellarEdge-AI/Auriga（MIT）开源；code 判 open。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "We will release the benchmark suite and evaluation trajectories."
+      },
+      {
+        "field": "openness.data",
+        "quote": "Benchmark evaluation code, manifests, and archived result logs are released under the MIT License（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」RoboAtomic 仓库（MIT）已发布基准 manifests/schedules 与归档结果日志；论文称基准套件与评测轨迹将发布（尚未发布），3,500 条训练演示未发布；data 判 partial。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "Apache-2.0 license（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "MIT License（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/StellarEdge-AI/Auriga-Atom"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」官方仓库可访问（StellarEdge-AI/Auriga-Atom，Apache-2.0）；harness 代码在 https://github.com/StellarEdge-AI/Auriga（MIT），基准在 https://github.com/StellarEdge-AI/RoboAtomic（MIT）。"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://auriga.stelledge.com/atom/"
+      },
+      {
+        "field": "links.hf",
+        "quote": "https://huggingface.co/StellarEdge/Auriga-Atom"
+      },
+      {
+        "field": "links.hf",
+        "quote": "「注」HF 模型页可访问，含 model.safetensors（21.3 GB）、judge.pt（32.6 MB）、model_config.json、processor/ 与 normalizer。"
+      }
+    ]
+  },
+  {
+    "id": "equikey",
+    "name": "EquiKey",
+    "aliases": [
+      "EquiKey: Object-Centric SE(3)-Equivariant Keypose Guidance for One-Shot VLA Adaptation",
+      "EquiKey-VLA"
+    ],
+    "family": "VLA",
+    "org": "浙江大学 Grasp Lab / 香港大学 / Torch Kernel Co., Ltd.",
+    "released": "2026-12",
+    "venue": "arXiv 2612.40587",
+    "summary": "SE(3)等变关键位姿引导的单样本 VLA，RoboTwin 77.1%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "EquiKey-VLA 以 π0.5 为基座：PaliGemma-2B understanding expert（视觉+语言+状态上下文）+ PaliGemma-300M action expert（MoT）；EquiKey 为 SE(3)-Transformer 全局打分模型 + 向量神经元局部位姿模型（几何编码）；官方仓库称 EquiKey-VLA ~3B 参数",
+      "actionHead": "EquiKey-VLA 沿用 π0.5 flow-matching action expert 生成连续动作块（真机 action chunk size=30，RTC 平滑执行）；关键位姿以 Keypose 字段注入 understanding expert 的文本 prompt；EquiKey 先预测稀疏 SE(3) 关键位姿序列并按时间调度作高层几何目标",
+      "architecture": "分层 one-shot 适应框架：EquiKey 从单条演示自动构造的关键位姿监督中学习物体中心 SE(3) 等变关键位姿序列（全局 score field 定位操作物体 + 局部等变位姿模型预测各 stage 关键位姿）；冻结的 EquiKey-VLA 以当前观测、任务指令与时间调度的活动关键位姿为条件生成动作；训练用 modality dropout；仅训练轻量 EquiKey 预测器（不微调 VLA 主干）",
+      "params": "EquiKey 关键位姿预测器约 1.21–2.13M 参数（<3M）；EquiKey-VLA 基于 π0.5（PaliGemma-2B + PaliGemma-300M），官方仓库称 ~3B 参数（来源：官方仓库，非论文正文）"
+    },
+    "training": {
+      "data": "RoboTwin 2.0：40 任务共享训练 EquiKey-VLA，10 个 OOD 任务每任务 1 条演示训练 EquiKey；每任务 50 clean + 500 randomized demos；真机 UR5：3 个 ID 任务各 50 条（150），3 个 OOD 任务各 1 条（3）"
+    },
+    "perf": {
+      "controlHz": 15,
+      "hzNote": "「注」15 Hz 为真机闭环控制频率（UR5 经 RTDE 做笛卡尔末端位置控制，15 Hz；action chunk size 30，RTC 平滑执行）；RoboTwin 仿真侧未报控制频率。",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0（10 个 one-shot OOD 任务，每任务 100 rollouts）",
+          "metric": "成功率（SR，OOD Easy / OOD Hard）",
+          "value": "77.1% / 76.9%（EquiKey-VLA；π0.5 34.6%/32.3%，π0.5+LoRA 50.6%/43.3%）",
+          "note": "相对最强 VLA 基线 +42.5%/+44.6%，相对最强 one-shot 适配基线 +26.5%/+33.6%（相对增益，非绝对值）；EquiKey 仅 3M 适配参数，VLA 不更新"
+        },
+        {
+          "name": "真机 UR5 六任务（Task-ID 3 任务 + Task-OOD 3 任务）",
+          "metric": "成功率（SR）",
+          "value": "Task-ID 78.3%（Area-ID 90.0% / Area-OOD 66.7%）；Task-OOD 73.3%（最强基线 18.3%）",
+          "note": "Task-ID：Area-ID 与 Area-OOD 各 10 rollouts/任务；Task-OOD：20 rollouts/任务；Task-ID 最强基线 53.3%（LoRA），π0.5 51.7%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（官方代码仓库）；Apache-2.0（HF 模型卡）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.40587",
+      "github": "https://github.com/ycsh15151/EquiKey",
+      "site": "https://ycsh15151.github.io/EquiKey-Page",
+      "hf": [
+        "https://huggingface.co/ycsh15151/EquiKey",
+        "https://huggingface.co/ycsh15151/EquiKey-VLA"
+      ]
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.40587v1 [cs.RO] 24 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "1 Grasp Lab, Zhejiang University, 2 The University of Hong Kong, 3 Torch Kernel Co., Ltd."
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 VLA：具名框架 EquiKey + 具名策略 EquiKey-VLA（π0.5 基座的关键位姿条件化 VLA），直接输出连续动作，归 VLA。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名分层框架 EquiKey + 具名策略 EquiKey-VLA（π0.5 基座的关键位姿条件化 VLA），有自身架构（SE(3) 等变关键位姿预测器 + 关键位姿条件化 VLA）与 RoboTwin/真机绝对成绩；官方仓库+HF 已开代码与权重；非纯加模块。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We choose pi_0.5 ( Black et al., 2025 ) as the base VLA model, which is built on a PaliGemma-based ( Beyer et al., 2024 ) mixture-of-transformers (MoT) architecture"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The understanding expert consists of a PaliGemma-2B backbone that processes the current images, task instruction, and robot state to extract semantic and contextual information."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The action expert is implemented using a PaliGemma-300M backbone to generate action chunks through flow matching."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The SE(3) -Transformer score model ( Fuchs et al., 2020 ) processes a voxelized radius graph of P and produces the stage-conditioned scalar field"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert is implemented using a PaliGemma-300M backbone to generate action chunks through flow matching."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We set the action chunk size to 30 and employ RTC ( Black et al., 2026 ) for smoother execution."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "EquiKey predicts task-specific keypose sequences as geometric priors, while EquiKey-VLA generates continuous actions conditioned on these priors and the current observations."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce a hierarchical framework for one-shot VLA adaptation that integrates EquiKey , an object-centric SE(3) -equivariant keypose predictor"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "EquiKey predicts task-specific keypose sequences as geometric priors, while EquiKey-VLA generates continuous actions conditioned on these priors and the current observations."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Based on ablation findings, we select conditioning solely on the understanding expert as our primary model configuration."
+      },
+      {
+        "field": "framework.params",
+        "quote": "We propose EquiKey , a lightweight SE(3) -equivariant keypose sequence predictor with fewer than 3M parameters"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Depending on the number of keypose slots and stage-specific readout heads, the complete model contains approximately 1.21–2.13M parameters across our task configurations."
+      },
+      {
+        "field": "framework.params",
+        "quote": "EquiKey-VLA (~3B parameters) is pretrained on 40 RoboTwin 2.0 tasks（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」EquiKey 预测器 1.21–2.13M 参数（<3M）；EquiKey-VLA 以 π0.5 为基座（PaliGemma-2B + PaliGemma-300M），官方仓库称 ~3B 参数。"
+      },
+      {
+        "field": "training.data",
+        "quote": "For each task, the benchmark provides 50 demonstrations collected in clean scenes and 500 demonstrations collected under extensive scene randomization."
+      },
+      {
+        "field": "training.data",
+        "quote": "we randomly select 40 tasks for shared VLA training as the in-distribution (ID) split and reserve the remaining 10 tasks as the out-of-distribution (OOD) split"
+      },
+      {
+        "field": "training.data",
+        "quote": "We collect 50 demonstrations for each of the 3 ID tasks (150 in total), and only one demonstration for each of the 3 OOD tasks (3 in total)"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "During policy inference, the UR5 is controlled through the RTDE interface using Cartesian end-effector position control at 15 Hz."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "We set the action chunk size to 30 and employ RTC ( Black et al., 2026 ) for smoother execution."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」15 Hz 为真机闭环控制频率（UR5 经 RTDE 做笛卡尔末端位置控制，15 Hz；action chunk size 30，RTC 平滑执行）；RoboTwin 仿真侧未报控制频率。"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On 10 one-shot OOD tasks in RoboTwin 2.0, our method achieves average success rates of 77.1% and 76.9% under the Easy and Hard settings"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "improving the strongest VLA baseline by 42.5% and 44.6% and the strongest task-specific one-shot adaptation baseline by 26.5% and 33.6%, respectively."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "pi_0.5 + LoRA 1 demo Yes 467M 50.6 43.3 Ours 1 demo No 3M 77.1 76.9"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "In real-world one-shot Task-OOD experiments, our method achieves a 73.3% success rate, substantially outperforming the strongest baseline at 18.3%."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "EquiKey-VLA achieves 90.0% on Area-ID and retains 66.7% success on Area-OOD for the Task-ID tasks"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "EquiKey-VLA achieves 78.3% on Task-ID and 73.3% on Task-OOD"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The model checkpoints are released separately from this code repository.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」HF ycsh15151/EquiKey 上传各任务 keypose checkpoint（last.pt + deploy.yaml）；HF ycsh15151/EquiKey-VLA 上传 JAX checkpoint（checkpoint_step_40000）；均 Apache-2.0；weights 判 open。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "The original EquiKey project code is released under the MIT License（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 ycsh15151/EquiKey（MIT）含 src/EquiKey 模型代码、scripts/ 训练与评测脚本、config/ 与 RoboTwin 集成；code 判 open。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "This research utilizes publicly available benchmark datasets released under appropriate open-source licenses, alongside additional data collected by the authors."
+      },
+      {
+        "field": "openness.data",
+        "quote": "Download the RoboTwin 2.0 dataset in LeRobot format（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」RoboTwin 2.0 数据集公开（HF robbyant/robotwin-clean-and-aug-lerobot），但作者自采真机演示（150+3 条）未见发布；data 判 partial。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "The original EquiKey project code is released under the MIT License（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "license:apache-2.0（来源：官方模型卡/HF，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/ycsh15151/EquiKey"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」官方仓库可访问（ycsh15151/EquiKey，MIT；仓库描述标注 [ICLR 2027]），含模型代码、训练/评测脚本与配置。"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://ycsh15151.github.io/EquiKey-Page"
+      },
+      {
+        "field": "links.hf",
+        "quote": "https://huggingface.co/ycsh15151/EquiKey"
+      },
+      {
+        "field": "links.hf",
+        "quote": "https://huggingface.co/ycsh15151/EquiKey-VLA"
+      },
+      {
+        "field": "links.hf",
+        "quote": "「注」两个 HF 模型页均可访问：EquiKey（各任务 .pt + deploy.yaml）与 EquiKey-VLA（JAX checkpoint_step_40000），均标 Apache-2.0。"
+      }
+    ]
+  },
+  {
+    "id": "stars",
+    "name": "STARS*",
+    "aliases": [
+      "STARS*: Staged Agentic Robotic Disassembly System with a Self-Improving Frontier Model",
+      "STARS∗"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "Texas A&M University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.40330",
+    "summary": "自改进拆解智能体：源板 100%，未见板 64.6%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "GPT-6.2 Astra（固定权重，xhigh reasoning effort）负责长程编排与真机控制，仅用 RGB 视角+机器人状态；Claude Fable 5.2 作为审计模型检查 RSI 过程与 CALIPER 是否泄漏位置/深度信息；基线含微调 π0.5 VLA",
+      "actionHead": "动作由前沿模型按决策输出：一步决策 = 沿基座轴移动夹爪 / 调用 CALIPER 中的 routine / 宣布到达 start pose（每零件至多 3 次决策）；接触丰富操作由 code-based skill（固定 waypoint 序列）无模型调用执行；CALIPER 含文字 notes + 代码 routines，由 RSI 在线/离线迭代写成",
+      "architecture": "STARS* 四模块/两阶段 agent：①从每类零件的一条遥操作演示生成并测试 code-based skill；②在单块源板上在线练习+离线更新，由 GPT-6.2 Astra 递归自改进（RSI）写出 CALIPER 库，Claude Fable 5.2 每轮审计后冻结；③部署时核心 Astra 编排整板拆解，为每个零件新建一个 Astra 读冻结 CALIPER，最多 3 次决策到达 start pose，再由 code-based skill 完成拆解分拣，核心 Astra 检查结果",
+      "params": "未公开（GPT-6.2 Astra 与 Claude Fable 5.2 均为闭源前沿模型，正文未披露参数量；CALIPER 为文本/代码库、无模型参数；π0.5 基线参数量亦未报）"
+    },
+    "training": {
+      "data": "每类零件 1 条人工遥操作演示生成 code-based skill；单块源板在线练习+离线 RSI 写 CALIPER（无仿真、无权重更新）；每板每零件 10 次试验，3 个随机初始臂位；UR5e + Robotiq 2F-85，侧视 RGB + 腕部 RGB"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "「注」正文未报闭环控制频率或单步推理延迟；系统以决策步计量（每个零件至多 3 次决策，核心 Astra 按零件检查）；另报每成功任务耗时 1.4 min（源板）/3.3 min（未见板 A–D）与 94% 时间节省。",
+      "benchmarks": [
+        {
+          "name": "源板（新放置，五类零件，每零件 10 trials）",
+          "metric": "成功率（到达 start pose 成功区域）",
+          "value": "100%（51/51；Harness with π0.5 18%，9/51）",
+          "note": "每类零件 10 trials（CPU 11 trials），3 个随机初始臂位；成功区域按零件类型给定（mm 级）"
+        },
+        {
+          "name": "五块未见板（Boards A–E，每零件 10 trials）",
+          "metric": "成功率（到达 start pose 成功区域）",
+          "value": "64.6%（181/280；Boards A–D 128/200，Board E 53/80；Harness with π0.5 3.2%；Board E Direct Control 7.6%）",
+          "note": "Boards C/D 随机旋转；Board E 的 RSI 阶段：Online STARS 52.5%、STARS* 66.2%、Offline+ STARS* 75.0%；RAM 最难（30%）"
+        },
+        {
+          "name": "真机拆解效率（每成功任务时间/tokens）",
+          "metric": "时间 / tokens",
+          "value": "源板 1.4 min / 151k；Boards A–D 3.3 min / 249k；较 Direct Control 省 94% 时间、50% tokens",
+          "note": "时间含机器人运动；Board E STARS* 1.8 min / 238k vs Direct Control 32.5 min / 473k"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开（仅项目页；论文为 arXiv.org perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.40330",
+      "github": null,
+      "site": "https://stars-disassembly.github.io",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.40330v1 [cs.RO] 24 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Texas A&M University"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 EmbodiedAgent：具名 staged agentic system STARS*，以 GPT-6.2 Astra 规划/控制 + CALIPER 记忆库 + code-based skills + RSI，归 EmbodiedAgent。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：we introduce STARS*, a staged agentic system；有完整架构（Astra 编排 + CALIPER notes/routines + code-based skills + Claude 审计 RSI）与真机绝对成绩（源板 100%、五块未见板 64.6%）；非纯方法改进/benchmark/数据集。"
+      },
+      {
+        "field": "name",
+        "quote": "We introduce STARS*, a staged agentic system that brings this self-improvement directly to precise manipulation in an industrial task"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "GPT-6.2 Astra is the core of this system and handles both the orchestration of the long-horizon task and the robot control utilizing only RGB views and the robot state."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use Claude Fable 5.2 to audit the entire RSI process under a strict protocol to ensure CALIPER contains no leaked position information"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The platform is a UR5e with a Robotiq 2F-85 gripper and extended fingers, a fixed side RGB camera, and an inclined wrist RGB camera."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A decision a_t commands a move of the gripper in the base axes, calls a routine of CALIPER, or declares that the start pose has been reached."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A code-based skill is inspired by the SOP of one component kind and consists of a fixed sequence of waypoints from the start pose of a part"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The skill then runs on the robot without a model call."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "STARS* is a staged agentic system for industrial disassembly, in which one frontier model orchestrates the disassembly of a whole board and controls a real robot from RGB views"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Through audited RSI on a single source board, the model writes CALIPER with measured pose errors as feedback."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "CALIPER records how to measure and move with the robot and its cameras, which allows a new Astra to use it directly on unseen boards."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We combine online and offline RSI to raise the overall approach success rate."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未披露参数量：GPT-6.2 Astra 与 Claude Fable 5.2 均为闭源前沿模型；CALIPER 为文本/代码库，无模型参数；π0.5 基线参数量未报。"
+      },
+      {
+        "field": "training.data",
+        "quote": "For each kind, the SOP is given by one recorded demonstration D_c, which a human operator teaches by teleoperation on one part"
+      },
+      {
+        "field": "training.data",
+        "quote": "At each placement, we run 10 trials for each part without intervention, starting from three initial arm poses that are set at random and kept the same for all parts."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未报闭环控制频率或单步推理延迟；系统以决策步计量（每个零件至多 3 次决策，核心 Astra 按零件检查）；另报每成功任务耗时 1.4 min（源板）/3.3 min（未见板 A–D）与 94% 时间节省。"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "STARS* reaches the success region in 100% of approaches across the five component kinds on the source board at a new placement, whereas Harness with pi_0.5 reaches 18%"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "STARS* 10/10 10/10 10/10 10/10 11/11 51/51 1.4 151k"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On the five unseen boards, which are not in the VLA’s fine-tuning data, STARS* still succeeds in 64.6% of approaches, compared with 3.2% for Harness with pi_0.5 ."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On board E, STARS* reaches the success region in 66.2% of approaches, compared with 7.6% for Direct Control and 3.8% for Harness with pi_0.5 ."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "STARS* 20/20 16/50 27/40 41/50 24/40 128/200 3.3 249k"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Across the stages of RSI, the approach success rate on board E rises from 52.5% with Online STARS to 66.2% with STARS* and 75.0% with Offline+ STARS*."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "STARS* also needs 94% less time and 50% fewer tokens per successful task than Direct Control (Fig. 5 c)."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "STARS* 10/10 10/10 10/10 10/10 11/11 51/51 1.4 151k"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "STARS* 20/20 16/50 27/40 41/50 24/40 128/200 3.3 249k"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方项目页仅提供论文/视频，无权重下载；GitHub 组织 STARS-Disassembly 仅托管项目页仓库；weights 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」项目页与 GitHub 组织均未见代码仓库/代码链接；code 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」未见演示数据/评测数据/轨迹发布；data 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」官方项目页仓库无 LICENSE；仅论文为 arXiv 永久非独占许可；代码/权重/数据均未发布。"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://stars-disassembly.github.io"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project website: https://stars-disassembly.github.io"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」项目页可访问（含摘要、方法、结果、视频）；未见代码/权重/数据入口。"
+      }
+    ]
+  }
+]

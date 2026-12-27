@@ -1,10 +1,10 @@
 # 数据来源与核对记录
 
-- 数据版本：**2026-12-26**
+- 数据版本：**2026-12-27**
 - 收录窗口：2022-01-01 ~ 2026-12-04
-- 条目：**433** 条
-- 带正文引用：**433/433**　高可信度：**216**
-- 有参数量：216　有控制频率：157　有 benchmark 成绩：429
+- 条目：**439** 条
+- 带正文引用：**439/439**　高可信度：**218**
+- 有参数量：219　有控制频率：159　有 benchmark 成绩：435
 
 ## 怎么核的
 
@@ -42,6 +42,7 @@
 [AsyncVLA](https://arxiv.org/abs/2511.14148) | VLA | 2025-11 | 上海人工智能实验室 / 浙江大学 / Lumos Robotics | 整体 4.08B；confidence rater 为 4 层 transformer + linear rate head，308M（占 7.56%） | 未公开 | LIBERO（Spatial / Object / Goal / Long / Average） 98.4 / 99.2 / 98.6 / 93.4 / 97.4 | 未公开 / open | 11 | medium
 [ATLAS](https://arxiv.org/abs/2611.39194) | EmbodiedAgent | 2026-11 | UC Berkeley（加州大学伯克利分校，第一单位）；NVIDIA、The University of Hong Kong、Stanford University | 未公开 | 50 Hz | SIMPLE 基准三任务全身抓取（一段人类视频共用，30 试次） 29/30、28/30、30/30 | 未公开 / 未公开 | 8 | high
 [Atom-0.5](https://arxiv.org/abs/2612.15177) | WAM | 2026-12 | The University of Hong Kong / INFIFORCE / Huazhong University of Science and Technology | 未公开 | 未公开 | LIBERO-PLUS（SR） 82.6% | 未公开 / 未公开 | 16 | medium
+[Auriga-Atom](https://arxiv.org/abs/2612.40608) | EmbodiedAgent | 2026-12 | StellarEdge AI | Auriga-Atom 5.32B（HF safetensors 统计 total 5,323,759,872；来源：官方模型卡，非论文正文）；另附 8.15M 参数只读置信度 Judge（正文）；正文未披露动作模型总参数量 | 25 Hz | RoboAtomic（12 个动作模型，718 settings/model） 45.97（第一；WALL-OSS 38.95、Rex-M1-preview 32.44；D1–D6 六维；3D/2D 视觉扰动下保留 95.8% clean 性能） | open / open | 40 | medium
 [AWAM-0](https://arxiv.org/abs/2611.39553) | WAM | 2026-11 | 未公开 | 27B（推理骨干 Qwen3.5-27B，冻结）+ Wan2.2-5B 世界-动作骨干 | 未公开 | RoboDojo（五维平均，Score/SR） 14.26%（Score 20.08） | 未公开 / 未公开 | 8 | medium
 [Being-0](https://arxiv.org/abs/2503.12533) | EmbodiedAgent | 2025-03 | 北京大学 / 北京智源 BAAI / BeingBeyond | 未公开 | 未公开 | 真机长程任务完成率（全尺寸人形，Table 1） Fetch-bottle 0.90 / Deliver-basket 0.80 / Prepare-coffee 0.75 / Make-coffee 0.90 / Deliver-coffee 0.87（无 Connector 分别为 0.00 / 0.00 / 0.00 / 0.90 / 0.33） | 未公开 / partial | 15 | medium
 [Being-H0](https://arxiv.org/abs/2507.15597) | VLA | 2025-07 | Peking University（BeingBeyond） | 1B / 8B / 14B（InternVL3 三规模） | 未公开 | 真机 Pour-Cup（20 试次） 100% | 未公开 / 未公开 | 10 | medium
@@ -121,6 +122,8 @@
 [EmbodiedGPT](https://arxiv.org/abs/2305.15021) | EmbodiedAgent | 2023-05 | 香港大学 / 上海 AI Lab | 7B（LLaMA 语言主干） | 未公开 | Franka Kitchen（10 / 25 demos） 50.8% / 58.5%（BLIP-2 基线相对提升 1.6×） | 未公开 / open | 9 | high
 [Emerge-ICL (RUA-ICL)](https://arxiv.org/abs/2612.22199) | EmbodiedAgent | 2026-12 | Tsinghua University / SUSTech / CUHK-Shenzhen / NTU | 未公开 | 未公开 | RoboDojo 10 tasks（50 episodes） 69.90（GPT-as-Policy Hybrid 62.60；one-shot RoboICL 60.60） | 未公开 / open | 32 | medium
 [EO-1](https://arxiv.org/abs/2508.21112) | VLA | 2025-08 | 上海人工智能实验室（Shanghai AI Laboratory）/ 智元机器人 AgiBot | 3B | 未公开 | LIBERO（四个子集平均） 98.2% | open / open | 21 | high
+[EquiKey](https://arxiv.org/abs/2612.40587) | VLA | 2026-12 | 浙江大学 Grasp Lab / 香港大学 / Torch Kernel Co., Ltd. | EquiKey 关键位姿预测器约 1.21–2.13M 参数（<3M）；EquiKey-VLA 基于 π0.5（PaliGemma-2B + PaliGemma-300M），官方仓库称 ~3B 参数（来源：官方仓库，非论文正文） | 15 Hz | RoboTwin 2.0（10 个 one-shot OOD 任务，每任务 100 rollouts） 77.1% / 76.9%（EquiKey-VLA；π0.5 34.6%/32.3%，π0.5+LoRA 50.6%/43.3%） | open / open | 45 | high
+[η0（ETA0-27B）](https://arxiv.org/abs/2612.40976) | EmbodiedAgent | 2026-12 | 上海创智学院（Shanghai Innovation Institute）/ 复旦大学 / 南京大学 / 吉林大学 / 浙江大学（OpenETA Team） | 27B（HF 模型卡 27,781,427,952 参数 / 27.8B；基于 Qwen3.8-27B） | 未公开 | LIBERO（40 任务 × 10 starts = 400 trials） 88.5%（Qwen3.8-27B Base 18.0%；Stage 1 68.3%；Stage 2 only 85.5%；PEAR 72.0%；Kimi K3.1 Pro 64.0%） | open / open | 54 | high
 [EtherWM](https://arxiv.org/abs/2612.26939) | WorldModel | 2026-12 | 清华大学 / 华中科技大学 / 香港城市大学（东莞） / 北京交通大学 / 中国科学院大学 / 萨塞克斯大学 / 中国人民大学 / 北京航空航天大学 / 北京智源人工智能研究院 / 北京通用人工智能研究院 / TensorWell | 未公开 | 未公开 | 110 秒长程预测（200 held-out episodes，DROID+AgiBot，90–110 s 窗口） 20.2 dB / 0.18 / 66.0（MiniWorld 17.6 dB / 0.28 / 57.0） | 未公开 / 未公开 | 33 | high
 [Evo-1](https://arxiv.org/abs/2511.04555) | VLA | 2025-11 | 上海交通大学（School of AI, SJTU）/ EvoMind Tech / IAAR-Shanghai | 0.77B | 16.4 Hz | Meta-World（50 任务） 80.6% | open / open | 24 | high
 [EvoTac-VLA](https://arxiv.org/abs/2612.09116) | VLA | 2026-12 | 北京理工大学 / 汕头大学 / USTC / Dexmal | 未公开 | 未公开 | UniVTAC（6 任务平均，仿真 GelSight Mini） 83.50% | 未公开 / 未公开 | 16 | medium
@@ -174,6 +177,7 @@
 [Guava](https://arxiv.org/abs/2606.18363) | VLA | 2026-06 | University of Maryland College Park | 4B | 未公开 | 自建 agentic 仿真 benchmark（15 任务×30 试次，overall） 87.1% | open / open | 9 | medium
 [HACo](https://arxiv.org/abs/2609.36596) | VLA | 2026-09 | The University of Hong Kong / BAAI / Johns Hopkins University | 未公开 | 未公开 | 真机五任务平均成功率（20 次/任务） 83%（最强基线 T-Rex 35%、GR00T+Tactile 22%、GR00T 15%、ViTacFormer 4%） | partial / open | 6 | high
 [HAF-VLA](https://arxiv.org/abs/2610.26584) | VLA | 2026-10 | Peking University | 未公开 | 未公开 | 真实人形六任务主要基准（Tian Gong 3.0/2.0，归一化任务分平均，10 次 rollout） 68.3% | 未公开 / 未公开 | 12 | medium
+[HiPhys-RSI](https://arxiv.org/abs/2612.35965) | EmbodiedAgent | 2026-12 | Huawei Noah EAI Team（The North Star） | 未公开 | 未公开 | 2026 BEHAVIOR Challenge（BEHAVIOR-1K，100 项家务任务，隐藏测试，官方评测） 0.683 | 未公开 / 未公开 | 38 | medium
 [HIVE](https://arxiv.org/abs/2612.38369) | WAM | 2026-12 | 香港科技大学（广州）/ 深圳大学 | HIVE 可训练 96.31M（ACVB 28.5M + Flow Transformer 66.0M 等；另冻结 DINOv3 85.66M）；HIVE-small 可训练 22.69M；HIVE-CLS 67.80M | 未公开 | RoboTwin 18 任务平均（12 Franka + 6 ARX-X5） 57.06%（HIVE）；HIVE-small 52.11%；HIVE-CLS 39.17%；A2A 35.33% | 未公开 / 未公开 | 28 | high
 [HoloMotion-2](https://arxiv.org/abs/2611.41643) | MotionControl | 2026-11 | Horizon Robotics（地平线机器人） | 未公开 | 50 Hz | HumanTracker（2500 个未见动作，零样本/OOD） 76.78% / 90.04% / 0.0580 rad | partial / partial | 15 | medium
 [HomeBody](https://arxiv.org/abs/2612.36163) | EmbodiedAgent | 2026-12 | Stanford University（斯坦福大学） | 未公开 | 未公开 | BEHAVIOR-1K 25 个多物体任务（20 场景，Claude Opus 5.5） 76%（同时给地图与场景记忆）；缺地图或场景记忆任一项 ≤12%；平均 16.7 次工具调用 | 未公开 / open | 41 | high
@@ -291,6 +295,7 @@
 [π0-FAST](https://arxiv.org/abs/2501.09747) | VLA | 2025-01 | Physical Intelligence | π0-FAST = PaliGemma-3B 骨干（自回归解码用其中 2B 语言模型），无独立 300M action expert | 50 Hz | 真机评测（T-Shirt Folding 50 Hz / Table Bussing 20 Hz / DROID 15 Hz，每策略 44 trials，按任务进度 rubric 打分） 未公开 | open / open | 12 | medium
 [π0.5](https://arxiv.org/abs/2504.16054) | VLA | 2025-04 | Physical Intelligence | 2B VLM + 300M action expert（正文未给总参数量） | 50 Hz | 真机家庭评测（3 个厨房 + 3 个卧室，均为训练未见场景）多阶段清洁/整理任务 未公开 | open / open | 10 | medium
 [PIN-WM](https://arxiv.org/abs/2504.16693) | WorldModel | 2025-04 | 国防科技大学 / 武汉大学 / 深圳大学 | 未公开 | 未公开 | 仿真目标域策略表现（Push / Flip，各 100 episode） Push 97%、Flip 83% | 未公开 / partial | 13 | medium
+[PlanSpan](https://arxiv.org/abs/2612.36206) | VLA | 2026-12 | University of Technology Sydney（悉尼科技大学） | 未公开 | 未公开 | MetaWorld（50 任务，每任务 200 starts；冻结 pi_0.5 骨干） SR 73.11%，N_VLA 7.71（Fixed-5 67.64%/30.12；PACE-Δ 67.75%/26.91；PACE 60.40%/6.85；VLA-Corrector cap50 58.51%/6.88） | 未公开 / 未公开 | 39 | medium
 [PLATO](https://arxiv.org/abs/2612.34276) | Perception | 2026-12 | 复旦大学 / 中国科学技术大学 / 上海交通大学 / 北京大学 / 自变量机器人（X Square Robot） | 未公开 | 未公开 | 真机四任务（cable-tie threading / conveyor sorting / flower insertion / Wuji grasping；nominal 与 randomized） pi_0.5 + PLATO supervision：nominal 85.42%（73.75%）、randomized 73.33%（47.92%）；LingBot-VLA 2.0 50.00% / 45.83%；cable-tie nominal 96.67%（63.33%） | open / open | 77 | medium
 [PointWorld](https://arxiv.org/abs/2601.03782) | WorldModel | 2026-01 | Stanford University | 1B（PointWorld-1B；另有 411M 小模型） | 20 Hz | 真机 Franka 八项任务（刚体推 / 变形物 / 铰接物 / 工具使用，Figure 8） 未公开（仅图内标注，正文无数值） | partial / partial | 11 | medium
 [PokéVLA](https://arxiv.org/abs/2604.20834) | VLA | 2026-04 | CASIA（中科院自动化所） | 1.22B | 未公开 | LIBERO（四 suite 合计） 98.2% | partial / partial | 9 | medium
@@ -363,6 +368,7 @@
 [Spotlight-WAM](https://arxiv.org/abs/2612.22905) | WAM | 2026-12 | Goertek Alpha Labs | 未公开 | 未公开 | LIBERO one-shot（四 suite 平均，Fig 4；最强基线 79.0%） 87.1% | 未公开 / 未公开 | 30 | medium
 [SSPARC](https://arxiv.org/abs/2612.39819) | MotionControl | 2026-12 | Mohamed bin Zayed University of Artificial Intelligence（MBZUAI）/ Zhejiang Chenjing Intelligent Technology Co., Ltd. | 未公开 | 50 Hz | HumanML3D-G1 测试（3,711 prompt，G1-TMR 生成质量） R@3 0.866（GT 0.876）；FID 0.015（Kimodo-G1 0.621）；MM-Dist 0.708（GT 0.718） | partial / open | 50 | high
 [STANCE](https://arxiv.org/abs/2612.30257) | MotionControl | 2026-12 | University of California, Berkeley | narrow 0.54M / medium 4.96M / wide 9.16M（主对比用 wide STANCE 9.16M 对 wide MLP 8.93M） | 50 Hz | G1 站立平衡（MuJoCo，μ=0.75，1 Hz 推，σ=0.5 m/s；5 s 存活率） 67.7% ± 9.0（3 seeds，200 starts/seed，10^5 预训练步） | 未公开 / 未公开 | 26 | high
+[STARS*](https://arxiv.org/abs/2612.40330) | EmbodiedAgent | 2026-12 | Texas A&M University | 未公开 | 未公开 | 源板（新放置，五类零件，每零件 10 trials） 100%（51/51；Harness with π0.5 18%，9/51） | 未公开 / 未公开 | 36 | medium
 [State-WAM](https://arxiv.org/abs/2612.36341) | WAM | 2026-12 | Nanyang Technological University / SenseTime Research / Tongji University / Imperial College London / S-Lab, NTU / ACE Robotics | 未公开 | 20 Hz | RoboMME（16 任务，4 套件）总体平均 State-WAM 53.75% ± 0.45（RTP 48.63%、Mem4Act 49.88%、FlowMem 48.00%、LaST0 46.25%、FrameSamp+Modul 44.51%、LingBot-VA 40.38%、Fast-WAM 10.04%、pi_0.5 17.93%） | 未公开 / 未公开 | 32 | medium
 [StateVLA](https://arxiv.org/abs/2612.34336) | VLA | 2026-12 | 山东大学 / 深圳 Loop Area Institute / 哈尔滨工业大学（深圳）/ 西安电子科技大学 / 山东省静态交通大模型重点实验室 | 未公开 | 未公开 | RLBench（18 任务，每任务 100 条示教） 89.3%（平均 rank 1.78；BridgeVLA 88.2%、TVVE 86.6%、ARP 81.6%；11 个任务达到或并列最佳） | partial / open | 64 | medium
 [StateWAM](https://arxiv.org/abs/2612.11841) | WAM | 2026-12 | Institute of Automation, Chinese Academy of Sciences / University of Chinese Academy of Sciences | 未公开 | 24.52 Hz | RoboTwin 2.0（50 任务）Clean / Random 平均成功率 93.62% / 93.12%（每任务 100 rollouts） | 未公开 / 未公开 | 21 | medium
@@ -1204,6 +1210,57 @@
 - **hzNote** — “「注」正文未报闭环控制频率或单步推理延迟”
 - **training.compute** — “「注」正文未报训练 GPU 型号、卡数或卡时”
 - **openness** — “「注」论文未给代码/权重链接，arxiv 注释与检索均未找到官方仓库或 HF 模型页；训练数据仅引用开源数据集，Atom-Cur 清洗结果未公开”
+
+### Auriga-Atom（`auriga-atom`）
+
+- 论文：https://arxiv.org/abs/2612.40608
+- 机构 / 发布：StellarEdge AI · 2026-12
+- 框架：WALL-OSS 基础上：Qwen3.5 VLM（HF config：32 层文本、hidden 2560、vocab 248320；24 层 ViT hidden 1024）+ flow-matching action expert；每 4 层通过 joint attention 耦合 VLM 上下文与动作 token + flow-matching 动作专家，一次生成 32 步双臂动作块（32×26：每臂 10 维平移/旋转/夹爪 + 6 维 padding，执行 20 个臂通道）；推理从高斯噪声积分速度场生成 32 步动作；按 preset 执行 chunk 前缀（宏 preset 16 步，M4–M5 为 24/14 步）后重规划
+- 参数量：Auriga-Atom 5.32B（HF safetensors 统计 total 5,323,759,872；来源：官方模型卡，非论文正文）；另附 8.15M 参数只读置信度 Judge（正文）；正文未披露动作模型总参数量　速度：25 Hz　训练数据：3,500 条仿真演示（RoboDojo 35 任务 × 100 条，双臂 ARX X5）；训练时按 L3/L2/L1 三层指令与 bimanual atom 掩码；Judge 另用闭环 rollout 监督
+- 开源：权重 open / 代码 open / 数据 partial / 许可 Apache-2.0（Auriga-Atom 代码/权重/Judge）；MIT（Auriga harness 与 RoboAtomic 基准）
+- 来源：<https://arxiv.org/abs/2612.40608> · <https://github.com/StellarEdge-AI/Auriga-Atom>
+
+正文核对：
+- **released** — “arXiv:2612.40608v1 [cs.RO] 24 Dec 2026”
+- **org** — “StellarEdge AI Technical Team”
+- **family** — “「注」判 EmbodiedAgent：论文核心是四层分层控制架构（System 2 规划器 + System 1 动作模型 + 三接口 + 记忆/监督/委派），Auriga-Atom 为其中冻结的 VLA 动作模型；属规划/工具调用/记忆的分层 agent 系统。”
+- **decision** — “「注」收录：具名分层控制/agent 系统 Auriga + Auriga-Atom，有完整架构（四层控制 + 三权重解耦接口 + 双臂原子 VLA）与 RoboAtomic/RoboDojo 绝对成绩；官方仓库+HF 已开权重与推理代码；非纯方法改进/benchmark。”
+- **framework.backbone** — “Building on WALL-OSS [ 45 ] , Auriga-Atom pairs a Qwen3.5 vision-language model (VLM) [ 34 ] with an action expert ( Fig. 3 ).”
+- **framework.backbone** — “Every fourth layer couples the two streams through joint attention .”
+- **framework.backbone** — “Auriga-Atom pairs a pretrained vision-language context encoder with a flow-matching action expert ( Sec. 3.1 ) trained on three-level bimanual atomic decompositions ( Sec. 3.2 ).”
+- **framework.actionHead** — “The expert models a 32-step action chunk A=(a_1,ldots,a_32)inmathbbR^32x 26 .”
+- **framework.actionHead** — “The action expert integrates the learned velocity field from Gaussian noise to generate 32 bimanual actions.”
+- **framework.actionHead** — “The controller executes a preset-configured prefix of the chunk (16 steps in macro presets M1–M3, and 24 or 14 steps under two-gear presets M4–M5; Tab. 4 )”
+- **framework.architecture** — “We extend the Auriga harness into a four-layer hierarchical control architecture that composes frozen System 2 planners with frozen System 1 action models”
+- **framework.architecture** — “structured conditioning with epoch memory, runtime supervision with idle-arm clamping and calibrated confidence gating, and parameter-free boundary trajectory refinement.”
+- **framework.architecture** — “We instantiate this stack in simulation with Auriga-Atom , a bimanual atomic action model paired with a closed-form Trajectory Refiner and a read-only confidence Judge”
+- **framework.params** — “An 8.15M-parameter Judge attaches to frozen Auriga-Atom ( Fig. 7 ) and estimates, at each action-model inference t within an L2 subtask attempt s”
+- **framework.params** — “safetensors metadata total 5,323,759,872（5.32B，F32；来源：官方模型卡/HF，非论文正文）”
+- **framework.params** — “「注」正文未披露 Auriga-Atom 总参数量；HF 模型卡 safetensors 统计 total 5,323,759,872（约 5.32B），另报 8.15M 参数只读 Judge。”
+- **training.data** — “The annotation corpus comprises 100 demonstrations for each of 35 RoboDojo tasks, or 3,500 episodes recorded with a simulated dual-arm ARX X5 robot.”
+- **perf.controlHz** — “At the 25 Hz native rate, pi_phi predicts 32-step action chunks from the head and wrist views ( Sec. 3 ), and a prefix of each chunk is executed before it replans.”
+- **perf.controlHz** — “250 Hz bimanual PhysX simulation (25 Hz control)”
+- **perf.controlHz** — “250 Hz physics, 25 Hz control”
+- **perf.hzNote** — “「注」25 Hz 为 RoboDojo/RoboAtomic 的闭环控制频率（250 Hz PhysX 物理、25 Hz 控制；pi_phi 在 25 Hz 原生速率下预测 32 步动作块并执行 chunk 前缀）；Auriga-Atom 推理本身未单报延迟/Hz。”
+- **perf.benchmarks[0]** — “Auriga-Atom ranks first overall at 45.97 , leading runner-up Wall-OSS (38.95) by +7.02 points”
+- **perf.benchmarks[0]** — “retaining 95.8% of its clean performance under 3D and 2D visual perturbations”
+- **perf.benchmarks[0]** — “Auriga-Atom (Ours) VLA 45.97 28.57 31.23 65.21 43.19 74.54 42.34”
+- **perf.benchmarks[1]** — “Auriga + Auriga-Atom reaches 52.25% SR (418/800, Score 58.04) at 2.37M total tokens—outperforming System 2 only (396/800, 49.50%, Score 55.51, 2.76M”
+- **perf.benchmarks[2]** — “substituting a stronger frozen planner lifts coupled completion from 53.3% to 88.9% (vs. 80.0% for the upgraded planner alone) without retraining Auriga-Atom.”
+- **openness.weights** — “We release the inference code, action weights and JiL Judge weights under Apache 2.0（来源：官方仓库/HF，非论文正文）”
+- **openness.weights** — “「注」HF StellarEdge/Auriga-Atom 已上传 model.safetensors（21.3 GB，5.32B 参数）、judge.pt（32.6 MB）与 processor/normalizer，Apache-2.0；weights 判 open。”
+- **openness.code** — “This repository contains the standalone action model.（来源：官方仓库，非论文正文）”
+- **openness.code** — “「注」官方仓库 StellarEdge-AI/Auriga-Atom（Apache-2.0）含 auriga_atom/、examples/、tests/ 推理代码；Auriga harness 仓库 StellarEdge-AI/Auriga（MIT）开源；code 判 open。”
+- **openness.data** — “We will release the benchmark suite and evaluation trajectories.”
+- **openness.data** — “Benchmark evaluation code, manifests, and archived result logs are released under the MIT License（来源：官方仓库，非论文正文）”
+- **openness.data** — “「注」RoboAtomic 仓库（MIT）已发布基准 manifests/schedules 与归档结果日志；论文称基准套件与评测轨迹将发布（尚未发布），3,500 条训练演示未发布；data 判 partial。”
+- **openness.license** — “Apache-2.0 license（来源：官方仓库，非论文正文）”
+- **openness.license** — “MIT License（来源：官方仓库，非论文正文）”
+- **links.github** — “https://github.com/StellarEdge-AI/Auriga-Atom”
+- **links.github** — “「注」官方仓库可访问（StellarEdge-AI/Auriga-Atom，Apache-2.0）；harness 代码在 https://github.com/StellarEdge-AI/Auriga（MIT），基准在 https://github.com/StellarEdge-AI/RoboAtomic（MIT）。”
+- **links.site** — “https://auriga.stelledge.com/atom/”
+- **links.hf** — “https://huggingface.co/StellarEdge/Auriga-Atom”
+- **links.hf** — “「注」HF 模型页可访问，含 model.safetensors（21.3 GB）、judge.pt（32.6 MB）、model_config.json、processor/ 与 normalizer。”
 
 ### AWAM-0（`awam-0`）
 
@@ -3736,6 +3793,127 @@ arXiv:2611.39553v1 [cs.RO] 29 Nov 2026
 - **links.site** — “https://eo-robotics.ai/eo-1（可访问；不在论文正文中，来自项目页或 arXiv HTML 页面）”
 - **released** — “「注」arXiv 2508.21112 首次提交于 2025-08，released 取 2025-08”
 
+### EquiKey（`equikey`）
+
+- 论文：https://arxiv.org/abs/2612.40587
+- 机构 / 发布：浙江大学 Grasp Lab / 香港大学 / Torch Kernel Co., Ltd. · 2026-12
+- 框架：EquiKey-VLA 以 π0.5 为基座：PaliGemma-2B understanding expert（视觉+语言+状态上下文）+ PaliGemma-300M action expert（MoT）；EquiKey 为 SE(3)-Transformer 全局打分模型 + 向量神经元局部位姿模型（几何编码）；官方仓库称 EquiKey-VLA ~3B 参数 + EquiKey-VLA 沿用 π0.5 flow-matching action expert 生成连续动作块（真机 action chunk size=30，RTC 平滑执行）；关键位姿以 Keypose 字段注入 understanding expert 的文本 prompt；EquiKey 先预测稀疏 SE(3) 关键位姿序列并按时间调度作高层几何目标
+- 参数量：EquiKey 关键位姿预测器约 1.21–2.13M 参数（<3M）；EquiKey-VLA 基于 π0.5（PaliGemma-2B + PaliGemma-300M），官方仓库称 ~3B 参数（来源：官方仓库，非论文正文）　速度：15 Hz　训练数据：RoboTwin 2.0：40 任务共享训练 EquiKey-VLA，10 个 OOD 任务每任务 1 条演示训练 EquiKey；每任务 50 clean + 500 randomized demos；真机 UR5：3 个 ID 任务各 50 条（150），3 个 OOD 任务各 1 条（3）
+- 开源：权重 open / 代码 open / 数据 partial / 许可 MIT（官方代码仓库）；Apache-2.0（HF 模型卡）
+- 来源：<https://arxiv.org/abs/2612.40587> · <https://github.com/ycsh15151/EquiKey>
+
+正文核对：
+- **released** — “arXiv:2612.40587v1 [cs.RO] 24 Dec 2026”
+- **org** — “1 Grasp Lab, Zhejiang University, 2 The University of Hong Kong, 3 Torch Kernel Co., Ltd.”
+- **family** — “「注」判 VLA：具名框架 EquiKey + 具名策略 EquiKey-VLA（π0.5 基座的关键位姿条件化 VLA），直接输出连续动作，归 VLA。”
+- **decision** — “「注」收录：具名分层框架 EquiKey + 具名策略 EquiKey-VLA（π0.5 基座的关键位姿条件化 VLA），有自身架构（SE(3) 等变关键位姿预测器 + 关键位姿条件化 VLA）与 RoboTwin/真机绝对成绩；官方仓库+HF 已开代码与权重；非纯加模块。”
+- **framework.backbone** — “We choose pi_0.5 ( Black et al., 2025 ) as the base VLA model, which is built on a PaliGemma-based ( Beyer et al., 2024 ) mixture-of-transformers (MoT) architecture”
+- **framework.backbone** — “The understanding expert consists of a PaliGemma-2B backbone that processes the current images, task instruction, and robot state to extract semantic and contextual information.”
+- **framework.backbone** — “The action expert is implemented using a PaliGemma-300M backbone to generate action chunks through flow matching.”
+- **framework.backbone** — “The SE(3) -Transformer score model ( Fuchs et al., 2020 ) processes a voxelized radius graph of P and produces the stage-conditioned scalar field”
+- **framework.actionHead** — “The action expert is implemented using a PaliGemma-300M backbone to generate action chunks through flow matching.”
+- **framework.actionHead** — “We set the action chunk size to 30 and employ RTC ( Black et al., 2026 ) for smoother execution.”
+- **framework.actionHead** — “EquiKey predicts task-specific keypose sequences as geometric priors, while EquiKey-VLA generates continuous actions conditioned on these priors and the current observations.”
+- **framework.architecture** — “We introduce a hierarchical framework for one-shot VLA adaptation that integrates EquiKey , an object-centric SE(3) -equivariant keypose predictor”
+- **framework.architecture** — “EquiKey predicts task-specific keypose sequences as geometric priors, while EquiKey-VLA generates continuous actions conditioned on these priors and the current observations.”
+- **framework.architecture** — “Based on ablation findings, we select conditioning solely on the understanding expert as our primary model configuration.”
+- **framework.params** — “We propose EquiKey , a lightweight SE(3) -equivariant keypose sequence predictor with fewer than 3M parameters”
+- **framework.params** — “Depending on the number of keypose slots and stage-specific readout heads, the complete model contains approximately 1.21–2.13M parameters across our task configurations.”
+- **framework.params** — “EquiKey-VLA (~3B parameters) is pretrained on 40 RoboTwin 2.0 tasks（来源：官方仓库，非论文正文）”
+- **framework.params** — “「注」EquiKey 预测器 1.21–2.13M 参数（<3M）；EquiKey-VLA 以 π0.5 为基座（PaliGemma-2B + PaliGemma-300M），官方仓库称 ~3B 参数。”
+- **training.data** — “For each task, the benchmark provides 50 demonstrations collected in clean scenes and 500 demonstrations collected under extensive scene randomization.”
+- **training.data** — “we randomly select 40 tasks for shared VLA training as the in-distribution (ID) split and reserve the remaining 10 tasks as the out-of-distribution (OOD) split”
+- **training.data** — “We collect 50 demonstrations for each of the 3 ID tasks (150 in total), and only one demonstration for each of the 3 OOD tasks (3 in total)”
+- **perf.controlHz** — “During policy inference, the UR5 is controlled through the RTDE interface using Cartesian end-effector position control at 15 Hz.”
+- **perf.controlHz** — “We set the action chunk size to 30 and employ RTC ( Black et al., 2026 ) for smoother execution.”
+- **perf.hzNote** — “「注」15 Hz 为真机闭环控制频率（UR5 经 RTDE 做笛卡尔末端位置控制，15 Hz；action chunk size 30，RTC 平滑执行）；RoboTwin 仿真侧未报控制频率。”
+- **perf.benchmarks[0]** — “On 10 one-shot OOD tasks in RoboTwin 2.0, our method achieves average success rates of 77.1% and 76.9% under the Easy and Hard settings”
+- **perf.benchmarks[0]** — “improving the strongest VLA baseline by 42.5% and 44.6% and the strongest task-specific one-shot adaptation baseline by 26.5% and 33.6%, respectively.”
+- **perf.benchmarks[0]** — “pi_0.5 + LoRA 1 demo Yes 467M 50.6 43.3 Ours 1 demo No 3M 77.1 76.9”
+- **perf.benchmarks[1]** — “In real-world one-shot Task-OOD experiments, our method achieves a 73.3% success rate, substantially outperforming the strongest baseline at 18.3%.”
+- **perf.benchmarks[1]** — “EquiKey-VLA achieves 90.0% on Area-ID and retains 66.7% success on Area-OOD for the Task-ID tasks”
+- **perf.benchmarks[1]** — “EquiKey-VLA achieves 78.3% on Task-ID and 73.3% on Task-OOD”
+- **openness.weights** — “The model checkpoints are released separately from this code repository.（来源：官方仓库，非论文正文）”
+- **openness.weights** — “「注」HF ycsh15151/EquiKey 上传各任务 keypose checkpoint（last.pt + deploy.yaml）；HF ycsh15151/EquiKey-VLA 上传 JAX checkpoint（checkpoint_step_40000）；均 Apache-2.0；weights 判 open。”
+- **openness.code** — “The original EquiKey project code is released under the MIT License（来源：官方仓库，非论文正文）”
+- **openness.code** — “「注」官方仓库 ycsh15151/EquiKey（MIT）含 src/EquiKey 模型代码、scripts/ 训练与评测脚本、config/ 与 RoboTwin 集成；code 判 open。”
+- **openness.data** — “This research utilizes publicly available benchmark datasets released under appropriate open-source licenses, alongside additional data collected by the authors.”
+- **openness.data** — “Download the RoboTwin 2.0 dataset in LeRobot format（来源：官方仓库，非论文正文）”
+- **openness.data** — “「注」RoboTwin 2.0 数据集公开（HF robbyant/robotwin-clean-and-aug-lerobot），但作者自采真机演示（150+3 条）未见发布；data 判 partial。”
+- **openness.license** — “The original EquiKey project code is released under the MIT License（来源：官方仓库，非论文正文）”
+- **openness.license** — “license:apache-2.0（来源：官方模型卡/HF，非论文正文）”
+- **links.github** — “https://github.com/ycsh15151/EquiKey”
+- **links.github** — “「注」官方仓库可访问（ycsh15151/EquiKey，MIT；仓库描述标注 [ICLR 2027]），含模型代码、训练/评测脚本与配置。”
+- **links.site** — “https://ycsh15151.github.io/EquiKey-Page”
+- **links.hf** — “https://huggingface.co/ycsh15151/EquiKey”
+- **links.hf** — “https://huggingface.co/ycsh15151/EquiKey-VLA”
+- **links.hf** — “「注」两个 HF 模型页均可访问：EquiKey（各任务 .pt + deploy.yaml）与 EquiKey-VLA（JAX checkpoint_step_40000），均标 Apache-2.0。”
+
+### η0（ETA0-27B）（`eta0`）
+
+- 论文：https://arxiv.org/abs/2612.40976
+- 机构 / 发布：上海创智学院（Shanghai Innovation Institute）/ 复旦大学 / 南京大学 / 吉林大学 / 浙江大学（OpenETA Team） · 2026-12
+- 框架：Qwen3.8-27B Base（保留其架构，视觉编码器、视觉投影与语言模型联合训练；BF16 27.8B） + 无独立动作头：模型直接生成文本/JSON 工具调用，经 OpenETA 执行 mark_point（单像素深度）、bbox（区域 3D 点）、move_to（相对位移+旋转）、motion_traj（指定 tick 的绝对末端轨迹）与 finish；夹爪命令随段携带
+- 参数量：27B（HF 模型卡 27,781,427,952 参数 / 27.8B；基于 Qwen3.8-27B）　速度：未公开　训练数据：Stage 1：3.92M 样本 / 17 来源，含 BridgeData V2、DROID、ABC-130K、RoboCOIN、RoboMIND、Galaxea Open-World、BEHAVIOR-1K、LIBERO/LIBERO-Pro、RLBench、VLABench 及 2D grounding、规划、末端点与仿真交互；Stage 2：2,083 条 LIBERO 成功轨迹（38/40 任务，55,076 教师轮次，2,279 fragments），由 Kimi K3.1 Pro 经 OpenETA 采集
+- 开源：权重 open / 代码 open / 数据 partial / 许可 Apache-2.0（官方仓库与 HF 模型卡，代码/权重）；数据 ETA0-PostTraining-Data 未单列许可、沿用上游条款；论文 CC BY-NC-SA 4.0
+- 来源：<https://arxiv.org/abs/2612.40976> · <https://github.com/OpenMOSS/OpenETA>
+
+正文核对：
+- **family** — “「注」按任务性质归类：以 VLM 为策略、经 OpenETA 工具接口观察并操控机器人的 robot-use agent（具身智能体），归入 EmbodiedAgent”
+- **family** — “「注」收录判定：发布具名具身模型 η0（ETA0-27B，27B agentic model for robot use），有架构（Qwen3.8-27B + OpenETA + 两阶段训练）、仿真 benchmark 与真机成绩，且官方开源代码/权重/数据，符合模型发布口径”
+- **released** — “arXiv:2612.40976v1 [cs.RO] 24 Dec 2026”
+- **released** — “「注」arXiv 首次提交 2026-12-24，released 记 2026-12；官方仓库 ETA0-27B/ETA0 System 于 2026-11-30 开源，HF 权重页 2026-12-12 更新”
+- **org** — “Shanghai Innovation Institute, Fudan University, Nanjing University, Jilin University, Zhejiang University”
+- **org** — “ETA0-27B is the OpenETA team's official 27B embodied agent release from Shanghai Innovation Institute.（来源：官方模型卡，非论文正文）”
+- **framework.backbone** — “We introduce eta_0 (ETA0), a 27B agentic model for robot use.”
+- **framework.backbone** — “We retain the architecture of Qwen3.8-27B Base.”
+- **framework.backbone** — “To test what these episodes alone contribute, we fine-tune Qwen3.8-27B Base directly on them.”
+- **framework.params** — “a 27B agentic model built on a pretrained vision-language model (VLM)”
+- **framework.params** — “「注」HF 模型页显示 27.8B / 27,781,427,952 参数（BF16），与论文 27B 口径一致；params 写 27B（27.8B）”
+- **framework.actionHead** — “The model generates text without a separate action head. A command can request information, move the robot or end the episode.”
+- **framework.actionHead** — “mark_point Read depth at one pixel and return the surface position and offset from the tool.”
+- **framework.actionHead** — “move_to Apply a translation and a rotation relative to the measured pose.”
+- **framework.actionHead** — “motion_traj Follow a sequence of absolute end-effector targets at specified ticks.”
+- **framework.actionHead** — “finish End the attempt. The benchmark checks whether the task succeeded.”
+- **framework.architecture** — “In the ETA System, eta_0 chooses where to measure and how to move the robot.”
+- **framework.architecture** — “OpenETA translates each request into a query on the current camera view or a command for the robot controller.”
+- **framework.architecture** — “The ETA System can extend this setup with two independent modules ( figure 2 ).”
+- **framework.architecture** — “a 4-Block prefix-stable layout ( figure 2 ) further aligns stage compaction with ETA0-27B ’s 128K training horizon”
+- **training.data** — “We adapt the VLM to robotics through supervised continued pre-training.”
+- **training.data** — “Our 3.92 million examples from 17 sources combine VLA datasets, 2D grounding data and simulated interactions.”
+- **training.data** — “Stage 2 uses 2,083 successful LIBERO episodes.”
+- **training.data** — “We retain the full chain of thought (CoT) and JSON command that Kimi K3.1 Pro generated at each valid turn while controlling the robot through OpenETA.”
+- **training.data** — “The teacher succeeded on 38 of 40 LIBERO tasks ( figure 5 ).”
+- **training.compute** — “We train all parameters in BF16 on 128 H200 GPUs using Megatron tensor parallelism [ 38 ] and Adam with weight decay 0.01.”
+- **training.compute** — “We reset the optimizer and train all parameters at 2x 10^-6 on 16 H200 GPUs.”
+- **perf.hzNote** — “The simulator interpolates between targets at 20 Hz. Each segment lasts one to 60 ticks and carries a single gripper command.”
+- **perf.hzNote** — “eta_0 averages 40.47 motions over all LIBERO-Pro starts.”
+- **perf.hzNote** — “「注」无闭环控制频率：模型按回合异步调用（一次调用可返回多条动作/轨迹），20 Hz 仅为仿真目标点插值频率；论文只报 trial 级耗时（LIBERO-Pro 成功 trial 平均 7.48 分钟 / 中位 4.02 分钟），controlHz 记 null”
+- **benchmark** — “eta_0 achieves the highest success rate of any evaluated model ( table 3 ): 88.5% on LIBERO, 82.0% on LIBERO-Pro, and 53.3% on RoboCasa.”
+- **benchmark** — “On the long-horizon subsets, it reaches 69.0% on LIBERO-10 and 51.6% on LIBERO-Pro-10.”
+- **benchmark** — “On LIBERO-Pro, eta_0 succeeds in 81.0% of trials where the task changes, compared with published rates of 0.0–0.8% for three vision-language-action (VLA) models.”
+- **benchmark** — “eta_0 completed 29 of 30 trials ( table 6 ).”
+- **benchmark** — “eta_0 completed all 20 placements without fine-tuning, ten with blocks and ten with food.”
+- **benchmark** — “eta_0 succeeded in four of five trials, including both with the reversed instruction.”
+- **benchmark** — “eta_0 and the Stage 2–only model each placed the displaced block in the tray in all five trials.”
+- **benchmark** — “On a dual-arm Piper platform unseen during training, eta_0 coordinated both arms to place two objects in a shared tray.”
+- **benchmark** — “After seeing the arm write the digit 2 once, eta_0 writes ETA on a whiteboard without further training.”
+- **openness.weights** — “This repository contains the full BF16 checkpoint from JSON Step 2279. The model is a fine-tuned derivative of Qwen3.8-27B.（来源：官方模型卡，非论文正文）”
+- **openness.weights** — “The weights have been modified through training. This release follows the Apache 2.0 license.（来源：官方模型卡，非论文正文）”
+- **openness.weights** — “「注」HF 集合 OpenMOSS-Team/openeta 公开 ETA0-27B（BF16，27.8B，JSON Step 2279）及 ETA0-preview-27B/DFlash2/NVFP4 等权重，Apache-2.0；weights 记 open”
+- **openness.code** — “OpenETA is licensed under the Apache License 2.0.（来源：官方仓库，非论文正文）”
+- **openness.code** — “We open-source ETA0-27B and its companion DFlash2 speculative decoding draft weights (supporting fast local single-GPU RTX 5090 deployment)（来源：官方仓库，非论文正文）”
+- **openness.code** — “「注」官方仓库 https://github.com/OpenMOSS/OpenETA（Apache-2.0）含 eta0/ 运行时、deploy/serve_vllm.py、LIBERO 评测、GUI Gate 与 skills；code 记 open”
+- **openness.data** — “Simulation portions of the official ETA0 Stage 1 & Stage 2 post-training recipes（来源：官方仓库，非论文正文）”
+- **openness.data** — “This assembly does not grant a new blanket license to upstream data. Source-specific terms and redistribution permissions continue to apply.（来源：官方模型卡，非论文正文）”
+- **openness.data** — “「注」官方 HF 发布 ETA0-PostTraining-Data（27,011 training fragments / 399,441 图像，仅仿真部分；真机与 general rows 未放），且数据卡未单列许可、沿用上游条款；data 记 partial”
+- **openness.license** — “License: CC BY-NC-SA 4.0”
+- **openness.license** — “「注」官方仓库与 HF 模型卡为 Apache-2.0；数据 ETA0-PostTraining-Data 未单列许可、沿用上游条款；论文为 CC BY-NC-SA 4.0”
+- **links.github** — “「注」https://github.com/OpenMOSS/OpenETA（官方仓库，Apache-2.0；2026-11-30 开源 ETA0-27B 与 ETA0 System）”
+- **links.site** — “「注」https://openmoss.ai/OpenETA/（官方项目页，标题 ETA0-27B (η₀): An Open-Weight Embodied Agentic Model）”
+- **links.hf** — “「注」HF 集合 https://huggingface.co/collections/OpenMOSS-Team/openeta；主权重 OpenMOSS-Team/ETA0-27B（BF16，27.8B，Apache-2.0）；数据集 OpenMOSS-Team/ETA0-PostTraining-Data”
+- **conflicts** — “「注」论文 Table 3 与官方 HF 模型卡对三项仿真 benchmark 报值不同（模型卡为 DFlash2 K=7 评测口径），页面 benchmarks 采用论文 Table 3 口径，模型卡数值列入 conflicts 备查”
+
 ### EtherWM（`etherwm`）
 
 - 论文：https://arxiv.org/abs/2612.26939
@@ -5466,6 +5644,55 @@ S”
 - **benchmarks.avg** — “Average 68.3 53.3 37.8 25.0 25.6”
 - **benchmarks.avgNarrative** — “achieves the best or tied-best normalized score on all six tasks”
 - **benchmarks.BoxTransfer** — “Box Transfer 80 [49, 94]”
+
+### HiPhys-RSI（`hiphys-rsi`）
+
+- 论文：https://arxiv.org/abs/2612.35965
+- 机构 / 发布：Huawei Noah EAI Team（The North Star） · 2026-12
+- 框架：未公开 + 不训练统一动作头：编码 agent 生成可执行 Python pipeline，组合经典感知/导航/规划/IK/控制模块（含 code-as-policy 例程）直接驱动机器人；另用 pipeline 轨迹 + benchmark 示范 per-task 后训练 pi_0.5 系 VLA（Meta-1-Epoch / Meta-2-Epochs / Per-Task 三变体），推理时按 policy cards 路由到 pipeline 或 VLA
+- 参数量：未公开　速度：未公开　训练数据：BEHAVIOR-1K 100 项家务任务的 benchmark 训练示范；pipeline 构建/精修在每任务 10 个训练实例上迭代，隐藏测试实例全程不可见；per-task 后训练数据 = benchmark 示范 + agentic pipeline 生成的轨迹
+- 开源：权重 未公开 / 代码 未公开 / 数据 未公开 / 许可 CC BY-NC-SA 4.0（论文正文）；官方 GitHub 仓库为项目主页、无 LICENSE 文件
+- 来源：<https://arxiv.org/abs/2612.35965> · <https://github.com/EAI-noah-ca/hiphys-rsi>
+
+正文核对：
+- **decision** — “「注」收录：具名 agent 系统 HiPhys-RSI（Hierarchical Physical Recursive Self-Improvement），有完整四阶段架构与 2026 BEHAVIOR Challenge 冠军成绩（100 任务隐藏测试 Q 0.683 / 完整成功率 48.2%）；非纯方法改进/综述/benchmark。”
+- **family** — “「注」判 EmbodiedAgent：HiPhys-RSI 是具名分层编码智能体系统（冻结 VLM 编码 agent + 可执行 pipeline 构造/精修 + policy cards 路由），非纯训练/推理加速方法。”
+- **name** — “Our BEHAVIOR-1K solution adopts hierarchical physical recursive self-improvement (HiPhys-RSI) to explore this direction.”
+- **org** — “「注」作者：arXiv 作者栏为 Huawei Noah EAI Team；PDF 首页页眉 The North Star Team、署 Huawei Noah EAI Team；官方项目页写 Team “The North Star”, Huawei Noah's Ark Lab · Embodied AI Team。”
+- **released** — “arXiv:2612.35965v1 [cs.RO] 21 Dec 2026”
+- **framework.backbone** — “Our solution, hierarchical physical recursive self-improvement (HiPhys-RSI), uses a general-purpose coding agent to assemble robotic components into task pipelines”
+- **framework.backbone** — “The parameters of the coding agent and VLM remain fixed throughout this process; improvements are encoded in the pipeline’s executable procedures”
+- **framework.backbone** — “This solution builds on pretrained pi_0.5 weights ( Intelligence et al., 2025 ) and adapts the model to household mobile manipulation through continued training”
+- **framework.backbone** — “「注」正文只写 general-purpose coding agent 与冻结 VLM 主干，未披露具体 VLM/编码模型名称、版本或参数量，写未公开。”
+- **framework.actionHead** — “The agent then translates the tool-use decisions explored on individual train instances into executable and structured procedures”
+- **framework.actionHead** — “specialized downstream executors translate these decisions into robot motions through their respective planning and control methods.”
+- **framework.actionHead** — “We adopt the first-place solution of the 2025 BEHAVIOR Challenge as our base model ( Larchenko et al., 2025 ) .”
+- **framework.actionHead** — “This dataset combines training demonstrations provided by the BEHAVIOR-1K benchmark with additional trajectories generated by agentic pipelines”
+- **framework.architecture** — “frozen VLM-based coding agent to construct autonomous robotic pipelines through four stages: task experience acquisition, pipeline design, rollout analysis”
+- **framework.architecture** — “To support inference-time routing ( Figure 1 ), we associate each available VLA policy and constructed pipeline with a policy card .”
+- **framework.architecture** — “Previously constructed pipelines may also be included as reusable callable tools.”
+- **framework.architecture** — “Policy cards are dynamically updated with new execution outcomes and observed corner cases from the train-instance sets”
+- **framework.architecture** — “Agent-generated trajectories provide a pathway for transferring experience acquired through HiPhys-RSI into robotic foundation models.”
+- **framework.params** — “The improvement threshold and patience window are task-dependent hyperparameters, with default values of epsilon=0.02 and 10 revisions”
+- **framework.params** — “「注」正文未报网络参数量（agent/VLM 与 VLA 均未报）；以上 ε=0.02、10 revisions 为超参，params 写未公开。”
+- **training.data** — “For each task, we sample 10 instances from the BEHAVIOR-1K training environments”
+- **training.data** — “Training uses the full set of available benchmark training demonstrations for each task, allowing a single shared policy to learn navigation and manipulation behaviors”
+- **training.compute** — “「注」正文无 GPU 型号、卡时或硬件数值，只写受 computation or interaction budget 约束，compute 写未公开。”
+- **perf.controlHz** — “「注」正文无闭环控制频率或单步延迟数值，controlHz 留空；仅引用他人工作提到 >1.7 Hz 的独立进度评估小模型（Huang et al., 2026a），不是本系统控制频率。”
+- **perf.benchmark** — “We use the official evaluator with matched task-execution budgets across methods, while hidden test instances remain inaccessible throughout development.”
+- **perf.benchmark** — “Our agentic system achieves higher scores than the VLA-only variants on nearly all tasks, with improvements spanning all eight task categories ( Figure 2 ).”
+- **perf.benchmark** — “We adapt this base model to the 100 tasks in the current benchmark and evaluate three training variants.”
+- **perf.benchmark** — “with a verified Q-score of 0.683 and a full-task success rate of 48.2% on the hidden test instances（来源：官方项目页，非论文正文）”
+- **perf.benchmark** — “the system ranks first across all 100 BEHAVIOR-1K household tasks（来源：官方项目页，非论文正文）”
+- **perf.benchmark** — “The 0.683 Q-score and 48.2% success rate were produced by the organizers on the hidden test instances and appear on the verified leaderboard（来源：官方项目页，非论文正文）”
+- **openness.code** — “HiPhys-RSI — 1st place, 2026 BEHAVIOR Challenge (BEHAVIOR-1K): Q 0.683, 48.2% success on all 100 tasks. Project page.（来源：官方仓库，非论文正文）”
+- **openness.code** — “「注」官方项目页与 GitHub 仓库 EAI-noah-ca/hiphys-rsi 仅含项目主页静态文件（index.html/assets/CNAME 等），未见代码下载；Hugging Face 未检索到 HiPhys-RSI 模型，code 记 unknown。”
+- **openness.weights** — “「注」官方项目页、GitHub 仓库与 Hugging Face 均未找到权重或 checkpoint 链接，weights 记 unknown。”
+- **openness.data** — “「注」官方入口未发布数据或管线代码；数据为 BEHAVIOR-1K benchmark 示范与自生成轨迹，data 记 unknown。”
+- **openness.license** — “License: CC BY-NC-SA 4.0”
+- **openness.license** — “「注」官方 GitHub 仓库（项目主页）无 LICENSE 文件；论文许可为 CC BY-NC-SA 4.0。”
+- **links.site** — “https://behavior1k-champion.com/（来源：官方项目页，非论文正文）”
+- **links.github** — “https://github.com/EAI-noah-ca/hiphys-rsi（来源：官方仓库，非论文正文）”
 
 ### HIVE（`hive`）
 
@@ -9109,6 +9336,56 @@ arXiv:2604.27792v5 [cs.RO] 15 Jul 2026
 - **openness.weights** — “「注」官方仓库 TODO 只勾了数据准备 / 2DGS 训练 / 物理参数辨识三步，未见 checkpoint 或 HF 模型页，判 unknown。”
 - **openness.data** — “「注」仓库只提供数据采集脚本（collect_2dgs_data.py / collect_video_data.py），未发布交互轨迹数据集，判 unknown。”
 
+### PlanSpan（`planspan`）
+
+- 论文：https://arxiv.org/abs/2612.36206
+- 机构 / 发布：University of Technology Sydney（悉尼科技大学） · 2026-12
+- 框架：冻结 VLA 主干：pi_0.5 与 SmolVLA（每任务各一个冻结 MetaWorld checkpoint，预测 H=50 动作块；语言指令经冻结 VLA 进入） + 不直接出机器人动作：actor 对 h=5…50 每个整数 horizon 输出一个 logit，形成 46 档分类分布，取 argmax 得执行前缀长度 h_k；机器人按序执行冻结 VLA 提案的前 h_k 个动作，若回合未结束再重新查询 VLA
+- 参数量：未公开　速度：未公开　训练数据：MetaWorld 50 任务 × 2 个冻结 VLA 骨干（pi_0.5 / SmolVLA），每组合单独训练一个 horizon policy；每次 rollout 在 8 个环境中各收集 512 个 horizon 决策，目标 15,000 episodes/策略；评估每任务 200 个起点
+- 开源：权重 未公开 / 代码 未公开 / 数据 未公开 / 许可 arXiv.org perpetual non-exclusive license
+- 来源：<https://arxiv.org/abs/2612.36206>
+
+正文核对：
+- **released** — “arXiv:2612.36206v1 [cs.RO] 22 Dec 2026”
+- **released** — “「注」arXiv 首次提交 2026-12-22，released 记 2026-12”
+- **org** — “Affiliation: Faculty of Engineering and Information Technology University of Technology Sydney, Sydney, Australia”
+- **org** — “「注」作者：Aleksandar Krnjaic、Guodong Long、Dinh Dang Khoa Le、Dikai Liu（University of Technology Sydney）”
+- **family** — “「注」判定：PlanSpan 为具名执行时域策略（horizon policy，PPO actor-critic），为冻结 VLA 选择执行前缀长度、不直接输出动作；有自身架构与 MetaWorld 绝对成绩，属具名策略发布；无更贴切家族，按 VLA 配套执行策略归入 VLA（边界项，confidence 记 medium）”
+- **framework.architecture** — “We introduce PlanSpan, a horizon policy trained with reinforcement learning to select how many actions to execute from each sequence proposed by a frozen VLA.”
+- **framework.architecture** — “We formulate horizon selection as a Semi-Markov decision process in which each decision spans the execution of a selected action prefix.”
+- **framework.architecture** — “Learned projections of the visual feature, proposed actions and proprioception are concatenated with c_k and supplied to both the actor and critic.”
+- **framework.architecture** — “On MetaWorld, we update the actor and critic jointly once per minibatch of 64 horizon decisions, for up to four epochs per rollout.”
+- **framework.backbone** — “We evaluate nine methods on all 50 MetaWorld tasks [ 18 ] with pi_0.5 [ 2 ] and SmolVLA [ 11 ] , using one frozen MetaWorld checkpoint per backbone.”
+- **framework.backbone** — “In our experiments, both pre-trained VLAs, pi_0.5 and SmolVLA, predict H=50 actions per query.”
+- **framework.backbone** — “The language instruction enters through the frozen VLA, which uses it to generate the proposed motion.”
+- **framework.actionHead** — “The actor outputs one logit for each integer horizon from h_min=5 to h_max=50 , defining a categorical distribution over 46 choices (Fig. 1 ).”
+- **framework.actionHead** — “At evaluation, the horizon policy deterministically selects h_k=argmax_hin5,ldots,50pi_phi(hmid x_k) .”
+- **framework.actionHead** — “The robot executes the prefix in order and, if the episode continues, queries the VLA again from the resulting observation.”
+- **framework.params** — “Actor and critic hidden widths (each) 128, 64”
+- **framework.params** — “We train a separate horizon policy for each combination of MetaWorld task and VLA backbone using proximal policy optimisation (PPO) [ 10 ] .”
+- **framework.params** — “「注」正文未报总参数量；Table IV 仅给 actor/critic 隐层宽度各 128、64；每 MetaWorld 任务 × VLA 骨干单独训练一个策略”
+- **training.data** — “We target 15,000 training episodes per horizon policy.”
+- **training.data** — “Each rollout collects 512 horizon decisions per environment across eight environments.”
+- **training.data** — “For each MetaWorld task, we evaluate the final checkpoint and all eight baselines on the same 200 episode seeds.”
+- **training.compute** — “「注」训练硬件与总计算量未公开；仅报 PPO 超参：batch 64 个 horizon 决策、最多 4 epochs/rollout、γ=1、GAE λ=1”
+- **perf.hzNote** — “The realised duration is d_k=h_k unless the episode ends during the prefix, in which case d_k<h_k .”
+- **perf.hzNote** — “「注」未公开闭环控制频率或单步延迟；MetaWorld 仿真中每次 horizon 决策执行 h_k∈[5,50] 个环境步后重新查询冻结 VLA”
+- **perf.benchmarks[0]** — “PlanSpan (ours) 73.11 7.71 73.40 7.91”
+- **perf.benchmarks[0]** — “Fixed ( h=5 ) 67.64 30.12 66.42 30.58”
+- **perf.benchmarks[0]** — “PACE ( Delta -action) 67.75 26.91 66.30 28.82”
+- **perf.benchmarks[0]** — “PlanSpan improved success rate by 7.9–10.5% and reduced mean VLA calls per episode by 71.4–74.1% relative to the strongest baseline by success rate (Table II ).”
+- **perf.benchmarks[0]** — “TABLE II: MetaWorld success rate (SR, %) and mean VLA calls per episode ( N_VLA ) across 50 tasks.”
+- **perf.benchmarks[1]** — “With SmolVLA, the largest gains occurred on the five Very Hard tasks, where PlanSpan achieved 52.80% success, compared with 37.30% for the next-best baseline.”
+- **perf.benchmarks[1]** — “All methods use the same 200 starts per task.”
+- **perf.benchmarks[2]** — “Fixed-5 achieves Pr_5(S)=0.81 , while Fixed-10 achieves Pr_10(S)=(0.855+0.720)/2=0.7875 .”
+- **perf.benchmarks[2]** — “The optimal policy averages mathbbE[C]=1.5 calls per round, 25% fewer than Fixed-5, even though its objective rewards only success.”
+- **openness.weights** — “「注」未见官方仓库、HF 模型卡或权重发布；项目页写 Models coming soon，截至 2026-12-27 未检索到官方权重，weights 判 unknown（未见公开）”
+- **openness.code** — “Code coming soon, Models coming soon（来源：官方项目页，非论文正文）”
+- **openness.code** — “「注」截至 2026-12-27 未检索到作者官方代码仓库；GitHub 仅见第三方玩具复现 LyLyTM/planspan-lab（README 自述不复现论文实验与数字），不计为官方代码，code 判 unknown”
+- **openness.data** — “「注」训练/评估用公开 MetaWorld 仿真任务（50 任务）与公开 pi_0.5/SmolVLA checkpoint；未见作者发布新数据集，data 判 unknown”
+- **openness.license** — “License: arXiv.org perpetual non-exclusive license”
+- **links.site** — “Project page: https://alek5k.github.io/plan_span/”
+
 ### PLATO（`plato`）
 
 - 论文：https://arxiv.org/abs/2612.34276
@@ -11563,6 +11840,53 @@ arXiv:2601.03782v1 [cs.RO] 07 Jan 2026
 - **openness.data** — “「注」未发布自有数据；仿真用 MuJoCo/Drake，真机仅离线验证公开 Unitree G1 日志（Liao et al., 2026b）（来源：论文，非论文正文）”
 - **openness.license** — “License: CC BY 4.0”
 - **released** — “arXiv:2612.30257v1 [cs.RO] 18 Dec 2026”
+
+### STARS*（`stars`）
+
+- 论文：https://arxiv.org/abs/2612.40330
+- 机构 / 发布：Texas A&M University · 2026-12
+- 框架：GPT-6.2 Astra（固定权重，xhigh reasoning effort）负责长程编排与真机控制，仅用 RGB 视角+机器人状态；Claude Fable 5.2 作为审计模型检查 RSI 过程与 CALIPER 是否泄漏位置/深度信息；基线含微调 π0.5 VLA + 动作由前沿模型按决策输出：一步决策 = 沿基座轴移动夹爪 / 调用 CALIPER 中的 routine / 宣布到达 start pose（每零件至多 3 次决策）；接触丰富操作由 code-based skill（固定 waypoint 序列）无模型调用执行；CALIPER 含文字 notes + 代码 routines，由 RSI 在线/离线迭代写成
+- 参数量：未公开　速度：未公开　训练数据：每类零件 1 条人工遥操作演示生成 code-based skill；单块源板在线练习+离线 RSI 写 CALIPER（无仿真、无权重更新）；每板每零件 10 次试验，3 个随机初始臂位；UR5e + Robotiq 2F-85，侧视 RGB + 腕部 RGB
+- 开源：权重 未公开 / 代码 未公开 / 数据 未公开 / 许可 未公开
+- 来源：<https://arxiv.org/abs/2612.40330>
+
+正文核对：
+- **released** — “arXiv:2612.40330v1 [cs.RO] 24 Dec 2026”
+- **org** — “Texas A&M University”
+- **family** — “「注」判 EmbodiedAgent：具名 staged agentic system STARS*，以 GPT-6.2 Astra 规划/控制 + CALIPER 记忆库 + code-based skills + RSI，归 EmbodiedAgent。”
+- **decision** — “「注」收录：we introduce STARS*, a staged agentic system；有完整架构（Astra 编排 + CALIPER notes/routines + code-based skills + Claude 审计 RSI）与真机绝对成绩（源板 100%、五块未见板 64.6%）；非纯方法改进/benchmark/数据集。”
+- **name** — “We introduce STARS*, a staged agentic system that brings this self-improvement directly to precise manipulation in an industrial task”
+- **framework.backbone** — “GPT-6.2 Astra is the core of this system and handles both the orchestration of the long-horizon task and the robot control utilizing only RGB views and the robot state.”
+- **framework.backbone** — “We use Claude Fable 5.2 to audit the entire RSI process under a strict protocol to ensure CALIPER contains no leaked position information”
+- **framework.backbone** — “The platform is a UR5e with a Robotiq 2F-85 gripper and extended fingers, a fixed side RGB camera, and an inclined wrist RGB camera.”
+- **framework.actionHead** — “A decision a_t commands a move of the gripper in the base axes, calls a routine of CALIPER, or declares that the start pose has been reached.”
+- **framework.actionHead** — “A code-based skill is inspired by the SOP of one component kind and consists of a fixed sequence of waypoints from the start pose of a part”
+- **framework.actionHead** — “The skill then runs on the robot without a model call.”
+- **framework.architecture** — “STARS* is a staged agentic system for industrial disassembly, in which one frontier model orchestrates the disassembly of a whole board and controls a real robot from RGB views”
+- **framework.architecture** — “Through audited RSI on a single source board, the model writes CALIPER with measured pose errors as feedback.”
+- **framework.architecture** — “CALIPER records how to measure and move with the robot and its cameras, which allows a new Astra to use it directly on unseen boards.”
+- **framework.architecture** — “We combine online and offline RSI to raise the overall approach success rate.”
+- **framework.params** — “「注」正文未披露参数量：GPT-6.2 Astra 与 Claude Fable 5.2 均为闭源前沿模型；CALIPER 为文本/代码库，无模型参数；π0.5 基线参数量未报。”
+- **training.data** — “For each kind, the SOP is given by one recorded demonstration D_c, which a human operator teaches by teleoperation on one part”
+- **training.data** — “At each placement, we run 10 trials for each part without intervention, starting from three initial arm poses that are set at random and kept the same for all parts.”
+- **perf.controlHz** — “「注」正文未报闭环控制频率或单步推理延迟；系统以决策步计量（每个零件至多 3 次决策，核心 Astra 按零件检查）；另报每成功任务耗时 1.4 min（源板）/3.3 min（未见板 A–D）与 94% 时间节省。”
+- **perf.benchmarks[0]** — “STARS* reaches the success region in 100% of approaches across the five component kinds on the source board at a new placement, whereas Harness with pi_0.5 reaches 18%”
+- **perf.benchmarks[0]** — “STARS* 10/10 10/10 10/10 10/10 11/11 51/51 1.4 151k”
+- **perf.benchmarks[1]** — “On the five unseen boards, which are not in the VLA’s fine-tuning data, STARS* still succeeds in 64.6% of approaches, compared with 3.2% for Harness with pi_0.5 .”
+- **perf.benchmarks[1]** — “On board E, STARS* reaches the success region in 66.2% of approaches, compared with 7.6% for Direct Control and 3.8% for Harness with pi_0.5 .”
+- **perf.benchmarks[1]** — “STARS* 20/20 16/50 27/40 41/50 24/40 128/200 3.3 249k”
+- **perf.benchmarks[1]** — “Across the stages of RSI, the approach success rate on board E rises from 52.5% with Online STARS to 66.2% with STARS* and 75.0% with Offline+ STARS*.”
+- **perf.benchmarks[2]** — “STARS* also needs 94% less time and 50% fewer tokens per successful task than Direct Control (Fig. 5 c).”
+- **perf.benchmarks[2]** — “STARS* 10/10 10/10 10/10 10/10 11/11 51/51 1.4 151k”
+- **perf.benchmarks[2]** — “STARS* 20/20 16/50 27/40 41/50 24/40 128/200 3.3 249k”
+- **openness.weights** — “「注」官方项目页仅提供论文/视频，无权重下载；GitHub 组织 STARS-Disassembly 仅托管项目页仓库；weights 记 unknown（未见公开）。”
+- **openness.code** — “「注」项目页与 GitHub 组织均未见代码仓库/代码链接；code 记 unknown（未见公开）。”
+- **openness.data** — “「注」未见演示数据/评测数据/轨迹发布；data 记 unknown（未见公开）。”
+- **openness.license** — “License: arXiv.org perpetual non-exclusive license”
+- **openness.license** — “「注」官方项目页仓库无 LICENSE；仅论文为 arXiv 永久非独占许可；代码/权重/数据均未发布。”
+- **links.site** — “https://stars-disassembly.github.io”
+- **links.site** — “Project website: https://stars-disassembly.github.io”
+- **links.site** — “「注」项目页可访问（含摘要、方法、结果、视频）；未见代码/权重/数据入口。”
 
 ### State-WAM（`state-wam`）
 

@@ -1,0 +1,216 @@
+[
+  {
+    "id": "hiphys-rsi",
+    "name": "HiPhys-RSI",
+    "aliases": [
+      "Hierarchical Physical Recursive Self-Improvement",
+      "HiPhys RSI",
+      "Scaling by Structure"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "Huawei Noah EAI Team（The North Star）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.35965",
+    "summary": "HiPhys-RSI 冻结编码智能体造管线，BEHAVIOR 2026 冠军",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结 VLM 的通用编码智能体（正文未披露具体 VLM/编码模型名称与版本，写未公开）；agent 与 VLM 全程不训练，改进只写入可执行 pipeline 代码与结构化知识；VLA 侧以 2025 BEHAVIOR 冠军方案为基础（基于 pi_0.5 权重继续训练），并叠加 3D 空间信息",
+      "actionHead": "不训练统一动作头：编码 agent 生成可执行 Python pipeline，组合经典感知/导航/规划/IK/控制模块（含 code-as-policy 例程）直接驱动机器人；另用 pipeline 轨迹 + benchmark 示范 per-task 后训练 pi_0.5 系 VLA（Meta-1-Epoch / Meta-2-Epochs / Per-Task 三变体），推理时按 policy cards 路由到 pipeline 或 VLA",
+      "architecture": "HiPhys-RSI 四阶段闭环：任务经验获取（每任务 10 个训练实例）→ 可执行 pipeline 设计 → rollout 分析与失败诊断（执行日志 + VLM 视频分析）→ 迭代精修（ε=0.02、10 次修订默认）；跨任务经验与已完成 pipeline 作为可调用工具复用；推理时用 policy cards 在 pipeline 与 VLA 策略间动态路由；pipeline 轨迹回灌微调 VLA，形成结构⇄数据共演化",
+      "params": "未公开（正文未报 agent/VLM 或 VLA 的参数量；只给每任务 10 个训练实例、ε=0.02、10 revisions 等超参；VLA 基于 pi_0.5 权重但未报参数量）"
+    },
+    "training": {
+      "data": "BEHAVIOR-1K 100 项家务任务的 benchmark 训练示范；pipeline 构建/精修在每任务 10 个训练实例上迭代，隐藏测试实例全程不可见；per-task 后训练数据 = benchmark 示范 + agentic pipeline 生成的轨迹",
+      "compute": "未公开（正文无 GPU 型号、卡时或训练/推理硬件数值；只写受 computation or interaction budget 约束）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "「注」正文无闭环控制频率或单步延迟数值，controlHz 留空；仅引用他人工作提到一个 >1.7 Hz 的独立进度评估小模型（Huang et al., 2026a），不是本系统控制频率。",
+      "benchmarks": [
+        {
+          "name": "2026 BEHAVIOR Challenge（BEHAVIOR-1K，100 项家务任务，隐藏测试，官方评测）",
+          "metric": "Q-score（官方验证）",
+          "value": "0.683",
+          "note": "论文正文未印总分绝对值（Figure 2 仅逐任务径向条形）；0.683 来自官方项目页与官方验证榜单"
+        },
+        {
+          "name": "2026 BEHAVIOR Challenge（BEHAVIOR-1K，100 项家务任务，隐藏测试，官方评测）",
+          "metric": "完整任务成功率",
+          "value": "48.2%",
+          "note": "同上；官方验证的隐藏测试完整任务成功率"
+        },
+        {
+          "name": "2026 BEHAVIOR Challenge 官方榜单（100 项任务隐藏测试）",
+          "metric": "排名",
+          "value": "第 1 名",
+          "note": "官方项目页称 ranks first across all 100 BEHAVIOR-1K household tasks；论文标题即 Champion Solution"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-SA 4.0（论文正文）；官方 GitHub 仓库为项目主页、无 LICENSE 文件"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.35965",
+      "github": "https://github.com/EAI-noah-ca/hiphys-rsi",
+      "site": "https://behavior1k-champion.com/"
+    },
+    "evidence": [
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 agent 系统 HiPhys-RSI（Hierarchical Physical Recursive Self-Improvement），有完整四阶段架构与 2026 BEHAVIOR Challenge 冠军成绩（100 任务隐藏测试 Q 0.683 / 完整成功率 48.2%）；非纯方法改进/综述/benchmark。"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 EmbodiedAgent：HiPhys-RSI 是具名分层编码智能体系统（冻结 VLM 编码 agent + 可执行 pipeline 构造/精修 + policy cards 路由），非纯训练/推理加速方法。"
+      },
+      {
+        "field": "name",
+        "quote": "Our BEHAVIOR-1K solution adopts hierarchical physical recursive self-improvement (HiPhys-RSI) to explore this direction."
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者：arXiv 作者栏为 Huawei Noah EAI Team；PDF 首页页眉 The North Star Team、署 Huawei Noah EAI Team；官方项目页写 Team “The North Star”, Huawei Noah's Ark Lab · Embodied AI Team。"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.35965v1 [cs.RO] 21 Dec 2026"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Our solution, hierarchical physical recursive self-improvement (HiPhys-RSI), uses a general-purpose coding agent to assemble robotic components into task pipelines"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The parameters of the coding agent and VLM remain fixed throughout this process; improvements are encoded in the pipeline’s executable procedures"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "This solution builds on pretrained pi_0.5 weights ( Intelligence et al., 2025 ) and adapts the model to household mobile manipulation through continued training"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "「注」正文只写 general-purpose coding agent 与冻结 VLM 主干，未披露具体 VLM/编码模型名称、版本或参数量，写未公开。"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The agent then translates the tool-use decisions explored on individual train instances into executable and structured procedures"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "specialized downstream executors translate these decisions into robot motions through their respective planning and control methods."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We adopt the first-place solution of the 2025 BEHAVIOR Challenge as our base model ( Larchenko et al., 2025 ) ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "This dataset combines training demonstrations provided by the BEHAVIOR-1K benchmark with additional trajectories generated by agentic pipelines"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "frozen VLM-based coding agent to construct autonomous robotic pipelines through four stages: task experience acquisition, pipeline design, rollout analysis"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "To support inference-time routing ( Figure 1 ), we associate each available VLA policy and constructed pipeline with a policy card ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Previously constructed pipelines may also be included as reusable callable tools."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Policy cards are dynamically updated with new execution outcomes and observed corner cases from the train-instance sets"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Agent-generated trajectories provide a pathway for transferring experience acquired through HiPhys-RSI into robotic foundation models."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The improvement threshold and patience window are task-dependent hyperparameters, with default values of epsilon=0.02 and 10 revisions"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报网络参数量（agent/VLM 与 VLA 均未报）；以上 ε=0.02、10 revisions 为超参，params 写未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "For each task, we sample 10 instances from the BEHAVIOR-1K training environments"
+      },
+      {
+        "field": "training.data",
+        "quote": "Training uses the full set of available benchmark training demonstrations for each task, allowing a single shared policy to learn navigation and manipulation behaviors"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文无 GPU 型号、卡时或硬件数值，只写受 computation or interaction budget 约束，compute 写未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文无闭环控制频率或单步延迟数值，controlHz 留空；仅引用他人工作提到 >1.7 Hz 的独立进度评估小模型（Huang et al., 2026a），不是本系统控制频率。"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "We use the official evaluator with matched task-execution budgets across methods, while hidden test instances remain inaccessible throughout development."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Our agentic system achieves higher scores than the VLA-only variants on nearly all tasks, with improvements spanning all eight task categories ( Figure 2 )."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "We adapt this base model to the 100 tasks in the current benchmark and evaluate three training variants."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "with a verified Q-score of 0.683 and a full-task success rate of 48.2% on the hidden test instances（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "the system ranks first across all 100 BEHAVIOR-1K household tasks（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "The 0.683 Q-score and 48.2% success rate were produced by the organizers on the hidden test instances and appear on the verified leaderboard（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "HiPhys-RSI — 1st place, 2026 BEHAVIOR Challenge (BEHAVIOR-1K): Q 0.683, 48.2% success on all 100 tasks. Project page.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方项目页与 GitHub 仓库 EAI-noah-ca/hiphys-rsi 仅含项目主页静态文件（index.html/assets/CNAME 等），未见代码下载；Hugging Face 未检索到 HiPhys-RSI 模型，code 记 unknown。"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方项目页、GitHub 仓库与 Hugging Face 均未找到权重或 checkpoint 链接，weights 记 unknown。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方入口未发布数据或管线代码；数据为 BEHAVIOR-1K benchmark 示范与自生成轨迹，data 记 unknown。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY-NC-SA 4.0"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」官方 GitHub 仓库（项目主页）无 LICENSE 文件；论文许可为 CC BY-NC-SA 4.0。"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://behavior1k-champion.com/（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/EAI-noah-ca/hiphys-rsi（来源：官方仓库，非论文正文）"
+      }
+    ]
+  }
+]

@@ -1,0 +1,314 @@
+[
+  {
+    "id": "eta0",
+    "name": "η0（ETA0-27B）",
+    "aliases": [
+      "η0: On the Emergence of Robot Use Capabilities in Agentic Models",
+      "ETA0-27B",
+      "ETA0",
+      "eta_0"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "上海创智学院（Shanghai Innovation Institute）/ 复旦大学 / 南京大学 / 吉林大学 / 浙江大学（OpenETA Team）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.40976",
+    "summary": "开源 27B 具身智能体：Qwen3.8-27B 输出工具调用",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Qwen3.8-27B Base（保留其架构，视觉编码器、视觉投影与语言模型联合训练；BF16 27.8B）",
+      "actionHead": "无独立动作头：模型直接生成文本/JSON 工具调用，经 OpenETA 执行 mark_point（单像素深度）、bbox（区域 3D 点）、move_to（相对位移+旋转）、motion_traj（指定 tick 的绝对末端轨迹）与 finish；夹爪命令随段携带",
+      "architecture": "System 1 = η0 + OpenETA 最小执行 harness：给定目标，模型决定测量/移动，执行结果回传后修订计划；两阶段监督训练——Stage 1 具身继续预训练（3.92M 样本、17 来源），Stage 2 在 2,083 条 LIBERO 成功轨迹（Kimi K3.1 Pro 教师 CoT+JSON）上做 agentic SFT；4-Block prefix-stable 上下文对齐 128K 训练视野；可选 System 2 上层 VLM 协调器与 System 0 IK/碰撞安全检查层",
+      "params": "27B（HF 模型卡 27,781,427,952 参数 / 27.8B；基于 Qwen3.8-27B）"
+    },
+    "training": {
+      "data": "Stage 1：3.92M 样本 / 17 来源，含 BridgeData V2、DROID、ABC-130K、RoboCOIN、RoboMIND、Galaxea Open-World、BEHAVIOR-1K、LIBERO/LIBERO-Pro、RLBench、VLABench 及 2D grounding、规划、末端点与仿真交互；Stage 2：2,083 条 LIBERO 成功轨迹（38/40 任务，55,076 教师轮次，2,279 fragments），由 Kimi K3.1 Pro 经 OpenETA 采集",
+      "compute": "Stage 1：128×H200、6,000 updates、每 update 16 packs ≤262,144 tokens；Stage 2：16×H200、2 passes / 2,279 updates"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "无闭环控制频率：模型按回合异步调用（一次调用可返回多条动作/轨迹），仿真 20 Hz 仅为目标点插值频率；论文只报 trial 级耗时（LIBERO-Pro 成功 trial 平均 7.48 分钟 / 中位 4.02 分钟；平均 40.47 次 motion）",
+      "benchmarks": [
+        {
+          "name": "LIBERO（40 任务 × 10 starts = 400 trials）",
+          "metric": "成功率",
+          "value": "88.5%（Qwen3.8-27B Base 18.0%；Stage 1 68.3%；Stage 2 only 85.5%；PEAR 72.0%；Kimi K3.1 Pro 64.0%）",
+          "note": "Table 3"
+        },
+        {
+          "name": "LIBERO-Pro（200 扰动变体 × 5 starts = 1,000 trials）",
+          "metric": "成功率",
+          "value": "82.0%（Kimi K3.1 Pro 62.3%；PEAR 61.5%；pi_0.5 53.0%；OpenVLA 52.0%；pi_0 44.0%）",
+          "note": "Table 3 / Figure 7；扰动分项：Task 81.0% / Position 82.0% / Object 81.0% / Language 83.5% / Layout 82.5%；任务变更 81.0% vs 三个 VLA 0.0–0.8%"
+        },
+        {
+          "name": "RoboCasa Cosmos（24 厨房任务 × 10 starts = 240 trials）",
+          "metric": "成功率",
+          "value": "53.3%（Stage 2 only 50.4%；Stage 1 35.0%；Qwen Base 25.0%；Kimi K3.1 Pro 28.5%；PEAR 33.8%）",
+          "note": "Table 3"
+        },
+        {
+          "name": "LIBERO-10 / LIBERO-Pro-10（长程子集）",
+          "metric": "成功率",
+          "value": "69.0% / 51.6%（Stage 2 only 63.0% / 51.2%；Stage 1 42.0% / 39.2%）",
+          "note": "Table 3"
+        },
+        {
+          "name": "真机 Franka（30 trials，zero-shot，无真机微调）",
+          "metric": "成功率",
+          "value": "29/30（96.7%）：Blocks 10/10、Food 10/10、Sorting 4/5、Perturbation 5/5；单物体放置 Qwen Base 1/20",
+          "note": "Table 6；桌面设置/物体/指令均未出现在训练阶段；其中 Blocks/Food 共 20 次放置全成功（10+10）；Piper 双臂零样本为定性结果（无数值）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "Apache-2.0（官方仓库与 HF 模型卡，代码/权重）；数据 ETA0-PostTraining-Data 未单列许可、沿用上游条款；论文 CC BY-NC-SA 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.40976",
+      "github": "https://github.com/OpenMOSS/OpenETA",
+      "site": "https://openmoss.ai/OpenETA/",
+      "hf": [
+        "https://huggingface.co/collections/OpenMOSS-Team/openeta",
+        "https://huggingface.co/OpenMOSS-Team/ETA0-27B",
+        "https://huggingface.co/datasets/OpenMOSS-Team/ETA0-PostTraining-Data"
+      ]
+    },
+    "conflicts": [
+      {
+        "field": "perf.benchmarks.LIBERO / LIBERO-Pro / RoboCasa",
+        "note": "论文 Table 3 与官方 HF 模型卡（OpenMOSS-Team/ETA0-27B，JSON Step 2279）对三项仿真 benchmark 给出不同数值；页面 benchmarks 采用论文口径，模型卡数值列此备查。",
+        "values": [
+          {
+            "v": "LIBERO 88.5%；LIBERO-Pro 82.0%；RoboCasa 53.3%",
+            "src": "论文 Table 3（1,640 trials 协议）"
+          },
+          {
+            "v": "LIBERO 89.75%（359/400）；LIBERO-Pro 82.38%（823/999）；RoboCasa Cosmos 52.30%（125/239）；总体 79.79%（1,307/1,638）",
+            "src": "HF 模型卡 OpenMOSS-Team/ETA0-27B（DFlash2 K=7 评测）"
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "field": "family",
+        "quote": "「注」按任务性质归类：以 VLM 为策略、经 OpenETA 工具接口观察并操控机器人的 robot-use agent（具身智能体），归入 EmbodiedAgent"
+      },
+      {
+        "field": "family",
+        "quote": "「注」收录判定：发布具名具身模型 η0（ETA0-27B，27B agentic model for robot use），有架构（Qwen3.8-27B + OpenETA + 两阶段训练）、仿真 benchmark 与真机成绩，且官方开源代码/权重/数据，符合模型发布口径"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.40976v1 [cs.RO] 24 Dec 2026"
+      },
+      {
+        "field": "released",
+        "quote": "「注」arXiv 首次提交 2026-12-24，released 记 2026-12；官方仓库 ETA0-27B/ETA0 System 于 2026-11-30 开源，HF 权重页 2026-12-12 更新"
+      },
+      {
+        "field": "org",
+        "quote": "Shanghai Innovation Institute, Fudan University, Nanjing University, Jilin University, Zhejiang University"
+      },
+      {
+        "field": "org",
+        "quote": "ETA0-27B is the OpenETA team's official 27B embodied agent release from Shanghai Innovation Institute.（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We introduce eta_0 (ETA0), a 27B agentic model for robot use."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We retain the architecture of Qwen3.8-27B Base."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "To test what these episodes alone contribute, we fine-tune Qwen3.8-27B Base directly on them."
+      },
+      {
+        "field": "framework.params",
+        "quote": "a 27B agentic model built on a pretrained vision-language model (VLM)"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」HF 模型页显示 27.8B / 27,781,427,952 参数（BF16），与论文 27B 口径一致；params 写 27B（27.8B）"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The model generates text without a separate action head. A command can request information, move the robot or end the episode."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "mark_point Read depth at one pixel and return the surface position and offset from the tool."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "move_to Apply a translation and a rotation relative to the measured pose."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "motion_traj Follow a sequence of absolute end-effector targets at specified ticks."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "finish End the attempt. The benchmark checks whether the task succeeded."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "In the ETA System, eta_0 chooses where to measure and how to move the robot."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "OpenETA translates each request into a query on the current camera view or a command for the robot controller."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The ETA System can extend this setup with two independent modules ( figure 2 )."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a 4-Block prefix-stable layout ( figure 2 ) further aligns stage compaction with ETA0-27B ’s 128K training horizon"
+      },
+      {
+        "field": "training.data",
+        "quote": "We adapt the VLM to robotics through supervised continued pre-training."
+      },
+      {
+        "field": "training.data",
+        "quote": "Our 3.92 million examples from 17 sources combine VLA datasets, 2D grounding data and simulated interactions."
+      },
+      {
+        "field": "training.data",
+        "quote": "Stage 2 uses 2,083 successful LIBERO episodes."
+      },
+      {
+        "field": "training.data",
+        "quote": "We retain the full chain of thought (CoT) and JSON command that Kimi K3.1 Pro generated at each valid turn while controlling the robot through OpenETA."
+      },
+      {
+        "field": "training.data",
+        "quote": "The teacher succeeded on 38 of 40 LIBERO tasks ( figure 5 )."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train all parameters in BF16 on 128 H200 GPUs using Megatron tensor parallelism [ 38 ] and Adam with weight decay 0.01."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We reset the optimizer and train all parameters at 2x 10^-6 on 16 H200 GPUs."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The simulator interpolates between targets at 20 Hz. Each segment lasts one to 60 ticks and carries a single gripper command."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "eta_0 averages 40.47 motions over all LIBERO-Pro starts."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」无闭环控制频率：模型按回合异步调用（一次调用可返回多条动作/轨迹），20 Hz 仅为仿真目标点插值频率；论文只报 trial 级耗时（LIBERO-Pro 成功 trial 平均 7.48 分钟 / 中位 4.02 分钟），controlHz 记 null"
+      },
+      {
+        "field": "benchmark",
+        "quote": "eta_0 achieves the highest success rate of any evaluated model ( table 3 ): 88.5% on LIBERO, 82.0% on LIBERO-Pro, and 53.3% on RoboCasa."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On the long-horizon subsets, it reaches 69.0% on LIBERO-10 and 51.6% on LIBERO-Pro-10."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On LIBERO-Pro, eta_0 succeeds in 81.0% of trials where the task changes, compared with published rates of 0.0–0.8% for three vision-language-action (VLA) models."
+      },
+      {
+        "field": "benchmark",
+        "quote": "eta_0 completed 29 of 30 trials ( table 6 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "eta_0 completed all 20 placements without fine-tuning, ten with blocks and ten with food."
+      },
+      {
+        "field": "benchmark",
+        "quote": "eta_0 succeeded in four of five trials, including both with the reversed instruction."
+      },
+      {
+        "field": "benchmark",
+        "quote": "eta_0 and the Stage 2–only model each placed the displaced block in the tray in all five trials."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On a dual-arm Piper platform unseen during training, eta_0 coordinated both arms to place two objects in a shared tray."
+      },
+      {
+        "field": "benchmark",
+        "quote": "After seeing the arm write the digit 2 once, eta_0 writes ETA on a whiteboard without further training."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "This repository contains the full BF16 checkpoint from JSON Step 2279. The model is a fine-tuned derivative of Qwen3.8-27B.（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The weights have been modified through training. This release follows the Apache 2.0 license.（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」HF 集合 OpenMOSS-Team/openeta 公开 ETA0-27B（BF16，27.8B，JSON Step 2279）及 ETA0-preview-27B/DFlash2/NVFP4 等权重，Apache-2.0；weights 记 open"
+      },
+      {
+        "field": "openness.code",
+        "quote": "OpenETA is licensed under the Apache License 2.0.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We open-source ETA0-27B and its companion DFlash2 speculative decoding draft weights (supporting fast local single-GPU RTX 5090 deployment)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 https://github.com/OpenMOSS/OpenETA（Apache-2.0）含 eta0/ 运行时、deploy/serve_vllm.py、LIBERO 评测、GUI Gate 与 skills；code 记 open"
+      },
+      {
+        "field": "openness.data",
+        "quote": "Simulation portions of the official ETA0 Stage 1 & Stage 2 post-training recipes（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "This assembly does not grant a new blanket license to upstream data. Source-specific terms and redistribution permissions continue to apply.（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方 HF 发布 ETA0-PostTraining-Data（27,011 training fragments / 399,441 图像，仅仿真部分；真机与 general rows 未放），且数据卡未单列许可、沿用上游条款；data 记 partial"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY-NC-SA 4.0"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」官方仓库与 HF 模型卡为 Apache-2.0；数据 ETA0-PostTraining-Data 未单列许可、沿用上游条款；论文为 CC BY-NC-SA 4.0"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/OpenMOSS/OpenETA（官方仓库，Apache-2.0；2026-11-30 开源 ETA0-27B 与 ETA0 System）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://openmoss.ai/OpenETA/（官方项目页，标题 ETA0-27B (η₀): An Open-Weight Embodied Agentic Model）"
+      },
+      {
+        "field": "links.hf",
+        "quote": "「注」HF 集合 https://huggingface.co/collections/OpenMOSS-Team/openeta；主权重 OpenMOSS-Team/ETA0-27B（BF16，27.8B，Apache-2.0）；数据集 OpenMOSS-Team/ETA0-PostTraining-Data"
+      },
+      {
+        "field": "conflicts",
+        "quote": "「注」论文 Table 3 与官方 HF 模型卡对三项仿真 benchmark 报值不同（模型卡为 DFlash2 K=7 评测口径），页面 benchmarks 采用论文 Table 3 口径，模型卡数值列入 conflicts 备查"
+      }
+    ]
+  }
+]

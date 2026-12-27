@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-26",
-  "count": 433,
+  "generatedAt": "2026-12-27",
+  "count": 439,
   "entries": {
     "4dtac": {
       "sha256": "043e47cf7a813ed4",
@@ -131,6 +131,11 @@
       "sha256": "e76af888720bb5f3",
       "evidence": 16,
       "benchmarks": 4
+    },
+    "auriga-atom": {
+      "sha256": "0fdb26936627f571",
+      "evidence": 40,
+      "benchmarks": 3
     },
     "awam-0": {
       "sha256": "a9986d69ad4ac5ad",
@@ -527,6 +532,16 @@
       "evidence": 21,
       "benchmarks": 9
     },
+    "equikey": {
+      "sha256": "d2c024bdccbc6b39",
+      "evidence": 45,
+      "benchmarks": 2
+    },
+    "eta0": {
+      "sha256": "8eb6edf6fac9af7f",
+      "evidence": 54,
+      "benchmarks": 5
+    },
     "etherwm": {
       "sha256": "68df0c3fc07bee37",
       "evidence": 33,
@@ -791,6 +806,11 @@
       "sha256": "6aa8b46e7f64ecf2",
       "evidence": 12,
       "benchmarks": 2
+    },
+    "hiphys-rsi": {
+      "sha256": "476b7b9ea7177180",
+      "evidence": 38,
+      "benchmarks": 3
     },
     "hive": {
       "sha256": "940f2c13d5667ba5",
@@ -1377,6 +1397,11 @@
       "evidence": 13,
       "benchmarks": 3
     },
+    "planspan": {
+      "sha256": "30bde8826122768a",
+      "evidence": 39,
+      "benchmarks": 3
+    },
     "plato": {
       "sha256": "134ba258652928a5",
       "evidence": 77,
@@ -1736,6 +1761,11 @@
       "sha256": "4ff31d1803c0591f",
       "evidence": 26,
       "benchmarks": 5
+    },
+    "stars": {
+      "sha256": "4c5e0383967761db",
+      "evidence": 36,
+      "benchmarks": 3
     },
     "state-wam": {
       "sha256": "ee2b361e94dd1f48",

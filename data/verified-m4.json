@@ -1,0 +1,224 @@
+[
+  {
+    "id": "planspan",
+    "name": "PlanSpan",
+    "aliases": [
+      "PlanSpan: Learning Adaptive Execution Horizons for Vision-Language-Action Models"
+    ],
+    "family": "VLA",
+    "org": "University of Technology Sydney（悉尼科技大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.36206",
+    "summary": "轻量RL执行时域策略：MetaWorld 50任务 SR 73.4%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结 VLA 主干：pi_0.5 与 SmolVLA（每任务各一个冻结 MetaWorld checkpoint，预测 H=50 动作块；语言指令经冻结 VLA 进入）",
+      "actionHead": "不直接出机器人动作：actor 对 h=5…50 每个整数 horizon 输出一个 logit，形成 46 档分类分布，取 argmax 得执行前缀长度 h_k；机器人按序执行冻结 VLA 提案的前 h_k 个动作，若回合未结束再重新查询 VLA",
+      "architecture": "PlanSpan 执行时域策略：把 horizon 选择建模为 Semi-MDP，用 PPO 训练 actor-critic（隐层各 128/64）；决策输入 x_k=(v_k, Â_k, p_t_k, c_k)——冻结 VLA 池化图像 token 得到的视觉特征、H=50 动作块提案、本体感受与剩余步数占比；以终止步成功/失败 ±1 单步奖励学习，语言不经由策略输入",
+      "params": "未公开（正文未报总参数量；Table IV 仅给 actor 与 critic 隐层宽度各 128、64；每 MetaWorld 任务 × VLA 骨干单独训练一个 horizon policy）"
+    },
+    "training": {
+      "data": "MetaWorld 50 任务 × 2 个冻结 VLA 骨干（pi_0.5 / SmolVLA），每组合单独训练一个 horizon policy；每次 rollout 在 8 个环境中各收集 512 个 horizon 决策，目标 15,000 episodes/策略；评估每任务 200 个起点",
+      "compute": "未公开（仅报 PPO 超参：batch 64 个 horizon 决策、最多 4 epochs/rollout、γ=1、GAE λ=1）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开：MetaWorld 仿真中每次 horizon 决策执行 h_k∈[5,50] 个环境步后重新查询冻结 VLA；论文未报闭环控制频率或单步推理延迟",
+      "benchmarks": [
+        {
+          "name": "MetaWorld（50 任务，每任务 200 starts；冻结 pi_0.5 骨干）",
+          "metric": "成功率 / 平均每 episode VLA 调用次数",
+          "value": "SR 73.11%，N_VLA 7.71（Fixed-5 67.64%/30.12；PACE-Δ 67.75%/26.91；PACE 60.40%/6.85；VLA-Corrector cap50 58.51%/6.88）",
+          "note": "Table II；按成功率计最强基线为 PACE-Δ 67.75%，论文口径相对提升 7.9%"
+        },
+        {
+          "name": "MetaWorld（50 任务，每任务 200 starts；冻结 SmolVLA 骨干）",
+          "metric": "成功率 / 平均每 episode VLA 调用次数",
+          "value": "SR 73.40%，N_VLA 7.91（Fixed-5 66.42%/30.58；PACE-Δ 66.30%/28.82；PACE 55.80%/7.01；VLA-Corrector cap50 53.72%/7.36）",
+          "note": "Table II；按成功率计最强基线为 PACE-Δ 66.30%，论文口径相对提升 10.5%；Very Hard 5 任务 52.80% vs 次优 37.30%"
+        },
+        {
+          "name": "Horizon Wager（解析决策任务，Section IV）",
+          "metric": "解析任务成功率",
+          "value": "0.8325（Fixed-5 0.81、Fixed-10 0.7875；平均 1.5 次调用/回合，比 Fixed-5 少 25%）",
+          "note": "解析玩具任务，用于证明仅优化成功率也可同时减少查询次数；非仿真/真机 benchmark"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.36206",
+      "github": null,
+      "site": "https://alek5k.github.io/plan_span/",
+      "hf": []
+    },
+    "sources": [
+      "https://arxiv.org/abs/2612.36206",
+      "https://alek5k.github.io/plan_span/"
+    ],
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.36206v1 [cs.RO] 22 Dec 2026"
+      },
+      {
+        "field": "released",
+        "quote": "「注」arXiv 首次提交 2026-12-22，released 记 2026-12"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Faculty of Engineering and Information Technology University of Technology Sydney, Sydney, Australia"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者：Aleksandar Krnjaic、Guodong Long、Dinh Dang Khoa Le、Dikai Liu（University of Technology Sydney）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判定：PlanSpan 为具名执行时域策略（horizon policy，PPO actor-critic），为冻结 VLA 选择执行前缀长度、不直接输出动作；有自身架构与 MetaWorld 绝对成绩，属具名策略发布；无更贴切家族，按 VLA 配套执行策略归入 VLA（边界项，confidence 记 medium）"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce PlanSpan, a horizon policy trained with reinforcement learning to select how many actions to execute from each sequence proposed by a frozen VLA."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We formulate horizon selection as a Semi-Markov decision process in which each decision spans the execution of a selected action prefix."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Learned projections of the visual feature, proposed actions and proprioception are concatenated with c_k and supplied to both the actor and critic."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "On MetaWorld, we update the actor and critic jointly once per minibatch of 64 horizon decisions, for up to four epochs per rollout."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We evaluate nine methods on all 50 MetaWorld tasks [ 18 ] with pi_0.5 [ 2 ] and SmolVLA [ 11 ] , using one frozen MetaWorld checkpoint per backbone."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "In our experiments, both pre-trained VLAs, pi_0.5 and SmolVLA, predict H=50 actions per query."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The language instruction enters through the frozen VLA, which uses it to generate the proposed motion."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The actor outputs one logit for each integer horizon from h_min=5 to h_max=50 , defining a categorical distribution over 46 choices (Fig. 1 )."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At evaluation, the horizon policy deterministically selects h_k=argmax_hin5,ldots,50pi_phi(hmid x_k) ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The robot executes the prefix in order and, if the episode continues, queries the VLA again from the resulting observation."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Actor and critic hidden widths (each) 128, 64"
+      },
+      {
+        "field": "framework.params",
+        "quote": "We train a separate horizon policy for each combination of MetaWorld task and VLA backbone using proximal policy optimisation (PPO) [ 10 ] ."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报总参数量；Table IV 仅给 actor/critic 隐层宽度各 128、64；每 MetaWorld 任务 × VLA 骨干单独训练一个策略"
+      },
+      {
+        "field": "training.data",
+        "quote": "We target 15,000 training episodes per horizon policy."
+      },
+      {
+        "field": "training.data",
+        "quote": "Each rollout collects 512 horizon decisions per environment across eight environments."
+      },
+      {
+        "field": "training.data",
+        "quote": "For each MetaWorld task, we evaluate the final checkpoint and all eight baselines on the same 200 episode seeds."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」训练硬件与总计算量未公开；仅报 PPO 超参：batch 64 个 horizon 决策、最多 4 epochs/rollout、γ=1、GAE λ=1"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The realised duration is d_k=h_k unless the episode ends during the prefix, in which case d_k<h_k ."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」未公开闭环控制频率或单步延迟；MetaWorld 仿真中每次 horizon 决策执行 h_k∈[5,50] 个环境步后重新查询冻结 VLA"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "PlanSpan (ours) 73.11 7.71 73.40 7.91"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Fixed ( h=5 ) 67.64 30.12 66.42 30.58"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "PACE ( Delta -action) 67.75 26.91 66.30 28.82"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "PlanSpan improved success rate by 7.9–10.5% and reduced mean VLA calls per episode by 71.4–74.1% relative to the strongest baseline by success rate (Table II )."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "TABLE II: MetaWorld success rate (SR, %) and mean VLA calls per episode ( N_VLA ) across 50 tasks."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "With SmolVLA, the largest gains occurred on the five Very Hard tasks, where PlanSpan achieved 52.80% success, compared with 37.30% for the next-best baseline."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "All methods use the same 200 starts per task."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Fixed-5 achieves Pr_5(S)=0.81 , while Fixed-10 achieves Pr_10(S)=(0.855+0.720)/2=0.7875 ."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "The optimal policy averages mathbbE[C]=1.5 calls per round, 25% fewer than Fixed-5, even though its objective rewards only success."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」未见官方仓库、HF 模型卡或权重发布；项目页写 Models coming soon，截至 2026-12-27 未检索到官方权重，weights 判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code coming soon, Models coming soon（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」截至 2026-12-27 未检索到作者官方代码仓库；GitHub 仅见第三方玩具复现 LyLyTM/planspan-lab（README 自述不复现论文实验与数字），不计为官方代码，code 判 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练/评估用公开 MetaWorld 仿真任务（50 任务）与公开 pi_0.5/SmolVLA checkpoint；未见作者发布新数据集，data 判 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project page: https://alek5k.github.io/plan_span/"
+      }
+    ]
+  }
+]
