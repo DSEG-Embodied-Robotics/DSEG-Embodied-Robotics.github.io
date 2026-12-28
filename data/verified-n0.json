@@ -1,0 +1,416 @@
+[
+  {
+    "id": "groundedrua",
+    "name": "GroundedRUA",
+    "aliases": [
+      "Grounded RUA"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "Westlake University（西湖大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.41331",
+    "summary": "冻结 GPT-6.2-Sol 的局部物理接地 RUA，B1K 70.7%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "冻结 GPT-6.2-Sol（主实验，Medium / Max 两档推理）；真机低延迟换 GPT-6.3-Astra",
+      "actionHead": "不训练动作头：冻结模型按轮输出有界局部指令（手臂位姿运动、夹爪开合、基座位移、躯干调整），由本地执行层做可达性校验与进度保护后落地",
+      "architecture": "局部物理接地执行层 + 冻结模型分工：①可行性接地（零步 dry_run 局部 IK / 耦合 IK 与可达性预览）；②偏差诊断（回溯运动学归因停滞 + 夹爪开合监测抓取丢失）；③进度连续性护栏（非活动臂保持、基座稳定与提前制动、条件释放退避、抓取意图保持）；仅用机载 RGB-D 与本地机器人状态，无策略训练、特权状态、持久 3D 地图或脚本化恢复",
+      "params": "未公开（框架自身不训练权重；调用闭源 GPT-6.2-Sol，真机 GPT-6.3-Astra）"
+    },
+    "training": {
+      "data": "未公开（无策略训练；zero-shot 评估全部 100 个 BEHAVIOR-1K 任务与真机，无示范或跨 episode 自进化）",
+      "compute": "未公开（无策略训练；论文未报评估算力/推理开销）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "无闭环控制频率：论文全文未给 Hz，按轮次（turn-by-turn）工具调用执行；作者称该执行循环补充而非替代高动态/接触丰富技能的高频专用控制器。",
+      "benchmarks": [
+        {
+          "name": "BEHAVIOR-1K（全 100 任务，实例 301/306/308，300 episodes）",
+          "metric": "成功率 SR / 平均进度 Q",
+          "value": "70.7% / 0.809（212/300）",
+          "note": "GPT-6.2-Sol Max；Pass@2 78.0% / 0.872（234/300，覆盖 91/100 任务）"
+        },
+        {
+          "name": "BEHAVIOR-1K（全 100 任务，实例 301，GPT-6.2-Sol Medium）",
+          "metric": "成功率 SR / 平均进度 Q",
+          "value": "63.0% / 0.731（63/100；MobileRUA 42.0% / 0.549）",
+          "note": "同 GPT-6.2-Sol Medium 与 MobileRUA 对照；SR +21.0 pp、Q +0.182"
+        },
+        {
+          "name": "BEHAVIOR-1K S20 受控消融（20 任务，同 GPT-6.2-Sol Max 推理）",
+          "metric": "成功率 SR / 平均进度 Q",
+          "value": "75.0% / 0.860（15/20；去接地+去连续性 30.0% / 0.595）",
+          "note": "Table 2；同 backbone、同 token 预算"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "open",
+      "license": "未公开（GitHub 仓库无 LICENSE；HF 数据集卡未声明 license；论文 arXiv.org perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.41331",
+      "github": "https://github.com/Ingram78910/GroundedRUA",
+      "hf": [
+        "https://huggingface.co/datasets/liyuanshuai/GroundedRUA-BEHAVIOR-300"
+      ],
+      "site": "https://ingram78910.github.io/GroundedRUA/"
+    },
+    "sources": [
+      "https://arxiv.org/abs/2612.41331",
+      "https://github.com/Ingram78910/GroundedRUA",
+      "https://huggingface.co/datasets/liyuanshuai/GroundedRUA-BEHAVIOR-300",
+      "https://ingram78910.github.io/GroundedRUA/"
+    ],
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.41331v1 [cs.RO] 24 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Trustworthy and General Artificial Intelligence Laboratory, School of Engineering, Westlake University, Hangzhou, China"
+      },
+      {
+        "field": "name",
+        "quote": "We introduce GroundedRUA, which equips a frozen foundation model with lightweight, deterministic physical computation"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判定：GroundedRUA 是具名 robot-use agent（RUA）系统——冻结基础模型 + 局部物理接地执行层（可行性接地、偏差诊断、进度连续性护栏），有自身架构与 BEHAVIOR-1K 绝对成绩，按 RUA 归入 EmbodiedAgent，不单列新类。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 RUA agent 系统，有自身架构（局部运动学检查 + 执行护栏三能力）与 100 任务 BEHAVIOR-1K 绝对成绩（70.7% SR、0.809 Q、Pass@2 78.0%）及真机验证；非纯方法改进/训练技巧/benchmark。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Driven by a single frozen GPT-6.2-Sol model across 300 BEHAVIOR-1K episodes spanning all 100 tasks"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "For lower per-turn latency on hardware, we switch to GPT-6.3-Astra while keeping the local interface unchanged."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "a frozen foundation model pi emits bounded local commands a_t over arm pose motions, gripper control, local base displacements, and torso adjustments"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The frozen VLM chooses actions and plans recovery. The execution layer checks feasibility on demand, preserves progress during motion, and reports deviations afterward."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "GroundedRUA provides the physical analogues of static checks, diagnostic tests, and versioned preservation through three composable capabilities."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "GroundedRUA uses the same local URDF chain to predict reachability before motion and diagnose stalls afterward."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」GroundedRUA 不训练策略权重，调用闭源 GPT-6.2-Sol（主实验）与 GPT-6.3-Astra（真机低延迟）；模型参数量未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate GroundedRUA zero-shot across all 100 household tasks in BEHAVIOR-1K ( Li et al., 2023 ) and on physical wheeled dual-arm robots"
+      },
+      {
+        "field": "training.data",
+        "quote": "without policy training, privileged state, persistent world modeling, or scripted recovery"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」论文未报训练算力或评估算力；无策略训练。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」无闭环控制频率：论文全文未给 Hz，按轮次（turn-by-turn）工具调用执行；作者自述该循环补充而非替代高动态/接触丰富技能的高频专用控制器。controlHz 留空。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "its turn-by-turn execution loop complements rather than replaces specialized high-frequency controllers for highly dynamic or contact-rich dexterous skills"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "With GPT-6.2-Sol Max across public instances 301, 306, and 308, GroundedRUA completes 212 of 300 episodes (70.7% SR, mean Q=0.809 )"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Allowing one independent retry on failed episodes (Pass@2) raises completion to 234 of 300 episodes (78.0% SR, mean Q=0.872 )"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "GroundedRUA completes 63 of 100 tasks versus 42 for MobileRUA, a gain of 21.0 percentage points in SR and 0.182 in mean Q"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "removing action-level grounding and progress continuity drops completion from 75.0% to 30.0% and mean Q from 0.860 to 0.595"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "and the same local framework transfers directly to physical wheeled dual-arm robots."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "「注」真机验证为 Galaxea R1 Lite / Unitree G1-D 上的定性轨迹与恢复演示（Fig. 7、Appendix B），正文未报真机成功率，故不单列真机 benchmark 行。"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」未发布模型权重：使用冻结闭源 GPT-6.2-Sol（真机 GPT-6.3-Astra）；官方仓库 README 标 Code Coming soon，未列权重；weights 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 https://github.com/Ingram78910/GroundedRUA 可访问，main 分支当前仅 README.md（gh-pages 为项目网页）；README 写 Code 即将发布，尚无代码；code 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Coming soon Code · Hugging Face trajectories（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "All episode trajectories, native logs, and evaluation scripts will be publicly released."
+      },
+      {
+        "field": "openness.data",
+        "quote": "This dataset pairs 300 simulated robot trajectories with videos and structured tool inputs and outputs from GroundedRUA. It covers all 100 BEHAVIOR-1K tasks（来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」官方 GitHub 仓库无 LICENSE 文件（API 返回 Not Found）；HF 数据集卡未声明 license；代码/数据许可未公开。"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/Ingram78910/GroundedRUA（官方仓库，可访问；README 引用 arXiv:2612.41331 与同一作者列表，无 LICENSE；main 仅 README）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://ingram78910.github.io/GroundedRUA/（官方项目页，来自官方仓库 README；含任务 gallery/演示）"
+      },
+      {
+        "field": "links.hf",
+        "quote": "「注」HF 数据集 https://huggingface.co/datasets/liyuanshuai/GroundedRUA-BEHAVIOR-300（300 条 BEHAVIOR-1K 轨迹 + 视频 + 工具交互；上传者 liyuanshuai 与第一作者一致）"
+      },
+      {
+        "field": "confidence",
+        "quote": "「注」主干、架构与 100 任务/消融绝对成绩均有正文逐字引文；参数量与闭环频率未公开（API 模型、无固定控制频率），按 agent 系统口径 confidence 记 high。"
+      }
+    ]
+  },
+  {
+    "id": "physbarrier-wm",
+    "name": "PhysBarrier-WM",
+    "aliases": [
+      "PhysBarrier WM"
+    ],
+    "family": "MotionControl",
+    "org": "A2O Labs",
+    "released": "2026-12",
+    "venue": "arXiv 2612.41052",
+    "summary": "三层控制+安全屏蔽：无除法 DCBF+在线世界模型，OOD 安全成功 82.3%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "无学习主干：三层解析/数值结构 = 无状态减性对偶抖动（32-bit 计数器哈希）+ 无除法 Primal-KKT 多面体 DCBF（单 Triton 微内核）+ 结构保持顺应在线世界模型（Hunt–Crossley 接触 + 因果扰动观测器）",
+      "actionHead": "不训练动作头：将采样规划器或冻结 Diffusion/Flow-Matching 策略的候选动作投影到多面体安全约束 u_safe=argmin ½‖u−u_cand‖² s.t. C_t u ≥ r_t，经 16 步对偶上升 + 零除法五阶段认证收尾输出安全动作",
+      "architecture": "三层控制与安全屏蔽架构：Layer 1（A-L2）无状态减性对偶抖动去除 4-bit 量化偏差；Layer 2（A-L3）无除法 Primal-KKT 多面体 DCBF + 认证收尾，含扰动一致 ISSf 裕度与 4-DoF SE(3) 耦合；Layer 3（A-L1）结构保持（∂x_obj/∂u≡0）顺应在线世界模型 + 因果扰动观测器，从 t−1 残差更新接触参数与力估计",
+      "params": "未公开（无训练权重；未报神经网络参数量，仅给 16 步对偶上升、K=64 候选、H=8 视界、R=256 重复等超参）"
+    },
+    "training": {
+      "data": "未公开（控制器/屏蔽为解析与在线自适应，不训练策略；实验在 ManiSkill3、GPUDrive_mini、MuJoCo、pydrake 等公开基准上评估）",
+      "compute": "未公开（实验硬件 AMD RX 7800 XT / NVIDIA Tesla T4 等；无策略训练算力）"
+    },
+    "perf": {
+      "controlHz": 1000,
+      "latencyMs": null,
+      "hzNote": "1 kHz 为 MuJoCo 3.11.0 / pydrake 闭环桥接与边缘控制器的闭环频率（Δt=1 ms）；ManiSkill3 主基准未单列控制频率，GPUDrive_mini 时变走廊为 100 Hz，均不冒充主基准频率。",
+      "benchmarks": [
+        {
+          "name": "ManiSkill3 六臂留出集（PushCube-v1 + PegInsertionSide-v1，9,216 轨迹）",
+          "metric": "安全成功率 SR",
+          "value": "Nominal 93.2% / OOD 82.3%（OOD 穿透 0.39%，最差槽位力 4.56 N）",
+          "note": "Table 3；FP32 MPC OOD 15.6%、DIAL-MPC 9.0%"
+        },
+        {
+          "name": "ManiSkill3 OOD PegInsertionSide-v1（10-seed 审计，1,280 轨迹/臂/任务）",
+          "metric": "安全成功率 / 入孔率",
+          "value": "67.3% / 76.6%（无在线 WM 7.9% 安全成功；10/10 seeds 胜）",
+          "note": "Table 5；in-bore 穿透 0.0%"
+        },
+        {
+          "name": "ManiSkill3 1.5 mm 超紧间隙装配（3D E1 rescue，384 轨迹）",
+          "metric": "安全成功率",
+          "value": "19.27%（0.94%，20.6x；匹配平滑 Tier 0 13.02%）",
+          "note": "Table 7；6.5–12.0 N 穿透降低 17.6%–78.3%"
+        },
+        {
+          "name": "GPUDrive_mini（150 场景，100 Hz 时变多面体走廊，idm_reactive）",
+          "metric": "碰撞或越界率",
+          "value": "10.67%（无屏蔽 32.00%，3.0x 降低；碰撞 6.00% vs 专家日志 7.33%）",
+          "note": "Table 8"
+        },
+        {
+          "name": "MuJoCo 3.11.0 / pydrake 1 kHz 闭环桥接（2,001 采样）",
+          "metric": "超调 / 安全步数",
+          "value": "0.000 mm 超调（+1.952 mm 裕度，0/2,001 越界）",
+          "note": "Table 11；Δt=1 ms；velocity lookahead"
+        },
+        {
+          "name": "多面体 QP 微基准（AMD RX 7800 XT / NVIDIA Tesla T4）",
+          "metric": "相对加速比",
+          "value": "15.03x–15.19x（vs torch.compile PGD-64）；11.3x（vs GPU IPM QP）；47.7x–171.0x（vs 8-core OSQP）",
+          "note": "400,000 HiGHS 审计多面体：0 除法、0 FP64 假阴性、0 单面假阳性"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）；未找到官方仓库/代码/数据发布"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.41052"
+    },
+    "sources": [
+      "https://arxiv.org/abs/2612.41052"
+    ],
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.41052v1 [cs.LG] 24 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: A2O Labs"
+      },
+      {
+        "field": "name",
+        "quote": "We present PhysBarrier-WM, a three-layer control and safety-shield architecture for low-precision execution and real-time projection."
+      },
+      {
+        "field": "family",
+        "quote": "「注」判定：PhysBarrier-WM 是具名控制与安全屏蔽架构（三层：4-bit 抖动、无除法 DCBF 投影、在线世界模型），输出安全动作、有自身架构与多基准绝对成绩；归 MotionControl（控制器系统），不是 VLA/WAM 模型发布。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名控制器/安全屏蔽系统，三层架构完整，有 3D ManiSkill3 / GPUDrive_mini / MuJoCo / pydrake 绝对成绩；虽含加速微内核，但主体是带架构与闭环安全结果的控制器系统，非纯方法改进/加速/后训练。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "PhysBarrier-WM separates low-bit rollout debiasing, causal contact adaptation, and division-free barrier projection across three layers (Figure 1 )."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "When shielding frozen neural policies, Layer 1 is bypassed and Layer 2 directly filters neural action chunks."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A division-free Primal-KKT polytope discrete control barrier filter (DCBF) runs in a single Triton microkernel."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Layer 2 (A-L3) projects any candidate control—from sampling MPC or frozen Diffusion/Flow-Matching policies—through a 16-step Primal-KKT Triton kernel"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Stateless subtractive antithetic dithering removes 4-bit quantization bias without mutable RNG state."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Layer 3 (A-L1) updates a compliant world model ( B_objequiv 0 ) and disturbance observer causally from t-1 residuals"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A causal compliant world model adapts contact residuals while keeping the one-step object-control Jacobian identically zero (0.0 before and 0.0 after updates)."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报神经网络参数量（无训练权重；控制器/核为解析数值结构，仅给 16 步对偶上升、K=64、H=8、R=256 等超参），params 记未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "Evaluation spans 9,216 trajectories across 3D ManiSkill3 holdout suites."
+      },
+      {
+        "field": "training.compute",
+        "quote": "on AMD RX 7800 XT (ROCm) and NVIDIA Tesla T4 (CUDA)"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」无策略训练算力；以上为实验 GPU 平台，训练/评估总算力未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "We benchmark Edge 1 kHz ( B=1 – 16 ) and Cloud SIL ( B=64 – 4,096 ) across AMD ROCm and NVIDIA CUDA graphs, and validate 1 kHz loops in MuJoCo and pydrake"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Real-time 1 kHz closed-loop simulator bridges ( Delta t=1 ms, 2,001 samples)"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Real-world deployment spans two opposite batch regimes: 1 kHz edge controllers ( B=1 – 16 ) and wide cloud software-in-the-loop (SIL) rollouts ( B=64 – 4,096 )."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "We test whether our zero-division Primal-KKT design transfers to 100 Hz autonomous driving with time-varying polytope corridors"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "PhysBarrier-WM reaches 93.2% nominal safe success and 82.3% compound out-of-distribution(OOD)safe success, holding 0.39% penetration and 4.56 N worst-slot force."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "An independent 10-seed audit confirms 76.6% bore entry and 67.3% safe success on OOD peg insertion(10/10 wins over 7.9% without adaptation)."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Applying our v3 ISSf SE(3) kernel on matched 384-trajectory runs rescues 3D Tier 2 by 20.6x to 19.27%"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On 150 GPUDrive_mini scenes, the time-varying kernel cuts reactive collision-or-offroad rates 3.0x(32.00% to 10.67%)."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Closed 1 kHz loops in MuJoCo and pydrake hold 0.000 mm overshoot(+1.952 mm margin)using explicit velocity lookahead"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "It runs 15.03x – 15.19x faster than torch.compile (inductor) PGD-64 on GPU, 11.3x faster than GPU interior-point QP, 47.7x – 171.0x faster than 8-core C OSQP (1.1.3)"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文与 arXiv 页面均未发布权重/checkpoint；系统为解析控制器与在线自适应世界模型，weights 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」2026-12-28 检索论文正文、arXiv 页面、GitHub（PhysBarrier / a2o-labs）与 Hugging Face 均未找到官方代码仓库；code 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」未见自建数据集发布；评测使用公开 ManiSkill3、GPUDrive_mini 等基准；data 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」未见官方仓库，故无代码/数据许可可查。"
+      },
+      {
+        "field": "confidence",
+        "quote": "「注」三层架构、1 kHz 闭环频率与 ManiSkill3/GPUDrive_mini 绝对成绩均有正文逐字引文；参数量未公开、开源三项均未见公开，按控制器边界项 confidence 记 medium。"
+      }
+    ]
+  }
+]

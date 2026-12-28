@@ -1,0 +1,535 @@
+{
+  "verified": [
+    {
+      "id": "garlic",
+      "name": "GARLIC",
+      "aliases": [
+        "GARLIC: Geometric Algebra for Robotic poLIcies with Compatible sources",
+        "Equivariance Begins at the Source: Characterizing Compatible Sources for Generative Robot Policies"
+      ],
+      "family": "VLA",
+      "org": "Princeton University",
+      "released": "2026-12",
+      "venue": "arXiv 2612.35371（ICLR 2027 在投）",
+      "summary": "SE(3)等变流匹配策略：末端锚定源+Haar旋转源",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "GATr（E(3) 等变几何代数 Transformer，PGA G_{3,0,1} 表示）作等变输运骨干；编码器 6 个自注意力 GATr block + 不变 FPS 下采样，通道宽 32/32、4 头 multi-query、MLP 64/64、context 宽 16/32",
+        "actionHead": "流匹配解码器：16 个 cross-attention block + 4 个 SE(3) 等变时序卷积 block（kernel 5，dilation 1/2/4/8），5 步 front-loaded Euler 采样；直接回归动作端点（3D 位置 + 6D 旋转 + 夹爪），真机 32 步动作块（300 ms/步），约每 4.8 s 重规划一次",
+        "architecture": "源分布兼容的 SE(3) 等变流匹配策略：平移源锚定在末端执行器位置的各向同性高斯，旋转源为归一化 Haar 测度（6D 高斯经 Gram–Schmidt 投影），夹爪为均匀源；点云与末端位姿以 PGA 点/面多向量编码，GATr 编码器 + cross-attention 解码器 + 等变时序卷积输运至动作端点",
+        "params": "未公开（正文未给默认配置精确参数量；Figure 5 参数预算曲线称 <10M 参数的版本即可匹配或超过更大基线）"
+      },
+      "training": {
+        "data": "RLBench 4 任务（10/50/100 条专家演示/任务，3 seeds）；真机 Franka FR3 4 任务各 20 条遥操作演示（留 1 条验证、19 条训练），10 个未见物体位姿评测",
+        "compute": "未公开（正文只给推理机 NVIDIA RTX Pro 6000 Blackwell；训练 GPU/卡时未报，仅给 1500 epochs、batch 352 等超参）"
+      },
+      "perf": {
+        "controlHz": 20,
+        "latencyMs": 400,
+        "hzNote": "「注」20 Hz 为真机闭环执行频率：Franka FR3 以 20 Hz 经 Deoxys 操作空间控制器下发绝对末端位姿（50 ms 控制网格）；策略预测 32 步动作块（300 ms/步，9.6 s 视野），约每 4.8 s 重规划一次；单次推理约 400 ms（RTX Pro 6000 Blackwell），低于重规划间隔。",
+        "benchmarks": [
+          {
+            "name": "RLBench 4 任务（100 条演示/任务，3 seeds，100 随机初始化）",
+            "metric": "成功率",
+            "value": "Take lid off saucepan 95.7% / Water plants 90.7% / Unplug charger 85.7% / Take frame off hanger 71.3%"
+          },
+          {
+            "name": "RLBench 4 任务（50 条演示/任务）",
+            "metric": "成功率",
+            "value": "92.0% / 81.3% / 56.5% / 63.7%（任务顺序同上）"
+          },
+          {
+            "name": "RLBench Unplug Charger OOD（SE(2) 刚体场景变换）",
+            "metric": "成功率（ID / OOD）",
+            "value": "ID 85.3% / OOD 84.1%，Δ -1.2 pp"
+          },
+          {
+            "name": "真机 Franka FR3 4 任务（每任务 10 个未见位姿，1 trial/位姿）",
+            "metric": "成功率",
+            "value": "Hat 100% / Cherry 80% / Grinder 70% / Eraser 80%"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv.org perpetual non-exclusive license（论文）；官方项目页未见 license 声明"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.35371",
+        "github": null,
+        "site": "https://garlic-policy.github.io/",
+        "hf": []
+      },
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.35371v1 [cs.RO] 21 Dec 2026"
+        },
+        {
+          "field": "org",
+          "quote": "Affiliation: Princeton University"
+        },
+        {
+          "field": "family",
+          "quote": "「注」判 VLA：GARLIC 是 SE(3) 等变流匹配操作策略，输入点云 + 末端位姿/夹爪状态，直接输出末端位姿与夹爪动作块；不预测未来观测，故不归 WAM/WorldModel。"
+        },
+        {
+          "field": "decision",
+          "quote": "「注」收录：具名策略 GARLIC，有完整架构（兼容源分布 + GATr 几何代数等变 Transformer + 流匹配解码器）与绝对成绩（RLBench 100 演示 95.7%/90.7%/85.7%/71.3%，真机 100%/80%/70%/80%）；含理论分析但主体是具名策略发布，非纯分析/方法改进。"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "GARLIC combines a compatible source constructed according to Corollary 2 with GATr [49] as the equivariant transport backbone."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "GATr builds equivariant transformer blocks from linear maps, geometric bilinear operations, gated nonlinearities, normalization, and attention [49]."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "Encoder Self-attention blocks 6 Token schedule 512to 512to 256to 128to 64to 32to 16 Width 32/32 Attention 4 heads, multi-query MLP width 64/64 Context width 16/32"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "Each step of the predicted action chunk is represented by a query token that cross-attends to the observation context."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The network directly predicts the position, 6D rotation, and gripper state at the flow endpoint; together, they form hatz_1^(k) rather than a velocity."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "Temporal convolution 4 blocks; kernel 5; dilations 1,2,4,8"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "Euler steps n 5 Schedule front-loaded exponential"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "Each policy predicts a 32-step action chunk at 300 ms intervals, giving a 9.6 s horizon."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "GARLIC combines an end-effector-anchored translational source, a Haar-distributed rotational source, and an equivariant GATr transport."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "The policy receives a point cloud and end-effector state; the latter anchors the compatible source"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "The observation history is encoded with self-attention GATr blocks, using SE(3)-invariant farthest-point sampling between blocks to reduce the point tokens."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "The translational source is anchored at the end-effector position p^ee , analogous to centering constructions for equivariant molecular diffusion [3]."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "After Gram–Schmidt projection, the isotropic 6D Gaussian induces the normalized Haar measure on SO(3)(Corollary 8.9 in Appendix 8.4)."
+        },
+        {
+          "field": "framework.params",
+          "quote": "Even with fewer than 10M parameters, it matches or exceeds the performance of larger baseline models."
+        },
+        {
+          "field": "framework.params",
+          "quote": "「注」正文未给默认配置的精确参数量，只给参数预算-成功率曲线（Figure 5）并称 <10M 参数的版本即可匹配/超过更大基线；params 记未公开（保留该上限说明）。"
+        },
+        {
+          "field": "training.data",
+          "quote": "We evaluate GARLIC on four simulated RLBench tasks (Figure 4) with 10, 50, and 100 expert demonstrations per task."
+        },
+        {
+          "field": "training.data",
+          "quote": "We evaluate GARLIC on four real-world manipulation tasks (Figure 6) using a Franka arm and everyday objects."
+        },
+        {
+          "field": "training.data",
+          "quote": "For each task, we collect 20 human teleoperation demonstrations using a Meta Quest and evaluate on 10 object poses not seen during training, with one trial per pose."
+        },
+        {
+          "field": "training.data",
+          "quote": "We hold out one demonstration per task for validation and use the remaining 19 for training."
+        },
+        {
+          "field": "training.compute",
+          "quote": "Policy inference runs on a separate machine with an NVIDIA RTX Pro 6000 Blackwell GPU"
+        },
+        {
+          "field": "training.compute",
+          "quote": "Global batch size 352 Training epochs 1500 EMA decay 0.999"
+        },
+        {
+          "field": "training.compute",
+          "quote": "「注」正文只报推理机（NVIDIA RTX Pro 6000 Blackwell + AMD Ryzen Threadripper 7970X + 256 GB DDR5），未报训练 GPU/卡时；training.compute 记未公开（仅披露 1500 epochs、batch 352 等优化超参）。"
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "We command absolute end-effector poses at 20 Hz through the operational-space controller in Deoxys [64], with a proportional gain of k_p=350 ."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "The robot continues executing the current chunk while the policy predicts the next one, roughly every 4.8 s."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "End-to-end inference takes approximately 90 ms for DP3, 290 ms for PFM, and 400 ms for our method, all below the replanning interval."
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "「注」20 Hz 为真机闭环执行频率：Franka FR3 以 20 Hz 经 Deoxys 操作空间控制器下发绝对末端位姿（50 ms 控制网格）；策略预测 32 步动作块（300 ms/步，9.6 s 视野），约每 4.8 s 重规划一次；单次推理约 400 ms（RTX Pro 6000 Blackwell），低于重规划间隔。"
+        },
+        {
+          "field": "perf.benchmarks[0]",
+          "quote": "GARLIC boldsymbol95.7+- 1.7 boldsymbol90.7+- 2.1 boldsymbol85.7+- 5.2 boldsymbol71.3+- 4.0"
+        },
+        {
+          "field": "perf.benchmarks[0]",
+          "quote": "GARLIC achieves the highest success rate for every task and demonstration."
+        },
+        {
+          "field": "perf.benchmarks[1]",
+          "quote": "GARLIC boldsymbol92.0+- 2.4 boldsymbol81.3+- 1.5 boldsymbol56.5+- 3.4 boldsymbol63.7+- 2.9"
+        },
+        {
+          "field": "perf.benchmarks[2]",
+          "quote": "GARLIC boldsymbol85.3+- 4.1 boldsymbol84.1+- 3.1 boldsymbol-1.2"
+        },
+        {
+          "field": "perf.benchmarks[2]",
+          "quote": "GARLIC retains its high ID performance under these transformations, with an ID–OOD gap of only -1.2 percentage points."
+        },
+        {
+          "field": "perf.benchmarks[3]",
+          "quote": "GARLIC 1.0 boldsymbol0.8 boldsymbol0.7 boldsymbol0.8"
+        },
+        {
+          "field": "perf.benchmarks[3]",
+          "quote": "GARLIC achieves the highest success rate on all four tasks (Table 5)."
+        },
+        {
+          "field": "openness.weights",
+          "quote": "「注」官方项目页 https://garlic-policy.github.io/ 的 Code 按钮标 'Code coming soon'（aria-disabled、href='#'），无权重/checkpoint 下载链接；HF 检索无结果（2026-12-28 实查）；weights 判 unknown（未见公开）。"
+        },
+        {
+          "field": "openness.code",
+          "quote": "「注」官方项目页（GARLIC Project Page，ICLR 2027）Code 按钮为 'Code coming soon'，未给 GitHub 仓库；GitHub 检索未见官方代码仓库；code 判 unknown（未见公开）。"
+        },
+        {
+          "field": "openness.data",
+          "quote": "「注」论文只说明 RLBench 4 任务与真机 4 任务自采 20 条演示，未给数据发布入口；项目页无数据集链接；data 判 unknown（未见公开）。"
+        },
+        {
+          "field": "openness.license",
+          "quote": "License: arXiv.org perpetual non-exclusive license"
+        },
+        {
+          "field": "openness.license",
+          "quote": "「注」官方项目页未见 license 声明；论文为 arXiv perpetual non-exclusive license。"
+        },
+        {
+          "field": "links.paper",
+          "quote": "https://arxiv.org/abs/2612.35371"
+        },
+        {
+          "field": "links.site",
+          "quote": "「注」官方项目页：https://garlic-policy.github.io/（标题 GARLIC Project Page，标注 ICLR 2027，作者与论文一致；Code coming soon）。"
+        },
+        {
+          "field": "links.github",
+          "quote": "「注」未找到官方 GitHub 仓库；项目页 Code 按钮为 coming soon，GitHub 搜索无结果。"
+        },
+        {
+          "field": "links.hf",
+          "quote": "「注」HF 模型检索无 GARLIC 相关官方模型（同名结果均为无关项目）。"
+        }
+      ]
+    },
+    {
+      "id": "flowcloth",
+      "name": "FlowCloth",
+      "aliases": [
+        "FlowCloth: Real-Time Cloth State Estimation for Robotic Manipulation via Conditional Flow Matching"
+      ],
+      "family": "Perception",
+      "org": "Institut de Robòtica i Informàtica Industrial (CSIC-UPC) / TU Darmstadt / hessian.AI",
+      "released": "2026-12",
+      "venue": "arXiv 2612.35292",
+      "summary": "4步条件流匹配的实时布料全网格估计器",
+      "confidence": "high",
+      "framework": {
+        "backbone": "6 层 Transformer 骨干 + adaptive layer norm（与 UniClothDiff 扩散感知模型同架构）；网格切成 64 个 16 顶点 patch，点云经 FPS/最近邻分组后 cross-attention 注入，模板网格按通道与当前状态拼接；整数时间步条件 T=1000",
+        "actionHead": "无动作输出：以 4 步 Euler 条件流匹配（rectified flow）把高斯噪声输运到 21×21=441 节点布料网格；另有 1 步、仅预测 80 个边界节点的 contour-only 变体 FlowCloth-C",
+        "architecture": "条件流匹配布料状态估计器：输入单视角深度点云 + 平坦模板网格，6 层 Transformer 回归直线路径速度场，4 步 Euler 采样；训练加端点/角点时间加权损失、观测归一化、11k MuJoCo 折叠状态、观测 relief 与尺寸感知模板",
+        "params": "未公开（正文未给参数量；与 DPM 共享同一 Transformer 架构与 T=1000 时间步条件，仅生成式建模不同）"
+      },
+      "training": {
+        "data": "TRTM 合成集 84,026 训练 / 23,936 验证 / 12,039 测试帧（21×21 网格，N=441）；另加 11,106 个 MuJoCo 桌面折叠状态（9,985 / 569 / 552 划分）；真机 40 条折叠 rollout 仅评测",
+        "compute": "单张 NVIDIA L40S；FlowCloth-Base 最多 600k 步（约 1.3 天），微调 100k 步；真机推理工作站 RTX 3070 Ti"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "「注」感知模型，无闭环控制频率；FlowCloth 4 步全网格 45.1 ms/帧、12.7 FPS 端到端（RTX 3070 Ti 机器人工作站，FPS 含预处理），快于录制帧周期 159 ms；1 步全网格 22 FPS；1 步仅轮廓变体 FlowCloth-C 23.0 FPS（10.3 ms）；TRTM 17.6 ms / 19.6 FPS，DPM 1215 ms / 0.8 FPS。",
+        "benchmarks": [
+          {
+            "name": "TRTM 测试集（合成，12,039 帧，21×21 网格）",
+            "metric": "Chamfer-L1 距离 CD（% 布料半径，越低越好）",
+            "value": "2.56%（DPM 100 步 5.76%；TRTM 2.83%）",
+            "note": "FlowCloth 微调后 4 步：CD 2.56±0.01、Hausdorff 7.44±0.01、MSE 0.80±0.01、corner 8.25±0.05、29.4 ms；FlowCloth-Base：CD 2.46、Hausdorff 7.27、MSE 0.75；DPM：CD 5.76、Hausdorff 24.03、MSE 2.90、755.2 ms；TRTM：CD 2.83、Hausdorff 9.91、MSE 0.42、9.6 ms"
+          },
+          {
+            "name": "MuJoCo 桌面折叠测试集（552 个折叠状态）",
+            "metric": "折叠角点水平误差（中位 / ≤30 mm 占比 / p90）",
+            "value": "9.7 mm / 94% / 24 mm（TRTM+MJ：10.1 mm / 77% / 73 mm）"
+          },
+          {
+            "name": "真机 40 条折叠 rollout（4 种布料，默认设置）",
+            "metric": "Chamfer 距离 CD（mm）/ 轮廓 IoU",
+            "value": "CD 5.8 mm；IoU 92.3%（TRTM+MJ 12.1 mm / 84.1%；DPM 10.0 mm / 78.5%）"
+          },
+          {
+            "name": "真机 40 条 rollout（部署设置：固定噪声 + 输入稳定）",
+            "metric": "误判折叠率 / 折叠角点中位误差 / 浅边折叠正确率",
+            "value": "误判折叠 0.0%（最坏 0.8%）；折叠角点 22.5 mm；浅边折叠 91%（TRTM+MJ 26.8% / 35.2 mm / 96%）"
+          },
+          {
+            "name": "CloSE 规划器真机折叠试验（20 trials，3 种布料 4 个目标）",
+            "metric": "抓取成功率 / 放置成功率 / 目标 IoU",
+            "value": "抓取 10/10（100%）；放置 9/10（90%）；IoU 68%→94%（FlowCloth-C：抓取 10/10、放置 8/10、72%→93%）"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "partial",
+        "license": "MIT（官方仓库 LICENSE）；论文 arXiv.org perpetual non-exclusive license"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.35292",
+        "github": "https://github.com/CaJiFan/FlowCloth",
+        "site": "https://flow-cloth.github.io/",
+        "hf": []
+      },
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.35292v1 [cs.RO] 21 Dec 2026"
+        },
+        {
+          "field": "org",
+          "quote": "Affiliation: Institut de Robòtica i Informàtica Industrial, CSIC-UPC, Barcelona, Spain"
+        },
+        {
+          "field": "org",
+          "quote": "Affiliation: TU Darmstadt, Germany"
+        },
+        {
+          "field": "family",
+          "quote": "「注」判 Perception：FlowCloth 从单视角深度点云估计 441 节点布料全网格（含自遮挡层），只输出布料状态、不输出机器人动作；属重建/状态感知模型，不是 VLA/WAM。"
+        },
+        {
+          "field": "decision",
+          "quote": "「注」收录：具名布料状态估计模型 FlowCloth（4 步条件流匹配），有自身架构（6 层 Transformer + 端点/角点加权损失 + 部署一致训练）与绝对成绩（TRTM 测试集 CD 2.56% r、真机 40 rollout CD 5.8 mm、CloSE 抓取 20/20）；非纯方法改进/综述/benchmark/数据集。"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "The mesh is tokenised into 64 patches of 16 vertices, and the point cloud into local patches by farthest point sampling and nearest-neighbour grouping [29]."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "We use a 6-layer transformer [30] backbone with adaptive layer normalisation [31]."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "As in UniClothDiff, the template is concatenated channel-wise to the current state, and the point cloud enters through cross-attention."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "We present FlowCloth , a 4-step conditional flow-matching estimator that predicts the full cloth mesh from a partial point cloud."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "FlowCloth -C is trained with the same recipe, predicts only the contour (the 80 boundary nodes) and is sampled with a single Euler step."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "「注」Perception 无动作头：输出为 21×21=441 个网格顶点（或 FlowCloth-C 的 80 个边界节点）；4 步 Euler 采样（FlowCloth-C 1 步）。"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "FlowCloth builds upon UniClothDiff [5], specifically its diffusion perception model (DPM), and introduces a conditional flow-matching objective and sampler."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "We use four steps throughout."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "FlowCloth -Base is trained on the TRTM training split with N. FlowCloth is FlowCloth -Base fine-tuned for 100k steps on 30% MuJoCo and 70% TRTM samples, with R and T."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "The data endpoint is the cloth mesh, x_1=q , and the conditioning is c=(q_tmpl,mathcalP)."
+        },
+        {
+          "field": "framework.params",
+          "quote": "FlowCloth and DPM share the transformer and the integer timestep conditioning with T=1000 , so they differ only in the generative formulation."
+        },
+        {
+          "field": "framework.params",
+          "quote": "「注」正文未披露参数量（只给 6 层 Transformer、64 个 16 顶点 patch、T=1000 等结构）；params 记未公开。"
+        },
+        {
+          "field": "training.data",
+          "quote": "We use the synthetic part of the TRTM dataset [6], with a 21 x 21 mesh (N=441) and its official split of 84,026 training, 23,936 validation and 12,039 test frames."
+        },
+        {
+          "field": "training.data",
+          "quote": "To cover the states of a folding task, we use 11,106 settled table-top states simulated in MuJoCo [33]"
+        },
+        {
+          "field": "training.data",
+          "quote": "The set is split by simulation episode into 9,985 training, 569 validation and 552 test samples."
+        },
+        {
+          "field": "training.compute",
+          "quote": "All models are trained on one NVIDIA L40S."
+        },
+        {
+          "field": "training.compute",
+          "quote": "FlowCloth -Base is trained with AdamW (weight decay 0.01), a learning rate of 10^-4 with 3,000 warm-up steps and cosine decay, a batch size of 32 and bf16 mixed precision"
+        },
+        {
+          "field": "training.compute",
+          "quote": "The fine-tunes run for 100k steps with a learning rate of 5cdot 10^-5"
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "FlowCloth needs 45 ms per frame and runs at 12.7 FPS end-to-end, against a median frame period of 159 ms in the recordings."
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "The inference time is measured on the robot workstation (RTX 3070 Ti)."
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "With one Euler step, FlowCloth runs at 22 FPS"
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "TRTM is faster, and so is the contour-only FlowCloth -C, which runs at 23 FPS"
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "DPM needs 1.2 s per frame"
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "On the MuJoCo test set its folded corners are 12.9 mm from the truth, against 9.7 mm for the same corners of FlowCloth (Table II)."
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "「注」感知模型，无闭环控制频率；FlowCloth 4 步全网格 45.1 ms/帧、12.7 FPS（RTX 3070 Ti，含预处理），快于录制帧周期 159 ms；1 步全网格 22 FPS；轮廓变体 FlowCloth-C 23.0 FPS（10.3 ms）；TRTM 17.6 ms/19.6 FPS，DPM 1215 ms/0.8 FPS。"
+        },
+        {
+          "field": "perf.benchmarks[0]",
+          "quote": "FlowCloth (Fine-tuned) 4 0.80+- 0.01 2.56+- 0.01 8.25+- 0.05 7.44+- 0.01 29.4"
+        },
+        {
+          "field": "perf.benchmarks[0]",
+          "quote": "FlowCloth -Base, trained on the same data as the baselines, is more accurate than diffusion on every metric and 25 x faster."
+        },
+        {
+          "field": "perf.benchmarks[0]",
+          "quote": "DPM has more than 2x the CD and 3x the Hausdorff distance of FlowCloth -Base, and its 100 denoising steps make it 25 x slower."
+        },
+        {
+          "field": "perf.benchmarks[1]",
+          "quote": "+MJ+R+T (ours) 2.56+- 0.01 9.7+- 0.1 94+- 0 24+- 0"
+        },
+        {
+          "field": "perf.benchmarks[1]",
+          "quote": "The relief and the size-aware template, added for real cloth (Q3), cost about 1 mm on the folds (9.7 mm, still 94% within 30 mm)"
+        },
+        {
+          "field": "perf.benchmarks[2]",
+          "quote": "On 40 real folding rollouts, FlowCloth fits the observed cloth with a CD of 5.8 mm, against 12.1 mm for TRTM with the same folds and about 10 mm for diffusion"
+        },
+        {
+          "field": "perf.benchmarks[2]",
+          "quote": "FlowCloth (ours) 5.8+- 0.1 92.3+- 0.2 32.0+- 0.3 45.1 12.7 89.1+- 0.4"
+        },
+        {
+          "field": "perf.benchmarks[3]",
+          "quote": "+MJ+R+T (ours) 5.9+- 0.1 15.6+- 0.1 0.0 (0.8) 22.5+- 2.6 91+- 3"
+        },
+        {
+          "field": "perf.benchmarks[3]",
+          "quote": "Their share is 0.0% for each of the three seeds, and at most 0.8%, six frames of one rollout, over all training and noise seeds."
+        },
+        {
+          "field": "perf.benchmarks[4]",
+          "quote": "The grasp success rate is 100% (20/20 trials), with the full mesh and the contour-only variant."
+        },
+        {
+          "field": "perf.benchmarks[4]",
+          "quote": "The placement success rate is 90% with the full mesh and 80% with the contour, and the fold raises the IoU with the goal from 68% to 94% and from 72% to 93% on average;"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "First, download the pre-trained FlowCloth checkpoints from our public Google Drive: （来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "「注」官方仓库 README 指向公开 Google Drive checkpoints 文件夹（实查可访问，含 250k/530k/boundary_loss/convergence/laplacian 等 checkpoint 目录）；weights 判 open。"
+        },
+        {
+          "field": "openness.code",
+          "quote": "FlowCloth is a real-time cloth state estimation and tracking system built on top of the powerful UniClothDiff framework. （来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "openness.code",
+          "quote": "「注」第一作者 Carlos Jiménez-Farfán 的 GitHub 仓库 https://github.com/CaJiFan/FlowCloth（MIT）含训练/部署代码与 checkpoint 下载说明；项目页仍标 Code (coming soon)；code 判 open。"
+        },
+        {
+          "field": "openness.data",
+          "quote": "Fold dataset (coming soon) （来源：官方项目页，非论文正文）"
+        },
+        {
+          "field": "openness.data",
+          "quote": "「注」TRTM 数据集为公开第三方数据（论文用其官方 split）；本文新增 11,106 个 MuJoCo 折叠状态未随仓库发布，项目页标 Fold dataset (coming soon)；故 data 记 partial。"
+        },
+        {
+          "field": "openness.license",
+          "quote": "License: arXiv.org perpetual non-exclusive license"
+        },
+        {
+          "field": "openness.license",
+          "quote": "MIT License （来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "links.paper",
+          "quote": "https://arxiv.org/abs/2612.35292"
+        },
+        {
+          "field": "links.site",
+          "quote": "Project page: https://flow-cloth.github.io/"
+        },
+        {
+          "field": "links.github",
+          "quote": "「注」官方仓库：https://github.com/CaJiFan/FlowCloth（第一作者 Carlos Jiménez-Farfán 个人仓库，MIT；提供代码、部署脚本与公开 Google Drive checkpoint）。"
+        },
+        {
+          "field": "links.hf",
+          "quote": "「注」HF 模型/数据集检索无 FlowCloth 结果；官方入口为 GitHub + Google Drive checkpoints，无 HF 链接。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+[
+  {
+    "id": "ssb-wm",
+    "name": "SSB-WM",
+    "aliases": [
+      "SSB-WM: Semantic-Stage Bridged World Model",
+      "Semantic-Stage Bridged World Model"
+    ],
+    "family": "WAM",
+    "org": "Hohai University（河海大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.34746",
+    "summary": "阶段级世界模型想象子目标，流匹配策略学第三人称模仿",
+    "confidence": "high",
+    "framework": {
+      "backbone": "阶段级世界模型 W_θ：19.7M 轻量 transformer，输入带覆盖度标记的 DINOv2-S 场景 token（65×384，机械臂掩码）与冻结句编码器 token；执行策略 π_φ：116M 流匹配网络，观测为当前视角/腕部图像的 DINOv2 token 与本体状态 q_t；解析器用 YOLO11 + SAM2 + GroundingDINO 与线性探针，不用 LLM",
+      "actionHead": "流匹配策略 π_φ（116M）以 8 步为动作块预测 A_t，条件为想象子目标 ẑ_k、残差 ẑ_k−z_t、阶段指令 ℓ_k 与 grounding u_k；critic C_ψ 在连续 3 次查询置信度 >0.5 时切换阶段，末阶段后做终局校验",
+      "architecture": "两段式第三人称模仿框架：解析器把单段演示视频转成 grounded 子任务（YOLO11/SAM2 物体跟踪、RANSAC 2D 相似变换对齐、阶段检测）→ 阶段级世界模型单次前向想象每阶段结束的 DINOv2 特征作为子目标 → 目标条件流匹配策略执行、critic 判阶段完成；仅用机器人自身数据训练，无需成对数据、无需 LLM",
+      "params": "世界模型 19.7M；流匹配策略 116M；DINOv2-S 编码器与句编码器冻结"
+    },
+    "training": {
+      "data": "策略与 critic：9,475 条演示（LIBERO 四个非 LIBERO-10 套件 + LIBERO-10/WatchAct 场景脚本化 play）；世界模型：14,994 对阶段对（LIBERO-90 + play）；全部为机器人自身数据，无成对数据、无人类视频",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "正文未给闭环控制频率或绝对延迟；只报相对开销：想象一次子目标约为一次策略查询的三分之一（每阶段一次），子目标推理时间不到生成式目标图像生成的十分之一；LIBERO 每回合预算 520 步，阶段未完成 200 步后重试一次",
+      "benchmarks": [
+        {
+          "name": "LIBERO-10（1,900 episodes，4 种演示来源，未见任务）",
+          "metric": "平均成功率（SR）",
+          "value": "37.9%（MLLM plan + LCBC 17.1%；MimicPlay/UniSkill 均低于 5%）；Avg. Rank 2.30，Prog. 55.5%；S1 38.5% / S2 33.2% / X1 39.5% / X2 40.9%；S1 真值子任务 oracle 51.6%",
+          "note": "三 seed 均值 37.9±0.7；换另一机器人或新相机时保持 95% 成功率；S1/S2 为同机器人原相机/新相机，X1/X2 为其他机器人"
+        },
+        {
+          "name": "WatchAct 真机人类视频（174 条）",
+          "metric": "闭环成功率（SR）",
+          "value": "23.8%（MLLM plan + LCBC 6.9%；pi_0.5 + MLLM plan 9.8%）；真值子任务 oracle 67.4%"
+        },
+        {
+          "name": "WatchAct Plan SR（官方解析评分）",
+          "metric": "Plan SR",
+          "value": "45.5%（优于 WatchAct 评测的全部 MLLM，最高 GPT-5.1 为 33.4%）"
+        },
+        {
+          "name": "子任务解析（LIBERO-10 190 条演示 / WatchAct 174 条人类视频）",
+          "metric": "Recall / Precision / Exact",
+          "value": "LIBERO-10 R 83.1% / P 91.4% / Exact 61.6%；WatchAct R 77.5% / P 80.5% / Exact 46.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.34746"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.34746v1 [cs.CV] 21 Dec 2026"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we propose the Semantic-Stage Bridged World Model (SSB-WM), a framework that imitates a task from a single demonstration video"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "At the core of SSB-WM is a stage-level world model that imagines the robot’s scene after each state change. The imagined scene serves as the subgoal of a goal-conditioned policy."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The parser turns each stage into a subtask, which names an object and its target or an articulated object and its new state."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "It uses no large language model. The same pipeline handles people and robot arms."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The network W_theta is a lightweight transformer with 19.7M parameters that takes the scene tokens tagged with their coverage values and the tokens of a frozen sentence encoder."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A YOLO11 detector [ 24 ] detects the objects in the first frame of V , and SAM2 [ 46 ] tracks them with periodic re-detection."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A flow matching policy [ 35 ] pi_phi with 116M parameters predicts chunks A_t of 8 actions from its observation O_t"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy is conditioned on g_k=(hatz_k, hatz_k-z_t, ell_k, u_k)."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The robot moves to the next stage when haty_t>0.5 at three consecutive queries with the gripper open"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The network W_theta is a lightweight transformer with 19.7M parameters"
+      },
+      {
+        "field": "framework.params",
+        "quote": "A flow matching policy [ 35 ] pi_phi with 116M parameters predicts chunks A_t of 8 actions from its observation O_t"
+      },
+      {
+        "field": "training.data",
+        "quote": "The policy and the critic are trained on 9,475 episodes of demonstrations from the four LIBERO suites other than LIBERO-10 [ 36 ] and of scripted play"
+      },
+      {
+        "field": "training.data",
+        "quote": "The world model is trained on 14,994 stage pairs from LIBERO-90 and the play data."
+      },
+      {
+        "field": "training.data",
+        "quote": "the robot’s own data and requires no paired data."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Imagining a subgoal costs about a third of a policy query once per stage."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The world model is the source that stays reliable in unseen scenes and on human videos, at less than a tenth of the inference time of image generation."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "SSB-WM succeeds in 37.9% of 1,900 LIBERO-10 episodes, more than twice the 17.1% of a language-plan baseline"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "SSB-WM(Ours)37.9 +- 0.7 2.30 55.5 38.5 33.2 39.5 40.9 0.95"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "It retains 95% of its success rate when another robot or a new camera replaces the robot’s own demonstration."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On real-world human videos SSB-WM completes 23.8% of the tasks, over three times the 6.9% of the language-plan baseline."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On the official Plan SR our parser reaches 45.5% with the same scene information and no human video in training"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "our parser tracks object motion and object states and recovers 83.1% of the stages with a precision of 91.4%."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "It recovers 77.5% of the placements against 43.2% for the plan"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "With the ground-truth plan SSB-WM completes 67.4% of the tasks and LCBC 7.5%"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」截至 2026-12-28，论文正文、GitHub 与 Hugging Face 均未找到 SSB-WM 的官方仓库、权重或数据入口（HF 搜索无结果；论文未给项目页/仓库链接）。weights/code/data 三项均记 unknown。"
+      }
+    ]
+  },
+  {
+    "id": "hy-world-3",
+    "name": "Hy-World 3",
+    "aliases": [
+      "Hy-World 3: Towards High-Resolution, Large-Scale, and Editable 3D Worlds Generation",
+      "Hy World 3"
+    ],
+    "family": "WorldModel",
+    "org": "Tencent Hunyuan",
+    "released": "2026-12",
+    "venue": "arXiv 2612.34622",
+    "summary": "腾讯混元 8K 全景、可漫游可编辑 3D 世界模型",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "generator：全景生成模型（支持文本/单图或多图参考，输出 8K 全景）+ 由预训练视频扩散模型迁移的新视角合成模型（相机索引 RoPE 替换时序 RoPE，α 退火）；reconstructor：前馈重建模型，单次前向联合预测相机位姿、深度、点云与 3DGS；composer：编码 agent 通过脚本接口驱动场景编辑",
+      "actionHead": "无动作输出。产出可漫游 3DGS 场景（含全局碰撞 mesh 与可单独编辑的对象 mesh）、8K 全景与透视/全景新视角，并蒸馏出实时自回归视频生成器沿用户轨迹合成视角；可导出可编辑 Blender 场景",
+      "architecture": "三模块：generator（全景生成 + 相机索引 RoPE 的透视/全景新视角合成，支持 >1,200 帧长程 rollout）→ reconstructor（前馈重建相机位姿/深度/点云/3DGS + 参考引导逐区域 3DGS 优化，导出 mesh）→ composer（编码 agent 闭环写脚本、渲染比对并修正：背景重建、Hy3D 网格资产替换与摆放、光照/阴影校准，导出可编辑 Blender 场景）",
+      "params": "未公开（正文未报任何模块参数量，只报 8K 全景、>1,200 帧 rollout 与人类评测成绩）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "非策略模型，无闭环控制频率。正文只报生成能力：内部测试连续生成超过 1,200 帧，并将新视角合成模型蒸馏为实时自回归生成器沿用户轨迹合成视角；未报延迟/吞吐/帧率数字",
+      "benchmarks": [
+        {
+          "name": "全景生成人类评测（200 场景，独立第三方，scene-level 多数投票）",
+          "metric": "整体偏好胜率（overall preference）",
+          "value": "83.0% 优于 Marble 1.1-Plus；94.0% 优于 Hy-World 2.1",
+          "note": "按四个维度（输入遵循、几何一致性、细节与画质、整体美学）五级评分；几何一致性是领先幅度最小的维度"
+        },
+        {
+          "name": "可探索 3D 世界人类评测（200 场景，独立第三方，5 分制五维均值）",
+          "metric": "人类评分（5 分制）",
+          "value": "3.07（Hy-World 2.1 为 2.71；Marble 1.1-Plus 为 2.67；Lyra 2.0 为 1.50）；唯一总分超过 3.0 的方法",
+          "note": "五维为输入遵循、3D 几何质量、3D 视觉与纹理质量、空间可探索性、场景美学；几何质量最低（2.66）"
+        },
+        {
+          "name": "可探索 3D 世界人类评测（分维度提升）",
+          "metric": "5 分制分维度评分差",
+          "value": "视觉与纹理质量 +0.51、3D 几何质量 +0.37（较 Hy-World 2.1）；输入遵循 +0.59（较 Marble 1.1-Plus）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.34622"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.34622v2 [cs.CV] 23 Dec 2026"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce Hy-World 3 , a multimodal world model that systematically advances Hy-World 2 toward high-resolution, large-scale, and editable 3D world generation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We organize Hy-World 3 around three complementary modules: generator , reconstructor , and composer ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The composer uses coding agents to edit and decompose reconstructed scenes and integrate mesh assets, preparing generated environments for downstream simulation and applications."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Our panorama generation model supports conditioning on a text prompt or single/multiple reference image(s), and generates panoramas at 8K resolution."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The core of our novel view synthesis model lies in transferring a pre-trained video diffusion model to this task."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The model retains the ability to jointly predict camera poses, depth maps, point clouds, and Gaussian splats in a single forward pass."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Given a text prompt, one or more reference images, or a panorama, Hy-World 3 generates a navigable 3D scene with a 3D Gaussian Splatting (3DGS) representation [ 24 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The resulting scene allows each asset to be edited independently"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "In internal tests, we generated continuous sequences of more than 1,200 frames."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "We distill the novel view synthesis model in Section 2.1 into a real-time autoregressive generator that synthesizes views along a user-controlled trajectory."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Our benchmark consists of 200 scenes spanning diverse visual styles and scene types"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "overall preference, decided by a holistic vote per scene, is 83.0% against Marble 1.1-Plus and 94.0% against Hy-World 2.1."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "the only evaluated method to achieve an overall mean score above 3.0 on the five-point rating scale"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "scoring 3.07 compared with 2.71 for Hy-World 2.1, 2.67 for Marble 1.1-Plus, and 1.50 for Lyra 2.0"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Its largest gains over Hy-World 2.1 are in visual and texture quality (+0.51) and 3D geometric quality (+0.37)."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Compared with Marble 1.1-Plus, the largest gain is in input adherence (+0.59)."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Geometric quality remains the lowest-rated dimension for Hy-World 3 (2.66)."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报告任何模块的参数量（只报 8K 全景、>1,200 帧 rollout 与人类评测成绩），params 记未公开，未估算。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We will release the game development code and 3DGS scene integration to the community."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」截至 2026-12-28，Tencent-Hunyuan GitHub 组织与 Hugging Face 均未找到 Hy-World 3 官方仓库/权重（仅有 HY-World-2.0、HY-WorldPlay）；论文只承诺发布游戏开发代码与 3DGS 场景集成，未承诺权重；weights/code/data 均记 unknown。"
+      }
+    ]
+  }
+]

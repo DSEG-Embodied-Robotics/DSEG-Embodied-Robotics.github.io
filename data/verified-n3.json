@@ -1,0 +1,295 @@
+[
+  {
+    "id": "flex",
+    "name": "FLEX",
+    "aliases": [
+      "FLEX: Online Polygon Exploration on Grids via Flow Matching",
+      "Flow-based Exploration"
+    ],
+    "family": "VLN",
+    "org": "The University of Texas at Austin",
+    "released": "2026-12",
+    "venue": "arXiv 2612.36295",
+    "summary": "流匹配生成路径热图的网格在线探索策略，MCR 1.12–1.30",
+    "confidence": "high",
+    "framework": {
+      "backbone": "条件 U-Net（rectified flow 速度场 v_theta）：6 通道输入（3 个上下文通道 c：已知障碍/智能体位置/未探索区 + 噪声热图 x_t + 2 个 CoordConv 坐标通道），编码器池化到 4×4 瓶颈（16×16 两层、32×32 三层），每级为 GroupNorm+SiLU+卷积的 pre-activation 残差块，时间嵌入经 AdaGN 注入每个残差块，跳跃连接带 attention gates，末端 1×1 卷积输出单通道速度；16×16 网格约 2.2M 参数、32×32 约 8.5M 参数（通道宽 64/128/256，32×32 另有 512 层）",
+      "actionHead": "无独立动作头：rectified flow 模型输出单通道网格热图 x_1（每个格子是近最优路线经过的概率分数），推理从高斯噪声起用 N=10 步 Euler 积分、n=8 个独立样本平均得 x_hat；贪心规划器在 4 邻域中选 x_hat(u)−η·n(u) 最大的格子移动（n(u) 为访问次数，惩罚重访），格子访问超过 3 次时沿已知自由空间最短路转向模型评分最高的 frontier，FLEX+H 变体按 frontier 分数加距离惩罚选前沿",
+      "architecture": "三组件在线探索框架：离线求解器在已知地图上算近最优 watchman 路线（仅训练时用，16×16 用 pivot-based A*，32×32 用有界近最优变体）；条件 rectified flow 模型从部分观测（已知障碍+当前位置+未探索区）生成路径热图；在线规划器每步查询模型并提交一步移动（receding-horizon 闭环）。监督目标为 comet-tail 折扣轨迹热图：把离线路线未来 K 步按 γ^k 指数衰减涂在网格上（γ=0.85，R1–2 取 K=8、R3 取 K=4），而非单步 one-hot",
+      "params": "2.2M（16×16 网格）/ 8.5M（32×32 网格）；U-Net 通道宽 64/128/256（32×32 另有 512 层），瓶颈 4×4"
+    },
+    "training": {
+      "data": "三个 regime 各 300 张测试图，与训练图不相交：R1 为 16×16 简单多边形（LOS4 无界视野），训练图程序生成、测试用 300 张 VisDiff 多边形；R2 为程序生成的 16×16 带洞网格（圆形视野半径 8）；R3 用 Chen et al. 2019 的 640×480 探索地图降采样 20 倍到 32×24 再补墙到 32×32（圆形视野半径 3）；离线路线每步生成一个训练对（智能体状态 → 路线续段），并做正方形八对称增广",
+      "compute": "R1–2：horizon K=8、lr 1e-3、batch 64；R3：K=4、lr 5e-4、batch 32；AdamW + OneCycleLR（cosine，10% warm-up），10 epochs，权重 EMA（decay 0.999）；NVIDIA A100 40GB，Linux + PyTorch 2.12；推理另在 Apple M2 Max（38-core GPU）用 PyTorch MPS 验证"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率：正文未出现 Hz，只报单次决策耗时与完整探索耗时（单 CPU 线程，n=8 样本 × 10 步 Euler）——Regime 2 平均 182.5 ms/决策、4.76 s/完整探索；Regime 3 平均 662.2 ms/决策、34.5 s/完整探索；FLEX+H 为 128.3 ms/决策（R2）与 561.1 ms/决策（R3）。属离散网格逐步决策，不把 1/182.5 ms 反推为 Hz",
+      "benchmarks": [
+        {
+          "name": "Regime 1（16×16 简单多边形，LOS4 无界视野，300 测试图）",
+          "metric": "平均竞争比 MCR（在线路径长/离线近最优，越低越好）",
+          "value": "1.30（路径长 48.2±17；Nearest Frontier 1.43；FLEX+H 1.29；Offline GT 37.2±12）",
+          "note": "TARE/ARiADNE 传感器模型不支持该 regime 故未评；MCR 为逐实例比值均值，与路径长比值不同"
+        },
+        {
+          "name": "Regime 2（16×16 带洞，圆形视野半径 8，300 测试图）",
+          "metric": "平均竞争比 MCR",
+          "value": "1.31（路径长 28.7±16；Nearest Frontier 1.46、TARE 1.35、ARiADNE 1.41、DARE 1.37；FLEX+H 1.29；Offline GT 22.2±10）",
+          "note": "DARE 与 FLEX 各自按自身离线参考评测；用共同最优参考时 FLEX 1.31 vs DARE 1.85"
+        },
+        {
+          "name": "Regime 3（32×32 带洞，圆形视野半径 3，300 测试图）",
+          "metric": "平均竞争比 MCR",
+          "value": "1.12（路径长 55.7±16；Nearest Frontier 1.26、TARE 1.37、ARiADNE 1.24、DARE 1.19；FLEX+H 1.13；Offline GT 49.6±12†）",
+          "note": "† 32×32 离线参考为近最优而非精确；用共同最优参考时 FLEX 1.12 vs DARE 1.47；单步方向预测：200 张图 10k 留出状态上最亮邻居与离线下一格一致约 80%–85%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "open",
+      "license": "arXiv.org perpetual non-exclusive license（论文）；HF 数据集 Apache-2.0；GitHub 仓库无 LICENSE 文件"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.36295",
+      "github": "https://github.com/mepiyush2000/wrp",
+      "hf": [
+        "https://huggingface.co/datasets/mepiyush2000/flex"
+      ],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.36295v1 [cs.AI] 22 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "1 The University of Texas at Austin"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名在线探索策略：条件 rectified flow 模型预测网格路径热图并逐步闭环选 next move；无语言条件，归 VLN 导航桶（与 ArcDP 的 NoGoal 探索同类），不属 VLA/WAM/WorldModel/MotionControl"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名模型 FLEX（条件 U-Net + rectified flow），有自身架构（2.2M/8.5M 参数、comet-tail 监督）、三 regime 竞争比成绩与开源代码/数据集；非纯方法改进/综述/benchmark/数据集"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The velocity field v_theta(x_t,c,t) is a conditional U-Net (Figure 2 ) with grid-sized input and output, so its prediction stays in the same image space as the target."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The noisy heatmap x_t and the three context channels of c are concatenated with two coordinate channels holding each cell’s row and column"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The encoder pools to a 4x 4 bottleneck that spans the whole map, twice for 16x 16 grids and three times for 32x 32 ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A sinusoidal embedding of t passes through an MLP to give a time vector tau , which conditions every residual block through adaptive group normalization"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Attention gates on the skip connections let the decoder emphasize the most relevant encoder features, and a final 1x 1 convolution outputs the single-channel velocity."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The model outputs a single-channel heatmap hatx_1in[0,1]^Hx W assigning each cell a score for how likely an optimal route is to pass through it next."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "An action is a move to a free 4-neighbor of the current cell; the planner (Section 4.4 ) selects it from hatx_1 ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Given the current context c , we draw x_0~mathcalN(0,I) and integrate v_theta from t=0 to t=1 with N=10 Euler steps"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A single sample reflects one plausible route, so we draw n samples from independent noise and average them into barx ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The planner steps to the neighbor with the highest heatmap value, penalized by revisits:"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Let mathcalN(p) be the free 4-neighbors of the current cell p , and n(u) the number of times cell u has been visited."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "When a cell is visited more than three times ( n(u)>3 ), we route the agent along the shortest known-free path to the frontier the model scores highest"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The system has three components. An offline solver computes near-optimal watchman routes on known maps, which serve as supervision."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A conditional flow-matching model (Figure 3 ) learns the distribution of these routes from partial observations."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "An online planner queries the model at each step and commits to a move."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we ask a generative model what an optimal coverage route through the current environment looks like, given only what the agent has observed."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We instead supervise with a discounted trajectory heatmap , which we call a comet tail ."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The model has about 2.2 M parameters at 16x 16 and 8.5 M at 32x 32 ."
+      },
+      {
+        "field": "framework.params",
+        "quote": "Channel widths are 64,128,256 (and 512 at the extra 32x 32 level)."
+      },
+      {
+        "field": "training.data",
+        "quote": "Regime 1 uses simple 16x 16 grids with unbounded cardinal (LOS4) vision. It trains on procedurally generated polygons and tests on 300 VisDiff polygons ( Mahesh et al. 2026 ) ."
+      },
+      {
+        "field": "training.data",
+        "quote": "Regime 2 uses procedurally generated 16x 16 grids with holes and circular vision of radius 8 ."
+      },
+      {
+        "field": "training.data",
+        "quote": "Regime 3 uses the 640x 480 exploration maps of Chen et al. ( Chen et al. 2019 ) , downscaled by a factor of 20 to 32x 24 and padded with walls to 32x 32"
+      },
+      {
+        "field": "training.data",
+        "quote": "Each regime has 300 test maps, disjoint from the training maps."
+      },
+      {
+        "field": "training.data",
+        "quote": "Each step of an offline route gives one training pair: the agent state (observed cells and current position; Section 3 ) and the route’s continuation as the target."
+      },
+      {
+        "field": "training.compute",
+        "quote": "R1–2 use horizon K=8 , learning rate 10^-3 , and batch size 64 . R3 uses K=4 , 5x 10^-4 , and 32 ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "AdamW ( Loshchilov and Hutter 2019 ) under a OneCycleLR schedule ( Smith and Topin 2019 ) (cosine, 10% warm-up) for 10 epochs"
+      },
+      {
+        "field": "training.compute",
+        "quote": "with an exponential moving average of the weights (decay 0.999 )."
+      },
+      {
+        "field": "training.compute",
+        "quote": "All experiments run on an NVIDIA A100 (40 GB) under Linux with PyTorch 2.12."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Inference was also verified on an Apple M2 Max (38-core GPU) using PyTorch MPS backend."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未报闭环控制频率（全文未出现 Hz），只报单次决策耗时：Regime 2 平均 182.5 ms/dec、Regime 3 平均 662.2 ms/dec（单 CPU 线程，n=8 样本 × 10 步 Euler）；controlHz 置 null，不把 1/182.5 ms 反推为 Hz"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Table 11 reports the mean runtime of every method on the 300 test maps of Regimes 2 and 3, per decision and per complete exploration."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Table 11: Mean runtime per decision and per complete exploration on a single CPU thread. FLEX uses n=8 samples and N=10 Euler steps."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "FLEX 182.5 4.76 662.2 34.5"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "FLEX+H 128.3 3.55 561.1 30.7"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "FLEX attains the lowest mean competitive ratio in every regime: 1.30 , 1.31 , and 1.12 for Regimes 1, 2, and 3, against 1.43 , 1.46 , and 1.26 for the nearest frontier baseline."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Regime 1 50.8 ( +- 16) 1.43 – – – – 48.2 ( +- 17) 1.30 47.4 ( +- 16) 1.29 37.2 ( +- 12)"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "FLEX achieves a mean competitive ratio of 1.12 to 1.30 relative to near-optimal offline paths."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Against the learned baseline ARiADNE, available in Regimes 2 and 3, FLEX improves the mean ratio from 1.41 to 1.31 and from 1.24 to 1.12 respectively."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Regime 2 30.4 ( +- 13) 1.46 29.3 ( +- 14) 1.35 29.0 ( +- 16) 1.41 28.7 ( +- 16) 1.31 28.0 ( +- 14) 1.29 22.2 ( +- 10)"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "FLEX then attains 1.31 against 1.85 for DARE in R2, and 1.12 against 1.47 in R3."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Regime 3 61.8 ( +- 17) 1.26 66.3 ( +- 15) 1.37 60.7 ( +- 16) 1.24 55.7 ( +- 16) 1.12 55.8 ( +- 16) 1.13 49.6 ( +- 12) †"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "On a held-out test set of 10k states drawn from 200 maps, the brightest free neighbor of barx matches the offline route’s next cell around 80%-85% of the time."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "FLEX beats its own training target on over 20% of maps."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」GitHub 仓库 mepiyush2000/wrp 文件树仅含训练/推理代码与数据集，无 .pt/.pth/.safetensors 等权重文件；HF mepiyush2000/flex 为数据集（png/npy）不含权重；论文与官方入口均未见 checkpoint，weights 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "GitHub 仓库 mepiyush2000/wrp 文件树无权重文件，HF 数据集 mepiyush2000/flex 仅含 png/npy（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code — https://github.com/mepiyush2000/wrp"
+      },
+      {
+        "field": "openness.code",
+        "quote": "GitHub 仓库 mepiyush2000/wrp 含 inference.py、trainer.py、utils.py、wrp_solver*.py 等训练/推理/求解器代码（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "Datasets — https://huggingface.co/datasets/mepiyush2000/flex"
+      },
+      {
+        "field": "openness.data",
+        "quote": "HF 数据集 mepiyush2000/flex 公开地图 png 与可见性 npy（25,446 个文件条目），许可 Apache-2.0（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "openness.license",
+        "quote": "HF 数据集卡标注 license: apache-2.0；GitHub 仓库无 LICENSE 文件（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "Code — https://github.com/mepiyush2000/wrp"
+      },
+      {
+        "field": "links.hf",
+        "quote": "Datasets — https://huggingface.co/datasets/mepiyush2000/flex"
+      }
+    ]
+  }
+]

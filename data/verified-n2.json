@@ -1,0 +1,338 @@
+[
+  {
+    "id": "fastwhirl",
+    "name": "FastWhirl",
+    "aliases": [
+      "FastWhirl: Accelerating and Stabilizing Policy Learning for In-Hand Manipulation"
+    ],
+    "family": "MotionControl",
+    "org": "香港科技大学（广州） / BrainCo",
+    "released": "2026-12",
+    "venue": "arXiv 2612.39492",
+    "summary": "可微手-物世界模型+双模型BPTT，真机灵巧手94.4%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "策略 π 为 10×124 观测历史 MLP（官方仓库隐宽 2048/1024/512/256，输出 21 关节 logits）；可微手-物世界模型 f_φ 为 LayerNorm+SiLU MLP（官方仓库隐宽 1536×3；输入 57 维物理状态+21 维关节目标+42 维跟踪误差+300 维局部几何+context，输出 54 维状态增量）；TwinCritic 为双 101-bin symlog 两热分布网络（官方仓库隐宽 1024/512/256）",
+      "actionHead": "策略把观测历史 h_t 映射为 21 个关节 logit z_t，a_t=tanh z_t；每步相对参考姿态 q_ref 偏移至多 0.5 rad，与上一步命令平均得关节目标 u_t=½u_{t−1}+½clip(q_ref+0.5a_t,q_min,q_max)；部署时仅运行策略，世界模型与 critic 只在训练用",
+      "architecture": "FastWhirl：可微手-物世界模型每步预测前重算 30 个手部点（21 连杆点+5 指尖+4 掌）相对物体表面的位置/速度/间隙/法向；在短程想象 rollout 上 BPTT 优化策略，逐预测步裁剪状态梯度稳定接触切换；多物体训练用 Twin-MinG 双世界模型（独立初始化、同抓取两分支、β=0.5 取平滑最小回报）；DICE 用电机相电流+编码器联合辨识 21-DoF Revo3 执行器动力学（含拇指双电机耦合）；训练 120 Hz 物理仿真、20 Hz 控制",
+      "params": "未公开总参数量（正文只给 57 维状态、21 维动作、54 维增量与 MLP 结构，未给隐宽/层数）；官方仓库配置 actor 124×10→(2048,1024,512,256)→21、world model (1536,1536,1536)、critic (1024,512,256)（来源：官方仓库，非论文正文）"
+    },
+    "training": {
+      "data": "仿真 21-DoF BrainCo Revo3 右手（Isaac Lab + Newton MJWarp，120 Hz 物理）；单物体 65 mm 球 1,536 并行环境；多物体 10 个 YCB/EGAD 物体（圆角骰子、球、棒球、柠檬、苹果、桃、圆柱、汤罐、八棱柱、花盆）1,500 并行环境，随机化初始抓取/摩擦/质量/关节刚度阻尼与传感器噪声；真机 Revo3 右手 9 个未见物体 × 20 trials 零样本测试",
+      "compute": "单张 NVIDIA RTX 5090；单物体达 90% 目标成功率 28.7 min（1,000 迭代 23.4 min 时 SR≥1 58.43%）；多物体达 90% 平均 4,622 迭代 3.09 h（3 seeds 2.86–3.45 h），完整 16,000 迭代 10.22 h；48M 训练步；AdamW（世界模型）/Adam（策略与 critic）；bf16 + CUDA Graphs + torch.compile（官方仓库）"
+    },
+    "perf": {
+      "controlHz": 20,
+      "latencyMs": null,
+      "hzNote": "20 Hz 为策略闭环控制频率（控制周期 Δt=0.05 s，观测按 20 Hz 采样）；120 Hz 是 Isaac Lab 物理仿真步频，非控制频率；正文未报告推理延迟，latencyMs 记 null",
+      "benchmarks": [
+        {
+          "name": "单物体球体（65 mm sphere，Isaac Lab 仿真）",
+          "metric": "目标成功率 P / 单目标试验成功率 SR≥1 / 训练时间",
+          "value": "P=90.14%（28.7 min）；SR≥1=58.43%（23.4 min，925/1,583 trials）；SuperMimic-style 17.89%（147.6 min）、PPO+DAgger 10.61%（~437 min）",
+          "note": "1×RTX 5090；P 取探索期最后 80 迭代窗口（1,353 目标/92 掉落/56 超时）；各检查点训练预算不同"
+        },
+        {
+          "name": "多物体重定向（10 训练物体 / 15 未见物体，仿真）",
+          "metric": "目标成功率 P / 连续 3 目标试验成功率 SR≥3 / goals per drop",
+          "value": "训练物体 P=97.22%、SR≥3=78.81%、G/D=35.61；15 未见 P=95.71%、SR≥3=70.90%、G/D=24.15（48M steps）；基线未见 SR≥3≤0.09%、G/D≤0.46",
+          "note": "单策略 10 物体联合训练；50 并行环境/物体；0.50 s hold；PPO+ADR teacher 训练物体 P=22.99%；48M steps vs 基线 60–407M"
+        },
+        {
+          "name": "真机 BrainCo Revo3 右手（9 未见物体 × 20 trials，零样本）",
+          "metric": "试验成功率 SR≥3",
+          "value": "94.4%（170/180；Globe/12-sided dice/Bunny 20/20，Walnut/Turtle 17/20）",
+          "note": "单多物体策略零样本；每 trial 20 s 内连续完成 ≥3 目标不掉落；硬件角容差 0.15 rad 与仿真 0.10 rad 不同"
+        },
+        {
+          "name": "DICE 系统辨识（Revo3 未见命令回放，2 ms 步）",
+          "metric": "关节角 RMSE / 相电流 RMSE",
+          "value": "耦合拇指基座角 RMSE 1.533°→0.968°（-36.9%）；相电流 RMSE 186.3→110.1 mA（-40.9%）；broadband 角 RMSE 1.105°→1.034°（-6.4%）",
+          "note": "对比 PACE adaptation；Table V"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "partial",
+      "license": "BSD-3-Clause（代码）；arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.39492",
+      "github": "https://github.com/JiajuYin/FastWhirl",
+      "hf": [],
+      "site": "https://fastwhirl.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.39492v1 [cs.RO] 23 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "1 The Hong Kong University of Science and Technology (Guangzhou) 2 BrainCo"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名可微世界模型驱动灵巧手重定向系统：用可微手-物世界模型与双世界模型 BPTT 解析梯度优化策略，部署只运行策略；按站内运控口径（可微世界模型解析梯度驱动控制）归 MotionControl"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名系统 FastWhirl（可微手-物世界模型 + Twin-MinG 双世界模型 + DICE 执行器辨识 + 可部署 21-DoF 策略），有自身架构、仿真/真机成绩与官方开源训练代码；虽标题含 Accelerating，但非在现成模型上做通用加速/加模块，按站内可微世界模型运控口径归 MotionControl"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A multilayer perceptron f_phi with layer normalization and SiLU activations predicts a state increment from these inputs and the local features g_t ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The 57 features of the physical state y_t describe the joint angles q_t and velocities dotq_t , the object pose, and its linear and angular velocities."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Six of the 57 state features encode object orientation as the first two columns of R ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We predict the change in orientation as a three-dimensional vector, so the full state increment has 54 components."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Trains a directly deployable `10 × 124` observation-history policy end-to-end on a single NVIDIA RTX 5090 (32 GB)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "wm_hidden: tuple[int, ...] = (1536, 1536, 1536)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy maps h_t to logits z_t , one per joint, and outputs the bounded action a_t=pi(h_t)=tanh z_t ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Each action then offsets the reference angles by up to 0.5 rad."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At test time, the multi-object policy reorients seen and unseen objects without either world model."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present FastWhirl, a pipeline for fast and stable policy learning that uses a differentiable hand–object world model"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "FastWhirl addresses these challenges with a hand–object world model that recomputes finger positions and velocities relative to the object’s surface at every predicted step."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We sample 21 points on the links, five on the fingertips and four on the palm."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We clip state gradients at each step to keep abrupt contact changes from dominating policy updates."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We independently initialize two copies f_1 and f_2 of the model in ( 4 ) and fit them to separate batches from one replay buffer."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We call this choice Twin-MinG ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We therefore introduce Dynamics Identification from Current and Encoder Measurements (DICE), which uses motor currents to constrain torque while fitting joint trajectories."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报告总参数量；只给 57 维状态、21 维动作、54 维增量与 MLP 结构（LayerNorm+SiLU），未给隐宽/层数；隐宽来自官方仓库配置（见下），params 记未公开"
+      },
+      {
+        "field": "framework.params",
+        "quote": "actor_hidden: tuple[int, ...] = (2048, 1024, 512, 256)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "framework.params",
+        "quote": "critic_hidden: tuple[int, ...] = (1024, 512, 256)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "training.data",
+        "quote": "We use a 21-DoF BrainCo Revo3 right hand in simulation and on hardware."
+      },
+      {
+        "field": "training.data",
+        "quote": "We randomly select ten objects from the YCB [ 30 ] and EGAD [ 31 ] datasets for multi-object training."
+      },
+      {
+        "field": "training.data",
+        "quote": "The set comprises a rounded die, a ball, a baseball, a lemon, an apple, a peach, a cylinder, a soup can, an octagonal prism and a flowerpot."
+      },
+      {
+        "field": "training.data",
+        "quote": "We simulate the hand at 120 Hz in Isaac Lab with Newton MJWarp. We run 1,536 parallel environments for the sphere and 1,500 for multi-object training."
+      },
+      {
+        "field": "training.data",
+        "quote": "To answer Q5, we deploy a single multi-object policy on the Revo3 right hand and evaluate it zero-shot on nine unseen objects (Fig. 8 )."
+      },
+      {
+        "field": "training.data",
+        "quote": "We conduct 20 trials per object."
+      },
+      {
+        "field": "training.compute",
+        "quote": "we time training on a single RTX 5090 until the goal success rate first reaches 90%."
+      },
+      {
+        "field": "training.compute",
+        "quote": "With the longer 0.50 s hold, one policy for ten objects reaches a 90% goal success rate after an average of 4,622 iterations (3.09 hours)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Across three seeds, this takes 2.86–3.45 hours. The full 16,000 iterations used for generalization take 10.22 hours on average."
+      },
+      {
+        "field": "training.compute",
+        "quote": "The baselines use 60–407 million training steps, or 1.25 to 8.5 times the 48 million steps used by FastWhirl."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We use AdamW for the world models and Adam for the policy and critics."
+      },
+      {
+        "field": "training.compute",
+        "quote": "using `bf16` mixed precision, CUDA Graphs, and `torch.compile`（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "At step t , the policy pi reads a window h_t of the most recent n observations sampled at 20 Hz."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "With control period Delta t=0.05 s, the base reward is"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "control_dt: float = 1.0 / 20.0（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」20 Hz 为策略闭环控制频率（控制周期 Δt=0.05 s，观测按 20 Hz 采样）；120 Hz 是 Isaac Lab 物理仿真步频，非控制频率；正文未报告推理延迟，latencyMs 记 null"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "We simulate the hand at 120 Hz in Isaac Lab with Newton MJWarp."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On the sphere, FastWhirl reaches the threshold after 28.7 minutes using one world model."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "giving P=90.14% ."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "At 1,000 iterations (23.4 minutes), FastWhirl reaches at least one target without dropping the sphere in 925 of 1,583 trials (58.43%)."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "the SuperMimic-style policy [ 4 ] reaches 17.89% after 147.6 minutes"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "a recurrent DAgger student distilled from a privileged PPO teacher reaches 10.61% after approximately 437 minutes."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Table II compares FastWhirl with a ViserDex-style PPO and DAgger policy"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On the training objects, FastWhirl achieves a 97.22% goal success rate and completes 35.61 goals per drop."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "whereas FastWhirl achieves a 95.71% goal success rate, 70.90% on SR_geq 3 and 24.15 goals per drop."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On the 15 unseen objects, none of the baselines exceeds 0.09% on SR_geq 3 or 0.46 goals per drop"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "FastWhirl succeeds in 170 of 180 trials (94.4%) on the physical hand (Table VI )."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "The policy succeeds in at least 19 of 20 trials on seven objects, including all 20 on the globe, 12-sided dice and bunny."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "The walnut and turtle account for six of the ten failures, with 17 successes each."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "A successful trial requires the hand to complete at least three consecutive goals in 20 s without dropping the object."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Across the full test, the combined root mean square error (RMSE) falls from 1.533^circ to 0.968^circ (Table V )."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "For broadband commands, DICE reduces angle RMSE by 6.4% and phase current RMSE by 40.9%."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "The largest reduction in angle RMSE occurs when damping exceeds the fitting range, from 3.497^circ to 1.378^circ ."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Phase current 186.3 mA 110.1 mA 40.9%"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库 JiajuYin/FastWhirl 含训练/导出代码与配置，但未见预训练权重/checkpoint；HF 搜索 FastWhirl 模型与数据集均为空；weights 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 JiajuYin/FastWhirl 含完整训练/导出代码（scripts/train.py、export_actor.py、source/fastwhirl、configs），BSD-3-Clause；code 记 open"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Official training codebase for FastWhirl, a single-GPU differentiable world-model framework for dexterous in-hand object reorientation（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "SPDX-License-Identifier: BSD-3-Clause（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」仓库含 10 个训练物体网格/清单、65 mm 球体、Revo3 模型与 RevoSysID 标定；无示教轨迹数据集（仿真 RL）；YCB/EGAD/TWIRL 为第三方资产；data 记 partial"
+      },
+      {
+        "field": "openness.data",
+        "quote": "10 training meshes and the 65 mm sphere（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "RevoSysID/ # Closed-loop 21-DoF Revo3 system identification (submodule)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project page: https://fastwhirl.github.io/"
+      },
+      {
+        "field": "links.github",
+        "quote": "Code: https://github.com/JiajuYin/FastWhirl"
+      }
+    ]
+  }
+]

@@ -1,0 +1,204 @@
+{
+  "verified": [
+    {
+      "id": "tacspace",
+      "name": "TacSpace",
+      "aliases": [
+        "TacSpace: Kinematic Hand-Cloud Querying with Spatial Tactile-Geometric Fusion for Contact-Rich Dexterous Manipulation"
+      ],
+      "family": "VLA",
+      "org": "清华大学 / 上海交通大学 / Xspark AI / 南洋理工大学",
+      "released": "2026-12",
+      "venue": "arXiv 2612.39639",
+      "summary": "语言条件3D视触觉灵巧操作策略，真机六任务平均77.8%",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "Uni3D 场景主干 + 多模态 Transformer（均从预训练 3D 权重加载，场景分支对应 FP3），触觉分支用 PointNeXt；文本编码器冻结",
+        "actionHead": "flow-matching 动作专家：18 层 causal Transformer + AdaLN，一次生成 16 步动作块（每步 18 维：6D 末端位姿偏移 + 12 维手部关节角），10 步 Euler 积分；执行前 8 步后重规划",
+        "architecture": "FK 把机械手表面采样进 RGB-D 场景点云与三轴指尖触觉点云（共享机器人基座系与手部锚点）；PointNeXt 触觉分支 + Uni3D 场景分支在共享锚点提取局部特征，多模态 Transformer 融合语言/本体/全局观测成 base condition，再以条件引导 cross-attention 查询锚点特征并经 gated residual 注入动作条件，最后交 flow-matching 动作专家出动作",
+        "params": "未公开"
+      },
+      "training": {
+        "data": "UR5 + 12-DoF XHand 真机示教，6 个接触密集任务各 80 条（共 480 条），10 Hz 遥操作采集；多任务 SFT 共享一个策略；另用每任务 30 条 OOD 演示做 LoRA 少样本适配",
+        "compute": "8×NVIDIA A800 训练，RTX 4090 部署"
+      },
+      "perf": {
+        "controlHz": 10,
+        "latencyMs": null,
+        "hzNote": "「注」10 Hz 为闭环动作执行频率（公共执行 horizon 8 步，即每 0.8 s 重规划一次，约 1.25 Hz）；RGB-D 相机 30 Hz、示教采集 10 Hz 均非控制频率。",
+        "benchmarks": [
+          {
+            "name": "真机六任务（UR5–XHand 多任务策略，每任务 30 trials）",
+            "metric": "平均成功率（绝对值）",
+            "value": "77.8%（3D-ViTac 64.4%、FP3 62.2%、DP3 61.1%；领先最佳基线 13.4 个百分点）",
+            "note": "六任务：Board Wiping 93.3%、Tea Pouring 86.7%、Toast Placing 80.0%、Cup Extraction 86.7%、Water Dripping 43.3%、Plant Watering 76.7%"
+          },
+          {
+            "name": "真机 OOD 零样本四任务（Board Wiping / Tea Pouring / Cup Extraction / Water Dripping）",
+            "metric": "平均成功率（绝对值）",
+            "value": "65.0%（FP3 41.7%；高 23.3 个百分点）"
+          },
+          {
+            "name": "真机 OOD 少样本（Toast Placing / Plant Watering，30 条演示 LoRA）",
+            "metric": "成功率（绝对值）",
+            "value": "Toast Placing 46.7%（FP3 20.0%）；Plant Watering 26.7%（FP3 0.0%）"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv.org perpetual non-exclusive license"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.39639",
+        "github": null,
+        "site": "https://tacspace2026.github.io",
+        "hf": []
+      },
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.39639v1 [cs.RO] 23 Dec 2026"
+        },
+        {
+          "field": "org",
+          "quote": "Shenzhen Ubiquitous Data Enabling Key Lab, Shenzhen International Graduate School, Tsinghua University, Shenzhen 518055, China."
+        },
+        {
+          "field": "org",
+          "quote": "Xspark AI, Shenzhen, China."
+        },
+        {
+          "field": "family",
+          "quote": "「注」判 VLA：TacSpace 是语言条件、手部锚定的 3D 视触觉动作策略，直接输出 18 维动作块（6D 末端位姿偏移 + 12 维手部关节角），不是只出表征的 Perception。"
+        },
+        {
+          "field": "decision",
+          "quote": "「注」收录：具名策略 TacSpace（语言条件、手部锚定 3D 视触觉 policy framework），有完整架构（FK 手部点云 + 共享锚点 + 视触双分支 + 条件引导读头 + flow-matching 动作专家）与真机六任务 77.8% 等绝对成绩；非纯方法改进/综述/benchmark。"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "We load the Uni3D scene backbone and the multimodal Transformer from pretrained 3D weights"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "We therefore retain the K anchors as shared query centers in both PointNeXt"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "In the tactile branch, PointNeXt aggregates features over spatial neighborhoods of the combined taxel and hand cloud."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "In the scene branch, Uni3D forms patches around 384 camera points selected by FPS and all K hand anchors."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "We train them jointly with the newly initialized tactile encoder, local readout, and action expert, keeping the text encoder frozen."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The velocity model v_theta projects the noisy action chunk into 16 step tokens, which an 18-layer causal Transformer processes under adaptive layer normalization (AdaLN)"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "At each policy update, we predict a 16-step chunk of 18-dimensional actions. Each action comprises a 6D end-effector pose offset and 12 absolute hand-joint angle targets."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "For TacSpace, we integrate the learned velocity field from tau=1 to tau=0 in ten uniform Euler steps to generate a 16-step action chunk."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The robot executes the first eight actions before replanning from the latest observation pair."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "Using forward kinematics, TacSpace samples the articulated hand surface into both the RGB-D scene cloud and three-axis fingertip tactile cloud in a shared robot-base frame"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "A multimodal Transformer first combines global scene and tactile tokens with language and robot state to form a base action condition"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "A gated residual incorporates the retrieved features into the action condition immediately before the flow-matching action expert"
+        },
+        {
+          "field": "framework.params",
+          "quote": "「注」正文未披露 TacSpace 参数量（只给出 18 层动作 Transformer、token/特征维度等结构，以及 8×A800 训练、RTX 4090 部署），params 记未公开。"
+        },
+        {
+          "field": "training.data",
+          "quote": "We collect 80 demonstrations per task under the nominal setup (480 in total) and pool them for multi-task supervised fine-tuning (SFT) of a single shared TacSpace base policy."
+        },
+        {
+          "field": "training.data",
+          "quote": "We record demonstrations at 10 Hz by teleoperating the arm and hand with an HTC Vive tracker and a MANUS glove."
+        },
+        {
+          "field": "training.compute",
+          "quote": "We train all policies on eight NVIDIA A800 GPUs and deploy them on an RTX 4090 GPU with a common execution horizon of eight steps at 10 Hz."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "We train all policies on eight NVIDIA A800 GPUs and deploy them on an RTX 4090 GPU with a common execution horizon of eight steps at 10 Hz."
+        },
+        {
+          "field": "perf.hzNote",
+          "quote": "「注」10 Hz 为闭环动作执行频率（公共执行 horizon 8 步，即每 0.8 s 重规划一次，约 1.25 Hz）；RGB-D 相机 30 Hz、示教采集 10 Hz 均非控制频率。"
+        },
+        {
+          "field": "perf.benchmarks[0]",
+          "quote": "With a single multi-task policy, TacSpace achieves a 77.8% mean success rate, exceeding the best-performing baseline by 13.4 percentage points and leading on all six tasks."
+        },
+        {
+          "field": "perf.benchmarks[0]",
+          "quote": "TacSpace (Ours) 93.3% 86.7% 80.0% 86.7% 43.3% 76.7% 77.8%"
+        },
+        {
+          "field": "perf.benchmarks[1]",
+          "quote": "Across the four zero-shot tasks, TacSpace achieves a 65.0% mean success rate, exceeding FP3 (41.7%) by 23.3 percentage points"
+        },
+        {
+          "field": "perf.benchmarks[2]",
+          "quote": "while also attaining higher success rates under few-shot adaptation in Toast Placing (46.7% vs. 20.0%) and Plant Watering (26.7% vs. 0.0%)"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "「注」项目主页 https://tacspace2026.github.io 仅有论文/视频/引用，无权重下载或 HF 链接；GitHub 组织 tacspace2026 下仅主页仓库；HF 搜索无结果（2026-12-28 实查），weights 判 unknown。"
+        },
+        {
+          "field": "openness.code",
+          "quote": "「注」论文仅称 Project page and videos are available；主页无代码/仓库链接，GitHub 搜索无官方代码仓库（同名 TacSpace-Bench 为第三方触觉基准项目，非本文），code 判 unknown。"
+        },
+        {
+          "field": "openness.data",
+          "quote": "「注」论文只说明自采 480 条真机演示与 OOD 协议，未提供数据发布链接；官方主页/组织均未发布数据，data 判 unknown。"
+        },
+        {
+          "field": "openness.license",
+          "quote": "arXiv.org perpetual non-exclusive license"
+        },
+        {
+          "field": "links.paper",
+          "quote": "https://arxiv.org/abs/2612.39639"
+        },
+        {
+          "field": "links.site",
+          "quote": "Project page and videos are available at https://tacspace2026.github.io ."
+        },
+        {
+          "field": "links.github",
+          "quote": "「注」未找到官方代码仓库；项目页只链 arXiv 与引用，GitHub 组织 tacspace2026 仅含 tacspace2026.github.io 主页仓库。"
+        },
+        {
+          "field": "links.hf",
+          "quote": "「注」HF 搜索 tacspace 无模型/数据集结果；论文与主页均未给出 HF 链接。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27",
-  "count": 439,
+  "generatedAt": "2026-12-28",
+  "count": 448,
   "entries": {
     "4dtac": {
       "sha256": "043e47cf7a813ed4",
@@ -582,6 +582,11 @@
       "evidence": 30,
       "benchmarks": 4
     },
+    "fastwhirl": {
+      "sha256": "0e5db69321d48a03",
+      "evidence": 67,
+      "benchmarks": 4
+    },
     "figure-helix": {
       "sha256": "f72006a6eaa5e14c",
       "evidence": 18,
@@ -590,6 +595,16 @@
     "flashrua": {
       "sha256": "95504727028016d9",
       "evidence": 28,
+      "benchmarks": 5
+    },
+    "flex": {
+      "sha256": "1dfceb6bc30e8093",
+      "evidence": 57,
+      "benchmarks": 3
+    },
+    "flowcloth": {
+      "sha256": "b7dc0a9a09181381",
+      "evidence": 53,
       "benchmarks": 5
     },
     "flowstride": {
@@ -641,6 +656,11 @@
       "sha256": "f6a3a9330e550bad",
       "evidence": 10,
       "benchmarks": 6
+    },
+    "garlic": {
+      "sha256": "452bf5d74da3e79c",
+      "evidence": 46,
+      "benchmarks": 4
     },
     "gazewam": {
       "sha256": "2d053626b0a62874",
@@ -787,6 +807,11 @@
       "evidence": 17,
       "benchmarks": 3
     },
+    "groundedrua": {
+      "sha256": "931b9b9f759293f7",
+      "evidence": 34,
+      "benchmarks": 3
+    },
     "gswam": {
       "sha256": "fb8a6fb601bf5caa",
       "evidence": 7,
@@ -851,6 +876,11 @@
       "sha256": "e3e8079b4725810a",
       "evidence": 9,
       "benchmarks": 4
+    },
+    "hy-world-3": {
+      "sha256": "c9a11cc38f2b2938",
+      "evidence": 21,
+      "benchmarks": 3
     },
     "hy-worldplay": {
       "sha256": "977a1388f4d1a54e",
@@ -1367,6 +1397,11 @@
       "evidence": 27,
       "benchmarks": 3
     },
+    "physbarrier-wm": {
+      "sha256": "1f6f7cbb3c703997",
+      "evidence": 32,
+      "benchmarks": 6
+    },
     "physiagent": {
       "sha256": "3cc7c6ee7dfc2e43",
       "evidence": 12,
@@ -1752,6 +1787,11 @@
       "evidence": 30,
       "benchmarks": 10
     },
+    "ssb-wm": {
+      "sha256": "be93b712d7827a3a",
+      "evidence": 26,
+      "benchmarks": 4
+    },
     "ssparc": {
       "sha256": "dc53764c5e705cb3",
       "evidence": 50,
@@ -1836,6 +1876,11 @@
       "sha256": "931ece0bd6ba61c8",
       "evidence": 66,
       "benchmarks": 4
+    },
+    "tacspace": {
+      "sha256": "dcd72c30c05e4624",
+      "evidence": 35,
+      "benchmarks": 3
     },
     "target-vla": {
       "sha256": "6b1a5f1f4a6c0ea9",

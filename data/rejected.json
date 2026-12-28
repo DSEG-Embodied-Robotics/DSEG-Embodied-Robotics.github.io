@@ -993,5 +993,95 @@
     "id": "2612.33472",
     "date": "2026-12-27",
     "reason": "No Single Recipe (CHEF)：后训练配置选择 agentic 方法"
+  },
+  {
+    "id": "2612.40834",
+    "date": "2026-12-28",
+    "reason": "WorldPACE：现有世界模型的后训练框架，非新模型发布"
+  },
+  {
+    "id": "2612.40198",
+    "date": "2026-12-28",
+    "reason": "Everett：inference/serving 系统，靠 KV 回滚加速，非模型发布"
+  },
+  {
+    "id": "2612.39328",
+    "date": "2026-12-28",
+    "reason": "Beyond Representation Collapse：JEPA 表征坍缩与动作学习分析研究"
+  },
+  {
+    "id": "2612.38439",
+    "date": "2026-12-28",
+    "reason": "Generative Co-Design for Soft-Body Locomotion：无具名模型的形状-运动协同设计框架"
+  },
+  {
+    "id": "2612.38386",
+    "date": "2026-12-28",
+    "reason": "Transductive Generative Modeling：TGM 策略学习算法（双线性转导重参数化）"
+  },
+  {
+    "id": "2612.37657",
+    "date": "2026-12-28",
+    "reason": "PipeKV：低延迟渐进 KV 刷新推理加速框架，复用 pi_0.5/Fast-WAM"
+  },
+  {
+    "id": "2612.37085",
+    "date": "2026-12-28",
+    "reason": "ForceSteer：预训练 VLA 上力引导噪声/柔顺 steering 的 RL 框架"
+  },
+  {
+    "id": "2612.37079",
+    "date": "2026-12-28",
+    "reason": "OneFlow：任意预训练流匹配策略的单次前向加速框架"
+  },
+  {
+    "id": "2612.36473",
+    "date": "2026-12-28",
+    "reason": "CHIRP：VLA 动作流 watermarking 方法"
+  },
+  {
+    "id": "2612.37619",
+    "date": "2026-12-28",
+    "reason": "RAP：现有世界模型规划器上的误差引导早停/分辨率规则，纯规划方法"
+  },
+  {
+    "id": "2612.37544",
+    "date": "2026-12-28",
+    "reason": "Decouple to Plan：扩散路径先验 + 冻结世界模型 MPC 的方法论文"
+  },
+  {
+    "id": "2612.35884",
+    "date": "2026-12-28",
+    "reason": "Where Low-Bit VLA Policies Fail：低比特 VLA 量化失效分析，自述 no quantizer"
+  },
+  {
+    "id": "2612.35592",
+    "date": "2026-12-28",
+    "reason": "Scaling RL in World Models：微调既有 Omni + PPO 的 RL 扩展研究"
+  },
+  {
+    "id": "2612.34519",
+    "date": "2026-12-28",
+    "reason": "When Does Looking Help：blind floor 测量/分析论文，无新模型"
+  },
+  {
+    "id": "2612.34418",
+    "date": "2026-12-28",
+    "reason": "QH Align：离线 VLA 基座选择评分，非模型/策略/控制器"
+  },
+  {
+    "id": "2612.33969",
+    "date": "2026-12-28",
+    "reason": "Event-Structured Visual Memory Compression：training-free 视觉 token 压缩框架"
+  },
+  {
+    "id": "2612.33811",
+    "date": "2026-12-28",
+    "reason": "Vision-Language Judges Prevent Reward Hacking：RL testbed + VLM judge 分析"
+  },
+  {
+    "id": "2612.33783",
+    "date": "2026-12-28",
+    "reason": "FM-PCTG：载荷条件化流匹配轨迹生成方法，非具名策略/世界模型/控制器"
   }
 ]
