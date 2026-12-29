@@ -1083,5 +1083,25 @@
     "id": "2612.33783",
     "date": "2026-12-28",
     "reason": "FM-PCTG：载荷条件化流匹配轨迹生成方法，非具名策略/世界模型/控制器"
+  },
+  {
+    "id": "2612.38679",
+    "date": "2026-12-29",
+    "reason": "Agent-Guided RL：工具型 agent 诊断 + 软模仿损失的在线 RL 训练框架，无具名模型/策略/控制器发布，属纯方法改进"
+  },
+  {
+    "id": "2612.41209",
+    "date": "2026-12-29",
+    "reason": "AWKN-Mark：EngineAI T800 Pro 全身 loco-manipulation 诊断 benchmark，非模型"
+  },
+  {
+    "id": "2612.38728",
+    "date": "2026-12-29",
+    "reason": "Analytical Differentiation of Rigid-Body Dynamics：Articulus 教程，非模型"
+  },
+  {
+    "id": "2612.36576",
+    "date": "2026-12-29",
+    "reason": "CoMeBench：记忆依赖人形 loco-manipulation benchmark，非模型"
   }
 ]
