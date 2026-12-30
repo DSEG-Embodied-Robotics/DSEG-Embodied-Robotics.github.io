@@ -1,0 +1,1196 @@
+[
+ {
+  "id": "alphabrain-2",
+  "name": "AlphaBrain 2.0",
+  "aliases": [
+   "AlphaBrain2.0",
+   "AlphaBrain2_0",
+   "AlphaBrain 2.0: A Brain-Inspired Embodied Foundation Model with Ultra-Long Memory and Safe Control"
+  ],
+  "family": "VLA",
+  "org": "AI² Robotics（智平方）XLab · 香港中文大学（CUHK）等",
+  "released": "2026-12",
+  "venue": "arXiv 2612.45040",
+  "summary": "VLA 基座：SynapMem 恒定开销长程记忆，RoboTwin 93.2%",
+  "confidence": "high",
+  "framework": {
+   "backbone": "Qwen3-VL-4B-Instruct（36 层、宽 2560，4.44B）；每步读最多 3 路 256×256 相机（主视角 + 双腕）、任务指令、可选 Harness 条件与助手子任务；交叉注意力层以 LayerNorm + 线性把 2560 投影到 1024",
+   "actionHead": "几何感知流匹配 DiT 动作专家（16 块、宽 1024、16 头，8 交叉 + 8 自注意力交替；AdaLN 调流时间与 3 项帧标志；交叉注意力每头 64 通道中 32 通道用 CaPE/GTA 相机位姿编码）；动作分支 83 token（1 状态 + 32 可学 query + 50 噪声动作），10 步 Euler，预测 H=50、执行前 16 步（0.53 s @30 Hz）；另有 2 块脉冲（LIF + GSR）动作头变体，Q-Former+GRU+FiLM 条件、R-STDP 微调",
+   "architecture": "两阶段预训练 VLA：①数据引擎（Robot/UMI/Ego2Robot/Simulation 四类来源，统一 80 维状态-动作空间与逐维掩码）联合训练连续流匹配、FAST 离散动作 token 与自回归子任务预测；②冻结基座，以 TBPTT 训练 SynapMem 快权重记忆（每 DiT 块后 16 头 d=64、隐宽 256 的两层 MLP；动作分支只读，独立 17 token 记忆分支写，固定 8.5M 值/34 MB）；Harness 条件支持子任务文本、3D 位姿、2D 点、子目标图；去噪速度变化给在线不确定性与 CUSUM 漂移监测；SFT 迁移到 4 个仿真基准与真机，无架构改动",
+   "params": "主干 4.44B + 动作专家 268M（含 8 个上下文投影与状态编码器）+ SynapMem 76M ≈ 4.8B（Stage 1 为 4.71B）；SynapMem 占 1.6% 参数、快权重 8.5M 值（34 MB）；脉冲动作头参数量未单列"
+  },
+  "training": {
+   "data": "四类来源：真机遥操作（Robot）、手持 UMI、Ego2Robot 合成、仿真；覆盖 20+ 机器人本体（论文称 >20 robot embodiments，项目页称 20+）；正文未给具体轨迹条数/小时数",
+   "compute": "未公开（正文未给训练 GPU 型号与卡数；仅称 Stage 2 用特征缓存+步批处理比逐步实现加速 2.8×、降低峰值显存；推理测量在单 GPU、batch size 1、默认 10 Euler 步下进行）"
+  },
+  "perf": {
+   "controlHz": 30,
+   "latencyMs": null,
+   "hzNote": "「注」正文只给 30 Hz 控制节拍（每 chunk 执行前 16 步 = 0.53 s；16,384 步≈2 小时），未给绝对延迟 ms；SynapMem 相对无记忆基线约 1.9× 延迟、1.00× 峰值显存（16,384 步内持平）；Harness 全空间条件相对仅指令延迟 1.01×",
+   "benchmarks": [
+    {
+     "name": "LIBERO（Spatial / Object / Goal / Long 四套件）",
+     "metric": "成功率",
+     "value": "Overall 98.3%（Spatial 98.8% / Object 99.4% / Goal 98.6% / Long 96.4%）",
+     "note": "Table 13；四套件平均；对比 π0.5 96.9%、OpenVLA-OFT 97.1%、X-VLA 98.1%；表中最高为 OpenWAM-α 99.3%，AlphaBrain 非 LIBERO 第一"
+    },
+    {
+     "name": "LIBERO-Plus（7 类扰动、40 任务、10,030 episodes）",
+     "metric": "成功率",
+     "value": "93.06%（9,334/10,030；Spatial 96.13% / Object 95.12% / Goal 89.39% / Long 91.86%）",
+     "note": "Table 14；高于 MoLA 92.7%、π0.5 85.2%；低于 PICA-WAM 93.3%、HWM-0 94.2%、Motubrain 2.0-WAM 95.09%；Goal 套件最高"
+    },
+    {
+     "name": "RoboTwin 2.0（50 个 Aloha-AgileX 任务，Clean/Randomized 各 100 episodes/任务）",
+     "metric": "成功率",
+     "value": "平均 93.22%（Clean 94.92% / Randomized 91.52%）",
+     "note": "Table 15；仅用 demo_clean 微调；H=50、执行 16 步、20 步 Euler、RGB-only；共 10,000 episodes；34/50 任务两设置均 ≥90%；截至 2026-12-23 官方 Co-train 榜首；AlphaBrain 自评，基线取官方榜"
+    },
+    {
+     "name": "RoboCasa365（50 任务：Atomic-Seen 18 / Composite-Seen 16 / Composite-Unseen 16）",
+     "metric": "成功率",
+     "value": "Overall 64.7%（Atomic-Seen 82.5% / Composite-Seen 61.3% / Composite-Unseen 48.0%）",
+     "note": "Table 16；30 episodes/任务 × 5 seeds（7,500 episodes）；官方仓库 README 5-seed 均值 64.67% / 82.48% / 61.33% / 47.96%；对比 Motubrain 2.0 62.1%、Axiom-0 61.6%；agentic Cog-WM LHMM Overall 65.2% 但 Composite-Unseen 40.0%"
+    },
+    {
+     "name": "RoboDojo（42 个 ARX-X5 任务，3 个公开 layout seed，6,300 episodes）",
+     "metric": "综合得分 / 成功率",
+     "value": "50.87 / 46.83%；Generalization 67.72/63.67、Precision 38.85/32.83、Long-Horizon 61.27/51.75、Memory 63.08/62.56、Open 23.42/23.33（得分/成功率 %）",
+     "note": "Table 17；H=50、执行 16 步、10 步 Euler；对比 PhysBrain-1.5-VLA-3B 50.47/45.78%、WALL-OSS-1.0-lite 37.78/30.42%；截至 2026-12-23 非 agent 榜首；AlphaBrain 自评，基线取官方榜"
+    },
+    {
+     "name": "真机 AlphaBot 2 八项操作任务（10 closed-loop trials/任务）",
+     "metric": "平均成功率",
+     "value": "77.50%（药盒入托盘 80%、叠三碗 90%、积木交接 60%、罐放锅旁 100%、条码扫描 50%、PCB 操作 100%、桌面喂食 90%、人机干扰分拣 50%）",
+     "note": "Figure 26；同任务定义与初始布局；π0.5 58.75%、GR00T N1.7 53.75%"
+    },
+    {
+     "name": "真机 AlphaBot 2 长程双臂调酒（7 个里程碑，10 trials）",
+     "metric": "平均完成里程碑数 / 任务进度",
+     "value": "6.1/7（87.14%）",
+     "note": "Figure 27；每 trial 闭环执行；最长 rollout 188.0 s"
+    },
+    {
+     "name": "部分可观测桌面操作诊断套件（4 类记忆能力；SynapMem 受控消融）",
+     "metric": "闭环成功率（归一化到无记忆基线 1.00×）",
+     "value": "总体 2.43×（+143.4%；动作计数 6.00×、遮挡记忆 3.07×、视觉历史 1.72×、示范跟随 1.57×）",
+     "note": "Figure 29；同一 Stage 1 基座、相同序列更新预算与多 seed 闭环；非公开榜单；重置快权重每步则降至 0.41×"
+    }
+   ]
+  },
+  "openness": {
+   "weights": "partial",
+   "code": "partial",
+   "data": "closed",
+   "license": "MIT（GitHub 仓库 LICENSE）；论文 arXiv.org perpetual non-exclusive license；HF 预览权重目录含 processor/LICENSE"
+  },
+  "links": {
+   "paper": "https://arxiv.org/abs/2612.45040",
+   "github": "https://github.com/AlphaBrainGroup/AlphaBrain2_0_RoboCasa365",
+   "hf": [
+    "AlphaBrain2/RoboTwin"
+   ],
+   "site": "https://alphabrain2.ai2robotics.com"
+  },
+  "evidence": [
+   {
+    "field": "released",
+    "quote": "arXiv:2612.45040v1 [cs.RO] 28 Dec 2026"
+   },
+   {
+    "field": "name",
+    "quote": "AlphaBrain 2.0: A Brain-Inspired Embodied Foundation Model with Ultra-Long Memory and Safe Control"
+   },
+   {
+    "field": "org",
+    "quote": "「注」作者单位：AI 2 Robotics、香港中文大学、哈尔滨工业大学（深圳）、北京大学、西安交通大学、香港科技大学（广州）、香港科技大学；论文署名 AI 2 Robotics XLab Team"
+   },
+   {
+    "field": "family",
+    "quote": "「注」具身 VLA 基座（视觉-语言骨干 + 流匹配动作专家 + 长程记忆），归 VLA"
+   },
+   {
+    "field": "decision",
+    "quote": "「注」收录：具名具身基础模型 AlphaBrain 2.0，有完整架构（Qwen3-VL-4B + 16 层流匹配 DiT + SynapMem 快权重记忆）与 5 个仿真/真机基准成绩；非纯方法改进/综述/benchmark/数据集"
+   },
+   {
+    "field": "framework.backbone",
+    "quote": "The vision-language backbone is Qwen3-VL-4B-Instruct [ 4 ] , a 36-layer decoder of width 2560 that encodes the visual and textual inputs into a conditioning context."
+   },
+   {
+    "field": "framework.backbone",
+    "quote": "At each control step it reads up to three camera views at 256x 256 : a main view (from a head-mounted or fixed scene camera, depending on the robot) and two wrist views."
+   },
+   {
+    "field": "framework.backbone",
+    "quote": "each cross-attention block of the DiT expert accesses this context through its own LayerNorm and linear projection ( 2560 to 1024 )."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "The action expert turns this context into motion using a Diffusion Transformer (DiT) with 16 blocks of width 1024 and 16 attention heads"
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "At inference, the chunk is integrated over 10 Euler steps, and the robot executes its first 16 actions (0.53 s at 30 Hz) before the policy is called again."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "We propose a lightweight spiking flow-matching action head that learns a conditional velocity field for continuous action generation."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "the head uses two spiking blocks with binary transmission between them."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "we propose AlphaBrain 2.0, an embodied foundation model pairing a vision-language backbone with a geometry-aware flow-matching action expert"
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "Architecturally, it couples a pretrained vision-language backbone with a geometry-aware flow-matching Diffusion Transformer (DiT) action expert"
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "It uses a decoupled architecture that pairs a vision-language backbone for perception and task reasoning with a flow-matching action expert for continuous control."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "Stage 1 jointly optimizes continuous flow matching, discrete FAST action tokenization"
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "Stage 2 freezes the base policy and trains a compact fast-weight episodic memory via truncated backpropagation through time (TBPTT) over sequential episodes"
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "a decoupled fast-weight episodic memory that continuously compresses interaction history into a fixed-size state to support ultra-long-horizon memory"
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "The policy operates directly on the canonical 80-dimensional cross-embodiment state–action interface"
+   },
+   {
+    "field": "framework.params",
+    "quote": "the backbone has 4.44 B parameters, the action expert (including its 8 context projections and the state encoder) 268 M, SynapMem 76 M, and the full model about 4.8 B"
+   },
+   {
+    "field": "framework.params",
+    "quote": "The fast weights of all 16 blocks comprise 8.5 M values (34 MB in 32-bit floating point)"
+   },
+   {
+    "field": "framework.params",
+    "quote": "SynapMem as a whole accounts for 1.6% of the parameters of the model"
+   },
+   {
+    "field": "training.data",
+    "quote": "The pretraining corpus comprises four source families: Robot, UMI, Ego, and Simulation"
+   },
+   {
+    "field": "training.data",
+    "quote": "we adapt checks covering at least twelve anomaly subcategories across more than 20 robot embodiments and multiple datasets"
+   },
+   {
+    "field": "training.compute",
+    "quote": "「注」正文未给训练 GPU 型号与卡数；仅报告 Stage 2 用特征缓存+步批处理比逐步实现加速 2.8×、降低峰值显存；推理测量在单 GPU、batch size 1、默认 10 Euler 步下进行"
+   },
+   {
+    "field": "perf.controlHz",
+    "quote": "the robot executes its first 16 actions (0.53 s at 30 Hz) before the policy is called again"
+   },
+   {
+    "field": "perf.controlHz",
+    "quote": "16,384 consecutive control steps (over two hours at the 30 Hz control cadence)"
+   },
+   {
+    "field": "perf.hzNote",
+    "quote": "SynapMem remains flat at roughly 1.9x latency and 1.00x peak memory across 16,384 consecutive calls (over two hours of 30 Hz execution)"
+   },
+   {
+    "field": "perf.hzNote",
+    "quote": "Supplying all three spatial conditions concurrently adds less than 1% inference latency overhead"
+   },
+   {
+    "field": "perf.hzNote",
+    "quote": "「注」正文只给 30 Hz 控制节拍（每 chunk 执行前 16 步 = 0.53 s；16,384 步≈2 小时），未给绝对延迟 ms；SynapMem 相对无记忆基线约 1.9× 延迟、1.00× 峰值显存；Harness 全空间条件相对仅指令延迟 1.01×"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "On LIBERO (Table 13 ), AlphaBrain 2.0 averages 98.3% success across the four suites, outperforming pi_0.5 [ 45 ] (96.9%)"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Success rates reach 99.4% on Object, 98.8% on Spatial, and 98.6% on Goal."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "On Long, AlphaBrain 2.0 achieves its lowest success rate (96.4%)"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "On LIBERO-Plus (Table 14 ), AlphaBrain 2.0 completes 9,334 of 10,030 episodes (93.06%), exceeding MoLA by 0.36 pp, pi_0.5 by 7.86 pp, and Cosmos Policy by 11.66 pp."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "PICA-WAM (93.3%), HWM-0 (94.2%), and Motubrain 2.0-WAM (95.09%) achieve higher overall success rates."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Among policies with per-suite results, AlphaBrain 2.0 leads on Goal (89.39%)"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "AlphaBrain 2.0 ranks first on the official RoboTwin 2.0 Co-train leaderboard as of December 23, 2026, achieving an average success rate of 93.22%"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We evaluate bimanual manipulation on RoboTwin 2.0 [ 13 ] across all 50 Aloha-AgileX tasks"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "fine-tuning a single multi-task AlphaBrain 2.0 policy using only demo_clean demonstrations"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "testing 100 episodes per task in both demo_clean and demo_randomized settings"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "In our evaluation, AlphaBrain 2.0 achieves an overall success rate of 64.7%, ranking first among the end-to-end policies compared in Table 16 ."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "On the seen splits, it reaches 82.5% on Atomic-Seen and 61.3% on Composite-Seen."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Composite-Unseen, where AlphaBrain 2.0 reaches 48.0%"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "testing over 30 episodes per task across five random seeds (7,500 episodes in total)"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "even surpassing the top agentic system Cog-WM LHMM (40.0% on Composite-Unseen, 65.2% overall) without an external planner."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "AlphaBrain 2.0 ranks first overall with a score of 50.87 and a success rate of 46.83%, outperforming PhysBrain-1.5-VLA-3B (50.47 / 45.78%)"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We evaluate bimanual manipulation on RoboDojo [ 14 ] across 42 ARX-X5 tasks spanning five capability dimensions"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "testing across all three public layout seeds (6,300 episodes"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "AlphaBrain 2.0 achieves a mean SR of 77.50%, compared with 58.75% for pi_0.5 and 53.75% for GR00T N1.7."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "over ten closed-loop trials"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We evaluate AlphaBrain 2.0 on eight manipulation tasks and one long-horizon task executed on the AlphaBot 2 robot."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Across ten trials, AlphaBrain 2.0 completes 6.1 milestones on average, corresponding to a mean task progress of 6.1/7 (87.14%)."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Second, Stage 2 trajectory pretraining substantially amplifies this gain, lifting overall success to 2.43x , i.e., +143.4% above the memoryless baseline"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Stage 2 pretraining more than doubles task success on action counting ( 6.00x vs. 2.92x , +105.7% ) and raises occlusion memory by +75.0% ( 3.07x vs. 1.76x )."
+   },
+   {
+    "field": "openness.weights",
+    "quote": "「注」官方项目页（2026-12-29）仍标 GitHub/HF Coming soon；实际已公开 AlphaBrainGroup/AlphaBrain2_0_RoboCasa365 eval-only 仓库与 HF AlphaBrain2/RoboTwin 预览权重；RoboCasa365 权重仓库返回 401，故 weights 记 partial"
+   },
+   {
+    "field": "openness.weights",
+    "quote": "HF AlphaBrain2/RoboTwin 公开 AlphaBrain2_0-lite-preview 与 AlphaBrain2_0-robotwin-preview 的 model.safetensors（各 18,826,278,520 字节）（来源：官方仓库，非论文正文）"
+   },
+   {
+    "field": "openness.code",
+    "quote": "Official eval-only inference and evaluation release for AlphaBrain2.0 (AI² Robotics XLab) on the RoboCasa365 50-task benchmark（来源：官方仓库，非论文正文）"
+   },
+   {
+    "field": "openness.code",
+    "quote": "Architecture: Vision-Language-Action (VLA) model (Qwen3-VL-4B backbone + 16-layer flow-matching DiT action expert)（来源：官方仓库，非论文正文）"
+   },
+   {
+    "field": "openness.code",
+    "quote": "「注」仅发布推理/评测代码（serve_release.py、rollout 与评测脚本），未发布训练代码；XPolicyLab 有 AlphaBrain2_0 RoboTwin/RoboDojo 适配器 PR；故 code 记 partial"
+   },
+   {
+    "field": "openness.data",
+    "quote": "「注」论文只描述 AlphaData 数据引擎与四类来源，未发布预训练数据；故 data 记 closed"
+   },
+   {
+    "field": "openness.license",
+    "quote": "License: arXiv.org perpetual non-exclusive license"
+   },
+   {
+    "field": "openness.license",
+    "quote": "MIT License（GitHub 仓库 LICENSE；Copyright (c) AlphaBrain Group）（来源：官方仓库，非论文正文）"
+   },
+   {
+    "field": "links.github",
+    "quote": "https://github.com/AlphaBrainGroup/AlphaBrain2_0_RoboCasa365（来源：官方仓库，非论文正文）"
+   },
+   {
+    "field": "links.hf",
+    "quote": "https://huggingface.co/AlphaBrain2/RoboTwin（来源：官方仓库，非论文正文）"
+   },
+   {
+    "field": "links.site",
+    "quote": "https://alphabrain2.ai2robotics.com（官方项目页；GitHub/HF 入口仍标 Coming soon）（来源：官方页面，非论文正文）"
+   }
+  ]
+ },
+ {
+  "id": "paidex",
+  "name": "Paidex",
+  "aliases": [
+   "Paidex: Dense Interaction Caption is All You Need",
+   "Paidex-2B",
+   "Paidex-4B",
+   "Paidex-9B"
+  ],
+  "family": "VLA",
+  "org": "Primotion",
+  "released": "2026-12",
+  "venue": "arXiv 2612.44304",
+  "summary": "20 万小时第一视角预训练的灵巧操作 VLA，DexJoCo-X 70.67%",
+  "confidence": "high",
+  "framework": {
+   "backbone": "Qwen3.5 系列：Paidex-2B 24 层宽 2048（2.28B）、Paidex-4B 32 层宽 2560（4.62B）、Paidex-9B 32 层宽 4096（9.68B）；手部状态经学习嵌入输入；输入单张第一视角 RGB + 语言 prompt（任务摘要 + Dense Interaction Caption）+ 双手状态",
+   "actionHead": "连续动作专家：深度与语言模型相同、隐宽 1024（2B/4B/9B 分别 512M/714M/815M）；每层按相对深度匹配主干全注意力层，投影图像/语言/状态特征为 K/V（排除目标动作 token）；条件流匹配，一次主干前向复用特征，从高斯噪声生成手腕/手指/头部连续轨迹；主干另经 4 个冻结 RVQ tokenizer 预测离散手腕/手指 token（先手腕后手指、双手并行），总损失 = flow matching + 0.01×有效动作 token 平均 CE",
+   "architecture": "Paidex：单张第一视角图像 + 双手状态 + 语言 prompt → 预测 32 步动作块（手腕位姿相对初始位姿、每指 4 个关节角、头部平移/旋转相对初始位姿，均表达在观测时刻相机系）；四路冻结 RVQ tokenizer 提供离散动作监督，连续动作专家走流匹配；约 200,000 小时 EgoScale/EgoStand/NVIDIA Human-1M-100K 数据经质检（60.92% chunk 通过）与 Qwen3.8-27B 自动 Dense Interaction Caption 标注；Yuheng 进度模型给分段进步打分做 RL 信用分配（16 步专家纠正 / 24 步自主 rollout）",
+   "params": "Paidex-2B 2.80B（VLM 2.28B + 动作专家 512M）、Paidex-4B 5.34B（4.62B + 714M）、Paidex-9B 10.51B（9.68B + 815M）；总计含手部状态投影、不含冻结动作 tokenizer；动作专家隐宽 1024、与语言模型等深"
+  },
+  "training": {
+   "data": "约 200,000 小时第一视角人类演示（私有 EgoScale + EgoStand + NVIDIA Human-1M-100K）；筛选后 60.92% 候选 chunk 通过；Qwen3.8-27B 两遍生成 Dense Interaction Captions（1 Hz、最长 8 s 窗口）；3.1–3.3 消融默认 Paidex-4B 在 3,000 小时上预训练（除非另注）",
+   "compute": "未公开（正文未给训练 GPU 型号与卡数；消融/缩放实验每轮 15,000 steps、覆盖 1 epoch）"
+  },
+  "perf": {
+   "controlHz": null,
+   "latencyMs": null,
+   "hzNote": "「注」正文未报告闭环控制频率与推理延迟，controlHz 记 null；DexJoCo-X 每 16 个控制步重规划（replans every 16 control steps），配对指令评测看未来 32 步；动作块为固定 horizon（官方仓库称 32-frame action windows）",
+   "benchmarks": [
+    {
+     "name": "HandsOn Core-50（50 个多阶段灵巧操作任务）",
+     "metric": "任务宏平均成功率",
+     "value": "50.3%（Primitive 72.0% / Functional 41.1% / Contact-rich 36.7%；25/50 任务 ≥50%）",
+     "note": "Table 16；对比 TouchWAM-preview 43.0%、FluxVLA-WAM 39.3%、π0.5 24.9%；DP 每任务单独策略；零样本 agent 10 trials/任务；Paidex 的 trial 数正文未给"
+    },
+    {
+     "name": "DexJoCo-X Training v1（7 种灵巧手 × 6 任务）",
+     "metric": "平均成功率",
+     "value": "70.67%（Single-arm 83.33% / Bimanual 58.00%）",
+     "note": "Table 17；42 个 hand–task 对 × 3 轮 × 50 trials = 6,300 trials；单一共享策略；每 16 控制步重规划；对比 Being-H0.5 FAAS 41.62%；单臂 7/7、双臂 6/7 手领先（LEAP 双臂 34.7% vs 38.7%）"
+    },
+    {
+     "name": "Bench2Dex（26 个双臂任务 × 12 种臂-手组合，50 trials/条件）",
+     "metric": "综合得分 / 平均成功率 / LSCR / 效率",
+     "value": "Composite 72.32；mean SR 61.77%（None 64.23% / Equi. 57.69% / Inv. 63.54% / Full 61.62%）；LSCR 77.66%；Eff. 0.9572",
+     "note": "Table 19；单一 Paidex-4B checkpoint；Full 61.62% 对比 GPT-6 Astra（10× 执行预算 + ICL）61.54%、HWM-0 55.54%；综合分高于 HWM-0 67.16"
+    },
+    {
+     "name": "真机六任务（双臂 Tianji 机器人 + 每臂 Wuji Hand 2，10 trials/任务）",
+     "metric": "平均成功率",
+     "value": "10 demos: 28.3%（π0.5 1.7%）；50 demos: 53.3%（π0.5 10.0%）；50 demos + Yuheng RL: 66.7%",
+     "note": "Table 13/14；6 任务（挂杯、提垃圾袋、奶茶打包、盖笔帽、试管处理、连接器插入）；RL 较 SFT +13.3 pp；每任务 10–30 条 expert-corrected 轨迹"
+    },
+    {
+     "name": "RoboTwin 2.0 十任务后训练（40 trials/任务/方法）",
+     "metric": "平均成功率",
+     "value": "44.00%（SFT 34.50% / FBC 36.00% / RECAP 38.75%）",
+     "note": "Table 15；Yuheng 分段信用分配；对比 FBC 与 RECAP；10 任务各 40 trials"
+    },
+    {
+     "name": "EgoDex 配对指令跟随（500 对 hand + 500 对 target）",
+     "metric": "配对通过率（两条指令均正确才算通过）",
+     "value": "Dense: Hand 55.34% / Target 25.57%；Task-level: Hand 48.51% / Target 19.39%",
+     "note": "Table 5；4 seeds；同图像/手状态/噪声；基线最高 TouchWAM task-level 31.79%/3.07%、dense 21.88%/2.68%"
+    },
+    {
+     "name": "EgoDex Best-of-K 轨迹误差（OOD 测试集，K=20）",
+     "metric": "minADE@20 / minFDE@20",
+     "value": "4.282 cm / 4.813 cm（Paidex-4B，3,000 h，放宽头动 20 cm/20° 并联合预测头动）",
+     "note": "Table 2；严格头动 3 cm/5° 时 4.031/4.651 cm；EgoDex 为 OOD 测试集；消融用 3,000 小时预训练"
+    },
+    {
+     "name": "EgoDex 指令监督粒度消融（固定数据量）",
+     "metric": "Hand / Target 配对通过率；minADE@20",
+     "value": "Dense 55.34% / 25.57%（minADE 4.282 cm） vs Task-level 13.17% / 10.47%（minADE 4.891 cm）",
+     "note": "Table 4；dense captions 使 hand/target 提升 42.17/15.10 pp；同数据量同模型"
+    }
+   ]
+  },
+  "openness": {
+   "weights": "open",
+   "code": "open",
+   "data": "partial",
+   "license": "论文 CC BY 4.0；GitHub 仓库无顶层 LICENSE（仅 THIRD_PARTY.md 列第三方组件许可）；HF 模型卡未标 license"
+  },
+  "links": {
+   "paper": "https://arxiv.org/abs/2612.44304",
+   "github": "https://github.com/primotion-ai/Paidex",
+   "hf": [
+    "primotion-ai/Paidex"
+   ],
+   "site": "https://primotion-ai.github.io/Paidex/"
+  },
+  "evidence": [
+   {
+    "field": "released",
+    "quote": "arXiv:2612.44304v1 [cs.RO] 28 Dec 2026"
+   },
+   {
+    "field": "name",
+    "quote": "Dense Interaction Caption is All You Need"
+   },
+   {
+    "field": "org",
+    "quote": "「注」论文署名 Primotion Team；项目页与仓库归属 Primotion（primotion-ai）"
+   },
+   {
+    "field": "family",
+    "quote": "「注」具名灵巧操作 VLA（视觉-语言骨干 + 连续流匹配动作专家），归 VLA"
+   },
+   {
+    "field": "decision",
+    "quote": "「注」收录：具名 VLA 家族 Paidex（2B/4B/9B），有完整架构（Qwen3.5 骨干 + RVQ 离散动作 + 连续流匹配专家）与 HandsOn/DexJoCo-X/Bench2Dex/真机成绩；非纯方法改进/综述/benchmark/数据集"
+   },
+   {
+    "field": "framework.backbone",
+    "quote": "We name each Paidex variant after its Qwen3.5 backbone [ 28 ] (Table 1 )."
+   },
+   {
+    "field": "framework.backbone",
+    "quote": "The backbone encodes the image and language prompt alongside a learned embedding of the hand state."
+   },
+   {
+    "field": "framework.backbone",
+    "quote": "Given a single egocentric image, a language prompt, and the current state of both hands, the policy predicts coordinated wrist, finger, and head motion."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "Paidex couples a vision–language backbone with a continuous action expert (Figure 2 )."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "The action expert receives a separate projection of the hand state to anchor the trajectory at the current configuration."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "Each expert layer projects the corresponding image, language, and state features into its own attention keys and values."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "The expert learns a velocity field through conditional flow matching [ 21 ] ."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "At inference, we run the backbone once and reuse its features as the expert transforms Gaussian noise into a continuous trajectory."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "we extend its next-token objective to discrete hand actions"
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "Building on X-Tokenizer [ 20 ] , we use four independent action tokenizers based on residual vector quantization [ 30 ] ."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "The backbone predicts wrist tokens before finger tokens so that the grasp can depend on the planned reach."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "At each decoding step, it predicts one token per hand in parallel."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "We jointly minimize the flow matching loss plus 0.01 times the mean cross-entropy over valid action tokens."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "We introduce Paidex, a vision-language-action model pretrained on approximately 200,000 hours of egocentric human demonstrations."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "We draw on approximately 200,000 hours of egocentric demonstrations from our private EgoScale collection, EgoStand (EgoStandard) [ 13 ]"
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "Across all three datasets, 60.92% of candidate chunks pass these checks."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "We annotate timestamped RGB frames in two passes with Qwen3.8-27B [ 34 ] ."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "The model first identifies the task and its main stages from frames sampled sparsely across the demonstration."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "Yuheng-guided reinforcement learning raises mean task success from 53.3% to 66.7%, a gain of 13.3 percentage points (Table 14 )."
+   },
+   {
+    "field": "framework.params",
+    "quote": "The language model and action expert have equal depth."
+   },
+   {
+    "field": "framework.params",
+    "quote": "Paidex-2B 24 2048 2.28B 1024 512M 2.80B Paidex-4B 32 2560 4.62B 1024 714M 5.34B Paidex-9B 32 4096 9.68B 1024 815M 10.51B"
+   },
+   {
+    "field": "training.data",
+    "quote": "Unless otherwise noted, our ablations use Paidex-4B pretrained on 3,000 hours of demonstrations."
+   },
+   {
+    "field": "training.data",
+    "quote": "Each run uses 15,000 training steps and covers one epoch of its own training set."
+   },
+   {
+    "field": "training.compute",
+    "quote": "「注」正文未给训练 GPU 型号与卡数；消融/缩放实验每轮 15,000 steps、覆盖 1 epoch"
+   },
+   {
+    "field": "perf.controlHz",
+    "quote": "「注」正文未报告闭环控制频率，controlHz 记 null；DexJoCo-X 每 16 个控制步重规划，配对指令评测看未来 32 步；动作块为固定 horizon"
+   },
+   {
+    "field": "perf.hzNote",
+    "quote": "The policy predicts absolute actuator targets and replans every 16 control steps."
+   },
+   {
+    "field": "perf.hzNote",
+    "quote": "「注」正文未报告推理延迟或控制频率；官方仓库称动作打包为 32-frame action windows；故 controlHz/latencyMs 均记 null"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Paidex achieves 50.3% success on HandsOn Core-50 versus 43.0% for TouchWAM."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Success denotes the task-macro success rate (%) over 50 tasks."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Paidex achieves the highest mean success rate on HandsOn Core-50 (50.3%), 7.3 percentage points above TouchWAM."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Paidex improves on TouchWAM in all three categories."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "The largest absolute gain is on primitive tasks (13.2 percentage points)"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We train one Paidex policy on DexJoCo-X Training v1."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Each hand performs the same three single-arm and three bimanual tasks."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "All seven hands share a vision-language backbone and a continuous action expert."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We evaluate the same checkpoint in three rounds of 50 trials for each of the 42 hand–task pairs, for 6,300 trials in total."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Paidex achieves 83.33% success on single-arm tasks and 58.00% on bimanual tasks (Table 17 )."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Overall, Paidex achieves 70.67% success, 29.05 percentage points above Being-H0.5 with FAAS (41.62%)."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Paidex leads on all seven hands in single-arm tasks and on six in bimanual tasks (Table 18 )."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We evaluate a single Paidex-4B checkpoint on Bench2Dex [ 17 ] across 26 bimanual tasks and 12 arm–hand combinations."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Each task uses a fixed embodiment and 50 trials per condition."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Paidex achieves a mean success rate of 61.77% across the four conditions, 4.33 percentage points above HWM-0 (Table 19 )."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Paidex 64.23 57.69 63.54 61.62 61.77 77.66 0.9572 72.32"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "After supervised fine-tuning (SFT) on 10 demonstrations per task, Paidex achieves 28.3% mean success across the six tasks, compared with 1.7% for pi_0.5 (Table 13 )."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "With 50 demonstrations per task, the two policies reach 53.3% and 10.0%, respectively, a gap of 43.3 percentage points ."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We compare four policies on ten RoboTwin 2.0 [ 44 ] tasks, with 40 trials per task and policy."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Yuheng-guided training reaches 44.00%, exceeding FBC by 8.00 percentage points on average."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Paidex substantially improves instruction following across both prompt formats, reaching 55.34% for hand selection and 25.57% for target selection with dense prompts."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "The final benchmark contains 500 pairs for hand selection and 500 for target selection."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Paidex 55.34 25.57 48.51 19.39"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Yes 20 cm 20^circ 55.34 25.57 4.282 4.813"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We evaluate on EgoDex [ 5 ] , our out-of-distribution (OOD) test set."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Dense captions improve hand and target selection by 42.17 and 15.10 percentage points, respectively, and reduce both displacement errors (Table 4 )."
+   },
+   {
+    "field": "openness.weights",
+    "quote": "「注」HF primotion-ai/Paidex 发布 2B/4B/9B 基础权重、RVQ tokenizer 与 HandsOn/DexJoCo-X/DexJoCo2/Bench2Dex checkpoints，故 weights 记 open"
+   },
+   {
+    "field": "openness.weights",
+    "quote": "The Hugging Face repository includes the code, all three base models, the RVQ tokenizer, and checkpoints for all four simulation benchmarks.（来源：官方仓库，非论文正文）"
+   },
+   {
+    "field": "openness.code",
+    "quote": "「注」GitHub primotion-ai/Paidex 公开预训练、后训练、评测与真机 RL 代码；故 code 记 open"
+   },
+   {
+    "field": "openness.code",
+    "quote": "https://github.com/primotion-ai/Paidex（来源：官方仓库，非论文正文）"
+   },
+   {
+    "field": "openness.data",
+    "quote": "「注」预训练数据为私有 EgoScale + 公开 EgoStand + NVIDIA Human-1M-100K，未全量发布；官方 HF 另发布 Paidex-Instruction-Following 数据集（1,000 观测、2,000 对指令）与评测代码，故 data 记 partial"
+   },
+   {
+    "field": "openness.data",
+    "quote": "The Hugging Face repository includes the code, all three base models, the RVQ tokenizer, and checkpoints for all four simulation benchmarks.（来源：官方仓库，非论文正文）"
+   },
+   {
+    "field": "openness.license",
+    "quote": "License: CC BY 4.0"
+   },
+   {
+    "field": "openness.license",
+    "quote": "See Third-party notices (THIRD_PARTY.md) for the licenses that apply to bundled components.（仓库无顶层 LICENSE）（来源：官方仓库，非论文正文）"
+   },
+   {
+    "field": "links.github",
+    "quote": "https://github.com/primotion-ai/Paidex（来源：官方仓库，非论文正文）"
+   },
+   {
+    "field": "links.hf",
+    "quote": "https://huggingface.co/primotion-ai/Paidex（来源：官方仓库，非论文正文）"
+   },
+   {
+    "field": "links.site",
+    "quote": "https://primotion-ai.github.io/Paidex/（来源：官方页面，非论文正文）"
+   }
+  ]
+ },
+ {
+  "id": "mochi-2",
+  "name": "Mochi 2",
+  "aliases": [
+   "Mochi2",
+   "Mochi 2: Scaling Next-Frame Prediction for Generalist Robot Intelligence"
+  ],
+  "family": "WAM",
+  "org": "Genmo",
+  "released": "2026-12",
+  "venue": "arXiv 2612.44398",
+  "summary": "45B 稀疏 MoE 世界模型，零样本操控 YAM 与 G1",
+  "confidence": "high",
+  "framework": {
+   "backbone": "45B 稀疏混合专家（MoE）因果视频扩散 DiT + 因果时空 VAE；block-causal 注意力（块内双向、块间因果）、RoPE，支持可变宽高比/时长与 KV cache 续写；头/腕/俯视/广角多视角拼接成 tile 联合预测；条件为结构化语言（任务/阶段/策略/下一步等）、相机身份、本体状态与可选动作",
+   "actionHead": "冻结视频主干特征上的轻量逆动力学动作头：从任务条件特征直接解码机器人命令（原生关节目标或统一末端位姿+夹爪/手指目标），不渲染 RGB；独立 value head 预测进度/完成/偏好；统一 34 通道双臂动作接口（每臂位置 + 6D 旋转 + 夹爪/手指 + presence mask）；推理经 DMSD 少步蒸馏至 3–8 次模型评估",
+   "architecture": "Mochi 2 统一模拟与控制：①单 chunk 图像到视频；②长上下文因果预测（动作无关视频 + 同步机器人轨迹，动作可选条件）；③DMSD 少步蒸馏；训练目标为 rectified-flow 条件流匹配，仅在有效目标 latent 上算损失；控制时冻结主干、仅训动作头与 value head；支持同步/滚动时域/实时流水线三种闭环调度，执行后以真实观测更新因果历史；自强制模拟递归用自身生成视频作历史；数据覆盖 70+ 人类与机器人本体，统一动作接口用 FK 重定向",
+   "params": "总参 45B（稀疏 MoE 视频扩散主干）；动作头/value head 为轻量头，参数量未单列；另有 1.4B dense 对照模型；正文未给激活参数量/层数/宽度"
+  },
+  "training": {
+   "data": "视频语料覆盖 70+ 人类与机器人本体：人类第一视角视频、手持夹爪演示、机器人视频与遥操作（含成功/失败）；同步多相机与动作/本体流；>100,000 CPU 核并行处理；正文未给具体小时数/轨迹条数",
+   "compute": "未公开（正文仅称用 hybrid sharded data parallelism + context parallelism 训练 45B 稀疏 MoE，数据管道 >100,000 CPU 核；未给训练 GPU 型号/卡数；推理在 NVIDIA B200 上测）"
+  },
+  "perf": {
+   "controlHz": 24,
+   "latencyMs": 443.0,
+   "hzNote": "「注」YAM 24 Hz 播放模型 waypoint（100 Hz 插值，流水线控制）；G1 同步控制 11 Hz（110 Hz 插值、250 Hz 重发）；SoftMimicGen 24→30 Hz；controlHz 取 YAM 24 Hz。4×B200 上下文并行+网络 p50 443 ms（单 B200 1,194 ms；基线 40 步 29,266 ms）",
+   "benchmarks": [
+    {
+     "name": "MolmoSpaces-Bench（9 个操作 suite 的 All-Combined 视图，8,915 episodes）",
+     "metric": "零样本成功率",
+     "value": "59.59%（5,284/8,915）；原始 benchmark 指令 45.84%，结构化提示 59.59%（+13.75 pp）",
+     "note": "Table 4；Franka FR3 + Robotiq 2F-85，MuJoCo，receding-horizon；无 DROID 微调；无 MolmoSpaces 演示训练；对比 ZoeInside-VLA 49.50%、Cosmos3-Nano-Policy 39.00%；用 Gemini 3.7 Flash 扩写结构化 prompt"
+    },
+    {
+     "name": "SoftMimicGen YAM（Isaac Lab，15 个物体–目的地条件 × 5 trials）",
+     "metric": "零样本成功率",
+     "value": "92.0%（69/75）；每条件至少 3/5 成功",
+     "note": "Table 5；每次控制更新生成 1 s 视频 horizon，动作 14 维（每臂 6 关节 + 1 夹爪）；24→30 Hz 重采样；每 rollout 最多 40 次模型调用；固定结构化 caption"
+    },
+    {
+     "name": "真机双臂 YAM 零样本（56 个任务，每任务最多 2 次尝试）",
+     "metric": "任务成功率",
+     "value": "56/56 任务成功（每任务最多 2 次尝试内完成；未给逐任务成功率）",
+     "note": "Figure 2；2 套 YAM 装置（I2RT 灯箱 + 开放式）；3×RealSense D405（头 + 双腕）；14 维动作；24 Hz waypoint、100 Hz 插值；pipelined control；单条执行 12–99 s；无任务示范/微调"
+    },
+    {
+     "name": "真机 Unitree G1 灵巧手零样本（21 个任务，每任务最多 2 次尝试）",
+     "metric": "任务成功率",
+     "value": "21/21 任务成功",
+     "note": "Figure 3；Unitree G1 + 2×BrainCo Revo 2（每手 6 主动关节）；26 维轨迹（14 臂关节 + 12 手坐标）；同步控制 11 Hz、110 Hz 插值、250 Hz 重发；头 + 双腕相机；无任务示范/微调"
+    },
+    {
+     "name": "WorldJudge（9 个前沿视频模型，20 个多视角操作样例，盲评 1,080 对）",
+     "metric": "Bradley–Terry Elo",
+     "value": "1154 Elo（领先 Seedance 2.0 82.7 分；第 3 MiniMax H3 1025、第 4 Cosmos 3 1007）；7/10 准则第一",
+     "note": "Figure 8/Table 10；作者自建盲评 benchmark（10 准则、真人评分）；45B 对 1.4B dense 扩展集 119/140 胜（85.0%）、7 平；45B 对 1.4B 综合分 66.5%"
+    },
+    {
+     "name": "YAM 轨迹回放（40 条留出遥操作 episode，每条模拟 120 s）",
+     "metric": "末端执行器中位误差",
+     "value": "1.2 cm @ 120 s（无动作条件 22.7 cm）；动作头在录制视频上 0.432 cm",
+     "note": "Figure 14；40 条留出 YAM episode；每 chunk 中位误差 0.8–1.7 cm；动作条件显著降低误差"
+    },
+    {
+     "name": "YAM 接触时序（70 条留出遥操作 episode，每 episode 1 段）",
+     "metric": "接触事件复现数 / 起始时间误差",
+     "value": "复现 94/119（漏 25、多 6）；匹配事件中位起始误差 0.125 s（生成 p90 0.794 s vs 录制 0.375 s）",
+     "note": "Section 6.1；随机配对基线最多 41/119 匹配；接触由动作/状态启发式判定；生成 rollout 用动作头预测的动作与状态"
+    },
+    {
+     "name": "长程自强制模拟稳定性（16 条 DROID episode，4 分钟）",
+     "metric": "相对图像锐度（3–4 分钟）",
+     "value": "0.878（CTRL-World 0.296；配对差 0.581）",
+     "note": "Figure 15；16 对 DROID rollout；1.875 Hz 采样；Mochi 2 保持场景细节至 7:19；16 条 CTRL-World 最终全部崩溃"
+    },
+    {
+     "name": "YAM 动作解码（113 小时遥操作训练动作头，留出集归一化动作 MAE）",
+     "metric": "归一化动作 MAE（越低越好）",
+     "value": "0.0290（DINOv3 0.0439 / VAE latents 0.0435；较 DINOv3 降 34.1%）",
+     "note": "Figure 18；Mochi 2 特征达 DINOv3 最终精度仅需 28 h vs 113 h（4.1× 更少遥操作数据）；113 h 预算；无共同视频段"
+    },
+    {
+     "name": "任务进度/失败值预测（留出窗口；冻结主干）",
+     "metric": "Progress VOC / Failure AUROC",
+     "value": "0.984 / 0.718（RoboMeter-4B zero-shot 0.565/0.582；LoRA 0.833/0.659）",
+     "note": "Table 7；仅训 value head，主干冻结；caption 条件化"
+    },
+    {
+     "name": "想象中策略改进（40 个双臂 YAM 任务，160 条想象轨迹）",
+     "metric": "Gemini 3.5 Flash 判定任务成功率",
+     "value": "45% → 55%（+10 pp，MolmoAct2 经 100 步 advantage conditioning 微调）",
+     "note": "Section 6.3；每任务 4 条 rollout；从真实初始帧开始，其后完全自强制；Mochi 2 不接收任务指令"
+    },
+    {
+     "name": "反事实动作模拟（50 条留出 YAM/UMI episode）",
+     "metric": "光流余弦相似度 / 位移缩放",
+     "value": "时间反转 0.430（无动作条件 0.003）；0.5×/2.0× 指令生成 0.456×/1.713× 位移；跨 episode 轨迹 0.547 vs 0.021",
+     "note": "Section 6.2；4 种干预；固定初始帧与噪声"
+    }
+   ]
+  },
+  "openness": {
+   "weights": "closed",
+   "code": "closed",
+   "data": "closed",
+   "license": "论文 arXiv.org perpetual non-exclusive license；Mochi 2 未发布权重/代码/数据，无独立许可"
+  },
+  "links": {
+   "paper": "https://arxiv.org/abs/2612.44398",
+   "github": null,
+   "hf": [],
+   "site": "https://www.genmo.ai/blog/mochi2"
+  },
+  "evidence": [
+   {
+    "field": "released",
+    "quote": "arXiv:2612.44398v1 [cs.RO] 28 Dec 2026"
+   },
+   {
+    "field": "name",
+    "quote": "Mochi 2: Scaling Next-Frame Prediction for Generalist Robot Intelligence"
+   },
+   {
+    "field": "org",
+    "quote": "「注」论文署名 Genmo team；官方项目页与引用均为 Genmo（Genmo, Inc.）"
+   },
+   {
+    "field": "family",
+    "quote": "「注」45B 稀疏 MoE 视频世界模型，含动作条件模拟、逆动力学动作头与零样本闭环控制，归 WAM（动作世界模型）"
+   },
+   {
+    "field": "decision",
+    "quote": "「注」收录：具名通用世界模型/策略 Mochi 2，有完整架构（45B 稀疏 MoE 因果视频 DiT + 逆动力学动作头 + value head）与 MolmoSpaces/SoftMimicGen/真机/WorldJudge 成绩；非纯方法改进/综述/benchmark/数据集"
+   },
+   {
+    "field": "framework.backbone",
+    "quote": "Mochi 2 is a 45-billion-parameter sparse mixture-of-experts video diffusion model"
+   },
+   {
+    "field": "framework.backbone",
+    "quote": "Mochi 2 uses a causal spatiotemporal VAE that compresses video into contiguous latent chunks decodable to RGB."
+   },
+   {
+    "field": "framework.backbone",
+    "quote": "Tokens attend bidirectionally within each chunk and causally across chunks, allowing a target to use observed history and earlier predictions without accessing later targets."
+   },
+   {
+    "field": "framework.backbone",
+    "quote": "We use rotary position embeddings (RoPE)."
+   },
+   {
+    "field": "framework.backbone",
+    "quote": "Mochi 2 predicts synchronized camera views jointly. We compose head, wrist, overhead, and wide camera views into a tiled video frame."
+   },
+   {
+    "field": "framework.backbone",
+    "quote": "we use forward kinematics to map native joint motion into a unified bimanual representation."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "We train a lightweight inverse-dynamics action head and a separate value head on frozen backbone features to recover robot commands and evaluate task progress."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "the action head reads the resulting backbone features and produces native joint targets or unified end-effector and finger targets at the video frame rate"
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "A separate value head estimates task progress and completion from the same features."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "The generalist action head predicts unified end-effector and finger targets."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "We freeze the video backbone when training the action and value heads."
+   },
+   {
+    "field": "framework.actionHead",
+    "quote": "We propose distribution-matching self-distillation (DMSD), an alignment method for conditional diffusion and flow models."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "We introduce Mochi 2, a 45-billion-parameter sparse mixture-of-experts model trained on video that includes egocentric and robot video"
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "Mochi 2 predicts synchronized camera views jointly."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "We train Mochi 2 in three stages: single-chunk image-to-video prediction, long-context causal prediction with optional action conditioning, and few-step distillation."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "we co-train the video backbone on action-free video and robot examples with synchronized actions and proprioception."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "We train Mochi 2 to predict video for every episode, with or without a robot in view."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "At inference, the student generates without privileged conditioning c and supports schedules of three to eight model evaluations without retraining."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "Mochi 2 supports three control schedules that trade prediction horizon, inference latency, and robot idle time."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "After the robot executes an action segment, we update Mochi 2’s causal history with newly observed synchronized camera frames."
+   },
+   {
+    "field": "framework.architecture",
+    "quote": "We freeze the video backbone when training the action and value heads."
+   },
+   {
+    "field": "framework.params",
+    "quote": "「注」总参 45B（稀疏 MoE 视频扩散主干）；动作头/value head 为轻量头，正文未单列参数量；另有 1.4B dense 对照模型；未给激活参数量/层数/宽度"
+   },
+   {
+    "field": "training.data",
+    "quote": "The corpus covers more than 70 human and robot embodiments"
+   },
+   {
+    "field": "training.data",
+    "quote": "We process the video corpus using over 100,000 CPU cores in parallel"
+   },
+   {
+    "field": "training.data",
+    "quote": "We train Mochi 2 to predict video for every episode, with or without a robot in view."
+   },
+   {
+    "field": "training.data",
+    "quote": "we co-train the video backbone on action-free video and robot examples with synchronized actions and proprioception."
+   },
+   {
+    "field": "training.compute",
+    "quote": "「注」正文仅称用 hybrid sharded data parallelism + context parallelism 训练 45B 稀疏 MoE，数据管道用 >100,000 CPU 核；未给训练 GPU 型号/卡数；推理在 NVIDIA B200 上测"
+   },
+   {
+    "field": "perf.controlHz",
+    "quote": "Both installations play model waypoints at 24 Hz, interpolate them at 100 Hz, and use the pipelined control schedule described in Section 4.6 ."
+   },
+   {
+    "field": "perf.controlHz",
+    "quote": "The G1 controller uses synchronous control, playing decoded waypoints at 11 Hz with interpolation at 110 Hz and arm commands republished at 250 Hz."
+   },
+   {
+    "field": "perf.controlHz",
+    "quote": "We resample the trajectory from 24 to 30 Hz, execute it, and update the causal history with the next rendered observation."
+   },
+   {
+    "field": "perf.hzNote",
+    "quote": "We reduce p50 latency from 29,266 ms to 443 ms through distillation and systems optimization, a 66.1x speedup (Table 1 )."
+   },
+   {
+    "field": "perf.hzNote",
+    "quote": "At 443 ms p50, the measured components leave headroom in the control budget for tighter closed-loop control"
+   },
+   {
+    "field": "perf.hzNote",
+    "quote": "「注」YAM 24 Hz waypoint（100 Hz 插值，流水线）；G1 同步 11 Hz（110 Hz 插值、250 Hz 重发）；SoftMimicGen 24→30 Hz；controlHz 取 YAM 24 Hz。4×B200+网络 p50 443 ms（单 B200 1,194 ms；基线 40 步 29,266 ms）"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Mochi 2 reaches 59.59% success and succeeds in 5,284 of the 8,915 episodes."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Mochi 2 reaches 45.84% All-Combined success with the original benchmark instructions and 59.59% with image-grounded structured prompts"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "It is the top end-to-end robot policy on MolmoSpaces (Table 4 ), 10.09 percentage points ahead of the next-best learned model, ZoeInside-VLA"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We evaluate the nine manipulation suites selected by the leaderboard’s All-Combined view with receding-horizon control."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "The benchmark uses a Franka FR3 arm with a Robotiq 2F-85 gripper in MuJoCo"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Mochi 2 is evaluated from its generalist cross-embodiment checkpoint, without DROID-specific fine-tuning."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Mochi 2 succeeds in 69 of 75 trials after commanded release and settling, for a 92.0% success rate (Table 5 )."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We evaluate 15 object–destination conditions with five trials per condition."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "At every control update, Mochi 2 generates a one-second video horizon"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "The controller uses this caption throughout a rollout of at most 40 model calls."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Mochi 2 succeeds on all 56 bimanual YAM tasks and 21 Unitree G1 tasks within this budget"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Each task receives at most two attempts."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Both installations use three RealSense D405 cameras for monocular RGB capture."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "The action head produces a 14-dimensional trajectory containing six joint-angle targets and one gripper command for each arm."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "The uncut executions in Figure 2 last 12 to 99 seconds."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "The G1 action decoder applies embodiment-specific inverse kinematics to produce a 26-dimensional trajectory containing 14 arm-joint targets and 12 hand coordinates."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Each hand has six active joints and eleven total kinematic degrees of freedom"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Mochi 2 ranks first at 1154 Elo, 82.7 points above Seedance 2.0."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Nine models receive the same initial observations and instructions for 20 multi-view manipulation examples."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Mochi 2 ranks first on seven of the ten criteria"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We introduce WorldJudge, a benchmark for bimanual robot manipulation, to evaluate whether frontier video models can generate physically plausible interaction"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "The 45B model receives a higher composite score in 119 of 140 comparisons (85.0%), as shown in Figure 9 ."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "At 120 seconds, action conditioning reduces error from 22.7 cm without actions to 1.2 cm."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We evaluate trajectory tracking on 40 held-out YAM teleoperation episodes, simulating 120 seconds for each episode."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Its median end-effector error is 0.432 cm on 40 video segments sampled from held-out YAM teleoperation episodes."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Mochi 2 reproduces 94 of the 119 recorded events, misses 25, and generates six events without a recorded match."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We evaluate contact timing on 70 held-out YAM teleoperation episodes using one video segment per episode."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "For matched events, the median onset error is 0.125 s on both generated and recorded video."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Mochi 2 retains 0.878 relative sharpness from three to four minutes, compared with 0.296 for CTRL-World, a paired difference of 0.581."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We evaluate long-horizon visual stability on 16 DROID teleoperation episodes with paired Mochi 2 and CTRL-World rollouts."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "After training on 113 hours of teleoperation, the Mochi 2 feature model reaches 0.0290 held-out error, compared with 0.0439 for DINOv3 and 0.0435 for VAE latents."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "The model trained on Mochi 2 features reaches DINOv3’s final accuracy after training on 28 hours of teleoperation data, compared with 113 hours for DINOv3"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "All three models complete a 113-hour recorded-teleoperation budget"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Mochi 2 value head, frozen backbone 0.984 0.718"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "RoboMeter-4B, zero-shot 0.565 0.582 RoboMeter-4B, task-level LoRA 0.833 0.659"
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We train only the value-head parameters."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Judged success on the 40-task in-imagination evaluation rises from 45% before adaptation to 55% after adaptation."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "We generate four rollouts for each task, yielding 160 imagined trajectories."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "fine-tune MolmoAct2 for 100 steps with advantage conditioning on successful and unsuccessful imagined interactions."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "Under time reversal, the generated optical flow reaches 0.430 cosine similarity with the time-reversed recorded flow, compared with 0.003 without action conditioning."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "At 0.5 x and 2.0 x command scales, Mochi 2 generates 0.456 x and 1.713 x the displacement of the unscaled prediction, respectively."
+   },
+   {
+    "field": "perf.benchmark",
+    "quote": "The evaluation covers 50 held-out teleoperation episodes from bimanual YAM and handheld UMI action spaces, with one video segment per episode."
+   },
+   {
+    "field": "openness.weights",
+    "quote": "「注」论文与官方项目页均未提供 Mochi 2 权重、代码或 API；项目页页脚仅链接 Mochi 1 的 GitHub/Hugging Face，故 weights/code/data 均记 closed"
+   },
+   {
+    "field": "openness.code",
+    "quote": "「注」官方项目页仅提供技术博客/演示与论文，未发布推理或训练代码；genmoai/mochi 为 Mochi 1 仓库"
+   },
+   {
+    "field": "openness.data",
+    "quote": "「注」训练语料（人类第一视角视频、手持夹爪演示、机器人遥操作）未发布；论文只描述数据管道与 70+ 本体覆盖"
+   },
+   {
+    "field": "openness.weights",
+    "quote": "Frontier models Mochi 2 Mochi 1 on Github Mochi 1 on Hugging Face（来源：官方页面，非论文正文）"
+   },
+   {
+    "field": "openness.license",
+    "quote": "License: arXiv.org perpetual non-exclusive license"
+   },
+   {
+    "field": "openness.license",
+    "quote": "「注」Mochi 2 未发布权重/代码/数据，官方项目页未列独立许可；仅论文为 arXiv.org perpetual non-exclusive license"
+   },
+   {
+    "field": "links.site",
+    "quote": "https://www.genmo.ai/blog/mochi2（来源：官方页面，非论文正文）"
+   }
+  ]
+ }
+]

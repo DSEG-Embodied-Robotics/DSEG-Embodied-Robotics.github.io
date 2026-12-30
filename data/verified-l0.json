@@ -1,0 +1,358 @@
+[
+  {
+    "id": "dm1-flash",
+    "name": "DM1-Flash",
+    "aliases": [
+      "DM1-Flash: Towards Dexterous Intelligence"
+    ],
+    "family": "VLA",
+    "org": "Dexmal（Dexmal Team）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.44337",
+    "summary": "5B机器人基座：CoT推理+流匹配动作专家，真机零样本62.92%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "视觉-语言主干 4B 参数（HF 模型卡 base_model 标为 Qwen/Qwen3.5-4B，论文正文未点名型号），输入多视图历史观测与语言指令，自回归生成 CoT（Thinking 推理 + Answer 动作计划）；动作专家从主干多层表征条件化（stop-gradient）",
+      "actionHead": "800M 条件流匹配动作专家：以主干多层表征 C_φ(O,ℓ,r) 为条件预测速度场，10 步 Euler 积分生成 50 步连续动作序列（双臂、夹爪与基座）；统一动作表示（TCP 相对位姿 + 夹爪开度相对变化）；推理复用主干 8 层全注意力 KV cache",
+      "architecture": "单一策略统一具身推理与灵巧操作：VLM 主干自回归 CoT + 流匹配动作专家；两阶段训练——阶段 1 在 >100 万小时具身数据与多模态语料上联合预训练（语言建模 + CFM，动作损失不回传主干），阶段 2 在 MuJoCo/Isaac Sim 的 1,564 个操作任务上在线收集专家纠正更新动作专家；推理支持 Thinking / Non-Thinking 两种模式",
+      "params": "5B（视觉-语言主干 4B + 动作专家 800M）"
+    },
+    "training": {
+      "data": "超过 100 万小时具身数据 + 大规模多模态语料；阶段 2 在 MuJoCo / Isaac Sim 的 1,564 个操作任务上在线采集专家纠正轨迹（摘要称 >1,500 仿真任务）",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "未公开闭环控制频率：正文无 Hz/ms 数值；每次决策生成 50 步动作序列（10 步 Euler），执行前几步后按新观测重新决策；仅给 RTX 4090 / 8×H100 上的相对延迟改进（-40.4%/-47.2%）与 64.25 s 平均成功试次时长，未给单次推理延迟或控制 Hz",
+      "benchmarks": [
+        {
+          "name": "178 项真机操作任务零样本（534 trials）",
+          "metric": "任务成功率",
+          "value": "62.92%（336/534）；mean completion 83.15%；DM0.5 24.16%、Skydive 34.27%、GPT-6.3 Astra 74.16%"
+        },
+        {
+          "name": "RoboChallenge Zero（4 双臂 + 4 单臂任务，每任务 5 trials）",
+          "metric": "成功率 / progress score / 平均试次时长",
+          "value": "35.00% / 22.50 / 166.13 s"
+        },
+        {
+          "name": "LIBERO-PRO（40 任务×4 套件×5 扰动，10,000 episodes）",
+          "metric": "总体成功率",
+          "value": "75.14%"
+        },
+        {
+          "name": "RoboLab（120 任务，官方标准协议）",
+          "metric": "成功率",
+          "value": "61.25%"
+        },
+        {
+          "name": "RoboDojo-Sim（42 任务，无 benchmark 专项微调）",
+          "metric": "平均 score / 平均成功率",
+          "value": "44.41 / 35.03%"
+        },
+        {
+          "name": "LocoManiLab（234 任务，Unitree G1 仿真 SFT）",
+          "metric": "总体成功率",
+          "value": "50.3%（域随机化总体 80.6%；最高随机化 71.3%）"
+        },
+        {
+          "name": "13 项视觉-语言基准零样本",
+          "metric": "平均分（0–100）",
+          "value": "76.39（PhysBrain 1.5-8B 74.35；Hy-E-VLM-1.0 71.44）"
+        },
+        {
+          "name": "8 种机器人构型零样本（78 任务子集）",
+          "metric": "成功率",
+          "value": "DOS W1 88.46%、ALOHA 48.72%、Franka 69.23%、Dual ARX5 47.44%、Dual PiperX 33.33%、YAM 60.26%、SO-101 38.46%、SO-101+NexArm 23.08%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "Apache-2.0（官方仓库与 HF 模型卡）；论文 CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.44337",
+      "github": "https://github.com/dexmal/opendm",
+      "hf": [
+        "Dexmal/DM1-Flash",
+        "Dexmal/DM1-Flash-LocoManiLab"
+      ]
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.44337v1 [cs.RO] 28 Dec 2026"
+      },
+      {
+        "field": "name",
+        "quote": "We introduce DM1-Flash , a lightweight 5B-parameter robot foundation model that unifies both capabilities within a single policy."
+      },
+      {
+        "field": "family",
+        "quote": "「注」归 VLA：输出连续动作的视觉-语言-动作策略（主干生成 CoT 推理与动作计划，动作专家出动作）；非只预测未来的世界模型"
+      },
+      {
+        "field": "framework.params",
+        "quote": "DM1-Flash comprises a vision–language backbone with 4 billion parameters and an action expert with 800 million parameters (Figure 5 )."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The backbone encodes multimodal observations and generates a reasoning trace and an action plan."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "the backbone autoregressively generates a CoT r consisting of a reasoning trace ( Thinking ) followed by an action plan ( Answer )"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "HF 模型卡 Dexmal/DM1-Flash 的 tags 标 base_model:Qwen/Qwen3.5-4B；论文正文未点名主干型号（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Using conditional flow matching [ 12 ] , we train the action expert to predict a velocity field conditioned on these representations."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert uses representations from multiple layers of the backbone to jointly predict continuous actions for both arms, the grippers, and the base."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert reuses the KV cache from eight full-attention layers of the backbone to generate a 50-step action sequence in ten Euler steps."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We jointly pretrain DM1-Flash on robot data from multiple sources and on multimodal corpora."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we designed 1,564 manipulation tasks in MuJoCo [ 15 ] and Isaac Sim [ 16 ]"
+      },
+      {
+        "field": "training.data",
+        "quote": "We pretrain DM1-Flash on over one million hours of embodied data and large-scale multimodal corpora, explicitly supervising the reasoning behind demonstrated actions."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文无 Hz/ms 数值：未公开闭环控制频率；每次决策生成 50 步动作序列（10 步 Euler），执行前几步后按新观测重新决策；仅给相对延迟改进与 64.25 s 平均成功试次时长，未给单次推理延迟或控制 Hz，controlHz 留 null"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "DM1-Flash succeeds in 336 of 534 trials (62.92%) and achieves a mean completion of 83.15% (Table 1 )."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "On RoboChallenge Zero, DM1-Flash achieves a success rate of 35.00% and a progress score of 22.50"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "DM1-Flash achieves an overall success rate of 75.14%, outperforming policies trained specifically for LIBERO [ 42 ] (Table 5 )."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Under RoboLab’s official standard evaluation protocol, DM1-Flash achieves the highest success rate (61.25%) among the models listed in Table 6"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "DM1-Flash achieves a mean score of 44.41 and a mean success rate of 35.03%."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Across 234 tasks, DM1-Flash achieves an overall success rate of 50.3%, 2.4 percentage points higher than that of XR-1 [ 60 ] (Table 8 )."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "DM1-Flash achieves the highest mean score among the three embodied models across 13 benchmarks (Table 3 ), scoring 76.39"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "DM1-Flash achieves a success rate of 88.46% on DOS W1, up 34.62 percentage points from DM0.5 (Table 2 )."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "We release the model weights and inference code at https://github.com/dexmal/opendm ."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Hugging Face 模型卡 Dexmal/DM1-Flash（apache-2.0，safetensors 权重，createdAt 2026-12-25）及 Dexmal/DM1-Flash-LocoManiLab 可下载（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "GitHub dexmal/opendm 仓库 README 标注 Apache-2.0 license，含推理/部署代码与 hf download Dexmal/DM1-Flash 下载说明（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文与官方仓库均未见训练数据集发布：正文仅述及 >100 万小时具身数据与多模态语料，仓库只开放权重与推理代码（SFT 代码称后续发布），故 data 判 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」官方仓库与 HF 模型卡为 Apache-2.0；论文正文 License 为 CC BY 4.0"
+      }
+    ]
+  },
+  {
+    "id": "bi-ham",
+    "name": "Bi-HAM",
+    "aliases": [
+      "Bilaterally Equivariant and Modular Architecture for Learning General-Terrain Humanoid Locomotion"
+    ],
+    "family": "MotionControl",
+    "org": "KAIST / Seoul National University（韩国科学技术院 / 首尔大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.45000",
+    "summary": "双侧等变模块化人形运控策略，50Hz，真机91.25%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "共享几何条件路由器 + 模块化 actor-critic MLP（actor/critic 各用独立模块库，路由器逐层预测门控与系数组合权重/偏置）；学生用 4 层 patch-based transformer 编码 1,024 点点云（32 点/patch、25 kernel points、128 通道）+ 左/右/上下文 3 个 128 维 GRU",
+      "actionHead": "actor 输出左右肢关节位置目标（共享腰部取平均），覆盖 Unitree G1 全部 29 DoF；裁剪到关节位置/速度相关力矩限制后由固定增益 PD 控制器转力矩；策略 50 Hz 闭环（每控制步 4 个 5 ms 物理子步）",
+      "architecture": "在 HAMNet 上下文相关参数组合上构建双侧等变模块化架构：左右共享模块库（同侧 A 矩阵 + 跨侧 B 矩阵），路由器对反射输入交换左右路由系数；配套因子化程序化地形生成器 + 自适应地形课程；PPO 教师（特权 raycast）→ 安全微调 → DAgger 蒸馏到点云学生",
+      "params": "约 1M 可训练参数（对比架构按容量匹配在 100 万左右；学生含 4 层点云 transformer、3×128 维 GRU 与 4 模块动作网络，正文未报总参数量）"
+    },
+    "training": {
+      "data": "Isaac Lab 并行仿真，8 类地形（stairs、stepping stones、holes、downslope、limbo、hurdles、pillars、doorways）及其组合的因子化程序化地形生成 + 自适应课程；未用真实演示数据；DAgger 蒸馏至点云学生",
+      "compute": "未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "策略 50 Hz 闭环控制：每个控制步跨 4 个 5 ms 物理子步；真机以 TensorRT/ONNX 部署，Super-LIO 定位 + 离线 GLIM 点云地图提供地形观测，底层为固定增益 PD 力矩控制器",
+      "benchmarks": [
+        {
+          "name": "仿真 8 类障碍域固定配置（1,024 trials/域/seed，3 seeds，点 B ≈0.5B 交互）",
+          "metric": "平均成功率",
+          "value": "92.49%（点 A ≈0.16B 交互约 92%；点 A 基线：HAM-AUG 81%、HAM 79%、Bi-MLP 71%、MLP-AUG 32%、MLP 23%）",
+          "note": "Bi-HAM 在点 A 已超过其他架构点 B 表现，交互量仅约 1/3"
+        },
+        {
+          "name": "真机 Unitree G1 孤立地形（8 类×10 trials）",
+          "metric": "成功率",
+          "value": "73/80（91.25%）；stepping stones 最低 7/10"
+        },
+        {
+          "name": "真机 Unitree G1 链式课程（stairs→…→doorway）",
+          "metric": "成功率",
+          "value": "5/5（100%）"
+        },
+        {
+          "name": "已发布策略域覆盖对比（MuJoCo/ONNX，8 域×7 难度，≥90% 成功最高等级）",
+          "metric": "最高可达难度等级",
+          "value": "Bi-HAM 6 域达 Level 7、2 域 Level 6（CAT/WYS/HIW/RPL 各有短板）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开（论文 arXiv perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.45000",
+      "site": "https://biham2027.github.io/",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.45000v1 [cs.RO] 28 Dec 2026"
+      },
+      {
+        "field": "name",
+        "quote": "We present Bi-HAM, a modular architecture that integrates terrain-conditioned network adaptation with bilateral equivariance."
+      },
+      {
+        "field": "family",
+        "quote": "「注」归 MotionControl：面向 Unitree G1 的具名运控策略架构（双侧等变模块化 actor-critic + 点云学生），有仿真与真机成绩；非纯分析/给现成模型加模块的论文"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Bi-HAM comprises a shared router and modular actor-critic MLPs (Fig. 4 )."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "For each layer, the router predicts feature gates and coefficients for composing weights and biases from module banks."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A four-layer transformer processes the patch tokens, their positional embeddings, and a robot-state query token."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Three 128-dimensional gated recurrent states maintain left, right, and context features, with shared recurrent weights between the two sides."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action space comprises joint-position targets for the left and right limbs."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Averaging predictions for the shared waist yields targets for all 29 degrees of freedom of the Unitree G1."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The actor and critic use separate banks and produce action means and component-wise value predictions, respectively. All three networks are jointly optimized."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We enforce bilateral equivariance by sharing block-level modules across contralateral components and ensuring that routing predictions interchange under reflection."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we use Dataset Aggregation (DAgger) ( Ross et al., 2011 ) to transfer its actions to a student network that uses readily observable inputs, such as point clouds"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Network capacities are balanced at one million trainable parameters, with minor deviations from architectural constraints."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The modular action network uses four modules and hidden widths (384,768,384) ."
+      },
+      {
+        "field": "training.data",
+        "quote": "We train a single agent across diverse terrain distributions in parallel using Isaac Lab"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Each control step spans four 5-ms physics steps (50 Hz control)."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "To afford control at 50 Hz, the student network must process point clouds efficiently."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The policy runs in TensorRT after ONNX export."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "At point (A), Bi-HAM achieves the highest mean success rate of approximately 92% , compared with 81% for HAM-AUG"
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "While several baselines improve substantially by point (B), Bi-HAM retains the highest mean success rate of 92.49% ."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Notably, Bi-HAM at point (A) already outperforms all other architectures at point (B), despite using only one-third as many interactions."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "The controller completes 73/80 isolated-terrain trials ( 91.25% ) and all five chained-course trials."
+      },
+      {
+        "field": "perf.benchmark",
+        "quote": "Bi-HAM reaches Level 7 in six domains and Level 6 in the remaining two, achieving the broadest coverage among the evaluated policies."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」项目页 https://biham2027.github.io/ 的 Code 链接指向 404.html#code（页面标题「404 · Resource not available yet」）；论文与项目页均未给出代码仓库、权重或数据发布，openness 三项判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」论文正文 License: arXiv.org perpetual non-exclusive license；未见模型/代码/数据许可"
+      }
+    ]
+  }
+]

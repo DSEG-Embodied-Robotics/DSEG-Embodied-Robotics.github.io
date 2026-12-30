@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-29",
-  "count": 448,
+  "generatedAt": "2026-12-30",
+  "count": 459,
   "entries": {
     "4dtac": {
       "sha256": "043e47cf7a813ed4",
@@ -52,6 +52,11 @@
       "evidence": 34,
       "benchmarks": 6
     },
+    "alphabrain-2": {
+      "sha256": "27e39f062da6e77c",
+      "evidence": 65,
+      "benchmarks": 8
+    },
     "ams": {
       "sha256": "fb68b6bbd621ecd3",
       "evidence": 8,
@@ -61,6 +66,11 @@
       "sha256": "26c194e546bdae24",
       "evidence": 15,
       "benchmarks": 1
+    },
+    "anchorwam": {
+      "sha256": "6d10eceb83b95890",
+      "evidence": 35,
+      "benchmarks": 5
     },
     "anneal": {
       "sha256": "e5d06bf7397d565e",
@@ -171,6 +181,11 @@
       "sha256": "d3458736382e325e",
       "evidence": 7,
       "benchmarks": 3
+    },
+    "bi-ham": {
+      "sha256": "ed88240877d1f88a",
+      "evidence": 25,
+      "benchmarks": 4
     },
     "bioavnav": {
       "sha256": "ad5db6aac8cd348c",
@@ -367,6 +382,11 @@
       "evidence": 10,
       "benchmarks": 3
     },
+    "dextacmimic": {
+      "sha256": "fc472193c1fafbe3",
+      "evidence": 53,
+      "benchmarks": 3
+    },
     "dexvla": {
       "sha256": "0050c7ca21c86ef2",
       "evidence": 13,
@@ -376,6 +396,11 @@
       "sha256": "f73d80d33a0a45f8",
       "evidence": 13,
       "benchmarks": 3
+    },
+    "dexwar": {
+      "sha256": "99cfee9d7162983c",
+      "evidence": 36,
+      "benchmarks": 4
     },
     "dexwla": {
       "sha256": "5a72437f4b60ba57",
@@ -411,6 +436,11 @@
       "sha256": "f7a9424c34ac5c7e",
       "evidence": 7,
       "benchmarks": 2
+    },
+    "dm1-flash": {
+      "sha256": "e75ec04b77ac97b2",
+      "evidence": 27,
+      "benchmarks": 8
     },
     "dr-jepa": {
       "sha256": "8939c2b667ae5821",
@@ -832,6 +862,11 @@
       "evidence": 12,
       "benchmarks": 2
     },
+    "heron-e0": {
+      "sha256": "2325327d881975ce",
+      "evidence": 34,
+      "benchmarks": 12
+    },
     "hiphys-rsi": {
       "sha256": "476b7b9ea7177180",
       "evidence": 38,
@@ -901,6 +936,11 @@
       "sha256": "ffbee9e13362e76b",
       "evidence": 6,
       "benchmarks": 1
+    },
+    "intentrecall": {
+      "sha256": "cf1ecc2be702f84a",
+      "evidence": 53,
+      "benchmarks": 3
     },
     "internvla-a1": {
       "sha256": "ceb9c2c41c29268a",
@@ -1162,6 +1202,11 @@
       "evidence": 28,
       "benchmarks": 3
     },
+    "mochi-2": {
+      "sha256": "d3a515f4cdd92e3b",
+      "evidence": 87,
+      "benchmarks": 12
+    },
     "monodream": {
       "sha256": "45ad45671582c2ba",
       "evidence": 13,
@@ -1336,6 +1381,11 @@
       "sha256": "56c38aa7124c7d61",
       "evidence": 10,
       "benchmarks": 2
+    },
+    "paidex": {
+      "sha256": "25fe6c22d17c4808",
+      "evidence": 69,
+      "benchmarks": 8
     },
     "paiworld": {
       "sha256": "1a26839df96697f4",
@@ -2231,6 +2281,11 @@
       "sha256": "a5517e265f1ac63a",
       "evidence": 12,
       "benchmarks": 3
+    },
+    "xman-vla": {
+      "sha256": "25515a5e6545e097",
+      "evidence": 33,
+      "benchmarks": 7
     },
     "xmimic-xsoma": {
       "sha256": "0d339fc142ef0247",

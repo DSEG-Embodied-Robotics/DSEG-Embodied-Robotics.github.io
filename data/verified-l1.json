@@ -1,0 +1,186 @@
+{
+  "verified": [
+    {
+      "id": "heron-e0",
+      "name": "HERON-E0",
+      "aliases": ["HERON-E0: Scaling Unified Skill Learning for Humanoid Loco-Manipulation"],
+      "family": "VLA",
+      "org": "Noetix Robotics（Scalabot）",
+      "released": "2026-12",
+      "venue": "arXiv 2612.44790",
+      "summary": "统一人形全身运动预训练策略，G1 真机五任务 90.0%",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "Qwen3-VL 视觉–语言主干（E0-Ground/E0-Select 用 2B/4B/8B 变体；System 1 以预训练视觉–语言主干 + 动作专家初始化）+ 流匹配动作专家（diffusion transformer）",
+        "actionHead": "流匹配动作专家（diffusion transformer，交替 cross-attention 到 VLM context、self-attention 于 prefix 与 action token）；输出 32 步动作块：RoboCasa-GR1 为原生机器人动作，HUMANO/真机为 64 维全身运动 latent + 14 维手部命令（7×2）",
+        "architecture": "三级分层：System 2 由 E0-Ground 预测 3D 交互点/方向、E0-Select 按任务进度选子任务；System 1 统一多技能人形策略先在共享全身运动 latent 空间预训练未来运动预测，再按目标机器人微调；System 0 运动跟踪策略跟踪 latent 编码的全身运动；空间目标接口把 3D 点由相机系转到机器人基座系",
+        "params": "未公开（System 1 以 Qwen3-VL 主干 + 流匹配动作专家初始化；E0-Ground/E0-Select 为 2B/4B/8B Qwen3-VL 变体，正文未报总参数量）"
+      },
+      "training": {
+        "data": "约 10,000 小时异构人与机器人运动（EgoDex、Xperience-10M、HIW-500、UnifoLM-G1、AgiBot World、RoboCasa Arm、RoboTwin、CLAW/AMASS 等）；另构建 AFFORA-4M（4,007,305 条单/多视角 3D 交互 grounding 样本）与 AFFORA-Bench（4,000 条人工标注）",
+        "compute": "未公开（正文未报 GPU 型号/数量或训练时长）"
+      },
+      "perf": {
+        "controlHz": 50,
+        "latencyMs": null,
+        "hzNote": "「注」System 0 运动跟踪闭环 50 Hz；System 1 动作采样率 N3 30 Hz / G1 50 Hz（32 步块，stride 8/26 步≈267/520 ms）；关节目标更新 N3 1,000 Hz / G1 500 Hz，非策略闭环频率。",
+        "benchmarks": [
+          { "name": "RoboCasa-GR1（24 任务）", "metric": "平均成功率 (%)", "value": "60.1" },
+          { "name": "HUMANO（100 任务，ID）", "metric": "平均成功率 (%)", "value": "35.0" },
+          { "name": "HUMANO-Plus（OOD）", "metric": "平均成功率 (%)", "value": "23.6" },
+          { "name": "Unitree G1 真机 loco-manipulation（5 任务）", "metric": "平均成功率 (%)", "value": "90.0", "note": "无运动预训练基线 72.0%；仅用 50% 示范亦达 72.0%" },
+          { "name": "Noetix N3 真机 loco-manipulation（3 任务）", "metric": "平均成功率 (%)", "value": "70.0" },
+          { "name": "真机室内导航（5 条路线）", "metric": "平均成功率 (%)", "value": "94.0" },
+          { "name": "真机空间目标消融（3 任务，VLGA）", "metric": "平均成功率 (%)", "value": "100.0", "note": "无空间目标（VLA）为 86.7%" },
+          { "name": "AFFORA-Bench 3D 交互 grounding（8B）", "metric": "Acc@10 (%)", "value": "39.95" },
+          { "name": "AFFORA-Bench 3D 交互 grounding（8B）", "metric": "MDE (m)", "value": "0.16" },
+          { "name": "MomaGraph-Bench 交互选择（8B）", "metric": "Overall accuracy (%)", "value": "75.2" },
+          { "name": "文本条件全身运动生成（Table 7）", "metric": "MPJPE (mm)", "value": "38.9" },
+          { "name": "文本条件全身运动生成（Table 7）", "metric": "Latent MSE (×10^-3)", "value": "16.4" }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv 永久非独占许可（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.44790",
+        "github": "https://github.com/Noetix-Robotics/HERON-E0",
+        "hf": [],
+        "site": "https://scalabot.noetixrobotics.com/blog/heron-e0"
+      },
+      "evidence": [
+        { "field": "released", "quote": "arXiv:2612.44790v1 [cs.RO] 28 Dec 2026" },
+        { "field": "family", "quote": "「注」HERON-E0 以视觉–语言主干 + 流匹配动作专家输出人形动作，核心是具名 VLA 策略系统，归 VLA；System 2 仅提供空间交互接口，不按 EmbodiedAgent 计。" },
+        { "field": "decision", "quote": "「注」收录：具名系统 HERON-E0，有完整架构（System 2 E0-Ground/E0-Select + System 1 统一人形策略 + System 0 跟踪）与 RoboCasa-GR1/HUMANO/G1/N3/导航等成绩，非纯方法改进。" },
+        { "field": "architecture", "quote": "Central to our design is a unified, multi-skill humanoid policy that is pretrained end-to-end and connects the outputs of System 2 to low-level motion tracking in System 0." },
+        { "field": "architecture", "quote": "E0-Ground and E0-Select provide a mid-level spatial interface for grounding interactions in 3D and selecting subtasks based on task progress." },
+        { "field": "architecture", "quote": "E0-Ground predicts a metric 3D interaction point and an interaction direction from one or more ordered RGB views." },
+        { "field": "backbone", "quote": "The System 1 policy consists of a vision–language backbone and a flow-matching action expert implemented as a diffusion transformer" },
+        { "field": "backbone", "quote": "We train three variants of E0-Ground by supervised fine-tuning of the 2B, 4B, and 8B Qwen3-VL models" },
+        { "field": "backbone", "quote": "We use the pretrained vision–language backbone [5] and action expert to initialize each target-robot policy." },
+        { "field": "actionHead", "quote": "The action expert attends to these tokens. Separate input projections encode the body state and spatial goal when available." },
+        { "field": "actionHead", "quote": "Each action consists of a 64-dimensional whole-body motion latent and a 14-dimensional vector of hand commands, seven per hand." },
+        { "field": "actionHead", "quote": "At an action sampling rate of 50 Hz, each chunk spans 640 ms. The G1 uses a fixed action chunk stride of 26 steps (520 ms)." },
+        { "field": "params", "quote": "「注」正文只给 System 1 的 Qwen3-VL 主干与流匹配动作专家、E0-Ground/E0-Select 的 2B/4B/8B Qwen3-VL 变体，未报总参数量；params 记未公开。" },
+        { "field": "trainingData", "quote": "scaling motion pretraining for System 1 to approximately 10,000 hours of heterogeneous human and robot motion data" },
+        { "field": "trainingData", "quote": "a dataset of 4,007,305 single-view and multi-view examples for action-conditioned 3D interaction grounding." },
+        { "field": "trainingCompute", "quote": "「注」正文未报 GPU 型号/数量或训练时长，training.compute 记未公开。" },
+        { "field": "hz", "quote": "The System 0 motion tracking policy runs at 50 Hz, and the robot updates body joint targets at 1,000 Hz (Table 9)." },
+        { "field": "hz", "quote": "At an action sampling rate of 30 Hz, each chunk spans approximately 1.07 s." },
+        { "field": "perf.hzNote", "quote": "「注」System 0 运动跟踪闭环 50 Hz；System 1 动作采样率 N3 30 Hz / G1 50 Hz（32 步块，stride 8/26 步≈267/520 ms）；关节目标更新 N3 1,000 Hz / G1 500 Hz，非策略闭环频率。" },
+        { "field": "benchmark", "quote": "HERON-E0 achieves the highest mean success rate (60.1 %), 1.8 percentage points above the strongest baseline, ABot-M0 (58.3%)." },
+        { "field": "benchmark", "quote": "HERON-E0 ranks first among the methods in Table 5(a) with a mean success rate of 35.0% across the 100 tasks, 1.6 percentage points above CHAMP (33.4%)." },
+        { "field": "benchmark", "quote": "On HUMANO-Plus (Table 5(b)), it achieves the highest mean success rate (23.6% vs. 19.4% for CHAMP)" },
+        { "field": "benchmark", "quote": "HERON-E0 achieves the highest mean success rate across the five tasks (90.0%, Table 11), exceeding the baseline without motion pretraining (72.0%)" },
+        { "field": "benchmark", "quote": "HERON-E0 achieves the highest mean success rate (70.0%, 21 of 30 trials), 10.0 percentage points above Psi_0 (60.0%, 18 of 30 trials)." },
+        { "field": "benchmark", "quote": "HERON-E0 achieves the highest mean success rate across the five routes (94.0%), exceeding the best-performing baseline, GR00T N1.7 (88.0%)" },
+        { "field": "benchmark", "quote": "the mean success rate is 86.7% in the VLA setting and 100.0% in the VLGA setting, a difference of 13.3 percentage points" },
+        { "field": "benchmark", "quote": "The 8B model achieves the highest Acc@10 (39.95%) and the lowest mean distance error (0.16 m)." },
+        { "field": "benchmark", "quote": "E0-Select (8B) achieves the highest overall accuracy among the evaluated models (75.2%, Table 14)." },
+        { "field": "benchmark", "quote": "With text conditioning, HERON-E0 achieves the lowest latent MSE (16.4x 10^-3) and MPJPE (38.9 mm) among the five methods (Table 7)." },
+        { "field": "openness", "quote": "Code: https://github.com/Noetix-Robotics/HERON-E0" },
+        { "field": "openness", "quote": "「注」官方仓库 Noetix-Robotics/HERON-E0 仅含 README 与 assets，README 发布路线图中代码与 Hugging Face 权重两项均未勾选；权重/代码/数据三项记 unknown（未见公开）。" },
+        { "field": "openness", "quote": "Release the code.（来源：官方仓库，非论文正文）" },
+        { "field": "openness", "quote": "Release pretrained model checkpoints on Hugging Face.（来源：官方仓库，非论文正文）" },
+        { "field": "openness", "quote": "「注」2026-12-30 检索 Hugging Face 未见 HERON-E0 / AFFORA-4M 入口；论文与官方仓库均未给数据集下载，data 记 unknown。" }
+      ]
+    },
+    {
+      "id": "xman-vla",
+      "name": "XMan-VLA",
+      "aliases": ["XMan-VLA: Training and Execution Recipes for Everyday Humanoid Manipulation"],
+      "family": "VLA",
+      "org": "AGIBOT X-Lab / 上海交通大学 / 南洋理工大学",
+      "released": "2026-12",
+      "venue": "arXiv 2612.44350",
+      "summary": "三阶段人形 VLA 系统：X-sim 98%，零售万单 98%",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "预训练 VLA 主干：主配置 π0.5（亦适配 GR00T N1.7、LingBot-VLA 2.0）；π0.5 为视觉–语言模型 + 动作专家，Stage I 冻结视觉编码器更新语言模型与动作专家，Stage II 微调全 VLA",
+        "actionHead": "π0.5 动作专家（流匹配）预测动作块（H=50 步、重规划间隔 15 步、10 步去噪）；真机执行 19 维上半身关节目标（含夹爪）；抓取阶段可由 RLT 在线 RL actor 接管，输出带一/二/三阶残差惩罚的修正动作",
+        "architecture": "三阶段系统：Stage I 运动对齐（250 h 人体 + 30 h 跨本体 + 20 h 仿真运动重定向到 X2，语言条件运动训练 + 反事实语言目标）；Stage II 有效监督（目标区域注意力、DA3 深度、时间–通道有效性掩码、9 个运动学 token 与 Jacobian 几何损失）；Stage III 部署与反馈（观测对齐 RTC、运行时监控与恢复、DAgger 专家修正、冻结 VLA 的 RLT 抓取专家）",
+        "params": "未公开（基于 π0.5/GR00T N1.7/LingBot-VLA 2.0 预训练 VLA，正文未报参数量）"
+      },
+      "training": {
+        "data": "300 小时运动语料（250 h 人体运动、30 h 跨本体、20 h 仿真）+ 40 小时任务数据（30 h 示范 + 约 10 h 专家修正，来自 20 h DAgger 回放）；Stage I 150,000 步、Stage II 70,000 步（π0.5 配置）",
+        "compute": "未公开（正文只给更新步数与 batch size，未报 GPU 型号/数量或时长）"
+      },
+      "perf": {
+        "controlHz": 30,
+        "latencyMs": null,
+        "hzNote": "「注」30 Hz 为 X2 闭环命令/控制器跟踪频率（19 维上半身目标，Table 9 Command frequency 1/Δ 30 Hz）；策略重规划 2 Hz（每 15 步），平均推理延迟约 120–170 ms、观测延迟约 100–170 ms；仿真物理 2 ms 步长。",
+        "benchmarks": [
+          { "name": "X-sim 饮料取回（π0.5，100 trials）", "metric": "检索成功率 SR (%)", "value": "98" },
+          { "name": "X-sim 饮料取回（π0.5，100 trials）", "metric": "指令跟随 IF (%)", "value": "99" },
+          { "name": "X-sim 饮料取回（π0.5，100 trials）", "metric": "成功 trial 平均完成时间 (s)", "value": "12.6" },
+          { "name": "X-sim 直接微调基线（π0.5 A0，100 trials）", "metric": "检索成功率 SR (%)", "value": "40" },
+          { "name": "X-sim 饮料取回（GR00T N1.7 A3，100 trials）", "metric": "检索成功率 SR (%)", "value": "95" },
+          { "name": "X-sim 饮料取回（LingBot-VLA 2.0 A3，100 trials）", "metric": "检索成功率 SR (%)", "value": "96" },
+          { "name": "真实零售 kiosk 部署（>4 城市）", "metric": "无人工干预完成订单比例 (%)", "value": "98" }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv 永久非独占许可（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.44350",
+        "github": null,
+        "hf": [],
+        "site": "https://xman-vla.github.io/"
+      },
+      "evidence": [
+        { "field": "released", "quote": "arXiv:2612.44350v1 [cs.RO] 28 Dec 2026" },
+        { "field": "family", "quote": "「注」XMan-VLA 是具名 VLA 人形操作三阶段系统（基于 π0.5/GR00T N1.7/LingBot-VLA 2.0），有完整架构与 X-sim/真机成绩，归 VLA。" },
+        { "field": "decision", "quote": "「注」收录：具名系统 XMan-VLA，有完整三阶段架构（运动对齐/有效监督/部署反馈，含 RTC、DAgger、RLT 抓取专家）与 X-sim 98%、零售 10,000+ 订单 98% 成绩；虽以 recipe 形式呈现，但属系统级发布而非纯训练技巧。" },
+        { "field": "architecture", "quote": "We present XMan-VLA, a three-stage system for autonomous drink retrieval on the AgiBot X2." },
+        { "field": "architecture", "quote": "Stage I updates both the language model and the action expert while keeping the vision encoder frozen." },
+        { "field": "architecture", "quote": "It combines instruction-matched object cues with region-attention supervision, time–channel validity masks, and kinematic conditioning with a Jacobian auxiliary loss" },
+        { "field": "architecture", "quote": "A separate grasp expert learns with the VLA frozen." },
+        { "field": "backbone", "quote": "Starting from a pretrained VLA (π0.5 [6], GR00T N1.7 [30], or LingBot-VLA 2.0 [45]), the three-stage recipe answers three questions." },
+        { "field": "backbone", "quote": "Stage I updates both the language model and the action expert while keeping the vision encoder frozen." },
+        { "field": "actionHead", "quote": "the policy predicts an action chunk" },
+        { "field": "actionHead", "quote": "The counterfactual objective favors lower flow-matching loss under the correct instruction ℓ than under an empty instruction ∅ for the same state, target, noise, and flow time." },
+        { "field": "actionHead", "quote": "Prediction horizon H 50 steps" },
+        { "field": "actionHead", "quote": "Replanning interval 15 steps" },
+        { "field": "actionHead", "quote": "Denoising steps per prediction 10" },
+        { "field": "actionHead", "quote": "The controller tracks 19 upper-body targets at 30 Hz, and the policy replans at 2 Hz using RGB images and feedback from the joints and grippers." },
+        { "field": "actionHead", "quote": "A separate grasp expert learns with the VLA frozen." },
+        { "field": "params", "quote": "「注」正文只给 π0.5/GR00T N1.7/LingBot-VLA 2.0 三个预训练 VLA 主干，未报参数量；params 记未公开。" },
+        { "field": "trainingData", "quote": "The 300-hour motion corpus in Figure 10 comprises 250 hours of human motion, 30 of cross-embodiment motion, and 20 of simulated motion." },
+        { "field": "trainingData", "quote": "The 40 hours of task data comprise 30 hours of demonstrations for Stage II and about 10 hours of expert corrections retained from 20 hours of DAgger rollouts for Stage III" },
+        { "field": "trainingCompute", "quote": "「注」正文未报 GPU 型号/数量或训练时长，只给 Stage I 150,000 步 / Stage II 70,000 步与 batch size；training.compute 记未公开。" },
+        { "field": "hz", "quote": "Command frequency 1/∆ 30 Hz" },
+        { "field": "hz", "quote": "The controller tracks 19 upper-body targets at 30 Hz, and the policy replans at 2 Hz using RGB images and feedback from the joints and grippers." },
+        { "field": "hz", "quote": "Average inference latency ∼120–170 ms" },
+        { "field": "perf.hzNote", "quote": "「注」30 Hz 为 X2 闭环命令/控制器跟踪频率（19 维上半身目标，Table 9 Command frequency 1/Δ 30 Hz）；策略重规划 2 Hz（每 15 步），平均推理延迟约 120–170 ms、观测延迟约 100–170 ms；仿真物理 2 ms 步长。" },
+        { "field": "benchmark", "quote": "In X-sim, XMan-VLA with π0.5 and ground-truth bounding boxes retrieves the requested drink in 98 of 100 trials, compared with 40 of 100 for direct fine-tuning." },
+        { "field": "benchmark", "quote": "A3 Stages I–III (XMan-VLA) 98 (+26) 99 (+9) 12.6 (−6.4)" },
+        { "field": "benchmark", "quote": "Mean completion time on successful trials falls from 24.0 to 12.6 s." },
+        { "field": "benchmark", "quote": "A0: Direct task fine-tuning – 40 42 24.0" },
+        { "field": "benchmark", "quote": "A3 Stages I–III 95 (+25) 96 (+6) 14.3 (−7.7)" },
+        { "field": "benchmark", "quote": "A3 Stages I–III 96 (+23) 97 (+6) 14.1 (−7.4)" },
+        { "field": "benchmark", "quote": "At commercial kiosks, X2 fulfilled 98% of more than 10,000 customer orders without operator intervention." },
+        { "field": "openness", "quote": "AgiBot X-Lab · Preprint · 2026（来源：官方仓库，非论文正文）" },
+        { "field": "openness", "quote": "「注」官方项目页 xman-vla.github.io 仅提供论文 PDF、零售演示视频与消融 CSV，README 未给代码/权重/数据下载入口；权重/代码/数据三项记 unknown（未见公开）。" }
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "id": "2612.44446",
+      "date": "2026-12-30",
+      "reason": "Learning Decision-Aware Forward Dynamics with Path-Conditioned Risk for Humanoid Navigation：无具名模型/策略发布，提出决策分支评估 + 路径条件化风险 FDM 训练与风险排序分析，属纯方法改进与评估协议"
+    },
+    {
+      "id": "2612.45387",
+      "date": "2026-12-30",
+      "reason": "Look Ahead Together, Act Locally：无具名模型（仅共享预测 Brain + Action Experts 的框架），在冻结单机器人策略上加预测引导模块，属方法/框架改进而非具名模型发布"
+    }
+  ]
+}

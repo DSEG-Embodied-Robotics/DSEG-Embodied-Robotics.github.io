@@ -1,0 +1,550 @@
+[
+  {
+    "id": "intentrecall",
+    "name": "IntentRecall",
+    "aliases": [
+      "IntentRecall: Grounding Instructions in Pixels and Paths through Revisable Memory"
+    ],
+    "family": "VLN",
+    "org": "George Mason University / Kiel University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.44021",
+    "summary": "可修订空间记忆的指令导航 VLN，仿真 46.22%、真机 65%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "冻结 Qwen3.5-0.8B 多模态骨干（12 层视觉编码器 + 24 层语言模型）+ 约 100M 轻量视觉编码器；空间接地 Transformer 8 层、宽 512、8 头；共享 soft codebook（K=1024，d=256）；flow-matching 动作专家 12 层、宽 768、FFN 2048、8 query heads / 2 KV heads",
+      "actionHead": "flow-matching 动作专家从高斯噪声做 10 步 Euler 更新，生成 N 步连续平面轨迹 (x,y,ψ)；条件为当前/修订历史空间特征、当前图像特征与目标/约束嵌入；轨迹热图、目标/约束坐标、距离预测头提供空间监督",
+      "architecture": "IntentRecall：指令条件空间接地（文本特征 query 初始图像特征得 Q0，经 soft codebook 解码轨迹热图/目标/约束）→ 位姿感知门控记忆修订（新观测与相对机器人位姿递归更新历史空间特征 Q_i*，保留原图坐标锚定）→ 记忆条件轨迹生成（当前与修订历史特征 + 首帧终点参考共同条件 flow-matching 专家）；训练用 8 帧连续观测序列逐帧监督",
+      "params": "约 1B 总参（冻结 Qwen3.5-0.8B + 约 100M 视觉编码器）；约 195M 可训练参数（接地 Transformer 8 层 + 动作专家 12 层）"
+    },
+    "training": {
+      "data": "Land of Intent 仿真数据：约 100k 指令–轨迹对、168 个场景、约 700k 后续 RGB 观测及机器人位姿；训练/评测场景不重叠；真机仅零样本迁移（仅用仿真训练）",
+      "compute": "4× NVIDIA A100；AdamW peak lr 1e-4，有效 batch 512 序列，13K optimizer steps"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开：正文仅称 enables real-time navigation，未给闭环控制频率、控制周期或推理延迟；controlHz 记 null，不估算",
+      "benchmarks": [
+        {
+          "name": "Land of Intent 仿真（25 个未见室内场景，5,000 episodes，9 类任务；Isaac Sim）",
+          "metric": "成功率（SR，到达参考目标 0.3 m 内）",
+          "value": "46.22%（TIC-VLA 19.37%、OmniVLA 18.86%、DualVLN 16.34%、CAST 9.96%；SPL 0.4542、NE 0.7921 m、ADE 0.3788 m、CR 29.48%）",
+          "note": "scene-disjoint 25 held-out 场景；约 75% episode 含空间约束；baseline 用官方 released checkpoints；SPL/NE/ADE/CR 见 Table 1"
+        },
+        {
+          "name": "真机 20 trials（4 类指令 × 5 场景：goal only / pass left-right / stay close-avoid / go between）",
+          "metric": "成功率（SR，到达目标）",
+          "value": "65%（80%/60%/80%/40%；DualVLN 50%、OmniVLA 30%、CAST 20%、TIC-VLA 10%）",
+          "note": "每模型 20 trials，同类场景与指令一致；仅仿真训练、零样本真机；baseline 均值为 Table 2 四类算术平均；正文未给机器人平台/控制频率"
+        },
+        {
+          "name": "Land of Intent 仿真消融（同一协议，5,000 episodes）",
+          "metric": "成功率（SR）",
+          "value": "46.22% vs 37.97%（Memory without revision；相对 +22%；CR 29.48% vs 44.77%）",
+          "note": "Table 3；两变体架构/参数量/训练设置相同，仅是否修订历史空间特征不同"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.44021",
+      "github": "https://github.com/Amir-pyh/IntentRecall",
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.44021v1 [cs.RO] 27 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: George Mason University Kiel University"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 VLN 框架 IntentRecall：指令条件空间接地 + 可修订空间记忆 + flow-matching 轨迹生成，仿真/真机导航评测；归 VLN"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名导航框架 IntentRecall，有自身架构（Qwen3.5-0.8B 骨干 + 空间接地 Transformer + 位姿感知门控记忆修订 + flow-matching 动作专家）与 5,000-episode 仿真/20-trial 真机成绩；非纯方法改进/综述/benchmark"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce IntentRecall, a navigation framework that couples instruction-conditioned spatial grounding with retrospective memory revision."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "a navigation framework built around three components: instruction-conditioned spatial grounding, retrospective spatial memory, and memory-conditioned trajectory generation"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The model learns spatial features through image-space heatmap supervision and uses these same features to condition a flow-matching action expert for trajectory generation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A pose-aware gated memory uses new visual evidence and relative robot motion to revise historical spatial features anchored to their original observations."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Each training example pairs one instruction with eight consecutive recorded RGB observations and their robot poses from the same episode (stride one)."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "the multimodal backbone (Qwen3.5-0.8B [ 15 ] ) encodes the instruction x and the initial RGB image I_0 into text and image features"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use a frozen Qwen3.5-0.8B backbone [ 15 ] , comprising a 12-layer vision encoder and a 24-layer language model."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Each new image passes through the approximately 100M vision encoder."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The spatial grounding transformer has eight layers, hidden width 512, and eight attention heads."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The action expert has 12 layers, hidden width 768, and feed-forward width 2048; its attention uses eight query heads and two key/value heads."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The shared codebook contains 1,024 entries of dimension 256."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert generates the next N actions as a continuous trajectory using a flow-matching transformer [ 9 ] ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Queries are derived from noisy action tokens conditioned on flow time and learned distance tokens."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At inference, the model starts from Gaussian noise and performs ten Euler updates from s=1 toward s=0"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A learned pooling module decodes Z_0 into a trajectory heatmap, while separate prediction heads decode goal and constraint coordinates from the same codebook features."
+      },
+      {
+        "field": "framework.params",
+        "quote": "With approximately 1B parameters, IntentRecall enables real-time navigation"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The model has approximately 195 million trainable parameters."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」约 1B 为总参（含冻结 Qwen3.5-0.8B + 约 100M 视觉编码器）；约 195M 为可训练参数；不把两者混写"
+      },
+      {
+        "field": "training.data",
+        "quote": "We train IntentRecall on approximately 100k instruction–trajectory pairs from 168 unique scenes, together with around 700k corresponding future RGB observations"
+      },
+      {
+        "field": "training.data",
+        "quote": "Training and evaluation use disjoint scenes."
+      },
+      {
+        "field": "training.data",
+        "quote": "IntentRecall is trained entirely on simulation data."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train with AdamW at a peak learning rate of 10^-4 and an effective batch size of 512 sequences on four NVIDIA A100 GPUs."
+      },
+      {
+        "field": "training.compute",
+        "quote": "The evaluated model was trained for 13K optimizer steps."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未给闭环控制频率/控制周期/推理延迟（全文无 Hz 或 ms 数值），仅称 real-time navigation；controlHz 记 null，不估算"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」未公开：正文仅称 enables real-time navigation，未给闭环控制频率、控制周期或推理延迟；controlHz 记 null，不拿底层控制器频率冒充"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "With approximately 1B parameters, IntentRecall enables real-time navigation"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "We evaluate navigation on 5,000 instruction-conditioned episodes spanning nine navigation task categories across 25 held-out unique indoor scenes"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Success rate (SR) is the percentage of episodes in which the robot reaches within 0.3 m of the reference goal."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "IntentRecall achieves 46.22% SR, exceeding TIC-VLA, the next-best baseline by success rate, by 26.85 percentage points."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "It also achieves the highest SPL (0.4542) and the lowest Euclidean NE (0.7921 m). Its collision rate is 29.48%"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "DualVLN has the lowest collision rate overall, at 3.90%."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "IntentRecall achieves an ADE of 0.3788 m, 50.5% lower than OmniVLA (0.7651 m), the strongest baseline on this metric."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Approximately 75% of the evaluation episodes include spatial constraints specifying how to navigate"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "We evaluate each model over 20 trials spanning four instruction categories: goal only, pass left/right, stay close/avoid, and go between."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Each category comprises five unique scene settings, with the same settings and instructions evaluated across all models."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "IntentRecall achieves an overall real-world success rate of 65%, improving over the next-best baseline, DualVLN (50%), by 15 percentage points."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "IntentRecall (ours) 80% 60% 80% 40%"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "DualVLN [ 19 ] 60% 40% 40% 60%"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "IntentRecall (full) 46.22 0.7921 0.4542 0.3788 29.48"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Memory without revision 37.97 1.0100 0.3715 0.4480 44.77"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Revising the hidden states of earlier observations as new evidence arrives yields an approximately 22% relative increase in success rate"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "a 34% relative reduction in collision rate compared with the memory-without-revision variant."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库 Amir-pyh/IntentRecall 为空仓库（GitHub 页面显示 This repository is empty）；HF 搜索无 IntentRecall 模型；weights 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文 Code 链接指向 Amir-pyh/IntentRecall，实测为空仓库；未见训练/推理代码；code 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练用 Land of Intent 为第三方数据集（论文仅引用，未随文发布）；真机评测数据未发布；data 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "This repository is empty.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code: https://github.com/Amir-pyh/IntentRecall（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.github",
+        "quote": "Code: https://github.com/Amir-pyh/IntentRecall（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "dextacmimic",
+    "name": "DexTacMimic",
+    "aliases": [
+      "DexTacMimic: Toward Long-Horizon Dexterous Manipulation via Touch World Modeling"
+    ],
+    "family": "VLA",
+    "org": "西安电子科技大学 / 新加坡国立大学 / A*STAR IAIC / 复旦大学",
+    "released": "2026-12",
+    "venue": "arXiv 2612.43260",
+    "summary": "分层触觉世界模型+视触觉策略的双臂灵巧操作，DexMimicGen 55.0%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "3 路 76×76 RGB 各用独立 ResNet18（GroupNorm + Spatial Softmax）→ d_v=192 视觉 latent；12 垫触觉（每手 6 区 × 法向/切向/剪切比，3 帧历史，3×12×4）经上下文门控 per-pad MLP 编成 144-D 特征；共享视觉编码器对世界模型梯度 stop-gradient",
+      "actionHead": "Visuotactile Action Policy πθ：两层 LSTM + 零初始化 residual FiLM（λ_film=0.25，由 detach 的分层上下文 c_t 调制）+ 线性头，每个控制步输出双臂腕部增量与五指关节命令 a_t=(Δx,q)；遮挡时视觉输入回退到 L2 重建的视觉 belief",
+      "architecture": "DexTacMimic：解耦分层触觉世界模型与闭环动作执行——三层 Hierarchical Touch World Model（L1 步级 Touch World Model 预测下一步本体位移/视觉 latent 变化/12 垫触觉 logits；L2 阶段级 Visuotactile State Estimator 重建遮挡感知视觉 belief 并估计任务阶段/抓稳/滑移；L3 任务级 Subgoal Predictor 预测跨阶段子目标），三层 256-unit GRU 更新门偏置递增 0.0/+0.5/+1.0 形成时间尺度层级；双向 stop-gradient 隔离世界模型与策略梯度；无物体位姿/网格，仅多视角 RGB + 本体 + 触觉",
+      "params": "未公开总参数量；正文给维度：3×ResNet18（76×76 裁剪，d_v=192）、两层 LSTM、L1–L3 各 256-unit GRU、144-D 触觉特征、64-D macro latent、12 垫 × 4 通道 × 3 帧"
+    },
+    "training": {
+      "data": "DexMimicGen 六个双手五指任务（LiftTray/BoxCleanup/DrawerCleanup/CanSortRandom/Pouring/Coffee）的离线视触觉示教 buffer；每任务 50 个 held-out episodes 评测；主模型 p_occ=0、遮挡增强 p_occ=0.15；MuJoCo 仿真",
+      "compute": "300k 步 AdamW，batch 16，序列长 T=10，weight decay 1e-4，lr 1e-4 余弦降至 1e-5；正文未给 GPU 型号/数量"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开：正文未给闭环控制频率（无 Hz 数值），只称策略在每个 control step 更新；MuJoCo/DexMimicGen 仿真步频未在正文说明；controlHz 记 null，不估算",
+      "benchmarks": [
+        {
+          "name": "DexMimicGen 六任务（主训练 p_occ=0；50 held-out episodes/任务；Nominal/Friction Shift/Visual Occlusion）",
+          "metric": "成功率（SR，六任务均值）",
+          "value": "Overall 55.0%（BC-RNN 51.9%、DexTacMimic-V 53.7%）；Nominal 72.3%、Friction Shift 67.7%、Visual Occlusion 25.0%、Perturbed 46.3%",
+          "note": "Friction Shift 摩擦 0.55×；Visual Occlusion 三个 50 步黑屏窗（45–95/135–185/225–275）；每任务 50 episodes；BC-RNN 为 flat recurrent baseline"
+        },
+        {
+          "name": "DexMimicGen 六任务（遮挡增强训练 p_occ=0.15；50 held-out episodes/任务）",
+          "metric": "成功率（SR，六任务均值）",
+          "value": "Overall 64.7%（BC-RNN 59.7%、DexTacMimic-V 64.3%）；Visual Occlusion 51.0%、Perturbed 62.3%、Friction Shift 73.7%、Nominal 69.3%",
+          "note": "Table 2；合成遮挡训练激活 L2 belief head；对比同协议 BC-RNN/DexTacMimic-V"
+        },
+        {
+          "name": "LiftTray 摩擦 0.55×（DexMimicGen，50 episodes）",
+          "metric": "成功率（SR）",
+          "value": "90%（BC-RNN 52%、DexTacMimic-V 74%；相对 vision-only +16 pp）",
+          "note": "摘要与 Table 1；LiftTray 在摩擦下降时易滑脱"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.43260",
+      "github": "https://github.com/hybdxxw/DexTacMimic",
+      "hf": [],
+      "site": "https://hybdxxw.github.io/DexTacMimic/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.43260v1 [cs.RO] 27 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Xidian University, Xi’an, China"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: National University of Singapore, Singapore"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: IAIC, A*STAR, Singapore"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Fudan University, Shanghai, China"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名视触觉操作策略框架 DexTacMimic（Visuotactile Action Policy + Hierarchical Touch World Model）；无语言条件，世界模型只预测触觉/本体/视觉/子目标而不直接出动作，按站内「学习型操作策略归 VLA」口径归 VLA，不归 WAM"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名框架 DexTacMimic，有自身架构（三层分层触觉世界模型 + 视触觉动作策略 + stop-gradient 隔离/门控触觉/FiLM）与 DexMimicGen 六任务多设置成绩；非纯训练技巧/综述/benchmark"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present DexTacMimic, a visuotactile framework for long-horizon bimanual dexterous manipulation that uses touch to correct grasps and track task progress."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Its first component is a three-level Hierarchical Touch World Model (TWM) operating purely in visuotactile sensor space."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Its second component is a unified Visuotactile Action Policy that combines live visual features, falling back to the reconstructed visual belief during camera occlusion"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "To carry contact information across stages, a Hierarchical Touch World Model learns how actions change tactile readings, proprioception, and visual features."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we stack three causal GRU layers ( Cho et al., 2014 ) stabilized by LayerNorm ( Ba et al., 2016 )"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Bidirectional stop-gradient boundaries partition the backward pass into non-interfering gradient flows"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Independent per-view ResNet18 encoders ( He et al., 2016 ) with GroupNorm ( Wu and He, 2018 ) and Spatial Softmax ( Finn et al., 2016 )"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Stacking the three most recent frames forms a local tactile history"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "per-view 76x 76 crops yielding d_v=192 , a two-layer LSTM"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "touch encoders output 144-D features with gate bias -4.0"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The Visuotactile Action Policy adjusts wrist and finger commands at every control step using normal and shear forces at the palms and fingertips."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Within pi_theta , a two-layer LSTM ( Hochreiter and Schmidhuber, 1997 ; Mandlekar et al., 2022 ) updates the motor hidden state"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A zero-initialized modulation network maps c_t to scale and shift parameters (gamma_t,beta_t) for bounded residual FiLM ( Perez et al., 2018 ) over h_t"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At each control step, the policy uses live visual features when cameras are unobstructed and falls back to the detached L_2 belief under occlusion"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the policy reacts immediately to stabilize slippery or occluded grasps while keeping downstream stages consistent with physical contact outcomes."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未给总参数量；只给组件维度（3×ResNet18、d_v=192、两层 LSTM、L1–L3 256-unit GRU、144-D 触觉特征、64-D macro latent），params 记未公开总参"
+      },
+      {
+        "field": "framework.params",
+        "quote": "L_1 to L_3 use 256-unit GRUs with update-gate biases 0.0 , +0.5 , and +1.0 , a 64-D macro latent"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate on all six five-fingered bimanual tasks in DexMimicGen ( Jiang et al., 2025 )"
+      },
+      {
+        "field": "training.data",
+        "quote": "Each policy is evaluated over 50 held-out episodes per task from identical initial states under a fixed training seed across three settings."
+      },
+      {
+        "field": "training.data",
+        "quote": "Given trajectories sampled from an offline visuotactile data buffer"
+      },
+      {
+        "field": "training.compute",
+        "quote": "300k-step AdamW training with batch size 16 , sequence length T=10 , weight decay 10^-4 , and a learning rate cosine-decayed from 10^-4 to 10^-5"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报告训练 GPU 型号/数量；只给 300k 步 AdamW 与优化超参"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未给闭环控制频率（全文无 Hz 数值），只称策略在每个 control step 更新；MuJoCo/DexMimicGen 仿真步频未说明；controlHz 记 null，不估算"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」未公开：正文未给闭环控制频率，只称在每个 control step 调整腕/指命令；controlHz 记 null，不拿仿真步频或底层控制器频率冒充"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The Visuotactile Action Policy adjusts wrist and finger commands at every control step using normal and shear forces at the palms and fingertips."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Overall, DexTacMimic achieves the highest mean success at 55.0% , outperforming DexTacMimic-V at 53.7% and BC-RNN at 51.9% for a 6% relative gain over the flat baseline."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Under Nominal execution, DexTacMimic attains 72.3% , surpassing BC-RNN at 71.0% and matching DexTacMimic-V at 72.7%"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Under Visual Occlusion, DexTacMimic improves mean success to 25.0% , outperforming DexTacMimic-V by +5.7 pp and BC-RNN by +3.7 pp"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Under Friction Shift, both hierarchical policies exceed flat BC-RNN by more than 4 pp"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Friction Shift scales contact friction to 0.55x , Visual Occlusion injects three 50-step camera blackouts, and Perturbed averages both disturbed settings."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Mean 71.0 / 72.7 / 72.3 63.3 / 69.0 / 67.7 21.3 / 19.3 / 25.0 42.3 / 44.2 / 46.3 51.9 / 53.7 / 55.0"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Each cell reports success rates in percent ordered as BC-RNN / DexTacMimic-V / DexTacMimic."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "For DexTacMimic, Visual Occlusion success more than doubles from 25.0% to 51.0% , raising Perturbed mean to 62.3% and Overall mean to 64.7%"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Training with synthetic blackout augmentation at p_occ=0.15 activates the L_2 belief head f_occ and mathcalL_occ"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "lifting DexTacMimic from 67.7% to 73.7%"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Mean 65.3 / 70.3 / 69.3 70.0 / 74.3 / 73.7 43.7 / 48.3 / 51.0 56.8 / 61.3 / 62.3 59.7 / 64.3 / 64.7"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Each cell reports success rates in percent ordered as BC-RNN / DexTacMimic-V / DexTacMimic."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "immediate shear and normal feedback drives DexTacMimic to 90% , ahead of BC-RNN by +38 pp and DexTacMimic-V by +16 pp"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "On LiftTray under reduced friction, DexTacMimic raises task success by 16 percentage points over its vision-only counterpart."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库 hybdxxw/DexTacMimic 仅项目页文件（README.md、index.html、assets/DexTacMimic.pdf、.nojekyll），无权重；HF 搜索无 DexTacMimic 模型；weights 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库仅含项目页/README，无训练或推理代码；项目页也无其他代码入口；code 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」使用 DexMimicGen 第三方仿真示教（未发布自建数据包）；触觉数据 buffer 未开源；data 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Official repo hybdxxw/DexTacMimic contains only README.md, index.html, assets/DexTacMimic.pdf and .nojekyll; no code or weights（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.site",
+        "quote": "hybdxxw.github.io/DexTacMimic"
+      },
+      {
+        "field": "links.github",
+        "quote": "Project page links to https://github.com/hybdxxw/DexTacMimic（来源：官方项目页，非论文正文）"
+      }
+    ]
+  }
+]

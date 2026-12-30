@@ -1,0 +1,428 @@
+[
+  {
+    "id": "anchorwam",
+    "name": "AnchorWAM",
+    "aliases": [
+      "AnchorWAM: Imagining Key Events for Faster and Reliable Robotic Manipulation"
+    ],
+    "family": "WAM",
+    "org": "浙江大学 OmniAI Group（ZJU ACES Lab）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.42918",
+    "summary": "事件锚定 WAM：锚 token 预测关键帧并渐进加速，LIBERO 97.8%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "Fast-WAM 架构：Wan2.2-TI2V-5B 视频骨干 + 预训练动作专家；冻结 DINOv3 ViT-B/16 仅训练时作教师特征",
+      "actionHead": "流匹配动作专家（与视频专家联合训练）；预测 32 步动作块 H=32，执行前 k 步（LIBERO/LIBERO-Plus 10 步、RoboCasa 16 步）；锚 token 输出经注意力条件化视频预测与动作专家",
+      "architecture": "在 Fast-WAM 上增加锚 token（P 个可学习 token，预测下一关键帧 DINOv3 特征，含目标特征与特征差两头）与锚感知渐进加速（按距下一锚点剩余帧数与局部速度调采样步长，锚点附近回原速）；推理不生成未来帧、不跑教师编码器",
+      "params": "未公开总参数量；视频骨干 Wan2.2-TI2V-5B（5B），动作专家规模未报"
+    },
+    "training": {
+      "data": "LIBERO、LIBERO-Plus、RoboCasa；RoboCasa 每任务 300 条 MimicGen 示教；真机自采 70 条示教（69,649 帧，3 物体整理）",
+      "compute": "未公开（附录 B.1 只给 8 GPU、batch 16×1 / 8×4 与 20,410 / 32,400 训练步；未报 GPU 型号与总时长）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率：仿真每 chunk 预测 32 步、执行 10 步（LIBERO/LIBERO-Plus）或 16 步（RoboCasa）；真机异步执行，约 0.66 s/次模型调用；真机轨迹按 30 Hz 时间轴插值并以标称 200 Hz、10 Hz 低通下发（底层控制，非闭环频率）",
+      "benchmarks": [
+        {
+          "name": "LIBERO（4 个 suite 平均）",
+          "metric": "成功率",
+          "value": "97.80%（Fast-WAM 97.20%；Long 96.60%）",
+          "note": "Table 1；四个 suite 平均，Long 为子集"
+        },
+        {
+          "name": "LIBERO-Plus（零样本，10,030 扰动任务）",
+          "metric": "成功率",
+          "value": "80.41%（Fast-WAM 70.04%；Long 76.18%）",
+          "note": "Table 1；LIBERO 策略零样本迁移；较 Fast-WAM +10.37 pp"
+        },
+        {
+          "name": "RoboCasa Kitchen24（24 atomic tasks）",
+          "metric": "成功率",
+          "value": "79.75%（Fast-WAM 71.50%）",
+          "note": "Table 1；24 atomic tasks，每任务 300 条 MimicGen 示教；较 Fast-WAM +8.25 pp"
+        },
+        {
+          "name": "真机桌面整理（AgileX PiPER 6-DoF，3 物体，20 trials）",
+          "metric": "成功率",
+          "value": "90%（18/20；Fast-WAM 75%，15/20）",
+          "note": "Table 4；完成时间 26.3 s vs 40.1 s（−34.4%），转移段耗时 −40.0%"
+        },
+        {
+          "name": "执行效率（LIBERO-Plus / RoboCasa 全 episode 平均）",
+          "metric": "平均控制步数 / 模型调用次数（越低越好）",
+          "value": "LIBERO-Plus 191.1 步、19.47 次（Fast-WAM 262.1、26.51）；RoboCasa 252.9 步、16.31 次（Fast-WAM 355.3、22.73）",
+          "note": "Table 2；同重规划间隔下分别减少 27.1%/26.5% 与 28.8%/28.2%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "MIT（官方仓库 LICENSE，继承 Fast-WAM）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.42918",
+      "github": "https://github.com/ZJU-OmniAI/AnchorWAM",
+      "hf": [],
+      "site": "https://happier-jm.github.io/AnchorWAM-page/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.42918v1 [cs.RO] 26 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：浙江大学 OmniAI Group（ZJU ACES Lab），据官方仓库 README 作者栏；论文 arXiv HTML 未列单位。（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名世界动作模型 AnchorWAM：在 Fast-WAM 上增加锚 token 与锚感知渐进加速，预测未来帧与动作块，归 WAM"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录判定：具名 WAM 模型 AnchorWAM（锚 token 预测下一关键帧特征 + 锚感知渐进加速，32 步动作块，LIBERO/LIBERO-Plus/RoboCasa/真机成绩），官方仓库已放权重与推理代码，属模型发布"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We therefore propose AnchorWAM , a world action model built on Fast-WAM [ 60 ] that organizes both its goal and its pace around key events."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We add a set of anchor tokens to the video expert and train them to predict the DINOv3 [ 46 ] features of the next key frame."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Within G frames after an anchor, the stride is fixed to 1 to preserve the motion right after contact is established or released."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Elsewhere, the base stride is determined by the number of frames r remaining until the next anchor:"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "AnchorWAM and Fast-WAM are initialized from the same Wan2.2-TI2V-5B video backbone [ 50 ] and the same pretrained action expert."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "both the prediction of future frames and the action expert read these tokens through attention."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy uses the same replanning interval throughout a task: it predicts an action chunk of H control steps, executes the first k"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文只报告视频骨干 Wan2.2-TI2V-5B（5B）与冻结 DINOv3 ViT-B/16 教师，未报告动作专家参数量与总参数量，params 记未公开，未估算。"
+      },
+      {
+        "field": "training.data",
+        "quote": "on RoboCasa, we train a separate policy on the 24 atomic tasks with 300 MimicGen [ 37 ] demonstrations per task and reproduce Fast-WAM under the same protocol."
+      },
+      {
+        "field": "training.data",
+        "quote": "We collected 70 demonstrations with 69,649 frames."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」附录 B.1 只给 8 GPU、batch 16×1 / 8×4 与 20,410 / 32,400 训练步，未报 GPU 型号与总时长，compute 记未公开。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」正文未报告闭环控制频率（无 Hz 数值），controlHz 记 null；只给每 chunk 执行步数、真机单次调用耗时与真机底层下发频率。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Fast-WAM and AnchorWAM execute 10 steps per call on LIBERO-Plus and 16 on RoboCasa."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "because inference runs continuously during execution, they are roughly proportional to the completion time (about 0.66 s per call for both methods)."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "the predicted trajectories use a 30 Hz time axis and are linearly interpolated and sent at a nominal 200 Hz through a 10 Hz low-pass filter."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Table 1: Success rates (%) on LIBERO, LIBERO-Plus, and RoboCasa Kitchen24."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "AnchorWAM (Ours) 97.80 96.60 80.41 76.18 79.75"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "The gain is small on standard LIBERO (97.80% vs . 97.20%), which is close to saturation, and larger in harder settings:"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "10.37 percentage points under the distribution shifts of LIBERO-Plus and 8.25 points in the more diverse scenes of RoboCasa."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "It is largest, 16.35 points, on the LIBERO-Plus Long tasks, which contain several grasps and placements."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "The policy trained on LIBERO is evaluated zero-shot on LIBERO-Plus, and a separate policy is trained and evaluated on RoboCasa."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "We evaluate AnchorWAM on a table-tidying task with an AgileX PiPER 6-DoF robot arm: the robot picks up three objects one by one and places them into a basket"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Compared with Fast-WAM, AnchorWAM raises the success rate from 75% to 90% and shortens the completion time by 34.4% ( Tab. 4 )."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Each method is evaluated for 20 trials."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "AnchorWAM (Ours) 191.1 19.47 252.9 16.31"
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "As shown in Tab. 2 , over all episodes AnchorWAM reduces control steps and model calls by 27.1% and 26.5% on LIBERO-Plus and by 28.8% and 28.2% on RoboCasa."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The AnchorWAM weights are hosted on ModelScope. Each model folder contains weights.pt and action_stats.json.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」checkpoints/README.md 给出 ModelScope 权重 Happier2225/anchorwam_libero 与 Happier2225/anchorwam_robocasa；2026-12-30 实查可下载。（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方 GitHub 仓库 ZJU-OmniAI/AnchorWAM 已公开推理/评测代码与配置；README 称训练与数据处理代码将后续发布。（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练使用公开 LIBERO/LIBERO-Plus/RoboCasa 与自采真机 70 条示教；官方仓库称训练与数据处理代码后续发布，未单独发布数据集，data 记 unknown。（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "MIT License Copyright (c) 2026 The FastWAM Authors Copyright (c) 2026 The AnchorWAM Authors（来源：官方仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "dexwar",
+    "name": "DexWAR",
+    "aliases": [
+      "DexWAR: Reliable Dexterous Manipulation via World Model-Guided Action Refinement"
+    ],
+    "family": "WAM",
+    "org": "北京航空航天大学 / LinkerBot",
+    "released": "2026-12",
+    "venue": "arXiv 2612.41909",
+    "summary": "力矩增强世界模型+评估器，梯度精修 VLA 动作，DexSuite 65.4%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结视觉编码器提取 patch 特征；动作条件预测器 P_θ 从 V-JEPA 2-AC 初始化，输出未来视觉特征与运动隐表示 b_j；力矩头 D_θ + 负载编码 H_θ 预测执行器/接触力矩轨迹；动作评估器为共享 MLP φ + 打分头 g；基础 VLA 为冻结 pi_0.5",
+      "actionHead": "不新增动作头：取 pi_0.5 30 步动作序列的前 16 步为 U^(0)，动作评估器给 J_t(U) 打分，梯度经冻结世界模型反传，用 Adam 迭代精修这 16 步；仿真每 16 条命令重规划一次",
+      "architecture": "世界模型引导的动作精修框架：力矩增强世界模型（16 步分 2 个 8 步块，联合预测未来视觉特征 + 逐控制步执行器/接触力矩轨迹）→ 动作评估器把短期预测映射为任务成功 logit → FASS 从同一决策状态的成功/失败分支训练评估器（排序损失 + 结果 BCE）→ 推理时参数固定，对动作序列做梯度上升精修",
+      "params": "未公开（正文未报世界模型、动作评估器或 pi_0.5 参数量；预测器从 V-JEPA 2-AC 初始化）"
+    },
+    "training": {
+      "data": "DexSuite 八个 Franka–Allegro 任务（1,200 配对 trials）；DexJoCo 八个任务（5 单臂 + 3 双臂，rand-obj / rand-full）；真机双臂工业装配两任务（各 100 trials）；每任务世界模型 10,000 updates、评估器 2,000 updates",
+      "compute": "未公开（未报 GPU 型号/数量/时长）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "未公开闭环控制频率：仿真每次重规划执行 16 条命令；真机控制器以 30 Hz 下发 46 个关节目标（底层控制频率，非策略闭环频率）；推理时对 pi_0.5 的 30 步序列取前 16 步做梯度精修",
+      "benchmarks": [
+        {
+          "name": "DexSuite（8 个 Franka–Allegro 任务，1,200 配对 trials）",
+          "metric": "成功率",
+          "value": "65.42%（pi_0.5 直接执行 58.08%；+7.33 pp）",
+          "note": "Table I；逐任务配对；最高 Move Pan 90.00%，最大提升 Drill to Point +16.00 pp"
+        },
+        {
+          "name": "DexJoCo rand-obj（8 任务）",
+          "metric": "成功率",
+          "value": "69.58%（pi_0.5 报告值 63.94%）",
+          "note": "Table II；5 单臂 + 3 双臂；较基线 +5.64 pp"
+        },
+        {
+          "name": "DexJoCo rand-full（8 任务）",
+          "metric": "成功率",
+          "value": "52.33%（pi_0.5 报告值 44.83%）",
+          "note": "Table II；额外随机化相机位姿/光照/桌面纹理；较基线 +7.50 pp；DexJoCo2 工业任务待后续更新"
+        },
+        {
+          "name": "真机双臂工业装配（2 任务 × 100 trials）",
+          "metric": "全装配成功率",
+          "value": "41.5%（pi_0.5 27.0%；+14.5 pp）",
+          "note": "Table III；上件全装 2%→23%；各分步成功率也均提升"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开（论文为 arXiv 非独占许可）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.41909",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.41909v1 [cs.RO] 25 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "1 School of Mechanical Engineering and Automation, Beihang University 2 LinkerBot"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名世界模型引导的动作精修框架 DexWAR：力矩增强世界模型预测未来视觉特征与力矩，动作评估器打分并反传梯度精修 VLA 动作，归 WAM"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录判定：具名系统 DexWAR（力矩增强世界模型 + 动作评估器 + FASS + 推理时梯度精修，DexSuite/DexJoCo/真机成绩），属模型/系统发布；基础策略为冻结 pi_0.5"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we propose DexWAR, a framework that uses a world model to guide action refinement for reliable dexterous manipulation."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we develop a torque-augmented world model that jointly predicts future visual features and torque trajectories for action sequences proposed by a vision-language-action (VLA)"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce an action evaluator that maps the world model’s short-term predictions to a score indicative of eventual task success."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We propose failure-aware state sampling (FASS) to train the evaluator by contrasting successful and failed rollouts that start from the same decision state with different actions."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "DexWAR backpropagates the score gradient through the world model to the action sequence and iteratively refines the actions while keeping all model parameters fixed."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We initialize the predictor from V-JEPA 2-AC [ 9 ] ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A frozen visual encoder extracts patch features Z_0 from the current image."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "DexWAR therefore predicts visual features at the end of each action block and a torque trajectory spanning every control step within it."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The torque head D_theta combines this representation with the initial loading conditions encoded by H_theta"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "At inference time, we initialize U^(0) with the first 16 commands from the 30-step sequence proposed by pi_0.5 ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "In both studies, the controller executed 16 commands before replanning."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报告世界模型、动作评估器或 pi_0.5 的参数量（只说明预测器从 V-JEPA 2-AC 初始化），params 记未公开，未估算。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluated eight Franka–Allegro tasks from DexSuite [ 12 ] ."
+      },
+      {
+        "field": "training.data",
+        "quote": "We trained a world model for 10,000 updates and an action evaluator for 2,000 updates per task."
+      },
+      {
+        "field": "training.data",
+        "quote": "Each policy was evaluated in 100 trials per task under the same reset conditions and success criteria."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报告训练算力（GPU 型号/数量/时长）；只给每任务 10,000 / 2,000 updates 与 1,200 配对 trials 等评测规模。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」正文未报告策略闭环控制频率，controlHz 记 null；只给仿真重规划间隔与真机底层 30 Hz 关节目标下发率。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The controller issues 46 joint targets at 30 Hz, covering 14 arm joints and 32 hand joints."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "In both studies, the controller executed 16 commands before replanning."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "At inference time, we initialize U^(0) with the first 16 commands from the 30-step sequence proposed by pi_0.5 ."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "In simulation, DexWAR achieves a mean success rate of 65.42% on eight DexSuite tasks."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Across 1,200 paired trials, the success rate rose from 58.08% with direct execution to 65.42% with DexWAR, a net gain of 7.33 percentage points (pp)."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "DexWAR achieved its highest success rate on Move Pan (90.00%) and its largest gain on Drill to Point (16.00 pp)."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On eight DexJoCo tasks, the corresponding rates are 69.58% under rand-obj and 52.33% under rand-full ."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Averaged over the eight tasks, the difference was 5.64 pp under rand-obj (69.58% vs. 63.94%) and 7.50 pp under rand-full (52.33% vs. 44.83%)."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "On two real-world industrial assembly tasks, DexWAR achieves a mean success rate of 41.5%, compared with 27.0% for pi_0.5 ."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Averaged equally over the two tasks, full-assembly success rose from 27.0% with pi_0.5 to 41.5% with DexWAR."
+      },
+      {
+        "field": "perf.benchmarks",
+        "quote": "Each policy was evaluated in 100 trials per task under the same reset conditions and success criteria."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」截至 2026-12-30，论文正文、arXiv HTML 与公开检索均未找到 DexWAR 官方仓库、项目页或 Hugging Face/ModelScope 权重；weights 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文与 arXiv HTML 未给代码仓库/项目页，GitHub 检索无 DexWAR 官方仓库（仅同名无关项目）；code 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」评测使用公开 DexSuite/DexJoCo 基准与自采真机装配数据；未见数据或训练/评测代码发布入口，data 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  }
+]

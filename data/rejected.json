@@ -1103,5 +1103,60 @@
     "id": "2612.36576",
     "date": "2026-12-29",
     "reason": "CoMeBench：记忆依赖人形 loco-manipulation benchmark，非模型"
+  },
+  {
+    "id": "2612.45358",
+    "date": "2026-12-30",
+    "reason": "MimicDuo：两时域训练框架 + 可微求解器 MotrixGrad，引擎-算法协同/加速"
+  },
+  {
+    "id": "2612.44993",
+    "date": "2026-12-30",
+    "reason": "PACT：从少量示范生成参考动作/训练数据的管线（接触组合 + 方向场 + IK）"
+  },
+  {
+    "id": "2612.44446",
+    "date": "2026-12-30",
+    "reason": "Learning Decision-Aware Forward Dynamics：无具名模型，决策分支评估 + 风险 FDM 训练"
+  },
+  {
+    "id": "2612.45387",
+    "date": "2026-12-30",
+    "reason": "Look Ahead Together, Act Locally：冻结单机器人策略上增加共享预测 Brain 和 Action Experts"
+  },
+  {
+    "id": "2612.43849",
+    "date": "2026-12-30",
+    "reason": "REGAIN：12,368 条 Y 形失败恢复记录的 benchmark/评测框架，非模型"
+  },
+  {
+    "id": "2612.43538",
+    "date": "2026-12-30",
+    "reason": "Sizing Humanoid Actuators：人形执行器选型工程分析，无具名模型/策略/控制器"
+  },
+  {
+    "id": "2612.42549",
+    "date": "2026-12-30",
+    "reason": "Bringing π0.5 to 60 Hz：SFT + 推理加速与部署工程报告，无新具名模型"
+  },
+  {
+    "id": "2612.42714",
+    "date": "2026-12-30",
+    "reason": "When Can Local Planning Replace Search：局部规划 vs 搜索的机制分析研究"
+  },
+  {
+    "id": "2612.41686",
+    "date": "2026-12-30",
+    "reason": "Swinging Like Tarzan：人形连续 bar-skipping 的 learning and control framework，无具名模型"
+  },
+  {
+    "id": "2612.41830",
+    "date": "2026-12-30",
+    "reason": "Ego-chunking：第一视角视频时序动作切分+开放词表描述的数据标注引擎，非模型发布"
+  },
+  {
+    "id": "2612.43759",
+    "date": "2026-12-30",
+    "reason": "LabWM：自述 physical AI platform（实验室世界模型 + LabWM-IDE agent），复用现成前沿模型"
   }
 ]
