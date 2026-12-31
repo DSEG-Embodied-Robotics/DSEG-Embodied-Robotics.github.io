@@ -1,0 +1,781 @@
+[
+  {
+    "id": "poderua",
+    "name": "PodeRUA",
+    "aliases": [
+      "PodeRUA: Pointing and Coding Turn Small VLMs into Robot-Use Agents",
+      "PodeRUA-2B"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "密歇根州立大学 / Cisco / IBM Research（美国）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.45377",
+    "summary": "2B VLM 写代码控机器人，LIBERO 90.2%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "RynnBrain1.1-2B VLM 主干（每 benchmark 一个 LoRA：r=64、alpha=128、dropout 0.05；真机 500 步 LoRA）；多视角 RGB 输入（双目 ZED 2i 立体深度 + 腕部相机），不依赖外部检测器或前沿模型",
+      "actionHead": "代码即动作：每轮写一个 Python cell，预测 2D 像素位置与 3D offset 作为 9 个 harness 原语的参数；harness 含 state manager、3D vision solver、motion controller 三模块（约 230 行 Python），反投影 2D→3D 并 IK 执行，motion controller 以 20 Hz 向机械臂发笛卡尔目标",
+      "architecture": "检测器无关的多轮 code-as-policy RUA：闭环逐轮生成/执行代码；state manager 保留代码历史与 Python 变量作跨轮记忆并回传 TCP/夹爪状态；3D vision solver 做立体深度反投影与全局/腕部相机切换；code engines 由仿真 rollout 自动合成多轮训练 cell（含失败恢复）；推理用词表裁剪、8-bit 量化与代码模板投机解码",
+      "params": "2B（PodeRUA-2B；每 benchmark 一个 LoRA）"
+    },
+    "training": {
+      "data": "LIBERO 4 suites×10 任务、LIBERO-PRO、RoboDojo 42 个双臂任务；code engines 从仿真 rollout 合成多轮训练 cell（含 missed-grasp 恢复轨迹）；真机 Franka Research 3 三任务各 30 试次",
+      "compute": "每 benchmark 一个 LoRA（r=64, alpha=128, dropout 0.05, BF16），20 epochs、global batch 32、lr 3e-4；真机 LoRA 500 步、batch 32；单 RTX A6000 推理"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": 220,
+      "hzNote": "「注」Agent 类不报闭环控制频率：20 Hz 是底层 motion controller 向机械臂发笛卡尔目标的频率，不是 VLM 每轮决策频率，controlHz 留空；单轮延迟 1.17 s→0.22 s（RTX A6000，5.4×），成功 episode 模型总耗时 0.6 s",
+      "benchmarks": [
+        {
+          "name": "LIBERO（4 suites 平均）",
+          "metric": "成功率（SR）",
+          "value": "90.2%"
+        },
+        {
+          "name": "LIBERO-PRO（位置+任务扰动，4 suites 平均）",
+          "metric": "成功率（SR）",
+          "value": "58.7%（不含 Long 68.4%）",
+          "note": "对比端到端策略最高 50.0%"
+        },
+        {
+          "name": "RoboDojo（42 个双臂任务，5 维平均）",
+          "metric": "成功率（SR）/ 进度分（Score）",
+          "value": "30.08% SR / 35.81 Score",
+          "note": "pi_0.5 6.91% SR；摘要记 30.1%"
+        },
+        {
+          "name": "真机 Franka Research 3（3 任务×30 trials）",
+          "metric": "成功率（SR）",
+          "value": "84.4%（Open 93.3 / Put 96.7 / Stack 63.3）",
+          "note": "pi_0.5 70.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.45377",
+      "github": null,
+      "hf": [],
+      "site": "https://chongyu-fan.netlify.app/posts/poderua/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.45377v1 [cs.RO] 28 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Michigan State University Cisco § IBM Research"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 RUA（Robot-Use Agent）系统：2B VLM 写 Python 代码经 9 个原语 harness 闭环控制机械臂，有完整智能体架构与多基准成绩；按站内 RUA 先例（uni-robot-agent、Fast-RUA、PyRUA-Coder 等）归 EmbodiedAgent"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 RUA 系统 PodeRUA-2B，架构完整（RynnBrain1.1-2B 写代码 + 9 原语检测器无关 harness + code engines 数据合成 + 投机解码），成绩为 LIBERO 90.2%、LIBERO-PRO 58.7%、RoboDojo 30.08% SR、真机 84.4%；官方代码/模型链接核对时 404"
+      },
+      {
+        "field": "decision",
+        "quote": "We introduce PodeRUA, a robot-use agent (RUA) built on code at every stage."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The agent acts in code : Every turn, PodeRUA-2B writes a Python cell that predicts 2D positions in the camera image and 3D offsets as arguments to harness primitives."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "It deprojects 2D positions to 3D points, switches between global and wrist cameras, and keeps the code history across turns."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "the state manager keeps the code history c_0:t-1 and the Python variables it defines across turns"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Code engines , one per task cluster, convert offline simulator rollouts into multi-turn Python cells without frontier-model calls."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A smaller vocabulary, 8-bit quantization, and code-template-based speculative decoding reduce per-turn latency from 1.17 s to 0.22 s on a single GPU"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "PodeRUA-2B is built on RynnBrain1.1-2B (Li et al., 2026) as the VLM backbone."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We train one LoRA model per benchmark (r=64 , alpha=128 , dropout 0.05 , BF16) for 20 epochs"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Every turn, PodeRUA-2B writes a Python cell that predicts 2D positions in the camera image and 3D offsets as arguments to harness primitives."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "It has 9 primitives (about 230 lines of Python) in three modules"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The motion controller sends Cartesian targets to the arm at 20 Hz inside a fixed workspace box, at most 8 cm/s"
+      },
+      {
+        "field": "framework.params",
+        "quote": "Its 2B VLM, PodeRUA-2B, runs without external detectors or frontier models."
+      },
+      {
+        "field": "training.data",
+        "quote": "LIBERO (Liu et al., 2023) has four suites, Spatial, Object, Goal, and Long (10 tasks each), and RoboDojo (Chen et al., 2026b) comprises 42 bimanual tasks."
+      },
+      {
+        "field": "training.data",
+        "quote": "In each recovery trajectory, the perturbed turn with the missed grasp is masked from the loss but stays in the context"
+      },
+      {
+        "field": "training.data",
+        "quote": "Table 7: Success rates (%) on three real-world tasks with a Franka Research 3 arm (30 trials per task)."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train one LoRA model per benchmark (r=64 , alpha=128 , dropout 0.05 , BF16) for 20 epochs with global batch size 32"
+      },
+      {
+        "field": "training.compute",
+        "quote": "trained for 500 steps with 32 samples per step"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」Agent 类不报闭环控制频率：20 Hz 是底层 motion controller 向机械臂发笛卡尔目标的频率，不是 VLM 每轮决策频率，controlHz 留空"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The motion controller sends Cartesian targets to the arm at 20 Hz inside a fixed workspace box, at most 8 cm/s"
+      },
+      {
+        "field": "perf.latencyMs",
+        "quote": "cutting the time per turn from 1.17 s to 0.22 s on one RTX A6000"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」20 Hz 为底层 motion controller 频率；单轮延迟 1.17 s→0.22 s（RTX A6000，5.4×），成功 episode 模型总耗时 0.6 s"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "a successful episode then needs only 0.6 s of model time"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On LIBERO, PodeRUA-2B reaches 90.2% SR."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "PodeRUA-2B reaches 90.2% success on LIBERO and retains 58.7% on the perturbed LIBERO-PRO suites"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Under the LIBERO-PRO perturbations, it keeps 68.4% without Long and 58.7% with it, above the end-to-end policies (at most 56.2% and 50.0%)"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "On RoboDojo, PodeRUA-2B reaches 30.08% SR (35.81 Score) on average."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "On bimanual RoboDojo, it reaches 30.1% , ahead of pi_0.5 (6.9%)."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Averaged over the three tasks, PodeRUA-2B succeeds in 84.4% of trials"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "PodeRUA PodeRUA-2B 93.3 96.7 63.3 84.4"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文给出 Code（github.com/OPTML-Group/PodeRUA）与 Model（huggingface.co/collections/OPTML-Group/poderua）链接，但 2026-12-31 核对均 404，HF 搜索无 PodeRUA 模型；项目页无代码/权重入口，weights 判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文给出官方代码仓库 github.com/OPTML-Group/PodeRUA，核对时 GitHub API 404（OPTML-Group 公开仓库无 PodeRUA）；项目页仅展示方法与演示，未找到可访问代码，code 判 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」仿真用公开 LIBERO / LIBERO-PRO / RoboDojo，真机 3 任务自采示教未见发布；code engines 合成数据与模型均未发布，data 判 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://chongyu-fan.netlify.app/posts/poderua/"
+      }
+    ]
+  },
+  {
+    "id": "gameloop",
+    "name": "GameLoop",
+    "aliases": [
+      "GameLoop: Recurrent Decision Model for Real-Time Visual Game Control"
+    ],
+    "family": "VLA",
+    "org": "Amap, Alibaba Group（高德 / 阿里巴巴集团）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.44595",
+    "summary": "阿里 1B 循环 VLA 游戏控制器，实时胜率 41.7%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "LoopVL-1B：冻结 ViT 编码器 + 权重共享循环语言-动作主干（D=1536，N_L=N_H=16 层，每轮 M=3 次内更新，等效 64 层/loop、K=2 时 128 层）；从已发布 LoopVL-1B checkpoint 初始化，视觉编码器与语言 token embedding 冻结，仅动作调优",
+      "actionHead": "schema-portable 非自回归 grouped pointer readout：query 与候选 token 投到 d=256 并行打分，每个 200 ms chunk 预测 N_a=8 个控制信号（6 步键盘组合 + 整块 X/Y 鼠标位移），6 步 30 Hz 动作块；候选词表内嵌输入序列，可换 schema 迁移到 GTA V",
+      "architecture": "权重共享两轮（Loop-1/Loop-2）循环 VLA 控制器：Loop-1 并行输出完整动作块，逐动作置信度锁定高置信动作，仅对不确定动作经 typed cross-loop feedback attention（d_fb=128，4 头，<1M 参数）在 Loop-2 精修；decoupled two-update 目标 + 自适应阈值；全锁定即提前退出",
+      "params": "1B（LoopVL-1B；2,048-token checkpoint，RTX 4090 峰值显存约 4.4 GiB）"
+    },
+    "training": {
+      "data": "GameDojo-Data 240 小时子集（20,009 episodes：17,849 训练 / 2,160 验证；120 bosses / 20 游戏）；GTA V 扩展用约 80 小时自采语料 + 公开 D2E-Original / Gaming500",
+      "compute": "1 epoch、AdamW、backbone lr 2e-5、readout/feedback lr 1e-4、cosine + 5% warmup；评测单 H100（RTX 4090 部署）"
+    },
+    "perf": {
+      "controlHz": 5,
+      "latencyMs": 141.9,
+      "hzNote": "5 Hz 为闭环观测/决策频率（200 ms tick，6 步 30 Hz/33.3 ms 底层动作块）；141.9 ms/步为 H100 单卡 BF16 延迟，RTX 4090 部署 371.0 ms/步（P95 420.2 ms，含 Loop-2 2×2 视觉 token 下采样）",
+      "benchmarks": [
+        {
+          "name": "GameDojo（20 游戏 / 120 bosses，Easy Real-Time）",
+          "metric": "胜率（WR）/ 进度（PG）",
+          "value": "41.7% / 62.8%",
+          "note": "4B GameDojo-4B 6.4% / 26.3%；H100 141.9 ms/步"
+        },
+        {
+          "name": "GameDojo（Normal / Hard Real-Time）",
+          "metric": "胜率（WR）/ 进度（PG）",
+          "value": "Normal 6.9% / 31.9%；Hard 0.0% / 9.5%",
+          "note": "GameDojo-4B Normal RT 0.0% / 8.2%；Hard 进度 Paused/RT 11.8% / 2.5%；Hard WR 所有模型为 0"
+        },
+        {
+          "name": "GameLoop-Bench（GTA V，100 任务，Real-Time 闭环）",
+          "metric": "任务完成率（Task Completion Rate）",
+          "value": "31.0%",
+          "note": "Qwen3.8-Max zero-shot 16.0%；约 80 小时 GTA V 语料训练"
+        },
+        {
+          "name": "GameDojo（RTX 4090 消费级 GPU 部署，360 episodes）",
+          "metric": "胜率（WR）/ 进度（PG）",
+          "value": "18.61% / 42.23%",
+          "note": "371.0 ms/步（P95 420.2 ms），含 Loop-2 2×2 视觉下采样；H100 41.67% / 62.80%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.44595",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.44595v1 [cs.AI] 28 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Amap, Alibaba Group"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名 1B 循环 VLA 控制器：从多帧视觉观测与任务文本直接输出 6 步动作块（键盘+鼠标），有策略架构与闭环控制成绩，归 VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 1B 循环 VLA 控制器 GameLoop，具独立架构（LoopVL-1B + 权重共享两轮 Loop Transformer + grouped pointer readout + 置信度锁定/跨轮反馈）与绝对成绩（GameDojo Easy RT 41.7% 胜率/62.8% 进度，GTA V 31.0% 任务完成率），非纯方法改进"
+      },
+      {
+        "field": "decision",
+        "quote": "We present GameLoop , a 1B recurrent VLA controller pairing a weight-shared Loop Transformer with a schema-portable, non-autoregressive grouped pointer readout"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "High-confidence Loop-1 actions lock individually and guide Loop-2 refinement on remaining uncertain actions via typed cross-loop feedback attention"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "the low-level stack ( L ) runs M inner updates ( M=3 shown) and the high-level stack ( H ) runs once"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "the cross-loop feedback module operates at d_fb=128 across four 32-dimensional attention heads (adding under 1M trainable parameters)."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "When all actions reach high confidence in Loop 1, execution exits immediately; otherwise, confident Loop-1 predictions lock and condition Loop 2"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "GameLoop builds upon the LoopVL architecture [ 11 ] , which pairs a frozen Vision Transformer (ViT) encoder [ 45 ] with a weight-shared recurrent language–action backbone"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "All GameLoop models initialize from the released LoopVL-1B checkpoint, which pairs a 1B recurrent language–action backbone"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "1B recurrent language–action backbone ( D=1536 , N_L=N_H=16 layers, M=3 inner updates per loop, yielding 64 effective layers per loop and 128 layers for K=2 )"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Both the vision encoder and language token embeddings remain frozen during action tuning."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "From the loop’s high-level hidden states, the grouped pointer readout predicts all N_a control signals in the chunk simultaneously."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The grouped pointer readout projects queries and candidates to d=256"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Each 200 ms decision predicts N_a=8 control signals in parallel"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "six per-step keyboard combinations together with chunk-level horizontal ( X ) and vertical ( Y ) camera displacements"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Both GameDojo and our GTA V pipeline share the exact same 5 Hz observation cadence and 6-step 30 Hz (33.3 ms) low-level action chunks."
+      },
+      {
+        "field": "framework.params",
+        "quote": "We present GameLoop , a 1B recurrent VLA controller"
+      },
+      {
+        "field": "framework.params",
+        "quote": "the identical 2,048-token GameLoop checkpoint (without retraining or quantization, ~ 4.4 GiB peak VRAM)"
+      },
+      {
+        "field": "training.data",
+        "quote": "Following this exact 240-hour construction protocol, our corpus comprises 20,009 verified episodes (17,849 training and 2,160 validation episodes"
+      },
+      {
+        "field": "training.data",
+        "quote": "Trained on our compact ~ 80-hour curated GTA V corpus"
+      },
+      {
+        "field": "training.data",
+        "quote": "Open-source gameplay corpora (D2E-Original [ 51 ] and Gaming500 [ 52 ] ) expand low-level keyboard–mouse priors."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Models are trained for one full epoch on the 240-hour corpus using AdamW"
+      },
+      {
+        "field": "training.compute",
+        "quote": "backbone learning rate 2x 10^-5 , readout/feedback learning rate 10^-4 , cosine decay with 5% warmup"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Both GameDojo and our GTA V pipeline share the exact same 5 Hz observation cadence and 6-step 30 Hz (33.3 ms) low-level action chunks."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Each 200 ms decision predicts N_a=8 control signals in parallel"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」5 Hz 为闭环观测/决策频率（200 ms tick）；6 步 30 Hz/33.3 ms 为块内底层动作执行频率，不另计为闭环频率"
+      },
+      {
+        "field": "perf.latencyMs",
+        "quote": "GameLoop eliminates format errors and runs in 141.9 ms per step on a single GPU, achieving 41.7% Easy Real-Time win rate and 62.8% boss progress"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」141.9 ms/步为 H100 单卡 BF16；RTX 4090 部署 371.0 ms/步（P95 420.2 ms，含 Loop-2 2×2 视觉下采样）"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "GameLoop (RTX 4090, BF16 + Loop-2 2x 2 stride) 18.61 42.23 33.9 48.1 371.0 / 420.2"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "GameLoop (H100, BF16, full Loop-2) 41.67 62.80 36.0 49.1 141.9 / 173.2"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "GameLoop eliminates format errors and runs in 141.9 ms per step on a single GPU, achieving 41.7% Easy Real-Time win rate and 62.8% boss progress"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "GameLoop 1B 38.6 / 61.2 41.7 / 62.8 1.7 / 27.9 6.9 / 31.9 8.1 / 9.5 141.9"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "outperforms the 4B GameDojo-4B baseline in Real-Time boss progress across Easy (62.8% vs. 26.3%), Normal (31.9% vs. 8.2%), and Hard (9.5% vs. 2.5%) tiers"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "GameDojo-4B (240-hour) † 4B 52.2 / 76.7 6.4 / 26.3 11.9 / 40.3 0.0 / 8.2 11.8 / 2.5 740"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Hard WR is 0.0% for all listed models."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Trained on our compact ~ 80-hour curated GTA V corpus, our 1B GameLoop controller reaches a 31.0% overall task completion rate on GameLoop-Bench"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "outperforming the Qwen3.8-Max baseline by 15.0 percentage points ( 1.94x )"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "GameLoop (RTX 4090, BF16 + Loop-2 2x 2 stride) 18.61 42.23 33.9 48.1 371.0 / 420.2"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "GameLoop (H100, BF16, full Loop-2) 41.67 62.80 36.0 49.1 141.9 / 173.2"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」正文仅称从已发布 LoopVL-1B checkpoint 初始化（LoopVL 为外部既有模型），未给 GameLoop 自身 checkpoint 下载或 HF 模型页；官方页面/检索未见发布，weights 判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文正文与 arXiv HTML 未给官方代码仓库或项目页（仅参考文献与数据链接）；GitHub/HF 检索未见 GameLoop 官方发布，code 判 unknown"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练用 240 小时 GameDojo 语料与约 80 小时 GTA V 自采语料未发布；仅引用公开 D2E-Original、Gaming500 等开放语料，data 判 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "links.paper",
+        "quote": "https://arxiv.org/abs/2612.44595"
+      }
+    ]
+  },
+  {
+    "id": "jewam",
+    "name": "JEWAM",
+    "aliases": [
+      "JEWAM: Learning to Drive from the Future, Planning Trajectories in One Forward Pass",
+      "Joint-Embedding World-Action Model"
+    ],
+    "family": "WAM",
+    "org": "浙江大学 / 西湖大学 / Afari Intelligent Drive",
+    "released": "2026-12",
+    "venue": "arXiv 2612.45006（ICLR 2027，据官方项目页）",
+    "summary": "西湖大学 V-JEPA 驾驶 WAM，NAVSIM 90.98 EPDMS",
+    "confidence": "high",
+    "framework": {
+      "backbone": "V-JEPA 2.1 ViT-G/16 帧因果视觉编码器（student 初始化；EMA teacher 动量 0.99925，仅训练用）；MoT 预测器含 future-state 与 action 两 expert（非对称注意力掩码）；部署参数量 1.37B（官方项目页），表征对比实验用 300M V-JEPA 2.1 ViT-L",
+      "actionHead": "MoT action expert + action head：从历史视觉 token 与 ego state 一次前向预测完整 8 步（4 s）BEV 轨迹 (x,y,psi)，归一化位姿 L1 回归；future-state head 仅训练时预测 teacher 未来特征（L1），部署时移除，action-only 单次前向",
+      "architecture": "Joint-Embedding World-Action Model：student encoder 编码历史帧、EMA teacher 编码未来帧提供潜空间目标；MoT predictor 用非对称注意力（future query 可读 action，action query 不可读 future）联合预测未来表征与全时域动作，损失 L=L_latent+L_action；部署单次前向、无未来 rollout、无迭代去噪",
+      "params": "1.37B（部署参数量，来源：官方项目页）；正文主模型以 V-JEPA 2.1 ViT-G 初始化，对比实验用 300M V-JEPA 2.1 ViT-L"
+    },
+    "training": {
+      "data": "NAVSIM navtrain（OpenScene，2 Hz 重分布 nuPlan；12 帧前视 240×320，4 帧历史+8 帧未来监督）；评测 NAVSIM v2 navtest/navhard、NAVSIM v1 navtest；官方项目页另报 Bench2Drive（220 routes）",
+      "compute": "20,000 步、8× NVIDIA A800、global batch 128、AdamW wd 0.02、encoder lr 5e-5 / predictor lr 1e-4、cosine + 2,000 warmup"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "「注」正文未报闭环控制频率：NAVSIM navtest 为非反应式开环评测、navhard 为两阶段伪闭环，2 Hz 是视频采样/决策间隔，不当作控制频率，controlHz 留空；正文仅 Figure 5 比较推理时间，官方项目页标 24.56 ms one-pass（NavTest v2，1.37B deployed）、34.36 ms（NavHard one-pass FF）（来源：官方项目页，非论文正文）",
+      "benchmarks": [
+        {
+          "name": "NAVSIM v2 navtest",
+          "metric": "EPDMS",
+          "value": "90.98",
+          "note": "单前视相机、action-only 单次前向；DriveFine 89.70"
+        },
+        {
+          "name": "NAVSIM v2 navhard（两阶段伪闭环）",
+          "metric": "EPDMS",
+          "value": "39.86（摘要记 39.8）",
+          "note": "Stage 1 83.30 / Stage 2 46.90；DriveWAM 36.10"
+        },
+        {
+          "name": "NAVSIM v1 navtest",
+          "metric": "PDMS",
+          "value": "92.08",
+          "note": "Appendix A.1 Table 8；SparseDriveV2 92.00、DriveVLA-W0 90.20"
+        },
+        {
+          "name": "Bench2Drive（220 routes，CARLA 0.9.15）",
+          "metric": "Driving Score / Success Rate / Route Completion",
+          "value": "77.95 / 49.55% / 92.86%",
+          "note": "官方项目页与 HF 模型卡数据，当前 arXiv 正文未见该表；单前视相机"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（HF 模型卡与官方仓库）；论文 CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.45006",
+      "github": "https://github.com/WU-CVGL/JEWAM",
+      "hf": [
+        "https://huggingface.co/RestartZero/JEWAM"
+      ],
+      "site": "https://forgetable233.github.io/JEWAM/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.45006v1 [cs.CV] 28 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Zhejiang University"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Westlake University"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Afari Intelligent Drive"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名驾驶 WAM：训练时联合预测未来 V-JEPA 表征与全时域轨迹，部署时 action-only 单次前向输出规划轨迹，归 WAM"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 Joint-Embedding World-Action Model（JEWAM），架构完整（V-JEPA 2.1 ViT-G + EMA teacher + MoT 双专家 + 非对称注意力），成绩为 NAVSIM v2 navtest 90.98 EPDMS、navhard 39.86、v1 92.08 PDMS；官方已开源代码与权重"
+      },
+      {
+        "field": "decision",
+        "quote": "We introduce JEWAM, a Joint-Embedding World–Action Model for joint future-state and action learning, and use this framework to evaluate different visual representations."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "JEWAM comprises a student encoder, a training-only teacher encoder, and a Mixture-of-Transformers (MoT) predictor with future-state and action experts."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Each MoT block uses expert-specific normalization, query-key-value projections, output projections, and MLP parameters, with shared attention over the merged token sequence."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "the attention mask permits future-state queries to read action keys and values, while blocking action queries from reading future-state keys and values."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "At inference, JEWAM removes the teacher and future-state prediction branch and predicts the complete action horizon in one forward pass"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The visual encoder is initialized from the V-JEPA 2.1 ViT-G checkpoint, and its exponential-moving-average teacher is updated with a momentum of 0.99925 ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "It compares ViT, MAE ViT-L, CroCo v2 ViT-L, DINOv3 ViT-L, and the 300M-parameter V-JEPA 2.1 ViT-L."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The main JEWAM results instead use the larger V-JEPA 2.1 ViT-G initialization."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The future-state head predicts teacher representations, and the action head predicts normalized BEV poses."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the planner predicts eight future BEV poses"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action stream uses 2D RoPE over latent time and the action index within each tubelet"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The goal is to learn from future observations while predicting the complete trajectory in one forward pass, without future rollout or iterative action generation."
+      },
+      {
+        "field": "framework.params",
+        "quote": "NavTest v2 Efficiency. 90.98 EPDMS at 24.56 ms (1.37B deployed).（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文仅给出 V-JEPA 2.1 ViT-G 主编码器与 300M ViT-L 对比编码器，未报总参数量；官方项目页标 1.37B deployed"
+      },
+      {
+        "field": "training.data",
+        "quote": "We train on the official navtrain split and report EPDMS on NAVSIM v2 navtest and navhard ."
+      },
+      {
+        "field": "training.data",
+        "quote": "JEWAM takes 12 front-view frames at 2 Hz with a spatial resolution of 240x 320 , using the first four frames as historical context"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate JEWAM on NAVSIM ( Dauner et al., 2024 ; Cao et al., 2026 ) , which is built on OpenScene, a 2 Hz redistribution of the nuPlan dataset ( Karnchanachari et al., 2024 ) ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train all models for 20,000 optimization steps on 8 NVIDIA A800 GPUs with a global batch size of 128."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We use AdamW with a weight decay of 0.02 , set the learning rates of the encoder and predictor to 5x 10^-5 and 1x 10^-4"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文未报闭环控制频率：NAVSIM navtest 为非反应式开环评测、navhard 为两阶段伪闭环，2 Hz 是视频采样/决策间隔，不当作控制频率，controlHz 留空"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "JEWAM takes 12 front-view frames at 2 Hz with a spatial resolution of 240x 320"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "while navhard follows the two-stage pseudo-closed-loop evaluation protocol."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」正文未给数值延迟（仅 Figure 5 比较推理时间）；官方项目页标 24.56 ms one-pass（NavTest v2，1.37B deployed）、34.36 ms（NavHard one-pass FF）"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "NavTest v2 Efficiency. 90.98 EPDMS at 24.56 ms (1.37B deployed).（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "NavHard Efficiency. One-pass FF (39.86, 34.36 ms) vs. 5–25 denoising steps (FD / DD).（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "we compare the feed-forward FF model with two DiT-based variants"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On NAVSIM v2 navtest , JEWAM achieves 90.98 EPDMS, the highest score among the methods in Table 1 , outperforming both video-generative and latent-predictive WAM baselines."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "JEWAM (Ours) 99.20 98.10 99.70 99.90 87.10 98.80 97.90 98.30 83.50 90.98"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "It also surpasses the strongest listed VLA planner, DriveFine, which achieves 89.70 EPDMS ( Dang et al., 2026 ) ."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "JEWAM attains the highest final EPDMS among the methods in Table 2 , reaching 39.86 versus 36.10 for our full-split DriveWAM evaluation ( Shi et al., 2026 ) ."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "The corresponding stage scores are 83.30 versus 81.40 in Stage 1 and 46.90 versus 45.20 in Stage 2."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Using only front-view camera observations, JEWAM achieves 90.98 EPDMS on NAVSIM v2 NavTest and 39.8 on NavHard."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Beyond the NAVSIM v2 evaluations, we also evaluate JEWAM on NAVSIM v1 navtest , where it achieves 92.08 PDMS, the highest score in our comparison table."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "JEWAM (Ours) 99.20 98.10 87.10 98.80 99.80 92.08"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "On NAVSIM v1 navtest , JEWAM achieves 92.08 PDMS , exceeding SparseDriveV2 by 0.08 points"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Bench2Drive closed-loop scores on 220 routes（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "JEWAM (Ours) 77.95 49.55 92.86（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "| Bench2Drive | 220 routes | Driving Score | 77.95 |（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」HF RestartZero/JEWAM 公开两个完整 checkpoint：navsim/steps_20000_pytorch_model.pt（9.55 GB）与 b2d/final_model/pytorch_model.pt（4.77 GB），附 config.yaml；ModelScope 有同款镜像；weights 记 open"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "Checkpoints (Hugging Face): https://huggingface.co/RestartZero/JEWAM（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "navsim/steps_20000_pytorch_model.pt | Main NAVSIM checkpoint (4-class commands, FP32) | 9.55 GB（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 WU-CVGL/JEWAM（MIT）含训练/评测代码、配置与 tests/，README 提供环境、NAVSIM/Bench2Drive 数据准备与推理命令；code 记 open"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code (GitHub): https://github.com/WU-CVGL/JEWAM（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练/评测数据为公开 NAVSIM/OpenScene（nuPlan 2 Hz 重分布），需按官方指南自行下载；仓库只提供准备脚本、不分发数据包，Bench2Drive 用公开 CARLA 0.9.15；data 记 partial"
+      },
+      {
+        "field": "openness.data",
+        "quote": "Download the official 2 Hz scene logs and sensor blobs (`navtrain` for training, `test` for PDMS/EPDMS, and `navhard_two_stage` for NavHard)（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "We train on the official navtrain split and report EPDMS on NAVSIM v2 navtest and navhard ."
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "openness.license",
+        "quote": "license: mit（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」HF 模型卡与 GitHub 仓库均为 MIT；论文为 CC BY 4.0"
+      },
+      {
+        "field": "venue",
+        "quote": "ICLR 2027（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/WU-CVGL/JEWAM"
+      },
+      {
+        "field": "links.hf",
+        "quote": "https://huggingface.co/RestartZero/JEWAM"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://forgetable233.github.io/JEWAM/"
+      }
+    ]
+  }
+]

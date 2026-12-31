@@ -1,7 +1,12 @@
 {
-  "generatedAt": "2026-12-30",
-  "count": 459,
+  "generatedAt": "2026-12-31",
+  "count": 476,
   "entries": {
+    "3dprogramworld": {
+      "sha256": "95759b8244d1fc16",
+      "evidence": 33,
+      "benchmarks": 3
+    },
     "4dtac": {
       "sha256": "043e47cf7a813ed4",
       "evidence": 41,
@@ -32,6 +37,11 @@
       "evidence": 9,
       "benchmarks": 1
     },
+    "aerialwam": {
+      "sha256": "1f4ad27c18cf9337",
+      "evidence": 26,
+      "benchmarks": 2
+    },
     "aerochrono": {
       "sha256": "6485898d397e9b60",
       "evidence": 14,
@@ -41,6 +51,11 @@
       "sha256": "4bbddd285962cb85",
       "evidence": 18,
       "benchmarks": 3
+    },
+    "agent2body": {
+      "sha256": "5337247721351b55",
+      "evidence": 24,
+      "benchmarks": 7
     },
     "agentassemble": {
       "sha256": "1a2e176412735a8b",
@@ -56,6 +71,11 @@
       "sha256": "27e39f062da6e77c",
       "evidence": 65,
       "benchmarks": 8
+    },
+    "altervla": {
+      "sha256": "2c4a1fdb20cadc43",
+      "evidence": 31,
+      "benchmarks": 2
     },
     "ams": {
       "sha256": "fb68b6bbd621ecd3",
@@ -251,6 +271,11 @@
       "sha256": "55e36fc966a285a1",
       "evidence": 5,
       "benchmarks": 1
+    },
+    "coding-wam": {
+      "sha256": "d398768821001e8e",
+      "evidence": 32,
+      "benchmarks": 2
     },
     "cogact": {
       "sha256": "0ed7c0cbbbdac362",
@@ -512,6 +537,11 @@
       "evidence": 12,
       "benchmarks": 4
     },
+    "e5prit": {
+      "sha256": "45a849d1db99c799",
+      "evidence": 34,
+      "benchmarks": 5
+    },
     "ego-mint": {
       "sha256": "2b46b54d7873d9ec",
       "evidence": 32,
@@ -686,6 +716,16 @@
       "sha256": "f6a3a9330e550bad",
       "evidence": 10,
       "benchmarks": 6
+    },
+    "gameloop": {
+      "sha256": "bdd5efdc95bbb671",
+      "evidence": 46,
+      "benchmarks": 4
+    },
+    "gamma-zero": {
+      "sha256": "335e72dde3b540a0",
+      "evidence": 22,
+      "benchmarks": 3
     },
     "garlic": {
       "sha256": "452bf5d74da3e79c",
@@ -867,6 +907,11 @@
       "evidence": 34,
       "benchmarks": 12
     },
+    "hi-am": {
+      "sha256": "6f6ebf8ab48222ff",
+      "evidence": 27,
+      "benchmarks": 5
+    },
     "hiphys-rsi": {
       "sha256": "476b7b9ea7177180",
       "evidence": 38,
@@ -972,6 +1017,11 @@
       "evidence": 29,
       "benchmarks": 6
     },
+    "jewam": {
+      "sha256": "0082ccbde7b5051e",
+      "evidence": 59,
+      "benchmarks": 4
+    },
     "joyai-ra-0.1": {
       "sha256": "a4a444e25cad5f18",
       "evidence": 12,
@@ -995,6 +1045,11 @@
     "kin-pi": {
       "sha256": "9008405282698040",
       "evidence": 20,
+      "benchmarks": 5
+    },
+    "kinvas-wam": {
+      "sha256": "c3a7f7e81b35b9e6",
+      "evidence": 17,
       "benchmarks": 5
     },
     "la-jepa": {
@@ -1131,6 +1186,11 @@
       "sha256": "c897043eb0e7d401",
       "evidence": 11,
       "benchmarks": 2
+    },
+    "longcheervla-1": {
+      "sha256": "6bad2d24b7be1a34",
+      "evidence": 39,
+      "benchmarks": 3
     },
     "longcontextvla": {
       "sha256": "19cfab45341d6512",
@@ -1271,6 +1331,11 @@
       "sha256": "e29df8f4849d077d",
       "evidence": 11,
       "benchmarks": 2
+    },
+    "narua-0": {
+      "sha256": "2d809e91cc32d3f9",
+      "evidence": 32,
+      "benchmarks": 6
     },
     "native-rua": {
       "sha256": "c7aa48f4c7baafd3",
@@ -1491,6 +1556,16 @@
       "sha256": "134ba258652928a5",
       "evidence": 77,
       "benchmarks": 6
+    },
+    "poderua": {
+      "sha256": "52719c3f94eb76d7",
+      "evidence": 38,
+      "benchmarks": 4
+    },
+    "pointmapvla": {
+      "sha256": "7c06850e37fb661d",
+      "evidence": 28,
+      "benchmarks": 5
     },
     "pointworld": {
       "sha256": "ca93dc8b5dfa85a5",
@@ -1937,6 +2012,11 @@
       "evidence": 46,
       "benchmarks": 6
     },
+    "tcr-arm": {
+      "sha256": "342e22f756cd28d7",
+      "evidence": 29,
+      "benchmarks": 3
+    },
     "teachable-robot": {
       "sha256": "329d3adeec2b41ec",
       "evidence": 56,
@@ -1976,6 +2056,11 @@
       "sha256": "c926e1253201511a",
       "evidence": 12,
       "benchmarks": 2
+    },
+    "trajscale-vla": {
+      "sha256": "3433420035b5632f",
+      "evidence": 29,
+      "benchmarks": 3
     },
     "treeharness": {
       "sha256": "04f1ea49dd79d920",

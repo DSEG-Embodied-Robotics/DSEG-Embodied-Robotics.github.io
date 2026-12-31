@@ -1,0 +1,716 @@
+{
+  "verified": [
+    {
+      "id": "aerialwam",
+      "name": "AerialWAM",
+      "aliases": [
+        "AerialWAM: Reconstructive Aerial World Action Model for Open-world Semantic-level Object-goal Search"
+      ],
+      "family": "WAM",
+      "org": "清华大学（Tsinghua University，计算机系 / BNRist）",
+      "released": "2026-12",
+      "venue": "arXiv 2612.42894",
+      "framework": {
+        "backbone": "冻结视觉编码器 E_I 与冻结文本编码器 T（正文未具名）；理解专家 Qwen3-VL-2B（除第 26/27 层外冻结，10,000-step checkpoint）；动作专家为 30 层 Transformer（20,000-step checkpoint，历史长度 L=8）；两专家经对象条件 Mixture-of-Transformers 交互",
+        "actionHead": "动作专家输出下一动作分布（离散飞行/停止动作：UAV-ON 8 个动作、AerialDojo-200K 6 个；平移 1 m/步、偏航 15°/步），按步执行；未来视觉特征预测作辅助监督",
+        "architecture": "重建式航拍世界动作模型：语义目标重建器从当前多视角观测与语义描述生成目标物体图像，每个新观测触发重建并条件化 WAM 的下一步飞行/停止决策，形成 observation-reconstruction-action 闭环；三阶段训练（重建器→WAM→联合微调），WAM 以策略梯度 + 未来特征预测监督",
+        "params": "未公开（正文未报总参数量；理解专家 Qwen3-VL-2B、动作专家 30 层 Transformer）"
+      },
+      "training": {
+        "data": "UAV-ON（10 训练环境，seen 留出任务；4 留出环境 unseen）与 AerialDojo-200K（Island_0 训练；seen 295 任务 / unseen Island_1 443 任务）；真机仅定性演示",
+        "compute": "未公开（正文未报 GPU 型号/卡数或训练时长）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "未公开闭环控制频率或单步延迟：离散动作按步决策（UAV-ON 最大 150 步、AerialDojo-200K 最大 90 步；平移 1 m/步、偏航 15°/步）；正文未出现 Hz",
+        "benchmarks": [
+          {
+            "name": "UAV-ON（seen / unseen）",
+            "metric": "成功率（SR）",
+            "value": "34.62% / 27.37%（SPL 22.89% / 18.95%；AeroAct 25.25% / 18.97%）",
+            "note": "seen/unseen 分别报；每项 3 次运行均值±标准差；UAV-ON 成功半径 20 m、最大 150 步"
+          },
+          {
+            "name": "AerialDojo-200K（seen / unseen）",
+            "metric": "成功率（SR）",
+            "value": "28.02% / 37.85%（SPL 27.02% / 34.33%；AeroAct 19.77% / 33.56%）",
+            "note": "seen/unseen 分别报；每项 3 次运行；成功半径 3 m、最大 90 步"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv.org perpetual non-exclusive license（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.42894",
+        "github": null,
+        "hf": [],
+        "site": null
+      },
+      "summary": "首个重建式航拍世界动作模型：UAV-ON 34.62%/27.37%",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.42894v1 [cs.CV] 26 Dec 2026"
+        },
+        {
+          "field": "org",
+          "quote": "Affiliation: Department of Computer Science and Technology, BNRist, Tsinghua University, China"
+        },
+        {
+          "field": "family",
+          "quote": "「注」具名世界动作模型：预测未来视觉特征并输出飞行/停止动作做闭环搜索，非纯 VLN 规划器，归 WAM"
+        },
+        {
+          "field": "decision",
+          "quote": "「注」收录：具名模型 AerialWAM，有完整架构（双专家 MoT + 闭环语义目标重建器）与 UAV-ON/AerialDojo-200K 成绩；非纯方法改进/综述/benchmark/数据集"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "AerialWAM, the first reconstructive aerial world action model, which can autonomously search for semantic-level object-goals with a closed-loop semantic-object reconstructor."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "AerialWAM first constructs an aerial world action model that couples semantic understanding and action generation through an object-conditioned Mixture-of-Transformers"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "The understanding expert uses Qwen3-VL-2B, frozen except for layers 26 and 27, from a 10,000-step checkpoint."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "The action expert is a 30-layer transformer from a 20,000-step checkpoint. Its history length is L=8 ."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The agent selects an action from this distribution. A flight action yields new observations for reconstruction and the next decision; Stop terminates the episode."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "UAV-ON provides eight actions: forward, left, right, ascend, descend, rotate-left, rotate-right, and stop."
+        },
+        {
+          "field": "framework.params",
+          "quote": "「注」正文未报总参数量（仅给理解专家 Qwen3-VL-2B 与 30 层动作专家），params 记未公开"
+        },
+        {
+          "field": "training.data",
+          "quote": "UAV-ON uses held-out tasks from ten training environments for seen-scene evaluation and four held-out environments for unseen-scene evaluation."
+        },
+        {
+          "field": "training.data",
+          "quote": "On AerialDojo-200K, we train on Island_0 and evaluate on 295 held-out tasks in Island_0 and 443 tasks in the unseen Island_1."
+        },
+        {
+          "field": "training.compute",
+          "quote": "「注」正文未报 GPU 型号/卡数或训练时长；仅给优化超参（lambda_pred=0.25、H=8、lr 10^-6 等）"
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "Translations use 1 m steps and yaw uses 15^circ increments."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "The success radius is 20 m, and the maximum allowed step is 150."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "The success radius is 3 m, and the maximum allowed step is 90."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "「注」正文未出现 Hz/单步延迟，离散动作按步执行；controlHz 记 null，不拿最大步数或仿真帧率冒充"
+        },
+        {
+          "field": "benchmark",
+          "quote": "AerialWAM textbf34.62_+- 0.60 textbf38.09_+- 0.93 textbf0.10_+- 0.01 textbf22.89_+- 0.34 textbf29.88_+- 0.55"
+        },
+        {
+          "field": "benchmark",
+          "quote": "textbf28.02_+- 0.52 textbf36.05_+- 1.53 textbf0.29_+- 0.07 textbf27.02_+- 0.60 textbf5.44_+- 0.08"
+        },
+        {
+          "field": "benchmark",
+          "quote": "On UAV-ON, AerialWAM achieves 27.37% SR, exceeding AeroAct by a margin of 8.40 points."
+        },
+        {
+          "field": "benchmark",
+          "quote": "SPL increases from 12.76% to 18.95%, while FSR decreases from 0.46 to 0.20."
+        },
+        {
+          "field": "benchmark",
+          "quote": "On AerialDojo-200K, SR and OSR reach 37.85% and 43.72%, exceeding AeroAct by 4.29 and 7.30 points; SPL increases from 27.16% to 34.33%."
+        },
+        {
+          "field": "benchmark",
+          "quote": "「注」真机仅定性可行性演示（室内找鹰图并停在 1 m 内），未报成功率或 trial 数，不计入 benchmarks"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "「注」正文与 arXiv HTML 均无 GitHub/HF/项目页链接；GitHub 搜索 AerialWAM 无官方仓库、HF 无模型，weights/code/data 均记 unknown（未见公开）"
+        },
+        {
+          "field": "openness.license",
+          "quote": "License: arXiv.org perpetual non-exclusive license"
+        }
+      ]
+    },
+    {
+      "id": "trajscale-vla",
+      "name": "TrajScale-VLA",
+      "aliases": [
+        "TrajScale-VLA: Trajectory Aligned Scale Autoregressive Action Generation for Vision-Language-Action Models"
+      ],
+      "family": "VLA",
+      "org": "清华大学 / 2030Lab（引望智能） / 东南大学 / 北京科技大学",
+      "released": "2026-12",
+      "venue": "arXiv 2612.42222",
+      "framework": {
+        "backbone": "Qwen3-VL-4B（4B 稠密：SigLIP2-Large 视觉编码器 + MLP vision-language merger + Qwen3 LM，DeepStack 多层视觉特征注入）；在 StarVLA 框架内实现；动作 tokenizer 为多尺度残差 Product-VQ",
+        "actionHead": "多尺度残差 Product-VQ 动作 tokenizer（16 个 codebook × 512 项；LIBERO scales 1,2,4,8 / horizon 8；RoboCasa-GR1 scales 1,2,4,8,16 / horizon 16）+ scale-autoregressive 预测头：按尺度由粗到细自回归、尺度内并行预测 token 组，共享 decoder 还原连续动作 chunk",
+        "architecture": "两阶段：Stage 1 用多尺度轨迹细化（MTR）目标训练轨迹对齐 tokenizer（累计重建对齐平均池化+线性插值目标，另加 temporal-difference 损失）；Stage 2 冻结 tokenizer，微调 Qwen3-VL-4B 与尺度自回归预测头，粗到细生成 token 组后解码动作",
+        "params": "未公开总参数量（骨干 Qwen3-VL-4B 为 4B 稠密；tokenizer/动作头参数量未报）"
+      },
+      "training": {
+        "data": "LIBERO 4 suites × 10 任务 × 50 示教（2,000 trials 评测）；RoboCasa-GR1 24 任务 × 1,000 示教（1,200 trials）；真机 USB Pick-and-Insert 720 条 VR 遥操作示教（116,298 步 / 3.23 小时 / 10 Hz）",
+        "compute": "未公开（正文未报训练 GPU/时长；推理延迟在单张 NVIDIA H100、batch size 1 下测得）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": 73.61,
+        "hzNote": "未公开闭环控制频率：报 per-chunk 推理延迟 73.61 ms（LIBERO）/ 78.58 ms（RoboCasa-GR1），单张 H100、batch size 1；LIBERO 执行全部 8 步后重规划，RoboCasa-GR1 16 步 chunk 执行前 12 步后重规划；真机示教采集 10 Hz，非控制频率",
+        "benchmarks": [
+          {
+            "name": "LIBERO（Spatial/Object/Goal/Long）",
+            "metric": "成功率（SR）",
+            "value": "98.4%（Spatial 99.0 / Object 99.8 / Goal 98.8 / Long 96.0；StarVLA-α 97.9%、StarVLA-FAST 95.4%）"
+          },
+          {
+            "name": "RoboCasa-GR1（24 任务）",
+            "metric": "成功率（SR）",
+            "value": "59.8%（ABot-M0 58.3%、StarVLA-α 53.8%、StarVLA-FAST 39.0%）"
+          },
+          {
+            "name": "真机 USB Pick-and-Insert（ID / OOD，各 30 trials）",
+            "metric": "成功率（SR）",
+            "value": "90.0% / 76.7%（OAT-style 66.7% / 50.0%；MINT-style 76.7% / 46.7%）"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "arXiv.org perpetual non-exclusive license（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.42222",
+        "github": null,
+        "hf": [],
+        "site": null
+      },
+      "summary": "轨迹对齐多尺度 VLA：LIBERO 98.4%、RoboCasa 59.8%",
+      "confidence": "high",
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.42222v1 [cs.RO] 25 Dec 2026"
+        },
+        {
+          "field": "org",
+          "quote": "College of Artificial Intelligence & School of Vehicle and Mobility, Tsinghua University"
+        },
+        {
+          "field": "org",
+          "quote": "2030Lab, Yinwang Intelligent Technology Co., Ltd."
+        },
+        {
+          "field": "family",
+          "quote": "「注」具名 VLA 策略：Qwen3-VL-4B + 多尺度动作 tokenizer + 尺度自回归预测头，输出连续动作，归 VLA"
+        },
+        {
+          "field": "decision",
+          "quote": "「注」收录：具名 VLA 模型 TrajScale-VLA，有完整架构（轨迹对齐多尺度 tokenizer + 尺度自回归策略）与 LIBERO/RoboCasa-GR1/真机成绩；非纯方法改进/综述/benchmark/数据集"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "multi-scale residual tokenizer with a multi-scale trajectory refinement (MTR) objective that aligns cumulative reconstructions with targets"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "We then train a policy to predict the resulting token groups autoregressively across scales and in parallel within each scale, reducing the number of sequential decoding steps."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "We implement TrajScale-VLA within StarVLA ( Community, 2026 ) using a Qwen3-VL-4B ( Bai et al., 2025 ) backbone."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "We use Qwen3-VL-4B ( Bai et al., 2025 ) , the 4B dense variant of Qwen3-VL, as our pretrained vision-language backbone."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "In Stage 2, we freeze the tokenizer and fine-tune the VLM and scale-autoregressive prediction head."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The tokenizer uses 16 product codebooks, each containing 512 entries."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "We use action horizons of 8 and 16, with scales 1,2,4,8 and 1,2,4,8,16 , for LIBERO and RoboCasa-GR1, respectively."
+        },
+        {
+          "field": "framework.params",
+          "quote": "「注」正文未报总参数量；仅给骨干 Qwen3-VL-4B（4B 稠密）与 tokenizer/动作头结构，params 记未公开总参数量"
+        },
+        {
+          "field": "training.data",
+          "quote": "Our LIBERO evaluation covers the Spatial, Object, Goal, and Long suites, each containing 10 tasks with 50 demonstrations per task."
+        },
+        {
+          "field": "training.data",
+          "quote": "RoboCasa-GR1 contains 24 tabletop manipulation tasks for the GR1 humanoid robot, with 1,000 demonstrations per task ( Ye et al., 2026 ) ."
+        },
+        {
+          "field": "training.data",
+          "quote": "We collect 720 demonstrations of USB Pick-and-Insert through VR teleoperation, comprising 116,298 recorded time steps and totaling 3.23 hours of demonstration data."
+        },
+        {
+          "field": "training.compute",
+          "quote": "「注」正文未报训练 GPU/时长；只说明推理延迟在单张 NVIDIA H100、batch size 1 下测得"
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "Following the per-chunk latency reporting of FAST ( Pertsch et al., 2025 ) , we benchmark inference at batch size 1 on an NVIDIA H100."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "TrajScale-VLA 73.61 78.58 Flat AR 257.78 414.08"
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "Each decoded prefix produces a complete 16-step action chunk, of which the first 12 actions are executed before replanning."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "The dataset contains 116,298 recorded time steps at 10 Hz, corresponding to approximately 3.23 hours of demonstration data."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "「注」正文未给闭环控制频率；per-chunk 延迟与 chunk 执行步数已报，10 Hz 为示教采集频率，不冒充控制频率；controlHz 记 null"
+        },
+        {
+          "field": "benchmark",
+          "quote": "TrajScale-VLA outperforms all compared StarVLA baselines, achieving success rates of 98.4% on LIBERO and 59.8% on RoboCasa-GR1."
+        },
+        {
+          "field": "benchmark",
+          "quote": "TrajScale-VLA (Ours) ✗ 99.0 99.8 98.8 96.0 98.4"
+        },
+        {
+          "field": "benchmark",
+          "quote": "TrajScale-VLA (Ours) ✗ 59.8"
+        },
+        {
+          "field": "benchmark",
+          "quote": "The corresponding success rates for TrajScale-VLA are 90.0% and 76.7%."
+        },
+        {
+          "field": "benchmark",
+          "quote": "OAT-style achieves success rates of 66.7% and 50.0% under ID and OOD conditions, respectively, while MINT-style achieves 76.7% and 46.7%."
+        },
+        {
+          "field": "openness.weights",
+          "quote": "「注」正文与 arXiv HTML 无 GitHub/HF/项目页链接；GitHub 搜索 TrajScale 无官方仓库、HF 无模型；StarVLA 仓库 README 也未列 TrajScale-VLA，weights/code/data 均记 unknown（未见公开）"
+        },
+        {
+          "field": "openness.license",
+          "quote": "License: arXiv.org perpetual non-exclusive license"
+        }
+      ]
+    },
+    {
+      "id": "coding-wam",
+      "name": "Coding-WAM",
+      "aliases": [
+        "Code2World2Action: Code-Guided World Action Models"
+      ],
+      "family": "WAM",
+      "org": "University of Central Florida / EPFL / Dream Labs",
+      "released": "2026-12",
+      "venue": "arXiv 2612.42338",
+      "framework": {
+        "backbone": "Zero-WAM 预训练 checkpoint（因果视频-动作模型，由 Wan2.2-TI2V-5B 视频扩散 Transformer 转换；语言关闭）；twin 生成侧为 Claude Opus 5.5（Claude Code harness）",
+        "actionHead": "视频流与动作流分离参数、共享注意力层，flow matching 联合训练；从预测的下一视频 chunk 解码对齐动作 chunk（视频 10 步去噪、动作 20 步去噪，参考 CFG w=5）；动作流只通过预测视频受 twin 参考影响",
+        "architecture": "Code2World2Action：单张 RGB-D 构建 MuJoCo 物理 twin（几何基元，无检测器/网格库）→ 编码 agent 写 edit/plan/check 三函数任务程序并在 twin 中物理验证（K=6 扰动重放，B≤10 次运行）→ 渲染 61 帧 twin video 作 in-context 参考 → WAM 闭环跟随；用 hindsight twin video 微调",
+        "params": "5B 视频骨干（Wan2.2-TI2V-5B）；总参数未公开"
+      },
+      "training": {
+        "data": "RoboTwin 2.0 42 训练任务 4,109 条 scripted-expert episodes + hindsight twin 参考；真机 AgileX Piper 216 条 30 Hz 遥操作示教；两模型同数据同步数",
+        "compute": "每模型 16,080 步，2× NVIDIA RTX PRO 6000 Blackwell，约 16 小时；真机微调 6,480 步"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": 2200,
+        "hzNote": "未公开固定闭环控制频率：动作按 30 Hz 下发（首次推理出 12 步、之后 24 步，全部执行完再重规划）；单次推理中位 2.2 s（RTX PRO 6000），推理期间机械臂保持姿态；twin 视频渲染 20 Hz 仅为参考生成帧率",
+        "benchmarks": [
+          {
+            "name": "RoboTwin 2.0（7 个未见任务，各 200 episodes）",
+            "metric": "成功率（SR）",
+            "value": "61.64%（human-video 54.57%；WAN-Action 10.98%、LingBot-VA 17.45%、Zero-WAM 46.95%）",
+            "note": "20 scene seeds × 10 episodes；twin video 与 human video 两模型同数据同步数"
+          },
+          {
+            "name": "真机 AgileX Piper（未见蓝罐 + 新布局，30 trials）",
+            "metric": "成功率（SR）",
+            "value": "80.0%（24/30；bowl 9/10、plate 8/10、basket 7/10）",
+            "note": "蓝罐不在任何示教中；每个 trial 单独生成 twin video"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "open",
+        "code": "open",
+        "data": "partial",
+        "license": "Apache-2.0（HF 模型与数据 / 代码）；CC BY 4.0（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.42338",
+        "github": "https://github.com/BWR-hhh/Coding-WAM",
+        "hf": [
+          "ruirui4/Coding-WAM"
+        ],
+        "site": "https://bwr-hhh.github.io/Coding-WAM/"
+      },
+      "summary": "代码引导 twin 视频 WAM：RoboTwin 61.6%、真机 24/30",
+      "confidence": "high",
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.42338v1 [cs.RO] 25 Dec 2026"
+        },
+        {
+          "field": "org",
+          "quote": "Wenrui Bao 1 · Xinxin Liu 1 · Bin Ren 2 · Yunhao Ge 3 · Yuzhang Shang 1 1 University of Central Florida 2 EPFL 3 Dream Labs （来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "family",
+          "quote": "「注」具名 WAM：编码 agent 生成 twin 视频作参考，Zero-WAM 预测未来视频并解码动作闭环执行，归 WAM"
+        },
+        {
+          "field": "decision",
+          "quote": "「注」收录：具名 WAM 系统 Coding-WAM（编码 agent + 物理 twin + Zero-WAM），有完整架构与 RoboTwin 2.0/真机成绩，官方权重与代码已开；非纯方法改进/综述/benchmark/数据集"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "Our method, Coding-WAM , builds a physics twin of the current scene from a single RGB-D image."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "The agent translates the instruction into a program and revises it in the twin until the simulated robot completes the task."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "We render the successful rollout from the robot’s viewpoint as a twin video , which the WAM follows in closed loop using live observations."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "We build on Zero-WAM ( Zhou et al., 2026 ) , a causal video-action model converted from the Wan2.2-TI2V-5B video diffusion transformer ( Team Wan et al., 2025 ) ."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "The agent is Claude Opus 5.5, used off the shelf in the Claude Code harness."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The two factors are a video stream and an action stream with separate parameters that share the attention layers of one token sequence, and both are trained with flow matching"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The model uses 10 denoising steps for the video and 20 for the actions, with a reference guidance scale of w=5 ."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "the WAM predicts the next robot video chunk from the real observation history and the reference, decodes the aligned action chunk, executes it"
+        },
+        {
+          "field": "framework.params",
+          "quote": "converted from the Wan2.2-TI2V-5B video diffusion transformer"
+        },
+        {
+          "field": "framework.params",
+          "quote": "「注」正文未报总参数量；只说明 WAM 由 Wan2.2-TI2V-5B（5B）转换，params 记 5B 视频骨干、总参数未公开"
+        },
+        {
+          "field": "training.data",
+          "quote": "The RoboTwin data are 4,109 scripted-expert episodes of 42 training tasks."
+        },
+        {
+          "field": "training.data",
+          "quote": "We start from the pre-trained Zero-WAM checkpoint and fine-tune it on robot episodes that are each paired with a reference video, with language disabled."
+        },
+        {
+          "field": "training.compute",
+          "quote": "Each model is trained for 16,080 steps on two NVIDIA RTX PRO 6000 Blackwell GPUs, which takes about 16 hours."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "The first inference of a trial returns 12 action steps at 30 Hz and every later one 24. All of them are executed before the next inference"
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "One inference takes a median of 2.2 s on one NVIDIA RTX PRO 6000 GPU."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "The accepted rollout is rendered at 20 Hz from the virtual head camera before it is resampled to T_r=61 frames."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "「注」动作以 30 Hz 下发但每次推理出 12/24 步、推理中机械臂保持姿态，无固定闭环频率；20 Hz 为 twin 渲染帧率、30 Hz 为遥操作采集频率，均不记入 controlHz"
+        },
+        {
+          "field": "benchmark",
+          "quote": "the same WAM achieves a mean success rate of 61.6% with twin videos and 54.6% with human videos"
+        },
+        {
+          "field": "benchmark",
+          "quote": "Coding-WAM reaches the highest average success rate in Table 1"
+        },
+        {
+          "field": "benchmark",
+          "quote": "On a real robot, Coding-WAM places a previously unseen can at the specified target in 24 of 30 trials across novel layouts."
+        },
+        {
+          "field": "benchmark",
+          "quote": "The blue can ends in the instructed container in 24 of 30 trials, 9 of 10 for the bowl, 8 of 10 for the plate and 7 of 10 for the basket ( Table 4 )."
+        },
+        {
+          "field": "openness.weights",
+          "quote": "the two fine-tuned RoboTwin models, about 74 GB （来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "The two fine-tuned RoboTwin 2.0 models of the paper （来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "openness.code",
+          "quote": "GitHub - BWR-hhh/Coding-WAM: Coding-WAM. Code2World2Action: Code-Guided World Action Models. RoboTwin evaluation code and project page. （来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "openness.data",
+          "quote": "the twin videos used for Table 1, one per task and scene seed (140 videos) （来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "openness.data",
+          "quote": "「注」数据开放度记 partial：官方仅发布评测用 twin videos（140 条）与评测代码；训练用 4,109 条 hindsight twin videos 未随仓库发布，训练数据来自公开 RoboTwin 2.0 与 Zero-WAM human videos"
+        },
+        {
+          "field": "openness.license",
+          "quote": "license: apache-2.0 （来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "openness.license",
+          "quote": "License: CC BY 4.0"
+        }
+      ]
+    },
+    {
+      "id": "3dprogramworld",
+      "name": "3DProgramWorld",
+      "aliases": [
+        "3DProgramWorld: Learning Programmatic World Models for Dense 3D Dynamics"
+      ],
+      "family": "WorldModel",
+      "org": "Huawei Noah’s Ark Lab（加拿大 / 香港）/ Queen’s University",
+      "released": "2026-12",
+      "venue": "arXiv 2612.41623",
+      "framework": {
+        "backbone": "推理时无神经网络：LLM 生成的可执行 Python 程序（仅 NumPy/SciPy）+ 67 MB 学习状态；设计阶段由未具名的 designer LLM 完成（正文未给模型名/版本）",
+        "actionHead": "无动作头：以点云 + 机器人计划动作（夹爪位姿/开合、关节目标）为条件，输出 11 步 × N 点的未来 3D 位置（P̂∈R^{11×N×3}）；仅预测/规划，不直接出动作",
+        "architecture": "LLM 在 lab 中迭代生成含自身学习算法的可执行程序（learn(practice, library)→θ、predict(θ,x)→P̂）：5 折 episode 级交叉验证评分、错误反馈、最多 4 次探针、每轮最多 20 个仿真实验；冻结后仅 CPU 运行；程序含 NumPy 决策森林、显式几何/运动规则与案例记忆",
+        "params": "非神经网络：5,963 行 Python 代码 + 67 MB 学习状态（learned state）"
+      },
+      "training": {
+        "data": "BEHAVIOR-1K：853 clips + 24,394 library cases（约 23M 点 × 11 步）；RoboTwin：约 1,900 episodes；hidden-contents 模块 726 lifts / 66 events",
+        "compute": "practice 用 LLM 成本 $165（BEHAVIOR-1K，45 轮、481 实验）与 $106（RoboTwin，43 轮）；推理单 clip 2.0 s / 0.8 GB RAM（单 CPU 核，12,000 点 × 11 步）"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "「注」世界模型只预测未来 3D 点位置、不输出动作做闭环控制，无闭环控制频率；单 clip 预测 2.0 s（单 CPU 核，12,000 点 × 11 步，0.8 GB RAM），16 进程并行时每 0.18 s 一次预测（5.3 GB 总内存）；PointWorld 基线 1.29B 参数、GPU 批处理 0.030 s/clip",
+        "benchmarks": [
+          {
+            "name": "BEHAVIOR-1K（Test，新 episode）",
+            "metric": "moving error（平均点误差）",
+            "value": "1.92 cm（PointWorld 2.13 cm，-10%；all-point 0.155 vs 0.214 cm；median 0.009 cm；66% clips 近精确）"
+          },
+          {
+            "name": "RoboTwin（Test，335 clips / 50 tasks）",
+            "metric": "moving ADE（平均点误差）",
+            "value": "0.411 cm（UNITAS 0.548 cm，-25%；Acc@1cm 90.4% vs 88.5%）"
+          },
+          {
+            "name": "BEHAVIOR-1K 隐藏内容（315 lifts / 35 unseen events）",
+            "metric": "container error（平均误差）",
+            "value": "2.80 cm（PointWorld 3.51 cm；无 radar 3.05 cm）"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "CC BY 4.0（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.41623",
+        "github": null,
+        "hf": [],
+        "site": "https://alibahri94.github.io/3DProgramWorld/"
+      },
+      "summary": "LLM 写程序的 3D 世界模型：BEHAVIOR-1K 1.92cm",
+      "confidence": "high",
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.41623v1 [cs.RO] 25 Dec 2026"
+        },
+        {
+          "field": "org",
+          "quote": "Huawei Noah’s Ark Lab, Canada"
+        },
+        {
+          "field": "org",
+          "quote": "Queen’s University, Canada"
+        },
+        {
+          "field": "org",
+          "quote": "Huawei Noah’s Ark Lab, Hong Kong SAR, China"
+        },
+        {
+          "field": "family",
+          "quote": "「注」世界模型只预测未来 3D 点位置、不输出动作，归 WorldModel"
+        },
+        {
+          "field": "decision",
+          "quote": "「注」收录：具名程序化世界模型 3DProgramWorld，有完整架构（LLM 生成含自身学习算法的 Python 程序 + lab 实践/反馈/实验闭环）与 BEHAVIOR-1K/RoboTwin 成绩；非纯方法改进/综述/benchmark/数据集"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "3DProgramWorld is a lab , software that runs, scores and reports on code written by an LLM"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "The LLM acts as the designer and the generated program as the learner."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "The world model is thus a Python program, not a neural network : it uses NumPy and SciPy only, trains no network by gradient descent"
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "「注」designer LLM 的模型名/版本正文未披露（Appendix G.1 只说明 LLM 写了全部 world-model 程序）；推理时不调用 LLM"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The model outputs hatPinmathbbR^11x Nx 3 , representing the position of every point at every time step."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The input x contains no object names, segmentation, or labels."
+        },
+        {
+          "field": "framework.params",
+          "quote": "The program comprises 5,963 lines of code and a 67 MB learned state on disk."
+        },
+        {
+          "field": "training.data",
+          "quote": "On BEHAVIOR-1K, the program learns from about 23 million points, each tracked over 11 time steps (practice clips, experiments and library cases)"
+        },
+        {
+          "field": "training.data",
+          "quote": "The program learned from 853 clips and 24,394 library cases"
+        },
+        {
+          "field": "training.data",
+          "quote": "while learning from approximately 1,900 episodes compared with UNITAS’s 27,000, without using any images."
+        },
+        {
+          "field": "training.compute",
+          "quote": "The total practice cost using the LLM was $165 on BEHAVIOR-1K (45 rounds, 481 experiments) and $106 on RoboTwin (43 rounds)."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "It forecasts one clip per CPU core: a single clip — 11 steps of 12,000 points, forecast once per action — takes 2.0 s and 0.8 GB of RAM"
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "it instead runs 16 clips in 16 processes, matching PointWorld’s batch of 16, one forecast every 0.18 s using 5.3 GB of RAM in total"
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "「注」世界模型不输出动作做闭环控制，controlHz 记 null；2.0 s/clip 为单 CPU 核预测耗时，0.18 s 为 16 进程并行时吞吐，均非闭环控制频率"
+        },
+        {
+          "field": "benchmark",
+          "quote": "PointWorld achieves a mean error of 2.13 cm and a median error of 0.79 cm"
+        },
+        {
+          "field": "benchmark",
+          "quote": "The frozen program achieves the lowest mean moving error of 1.92 cm, representing a 10% reduction relative to PointWorld"
+        },
+        {
+          "field": "benchmark",
+          "quote": "and a 28% lower all-point error (0.155 versus 0.214 cm)"
+        },
+        {
+          "field": "benchmark",
+          "quote": "The program achieves near-exact predictions on 66% of the clips, with a median error of 0.009 cm, and outperforms PointWorld on 81% of the clips."
+        },
+        {
+          "field": "benchmark",
+          "quote": "whereas UNITAS achieves 0.548 cm."
+        },
+        {
+          "field": "benchmark",
+          "quote": "3DProgramWorld 0.411 - 0.14 [ - 0.24, - 0.01] 0.003 0.552 90.4 82%"
+        },
+        {
+          "field": "benchmark",
+          "quote": "3DProgramWorld reduces UNITAS’s moving error by 25% ( - 0.14 cm, [-0.24,-0.01] ), static error by 95% (0.003 versus 0.059 cm), and final-frame error by 42% (0.552 versus 0.949 cm)."
+        },
+        {
+          "field": "benchmark",
+          "quote": "It also achieves a higher Acc@1 cm (90.4 versus 88.5%) and a lower error on 82% of the clips (median errors of 0.131 versus 0.472 cm)"
+        },
+        {
+          "field": "benchmark",
+          "quote": "PointWorld can see inside the container (3.53 and 3.51 cm)."
+        },
+        {
+          "field": "benchmark",
+          "quote": "With radar, the module lowers PointWorld’s container error by 20% (2.80 cm, [-1.22,-0.26] ), mainly on too-heavy lifts (3.79 against 7.27 cm)"
+        },
+        {
+          "field": "benchmark",
+          "quote": "without radar, it reaches only 3.05 cm"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "「注」官方 GitHub 仓库 AliBahri94/3DProgramWorld 仅托管项目页与视频（index.html、video/），项目页 Code 链接为占位 #；未找到程序/代码、学习状态或数据发布，weights/code/data 均记 unknown（未见公开）"
+        },
+        {
+          "field": "openness.license",
+          "quote": "License: CC BY 4.0"
+        }
+      ]
+    }
+  ]
+}

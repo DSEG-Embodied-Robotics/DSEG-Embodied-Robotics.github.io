@@ -1,0 +1,604 @@
+[
+  {
+    "id": "agent2body",
+    "name": "Agent2Body",
+    "aliases": [
+      "Giving LLM Agents a Body: Zero-Shot Whole-Body Operation of Humanoid Robots"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "Bournemouth University / University of Nottingham Ningbo China / Wuhan University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.43096",
+    "summary": "零训练让现成 CLI 智能体开人形，LocoManiLab 163/234",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "现成 CLI 智能体作规划内核：GPT-6.3 Astra（Codex，max reasoning）、GPT-6.1 Terra（Codex）、开源 DeepSeek-V4.1-Flash（OpenCode，本地 4×H200 vLLM）；底层为现成 SONIC 全身控制器（Unitree G1）",
+      "actionHead": "不输出关节/连续动作：Agent 每次发一条短命令（reach/right_x/walk/turn/grip 等，物理单位），平台转成 50 Hz 遥操作信号流交 SONIC 执行；手部目标用比例误差控制（式 2）",
+      "architecture": "Agent2Body 操作平台三件套：Act（全身短命令）/ See（按需头相机图像 + 深度 3D 测距）/ Feel（每次动作回执：位移、缺口、关节限位、手指阻力）；CLI agent 循环「发命令→读图像与回执→再决策」，平台无任务程序、不做训练",
+      "params": "未公开（不训练新模型；Agent 为现成 GPT-6.3 Astra / GPT-6.1 Terra / DeepSeek-V4.1-Flash，底层为现成 SONIC 控制器，正文未报参数量）"
+    },
+    "training": {
+      "data": "无机器人训练（agents use none of its demonstrations）；评测 LocoManiLab 234 任务（100 seen / 123 unseen / 11 unseen scenes，13 场景，102 atomic + 132 compositional）",
+      "compute": "不适用（无训练）；Astra 成功 episode 中位 29 条运动命令、机器人时间 37 s、含推理总时长 5 min；单任务最多 30 min wall-clock"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "Agent 无闭环控制频率（未公开）：平台以 50 Hz 向 SONIC 输出遥操作信号流（单条命令持续 0.5–数秒），Astra 成功 episode 中位 29 条运动命令、机器人时间 37 s、含推理总时长 5 min；50 Hz 为底层控制器输入流，不是 agent 闭环频率",
+      "benchmarks": [
+        {
+          "name": "LocoManiLab 全部 234 任务（Astra / GPT-6.3，无机器人训练）",
+          "metric": "任务解决率（成功率）",
+          "value": "163/234（69.7%；XR-1 129/234，55.1%）",
+          "note": "同初始状态；Astra 解 71 个 XR-1 未解任务，XR-1 解 37 个 Astra 未解任务（p=0.001）"
+        },
+        {
+          "name": "LocoManiLab seen tasks（100 题）",
+          "metric": "成功率",
+          "value": "70.0%（70/100；XR-1 86.0%）",
+          "note": "VLAs 在已见任务上领先"
+        },
+        {
+          "name": "LocoManiLab unseen tasks（123 题）",
+          "metric": "成功率",
+          "value": "68.3%（84/123；XR-1 33.3%）",
+          "note": "Astra 相对已见仅降 1.7 pp；XR-1 降 52.7 pp"
+        },
+        {
+          "name": "LocoManiLab unseen scenes（11 题）",
+          "metric": "成功率",
+          "value": "81.8%（9/11；最佳 VLA 27.3%）",
+          "note": "新房间未见场景"
+        },
+        {
+          "name": "四个 VLA 全败的 76 个未见任务",
+          "metric": "解决率",
+          "value": "49/76（64%）",
+          "note": "Astra 解决；图 4 按技能分组"
+        },
+        {
+          "name": "Astra 成功任务中的自纠错",
+          "metric": "占比",
+          "value": "113/163（69%，共 420 次纠正）",
+          "note": "至少一次自主纠正"
+        },
+        {
+          "name": "LocoManiLab 全部 234 任务（其他 CLI agent）",
+          "metric": "任务解决率（成功率）",
+          "value": "Terra（GPT-6.1）100/234（42.7%）；DeepSeek-V4.1-Flash 72/234（30.8%）",
+          "note": "同一 Agent2Body 平台；DeepSeek 本地 4×H200 运行，未见任务 34/123"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）；未找到 Agent2Body 官方仓库/代码/权重"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.43096",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.43096v1 [cs.RO] 27 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：Bournemouth University / University of Nottingham Ningbo China / Wuhan University（据论文作者栏）"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录判定：具名 agent 系统 Agent2Body（Act/See/Feel 操作平台 + CLI 闭环），有架构与 LocoManiLab 234 任务成绩；不训练新模型但属 agent 系统发布"
+      },
+      {
+        "field": "family",
+        "quote": "「注」归 EmbodiedAgent：现成 LLM CLI 智能体通过操作平台操控人形全身；非 VLA（不输出连续动作），非纯 benchmark/方法"
+      },
+      {
+        "field": "backbone",
+        "quote": "GPT-6.3 Astra ( OpenAI, 2026c ) and GPT-6.1 Terra ( OpenAI, 2026b ) run in Codex ( OpenAI, 2026a ) at maximum reasoning effort."
+      },
+      {
+        "field": "backbone",
+        "quote": "DeepSeek-V4.1-Flash ( DeepSeek-AI, 2026 ) runs in OpenCode ( OpenCode, 2026 ) at high reasoning effort on a single local server with four H200 GPUs through vLLM"
+      },
+      {
+        "field": "backbone",
+        "quote": "The body is Agent2Body, an operating platform that sits between a command-line (CLI) agent and SONIC, a whole-body controller for the Unitree G1 humanoid"
+      },
+      {
+        "field": "architecture",
+        "quote": "Agent2Body, our operating platform on top of SONIC, gives an unmodified CLI agent the ability to act with the whole body, to see, and to feel the result of each motion."
+      },
+      {
+        "field": "architecture",
+        "quote": "Our principle is to expose every ability of the robot and leave every decision to the agent"
+      },
+      {
+        "field": "architecture",
+        "quote": "A command describes what the agent wants. The receipt describes what happened: how far each hand, the feet, and the heading actually moved"
+      },
+      {
+        "field": "architecture",
+        "quote": "A finger meets resistance when delta_f is at least 10 degrees."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The agent sends one short command at a time, such as “move the right index finger to this point” or “turn 20 degrees”."
+      },
+      {
+        "field": "actionHead",
+        "quote": "The platform produces this stream at 50 Hz for the full duration of each command."
+      },
+      {
+        "field": "params",
+        "quote": "「注」未训练新模型：正文自述 nothing is trained；Agent 用现成 GPT-6.3 Astra / GPT-6.1 Terra / DeepSeek-V4.1-Flash，底层为现成 SONIC 控制器；正文未报参数量"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Over all 234 tasks, Astra solves 163 (69.7%, interval 63.5 to 75.2). XR-1, the best VLA, solves 129 (55.1%, interval 48.7 to 61.4)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Astra is at 70.0% on seen tasks and at 68.3% on unseen tasks."
+      },
+      {
+        "field": "benchmark",
+        "quote": "In the unseen scenes, Astra solves 9 of 11 tasks (81.8%) and the best VLA solves 3 (27.3%)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Of the 134 tasks in the two unseen splits, 76 are solved by none of the four VLAs. Astra solves 49 of these (64%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Among the 163 successes of Astra, 113 (69%) contain at least one such correction, with 420 corrections in total."
+      },
+      {
+        "field": "benchmark",
+        "quote": "It reaches 39.0% on seen tasks and 45.5% on unseen tasks"
+      },
+      {
+        "field": "benchmark",
+        "quote": "DeepSeek, running on one local server, solves 34 of 123 unseen tasks."
+      },
+      {
+        "field": "controlHz",
+        "quote": "A successful Astra episode has a median of 29 motion commands and takes a median of 37 seconds of robot time to reach success and 5 minutes of total time, including all reasoning."
+      },
+      {
+        "field": "openness",
+        "quote": "「注」2026-12-31 检索论文正文、arXiv 页面、GitHub 与 Hugging Face 未见 Agent2Body 官方仓库/项目页/权重发布；Codex、OpenCode、DeepSeek-V4.1-Flash 为所用现成组件"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  },
+  {
+    "id": "e5prit",
+    "name": "E5prit",
+    "aliases": [
+      "E5prit-RUA",
+      "E5prit-RSI",
+      "E5prit: Explore, Envision, Execute, Evaluate, and Evolve in 4D for Robot-Use Agents"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "ShadowAI / South China University of Technology / Tsinghua University / Beijing Normal University / Tianjin University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.43366",
+    "summary": "4D 世界动作模型+合同校验的 RUA，RoboDojo 97.77",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "论文：冻结 VLM 编码指令与 RGB（未点名）+ 冻结 π⁴ 几何骨干供 4D GAE 压缩；官方释放的 4D-WAM runtime 基于 PhysBrain-1.5-VLA-3B（3B）（来源：官方模型仓库，非论文正文）；所有 LLM 角色用 GPT-6.3 Astra",
+      "actionHead": "4D WAM 的动作 transformer（交叉注意冻结 VLM + 自注意，rectified flow 去噪）生成动作块；4D point response head 依前向运动学预测 token 3D 位移；预测不满足 4D contract 时退回几何运动原语",
+      "architecture": "E5prit 五阶段 RUA：Explore（程序建 4D 状态）→ Envision（4D WAM 联合预测动作块与 4D 状态）→ Execute → Evaluate（同一 4D contract 由 Critic 在执行前后校验，LLM 仅当程序无法恢复时作 Repairer）→ Evolve（RSI：Thinker/Engineer 改程序，过 Dev-Val 门后写入五层经验库）；E5prit-RUA 不练习，E5prit-RSI 在 RoboDojo 上练习后冻结",
+      "params": "未公开（论文未报参数量）；官方释放的 4D-WAM runtime 基于 PhysBrain-1.5-VLA-3B（3B）与 4D-GAE，另含 wam4d/best.safetensors 24.6 MB（来源：官方模型仓库，非论文正文）"
+    },
+    "training": {
+      "data": "4D GAE 与 4D WAM 在 RoboTwin 2.0、VLABench、LIBERO-Plus 与 RoboDojo 公开示教上训练；经验库 L1–L3 在三个仿真基准冷启动；E5prit-RSI 在 RoboDojo practice/validation layouts 上进化，测试每任务 ≥10 layouts",
+      "compute": "未公开（正文未报 GPU 型号/时长）；运行成本：E5prit-RUA 平均 800 s/episode、43.3 次 LLM 调用、2,240K tokens；E5prit-RSI 120 s、1.2 次、38.2K tokens"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "Agent 无固定闭环决策频率（未公开，按程序/4D contract 触发）：E5prit-RUA 平均 800 s/episode（中位 754 s），E5prit-RSI 平均 120 s（中位 89 s）；LLM 调用 43.3 vs 1.2 次/episode。官方释放的 4D-WAM runtime 注明 RoboDojo 25 Hz、32 步预测/16 步执行（来源：官方模型仓库，非论文正文），为动作执行/环境控制频率，非 agent 决策频率",
+      "benchmarks": [
+        {
+          "name": "RoboDojo 34 任务平均（E5prit-RUA，无练习）",
+          "metric": "平均 SR / Score",
+          "value": "SR 96.98% / Score 97.77（前 SOTA HERON-WorldRUA 82.81% / 85.87）",
+          "note": "四维度宏平均：Generalization 96.67/97.71、Long-horizon 93.75/95.88、Precision 97.50/97.50、Memory 100.00/100.00；每任务 ≥10 test layouts"
+        },
+        {
+          "name": "RoboDojo 34 任务平均（E5prit-RSI，含练习）",
+          "metric": "平均 SR / Score",
+          "value": "SR 92.83% / Score 94.78（前最佳练习法 HexaShell 87.52% / 89.80）",
+          "note": "Generalization 87.33/89.26、Long-horizon 90.26/95.49、Precision 98.75/99.03、Memory 95.00/95.32；8 轮演化从 60.25% 提升到 92.83%"
+        },
+        {
+          "name": "RoboDojo 34 任务平均（4D WAM 单独作为策略）",
+          "metric": "平均 SR / Score",
+          "value": "SR 29.48% / Score 36.42",
+          "note": "四维度：20.00/25.21、22.50/35.19、18.75/28.44、56.67/56.83；优于表内公开学习策略"
+        },
+        {
+          "name": "RoboDojo 运行成本（E5prit-RUA vs E5prit-RSI）",
+          "metric": "平均时长 / LLM 调用 / tokens",
+          "value": "800 s vs 120 s；43.3 vs 1.2 次；2,240K vs 38.2K tokens",
+          "note": "Table 3；中位 754 s vs 89 s；调 LLM 的 episode 占比 100% vs 1.8%"
+        },
+        {
+          "name": "六个接触密集任务消融（平均任务分）",
+          "metric": "任务分数",
+          "value": "4D WAM 单独 19.6；单次 GPT-6.3 Astra 程序 12.2；+经验库 54.2；+规则 4D 状态 78.1；+4D WAM 92.8",
+          "note": "Table 4；E5prit-RSI 最终平均 92.8"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "partial",
+      "data": "unknown",
+      "license": "Apache-2.0（HF 模型仓库）；论文 CC BY-NC-ND 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.43366",
+      "github": null,
+      "hf": [
+        "https://huggingface.co/E5prit/e5prit_4dwam"
+      ],
+      "site": "https://e5prit.github.io"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.43366v2 [cs.RO] 29 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：ShadowAI / South China University of Technology / Tsinghua University / Beijing Normal University / Tianjin University（据论文 PDF 作者栏；arXiv HTML 未列单位）"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录判定：具名 RUA 系统 E5prit（4D WAM + 4D contract 校验 + 五层经验库演化，E5prit-RUA/RSI 两版，RoboDojo 34 任务 SOTA），有架构与成绩"
+      },
+      {
+        "field": "family",
+        "quote": "「注」归 EmbodiedAgent：RUA 以可编辑程序驱动感知/运动工具，LLM 仅在程序无法恢复时介入；按库内口径 RUA 归 EmbodiedAgent"
+      },
+      {
+        "field": "architecture",
+        "quote": "We present E5prit, a 4D-aware RUA framework that addresses this challenge with a 4D world action model (WAM)."
+      },
+      {
+        "field": "architecture",
+        "quote": "The 4D WAM jointly generates an action and predicts the resulting 4D state of the scene, in the same metric space as the actual state reached after execution."
+      },
+      {
+        "field": "architecture",
+        "quote": "The LLM is thus invoked only when the program cannot resolve a violation on its own."
+      },
+      {
+        "field": "architecture",
+        "quote": "through which E5prit turns the experience gained from task execution into reusable skills and knowledge across episodes and tasks."
+      },
+      {
+        "field": "architecture",
+        "quote": "On this shared representation, we define the 4D contract, a set of physical criteria that each step of the program must satisfy."
+      },
+      {
+        "field": "architecture",
+        "quote": "A Critic checks the contract on the predicted outcome before execution and on the actual outcome afterward"
+      },
+      {
+        "field": "backbone",
+        "quote": "the 4D GAE turns the features of a frozen pi^4 backbone into 4D tokens"
+      },
+      {
+        "field": "backbone",
+        "quote": "A frozen vision-language model encodes the instruction and the RGB frames, and the cross-attention layers read its tokens."
+      },
+      {
+        "field": "backbone",
+        "quote": "All LLM roles in both agents use GPT-6.3 Astra"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The action chunk comes from an action transformer u_theta that alternates cross-attention and self-attention."
+      },
+      {
+        "field": "actionHead",
+        "quote": "We train u_theta with rectified flow [ 46 ] to turn Gaussian noise a^0 into the demonstrated chunk a^1"
+      },
+      {
+        "field": "actionHead",
+        "quote": "A 4D point response head then predicts the outcome of the chunk."
+      },
+      {
+        "field": "params",
+        "quote": "「注」论文未报参数量；官方释放的 4D-WAM runtime 基于 PhysBrain-1.5-VLA-3B（3B）与 4D-GAE，另含 wam4d/best.safetensors 24.6 MB（来源：官方模型仓库，非论文正文）"
+      },
+      {
+        "field": "trainingData",
+        "quote": "We train the 4D GAE on demonstrations from RoboTwin 2.0 [ 11 ] , VLABench [ 92 ] , LIBERO-Plus [ 21 ] , and the official public demonstrations of RoboDojo."
+      },
+      {
+        "field": "trainingData",
+        "quote": "we cold-start the library by running the five stages on the three simulation benchmarks"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On RoboDojo [ 12 ] , E5prit-RUA achieves a score of 97.77, surpassing the previous state of the art without practice, HERON-WorldRUA [ 53 ] (85.87)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "After practice, the programs are frozen and achieve a score of 94.78, surpassing HexaShell [ 22 ] (89.80)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "E5prit-RUA (ours) 96.67 97.71 93.75 95.88 97.50 97.50 100.00 100.00 96.98 97.77"
+      },
+      {
+        "field": "benchmark",
+        "quote": "E5prit-RSI* (ours) 87.33 89.26 90.26 95.49 98.75 99.03 95.00 95.32 92.83 94.78"
+      },
+      {
+        "field": "benchmark",
+        "quote": "4D WAM (ours) 20.00 25.21 22.50 35.19 18.75 28.44 56.67 56.83 29.48 36.42"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Each task is evaluated on at least 10 test layouts."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across eight rounds, evolution raises the average success rate of E5prit-RSI from 60.25% to 92.83% ( Figure 5 a )."
+      },
+      {
+        "field": "controlHz",
+        "quote": "Mean time (s) 800 120 Median time (s) 754 89 Episodes with LLM calls (%) 100 1.8 LLM calls per episode 43.3 1.2 Tokens per episode 2,240K 38.2K"
+      },
+      {
+        "field": "controlHz",
+        "quote": "It attempts each task directly, without practicing it beforehand."
+      },
+      {
+        "field": "controlHz",
+        "quote": "Preserves RoboDojo 25 Hz, 14-D dual-arm absolute joint actions, 32-step prediction / 16-step execution.（来源：官方模型仓库，非论文正文）"
+      },
+      {
+        "field": "weights",
+        "quote": "「注」HF 仓库 E5prit/e5prit_4dwam（Apache-2.0）commit “Initial release of E5prit 4D-WAM weights and runtime”（2026-12-28）含 wam4d、gae4d、physbrain 权重（来源：官方模型仓库，非论文正文）"
+      },
+      {
+        "field": "weights",
+        "quote": "「注」上述 HF 权重实测 HTTP 200 可下载；官方项目页 e5prit.github.io 仍标 “Code soon”，RUA agent/harness/经验库与评测代码未发布（来源：官方模型仓库，非论文正文）"
+      },
+      {
+        "field": "code",
+        "quote": "「注」HF 仓库含 runtime 代码（evolve4d、physbrain、XPolicyLab、Pi4），但无 RUA agent/工具库/评测代码；项目页仍标 Code soon，code 记 partial（来源：官方模型仓库，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY-NC-ND 4.0"
+      },
+      {
+        "field": "license",
+        "quote": "「注」HF 模型仓库模型卡 license 为 apache-2.0；论文为 CC BY-NC-ND 4.0（来源：官方模型仓库，非论文正文）"
+      }
+    ]
+  },
+  {
+    "id": "narua-0",
+    "name": "Narua-0",
+    "aliases": [
+      "Narua-0: An Agentic-Native Model for Embodied Navigation",
+      "Narua-0 9B"
+    ],
+    "family": "VLN",
+    "org": "EvoVerse Lab（Shenzhen Research Institute of Big Data）/ AgiBot / 香港中文大学（深圳）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.42510",
+    "summary": "9B agentic 导航模型+harness，R2R-CE 71.5%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Qwen3.5-9B dense 作 agentic-native VLM（冻结视觉编码器，微调 adapter 与 LLM；真机用 NVFP4 量化经 vLLM）；冻结点目标控制器：仿真默认 111M Flow-Critic RGB-D（DINOv2-Base + 深度 + 里程计，Rectified Flow 速度块 + safety critic），轻量部署用 7M SRU 纯深度策略",
+      "actionHead": "VLM 不输出稠密动作，输出 thought + 结构化 tool call（delegate 指定相机视角与归一化 2D 地面像素；update_plan / observe / observe_map / tag_node / retrace / stop）；harness 用深度把像素投影为局部 3D 目标，交冻结点目标控制器执行 K 个控制步",
+      "architecture": "agentic-native VLM 运行在具身导航 harness：append-only 多轮上下文 + 前缀 KV 缓存、拓扑节点记忆 G_t（位姿/楼层/标签）、探索-记忆-图恢复工具集；训练三阶段：ARGR 闭环数据采集 → 轮次掩码 RUFT + 控制器训练 → harness 内在线 GRPO；VLM 权重跨控制器/仿真/真机迁移",
+      "params": "VLM 为 Qwen3.5-9B dense（9B）；默认仿真点目标控制器 111M（Flow-Critic）；轻量 SRU 纯深度控制器 7M"
+    },
+    "training": {
+      "data": "4.3k 条 ARGR 闭环仿真 episodes（R2R/RxR；RL 阶段含 R2R/RxR/HM3D online rollout pool）；仿真训练，真机零样本部署",
+      "compute": "18 H100 GPU-hours（RUFT + 控制器训练 + 在线 GRPO 合计）；比大型 VLA 少 20×–200×"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "Agent 无闭环控制频率（未公开）：VLM 按 turn 决策，单卡 H20 平均 0.80 s/VLM turn、23.3 s/episode（含 15.8 s VLM 推理；prefix caching 命中率 87.9%，TTFT 0.91→0.22 s）；每 turn 内点目标控制器执行 K 个控制步，未报 Hz",
+      "benchmarks": [
+        {
+          "name": "R2R-CE val_unseen（0-NavMesh）",
+          "metric": "SR / SPL / NE / OSR",
+          "value": "SR 71.5%、SPL 54.1%、NE 3.67 m、OSR 82.1%",
+          "note": "RUFT 单独 66.7% SR / 50.0 SPL / 4.11 m / 79.9；在线 GRPO +4.8 pp"
+        },
+        {
+          "name": "RxR-CE val_unseen（0-NavMesh）",
+          "metric": "SR / SPL / NE / nDTW",
+          "value": "SR 73.3%、SPL 48.2%、NE 3.19 m、nDTW 52.8%",
+          "note": "RUFT 单独 69.4% SR / 45.1 SPL / 3.92 m / 50.0；在线 GRPO +3.9 pp"
+        },
+        {
+          "name": "ObjectNav 零样本（MP3D val）",
+          "metric": "SR / SPL / Oracle SR",
+          "value": "SR 37.7%、SPL 16.0%、Oracle SR 52.3%",
+          "note": "无 ObjectNav 训练；冻结 VLM+harness 零样本"
+        },
+        {
+          "name": "ObjectNav 零样本（HM3D v2 val）",
+          "metric": "SR / SPL / Oracle SR",
+          "value": "SR 60.8%、SPL 29.0%、Oracle SR 81.9%",
+          "note": "无 ObjectNav 训练；较 WMNav +2.7 pp；SPL 29.0 高于 SuperNav 学习执行器 12.8"
+        },
+        {
+          "name": "长程重建场景零样本（6 条路线）",
+          "metric": "路线完成数 / NE",
+          "value": "6/6 完成；NE 0.31–0.79 m；最长 92.6 m、43 次工具调用",
+          "note": "Table 5；未做场景微调"
+        },
+        {
+          "name": "Harness 消融（Dual mean SR）",
+          "metric": "SR",
+          "value": "full harness 72.4%（71.5/73.3）vs minimal 63.7%（62.5/64.9）",
+          "note": "+8.7 pp；Oracle SR 82.9 vs 82.8；去掉 update_plan 降 13.1 pp"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开（官方仓库暂无 LICENSE；论文 arXiv.org perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.42510",
+      "github": "https://github.com/Evoverse-Lab/Narua-0",
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.42510v1 [cs.RO] 26 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：EvoVerse Lab at Shenzhen Research Institute of Big Data / AgiBot / The Chinese University of Hong Kong, Shenzhen（论文作者栏与官方仓库 README 一致）"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录判定：具名模型 Narua-0（9B agentic-native 导航模型 + 具身 harness，4.3k episodes/18 H100 GPU-h，R2R-CE 71.5%、RxR-CE 73.3%），有架构与成绩"
+      },
+      {
+        "field": "family",
+        "quote": "「注」归 VLN：视觉语言连续导航模型（R2R-CE/RxR-CE，含 ObjectNav 零样本迁移）；agentic harness 为模型自带推理/记忆组件"
+      },
+      {
+        "field": "architecture",
+        "quote": "We introduce Narua-0, the first agentic-native navigation model designed with an embodied harness"
+      },
+      {
+        "field": "architecture",
+        "quote": "Narua-0 combines an agentic-native VLM with a frozen point-goal controller"
+      },
+      {
+        "field": "architecture",
+        "quote": "Narua-0 handles instruction grounding, spatial memory, and error recovery while sending local motion targets to a separate locomotion controller."
+      },
+      {
+        "field": "architecture",
+        "quote": "With ARGR data, we train the VLM inside the harness using supervised fine-tuning and online RL, finishing in 18 H100 GPU-hours from 4.3k simulation episodes."
+      },
+      {
+        "field": "architecture",
+        "quote": "The harness builds a dynamic topological graph G_t=(V_t,E_t) online from onboard RGB-D views and relative odometry."
+      },
+      {
+        "field": "backbone",
+        "quote": "We initialize the VLM from Qwen3.5-9B."
+      },
+      {
+        "field": "backbone",
+        "quote": "Our default 111M-parameter simulated controller projects each target pixel via onboard depth into a local target frame."
+      },
+      {
+        "field": "backbone",
+        "quote": "we integrate a 7M recurrent pure-depth policy paired with a small depth encoder."
+      },
+      {
+        "field": "backbone",
+        "quote": "A shared DINOv2-Base backbone [ 88 ] fused with depth features and relative odometry feeds a transformer context encoder."
+      },
+      {
+        "field": "actionHead",
+        "quote": "the VLM selects a camera view v and a normalized 2D floor pixel"
+      },
+      {
+        "field": "actionHead",
+        "quote": "The controller never reads language and takes only (v,p) as input."
+      },
+      {
+        "field": "params",
+        "quote": "The VLM serves a quantized NVFP4 Qwen3.5-9B checkpoint via vLLM under the same harness interface"
+      },
+      {
+        "field": "trainingData",
+        "quote": "To collect closed-loop supervision over long routes, we propose Autonomous Rollout with Ground-Truth-Guided Recovery (ARGR)"
+      },
+      {
+        "field": "trainingData",
+        "quote": "we deploy the frozen VLM onboard a physical quadruped with no real-world training data"
+      },
+      {
+        "field": "benchmark",
+        "quote": "After post-training inside the harness, Narua-0 reaches 71.5% success on R2R-CE and 73.3% on RxR-CE from only 4.3k simulation episodes and 18 H100 GPU-hours"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across full validation, Narua-0 also attains 54.1% SPL on R2R-CE and 48.2% SPL with 52.8% nDTW on RxR-CE under pure binary terminal-success RL."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Among methods without NavMesh pathfinding, Narua-0 ranks second on R2R-CE OSR (82.1%) and RxR-CE NE (3.19 m)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "In Table 4 , Narua-0 reaches 37.7% SR and 16.0% SPL on MP3D and 60.8% SR and 29.0% SPL on HM3D"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Narua-0 completes all six long-horizon routes, spanning up to 92.6 m and 43 tool calls, with terminal error below 1 m and no scene fine-tuning."
+      },
+      {
+        "field": "benchmark",
+        "quote": "the minimal action interface reaches 62.5%/64.9% SR and 63.7% Dual mean, whereas the full harness reaches 71.5%/73.3% SR and 72.4% Dual mean"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Full post-training across RUFT, controller training, and online GRPO takes 18 H100 GPU-hours"
+      },
+      {
+        "field": "controlHz",
+        "quote": "Narua-0 averages 0.80 s per VLM turn ( Figure 7 ) and 23.3 s end to end per episode, including 15.8 s of VLM inference."
+      },
+      {
+        "field": "controlHz",
+        "quote": "prefix caching achieves an 87.9% hit rate and cuts mean TTFT by 4.13 x , from 0.91 s to 0.22 s."
+      },
+      {
+        "field": "code",
+        "quote": "Code: https://github.com/Evoverse-Lab/Narua-0"
+      },
+      {
+        "field": "code",
+        "quote": "「注」官方仓库 Evoverse-Lab/Narua-0 可访问，当前仅 README.md 与 assets/；Release Roadmap 中 harness/评测代码、9B 权重（HF）、ARGR 数据与训练管线均未勾选（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "weights",
+        "quote": "「注」README 徽章与 Release Roadmap 标 Weights Coming Soon（Hugging Face）；HF 检索无 Narua-0 模型，weights 记 unknown（未见公开）（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "license",
+        "quote": "「注」官方仓库无 LICENSE 文件；论文为 arXiv.org perpetual non-exclusive license（来源：官方仓库，非论文正文）"
+      }
+    ]
+  }
+]

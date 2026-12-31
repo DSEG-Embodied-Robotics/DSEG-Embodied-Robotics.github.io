@@ -1158,5 +1158,60 @@
     "id": "2612.43759",
     "date": "2026-12-30",
     "reason": "LabWM：自述 physical AI platform（实验室世界模型 + LabWM-IDE agent），复用现成前沿模型"
+  },
+  {
+    "id": "2612.46774",
+    "date": "2026-12-31",
+    "reason": "SOLVER：scale-free 框架更新单一 Action-Expert LoRA，VLA 自训练/RSI 训练框架"
+  },
+  {
+    "id": "2612.46574",
+    "date": "2026-12-31",
+    "reason": "RegICL：retrieval-augmented VLA 加 object bounding boxes，retrieval 方法+输入模块"
+  },
+  {
+    "id": "2612.46521",
+    "date": "2026-12-31",
+    "reason": "DuoFrame：独立控制器 + 冻结 VLA 的双分支 steering 方法"
+  },
+  {
+    "id": "2612.46275",
+    "date": "2026-12-31",
+    "reason": "Deixis：two-point interface + 微调 pointer VLM，复用 X-VLA/pi_0.5"
+  },
+  {
+    "id": "2612.46016",
+    "date": "2026-12-31",
+    "reason": "Patch2Fly：冻结 PaliGemma 2 3B 加 LoRA/预测头的 dense action supervision 框架"
+  },
+  {
+    "id": "2612.46953",
+    "date": "2026-12-31",
+    "reason": "ReCAST-WAM：训练期条件/监督增强方法，不改架构/参数/推理时延"
+  },
+  {
+    "id": "2612.46840",
+    "date": "2026-12-31",
+    "reason": "InstantWAM：冻结 WAM 上的免训练推理加速（NFE 10→1.62）"
+  },
+  {
+    "id": "2612.46225",
+    "date": "2026-12-31",
+    "reason": "ED-WAM：面向 Fast-WAM 的执行感知自适应去噪加速，免重训"
+  },
+  {
+    "id": "2612.46951",
+    "date": "2026-12-31",
+    "reason": "CompWorld：视频世界模型的组合动作控制框架，在内部模型上加模块"
+  },
+  {
+    "id": "2612.44403",
+    "date": "2026-12-31",
+    "reason": "ACA：训练无关的 VLA 异步分块+推理调度框架，纯加速"
+  },
+  {
+    "id": "2612.42533",
+    "date": "2026-12-31",
+    "reason": "ThinkBackVLA：免训练适配方法（冻结 Qwen3-VL-4B + GR00T N1.7），无新模型"
   }
 ]

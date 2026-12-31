@@ -1,0 +1,647 @@
+[
+  {
+    "id": "kinvas-wam",
+    "name": "Kinvas-WAM",
+    "aliases": [
+      "Kinvas",
+      "Kinematic Canvas WAM"
+    ],
+    "family": "WAM",
+    "org": "Meta Reality Labs Research / 慕尼黑工业大学（TUM）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.44926",
+    "framework": {
+      "backbone": "基于 Cosmos3-Nano 世界动作模型（冻结 reasoner tower 与视频 VAE）；运动学画布分支与观测视频共享冻结 VAE、token 投影与位置索引",
+      "actionHead": "flow matching 联合生成未来观测、运动学画布与 32 步动作 chunk；观测、画布、动作 token 在骨干注意力掩码下互相注意",
+      "architecture": "在 WAM 视频流之外增加一条像素对齐的运动学画布流（相机画布 + 本体感觉画布，由前向运动学与相机标定渲染），并用 agent-centric foveation 围绕末端动态裁剪静态视角；无需改骨干，仅新增 modality embedding",
+      "params": "未公开（正文未给 Cosmos3-Nano 参数量；唯一新增参数是可学习 modality embedding）"
+    },
+    "training": {
+      "data": "DROID（用 PointWorld 恢复外参后保留 34,198 条 episode，约 50%）；RoboTwin 2.0 每任务 50 条 clean 演示",
+      "compute": "32× H100 训练约 2 天"
+    },
+    "perf": {
+      "controlHz": 15,
+      "hzNote": "真机 Franka 在 joint impedance control 下以 15 Hz 执行；每 32 步 chunk 执行前 16 步后重规划（约 1.07 s 一次）；单次策略调用 0.78 s（A100 80GB，bfloat16，4 步 flow matching、CFG 1.0，不含视频解码）",
+      "benchmarks": [
+        {
+          "name": "RoboLab-120",
+          "metric": "成功率 / Score",
+          "value": "成功率 44.5%、Score 59.0（RGB-only 27.7/44.8；官方 Cosmos3-Nano-Policy 36.8/51.9）"
+        },
+        {
+          "name": "REALM",
+          "metric": "成功率 / 任务进度",
+          "value": "成功率 68.0%、进度 87.3%（RGB-only 56.0/79.7）"
+        },
+        {
+          "name": "RoboTwin 2.0（仅 clean 训练）",
+          "metric": "成功率",
+          "value": "clean 90.2%、randomized 68.2%、Avg 79.2%（RGB-only 83.5/59.0/71.2）"
+        },
+        {
+          "name": "真机 Franka 5 任务（zero-shot，27 trials/method）",
+          "metric": "平均成功率",
+          "value": "82%（pi_0.5 40%、RGB-only 39%、DreamZero 34%）"
+        },
+        {
+          "name": "RoboLab-120（随机外部位姿）",
+          "metric": "成功率",
+          "value": "88.8%（RGB-only 65.0%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.44926",
+      "site": "https://wrchen530.github.io/kinvas/"
+    },
+    "summary": "Cosmos3-Nano 加运动学画布，RoboLab 44.5%，真机 82%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "We instantiate our WAM based on Cosmos3-Nano ( Agarwal et al., 2026 ) , where the kinematic branch matches the observation video in frames, resolution, and layout"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Image frames are encoded into latent tokens by a pretrained VAE, and future observation and action tokens are generated jointly via flow matching ( Lipman et al., 2023 ) ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present Kinvas-WAM, which renders this known geometry into each camera’s image space as a kinematic canvas (Kinvas)"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The only new parameter is a learnable modality embedding"
+      },
+      {
+        "field": "training.data",
+        "quote": "We recover metric extrinsics for the exterior cameras with PointWorld ( Huang et al., 2026 ) and keep the 34,198 episodes where this succeeds, about 50% of the dataset."
+      },
+      {
+        "field": "training.data",
+        "quote": "we train on 50 clean demonstration episodes per task and evaluate in both clean and randomized scenes across all 50 tasks"
+      },
+      {
+        "field": "training.compute",
+        "quote": "We evaluate power-schedule EMA weights ( sigma_rel=0.1 ) and train on 32 H100 GPUs for about 2 days."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The policy predicts 32-step chunks and executes the first 16 per replan under joint impedance control at 15 Hz."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "On one NVIDIA A100 80 GB GPU in bfloat16, Kinvas-WAM runs at 0.78 s per call at 4 flow-matching steps and CFG 1.0"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Compared with the RGB-only baseline, Kinvas-WAM improves the success rate from 27.7 to 44.5 and the average score from 44.8 to 59.0 (pooled over episodes)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Over RGB-only, it improves the success rate from 56.0 to 68.0 and the task progression from 79.7 to 87.3."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Kinvas-WAM improves over RGB-only from 83.5 to 90.2 on clean scenes and from 59.0 to 68.2 on the unseen randomized scenes"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Kinvas-WAM achieves 82% mean success across five tasks (average over tasks, n=27 trials per method), against 40% for pi_0.5 , 39% for RGB-only and 34% for DreamZero"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Under randomly placed exterior cameras, its success stays at 88.8% while an RGB-only baseline falls to 65.0%."
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code coming soon.（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方项目页 https://wrchen530.github.io/kinvas/ 的 Code 按钮为 disabled 的 “Code soon”，正文与页面均未给 GitHub/HF 链接；GitHub 搜索无官方仓库、HF 搜索无模型，故 weights/code/data 均判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」论文页为 arXiv.org perpetual non-exclusive license；项目页未给代码/权重许可，license 写未公开。"
+      }
+    ]
+  },
+  {
+    "id": "hi-am",
+    "name": "Hi-AM",
+    "aliases": [
+      "HiAM",
+      "Hi-AM WAM"
+    ],
+    "family": "WAM",
+    "org": "北京人形机器人创新中心（Beijing Humanoid Robot Innovation Center）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.44425",
+    "framework": {
+      "backbone": "冻结 DINOv3-L 视觉编码器（语义特征空间）+ 深层窄 DiT 视频骨干 + 训练期浅宽 DDT 速度头（推理丢弃）",
+      "actionHead": "动作分支复用单次视频前向缓存的 K/V，经联合注意力在 K 步 iMF 中生成 H=32 动作 chunk（默认 K=4，可 K=2）；动作中心视觉 token 重加权仅由动作损失监督",
+      "architecture": "语义潜空间 WAM：单次视频前向提供未来条件，动作分支在缓存 K/V 上做少步去噪；双 iMF（video single-pass + action interval-average）+ 动作中心 token 重加权；可叠加多源具身预训练与仅训练用空间监督",
+      "params": "0.9B active（部署时）；训练期 DDT 头与空间辅助头丢弃"
+    },
+    "training": {
+      "data": "四源机器人预训练 6,944.3 indexed trajectory-view hours（AgiBotWorld-Beta 30%、InternData-A1 20%、RoboCOIN 22%、OXE-DROID 30%）；from-scratch 各 benchmark 单独训练；真机 WBC 每任务 200 条演示",
+      "compute": "from-scratch 8× H100；具身预训练 64 GPU × 100K steps"
+    },
+    "perf": {
+      "controlHz": 30,
+      "hzNote": "策略动作网格 30 Hz（H=32，每 chunk 取前 30 步 = 1.0 s，插值成 50 步给 50 Hz 底层控制器）；闭环 RTC 每 15 步（0.5 s，2 Hz）重规划；Jetson Thor 上 4-NFE 137.21 ms、2-NFE 114.70 ms，支持 >5 Hz 重规划预算；RTX 5090 上 2-NFE 70.36 ms（14.2 Hz）为统一基准推理延迟",
+      "benchmarks": [
+        {
+          "name": "SIMPLE（6 任务 × 3 随机化设置 × 10 trials）",
+          "metric": "成功率",
+          "value": "62.2%（112/180；pi_0.5 51.1%、GR00T N1.6 48.9%、Efficient-WAM 52.8%）"
+        },
+        {
+          "name": "LIBERO / LIBERO-Plus（from scratch，4-NFE）",
+          "metric": "成功率",
+          "value": "LIBERO 94.10%、LIBERO-Plus 68.52%（2-NFE 94.15% / 68.14%）"
+        },
+        {
+          "name": "LIBERO-Plus / RoboTwin 2.0（+ Embodied Pretraining，2-NFE）",
+          "metric": "成功率",
+          "value": "LIBERO-Plus 82.16%；RoboTwin C2C 81.40%、C2R 42.50%、Avg 61.95%"
+        },
+        {
+          "name": "真机人形 WBC 4 任务（10 trials/任务）",
+          "metric": "成功率",
+          "value": "85%（34/40；pi_0.5 17/40、Fast-WAM 12/40）"
+        },
+        {
+          "name": "真机人形 decoupled loco-manip 4 任务（10 trials/任务）",
+          "metric": "成功率",
+          "value": "70.0%（28/40）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY-NC-ND 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.44425",
+      "site": "https://hi-am.github.io"
+    },
+    "summary": "0.9B 语义 WAM，LIBERO-Plus 68.5%，真机 85%/70%",
+    "confidence": "high",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "Hi-AM uses a frozen DINOv3-L encoder [ 50 ] and has 0.9B active parameters at deployment."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the action branch predicts chunks of H=32 actions over the single-pass video cache using K=4 denoising steps by default"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Hi-AM predicts the future in the semantic feature space of a frozen visual encoder rather than in video-VAE latents, so that its backbone can focus on temporal dynamics."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "action-centric visual token reweighting, supervised by the action loss alone, lets the action branch emphasize visual tokens relevant to the instruction and robot state."
+      },
+      {
+        "field": "framework.params",
+        "quote": "With 0.9B parameters and no video-generation or embodied pretraining, Hi-AM achieves 68.1% on the perturbed LIBERO-Plus benchmark with 2-step action denoising"
+      },
+      {
+        "field": "training.data",
+        "quote": "pools four open manipulation datasets totaling 6,944.3 indexed trajectory-view hours"
+      },
+      {
+        "field": "training.data",
+        "quote": "four public robot manipulation datasets (AgiBotWorld-Beta [ 1 ] , InternData-A1 [ 55 ] , RoboCOIN [ 64 ] , and OXE-DROID [ 27 ]"
+      },
+      {
+        "field": "training.data",
+        "quote": "For each task, we collect 200 real-robot demonstrations for training."
+      },
+      {
+        "field": "training.compute",
+        "quote": "From-scratch models are trained on 8x NVIDIA H100 GPUs"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Pretraining runs for 100,000 steps on 64 GPUs with a global batch size of 1,024"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "At deployment, Hi-AM predicts H=32 policy actions at 30 Hz ; for each chunk, we take the first 30 policy steps ( 1.0 s )"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Under the matched eager-PyTorch RTX 5090 benchmark in Tab. 2 , Hi-AM runs in 70.36 ms (14.2 Hz) at 2-NFE"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "in closed-loop execution we trigger a new planning cycle every s_replan=15 policy steps ( 0.5 s , 2 Hz ) to match the execution horizon and maintain a steady trajectory cadence."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Hi-AM attains the highest overall success rate at 112 of 180 trials (62.2%)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Hi-AM reaches 94.10%, remaining competitive with compact video-pretrained baselines."
+      },
+      {
+        "field": "benchmark",
+        "quote": "on LIBERO-Plus, Hi-AM attains 68.52%, outperforming Fast-WAM (53.82%) by over 14 percentage points"
+      },
+      {
+        "field": "benchmark",
+        "quote": "At 2-NFE, LIBERO-Plus rises by 14.02 points to 82.16%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "RoboTwin 2.0 C2R increases more than fivefold from 8.00% to 42.50%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Hi-AM succeeds in 34 of 40 trials (85%), compared with 17 for pi_0.5 and 12 for Fast-WAM"
+      },
+      {
+        "field": "benchmark",
+        "quote": "from-scratch Hi-AM succeeds in 28 of 40 onboard trials (70.0%, Tab. 5 )"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code release coming soon（来源：官方项目页，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方项目页 https://hi-am.github.io 只链 arXiv/PDF，页面按钮 title 为 “Code release coming soon”；正文未给 GitHub/HF 链接，GitHub 搜索无官方仓库、HF 无对应模型，故 weights/code/data 均判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」论文页为 CC BY-NC-ND 4.0；未见代码/权重发布，故 openness.license 记论文许可。"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Dual improved mean flows (iMF) enable single-pass future conditioning and few-step action generation"
+      },
+      {
+        "field": "training.data",
+        "quote": "Samples are drawn by first selecting a data source according to fixed mixture weights (OXE-DROID 30%, AgiBotWorld-Beta 28%, RoboCOIN 22%, and InternData-A1 20%)"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "At K=4 , the optimized deployment runtime achieves 40.37 ms on RTX 5090 and 137.21 ms on Jetson Thor, fitting well within the 200 ms ( 5 Hz ) onboard replanning budget"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "While our optimized onboard 4-NFE runtime ( 137.21 ms , Tab. S1 ) supports replanning above 5 Hz"
+      }
+    ]
+  },
+  {
+    "id": "gamma-zero",
+    "name": "Gamma-Zero（γ₀）",
+    "aliases": [
+      "Gamma-Zero",
+      "γ0",
+      "Gamma0",
+      "gamma_0"
+    ],
+    "family": "WAM",
+    "org": "中国电信 TeleAI / 西北工业大学 / 复旦大学 / 上海交通大学 / Gamma Robotics",
+    "released": "2026-12",
+    "venue": "arXiv 2612.44265",
+    "framework": {
+      "backbone": "System 2 两个耦合 DiT：5B Video Expert 由 Wan2.2-TI2V-5B 初始化（预测未来 egocentric 视频 latent），1B Interaction Expert 预测 H 步 39 维交互轨迹；System 1 为 0.5B Whole-Body Motion Expert（DiT，38 维全身运动参考）",
+      "actionHead": "System 1 的 Whole-Body Motion Expert 输出 H 步全身运动参考（root 9 维 + 29 关节 = 38 维）；System 0（ECHO tracker）以 50 Hz 本体反馈跟踪并输出低层电机命令",
+      "architecture": "三层 coarse-to-fine：System 2 联合预测未来视频与交互轨迹 → System 1 生成全身运动 → System 0 跟踪；interaction-mediated asymmetric attention 让 System 1 仅通过交互 token 隐状态获取视觉上下文；三阶段渐进训练（ego 预训练 → 全身 mid-training → 任务微调）",
+      "params": "约 6.5B（System 2+1）：5B Video Expert + 1B Interaction Expert + 0.5B Whole-Body Motion Expert"
+    },
+    "training": {
+      "data": "11,030 h egocentric 操作数据：预训练约 10,000 h（8,210 h 自采 + EgoVerse 1,150 h + EgoDex 640 h），mid-training 1,030 h 配对全身运动（Lightwheel 899 h + UnifoLM 131 h）；另有任务演示（KODA 转换 + 真机遥操作）",
+      "compute": "预训练 64× H100 × 168 h；mid-training 16× H100 × 72 h"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "正文未给策略闭环控制频率：真机 System 0 用 ECHO tracker 以 50 Hz 跟踪全身运动（属底层控制器，不计入）；gamma_0 异步更新交互/全身运动参考；真机策略推理在单张 RTX 4090 上运行，正文未报单次推理延迟或更新频率。",
+      "benchmarks": [
+        {
+          "name": "LocoManiLab（234 任务）",
+          "metric": "成功率",
+          "value": "Overall 49.3%；seen atomic 90.7%、compositional 79.5%；unseen tasks 23.5%、unseen scenes 12.7%"
+        },
+        {
+          "name": "HumanoidArena Base（7 任务，420 trials）",
+          "metric": "成功率",
+          "value": "single-task 85.00%、multi-task 74.76%"
+        },
+        {
+          "name": "真机 Unitree G1 4 任务（40 trials）",
+          "metric": "成功率 / 平均进度",
+          "value": "成功率 75.0%（30/40）、平均进度 89.6%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "unknown",
+      "license": "CC BY-NC 4.0（官方仓库 LICENSE）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.44265",
+      "github": "https://github.com/Gamma-Robot/Gamma-Zero",
+      "hf": [
+        "GammaRobotics/Gamma-Zero"
+      ],
+      "site": "https://gamma0-robotics.github.io"
+    },
+    "summary": "6.5B 三层 WAM，LocoManiLab 49.3%，真机 75%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "The Video Expert , initialized from Wan2.2-TI2V-5B ( Team Wan et al., 2025 ) , predicts future egocentric video latents V_f on a spatiotemporal grid."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "System 1 consists of a Whole-Body Motion Expert , a DiT that predicts a whole-body reference M=(m_k)_k=1^H ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Within a single denoising process, interaction-mediated asymmetric attention gives System 1 access to visual context only through the evolving interaction states of System 2."
+      },
+      {
+        "field": "framework.params",
+        "quote": "gamma_0 contains approximately 6.5B parameters across Systems 2 and 1."
+      },
+      {
+        "field": "training.data",
+        "quote": "As shown in Fig. 3 , our pretraining and mid-training datasets comprise 11,030 hours of egocentric manipulation demonstrations."
+      },
+      {
+        "field": "training.compute",
+        "quote": "Pretraining System 2 takes 168 hours on 64 NVIDIA H100 GPUs with a global batch size of 1,536 clips."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "gamma_0 and all baselines use the same ECHO controller ( Wang et al., 2026c ) for whole-body motion tracking at 50 Hz."
+      },
+      {
+        "field": "benchmark",
+        "quote": "gamma_0 achieves the highest overall success rate of 49.3% across 234 tasks, surpassing Xiaomi-Robotics-1 by 1.4 percentage points."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On the 100 seen tasks, gamma_0 ranks first in both categories, achieving 90.7% success on atomic tasks and 79.5% on compositional tasks."
+      },
+      {
+        "field": "benchmark",
+        "quote": "gamma_0 achieves the highest overall success rate under both training strategies, reaching 85.00% in the single-task setting and 74.76% in the multi-task setting."
+      },
+      {
+        "field": "benchmark",
+        "quote": "gamma_0 achieves the highest overall success rate of 75.0% and mean progress of 89.6%, outperforming the strongest baseline by 22.5 and 16.6 percentage points, respectively."
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/Gamma-Robot/Gamma-Zero"
+      },
+      {
+        "field": "hf",
+        "quote": "https://huggingface.co/GammaRobotics/Gamma-Zero"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Official implementation of Gamma-Zero (γ₀, Gamma0), a coarse-to-fine world-action model for humanoid loco-manipulation by Gamma Robotics and TeleAI.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The release includes ten policy checkpoints, a shared VAE, three cached prompt tables and the original recordings from both benchmarks.（来源：Hugging Face 模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」官方仓库/HF 只发布推理代码、10 个 policy checkpoint、共享 VAE 与评测录像；训练数据（8,210 h 自采 + EgoVerse/EgoDex/Lightwheel/UnifoLM）未见发布，判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "Original Gamma-Zero code and documentation are licensed under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)（来源：官方仓库 LICENSE，非论文正文）"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "a_k=[e_k^L,e_k^R,r_k^A,h_k^L,h_k^R]inmathbbR^39."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "m_k=[r_k^M,q_k]inmathbbR^38."
+      },
+      {
+        "field": "training.data",
+        "quote": "Our manipulation collection combines 8,210 hours of in-house recordings with 1,150 hours from EgoVerse ( Punamiya et al., 2026 ) and 640 hours from EgoDex ( Hoque et al., 2026 ) ."
+      },
+      {
+        "field": "training.data",
+        "quote": "We pair 1,030 hours of egocentric video from Lightwheel (899 hours, Lightwheel, 2026 ) and UnifoLM (131 hours, Unitree Robotics, 2026 ) with synchronized whole-body motion."
+      },
+      {
+        "field": "training.compute",
+        "quote": "During mid-training, we jointly train Systems 2 and 1 for 72 hours on 16 H100 GPUs with a global batch size of 384 clips."
+      }
+    ]
+  },
+  {
+    "id": "pointmapvla",
+    "name": "PointmapVLA",
+    "aliases": [
+      "Pointmap-VLA"
+    ],
+    "family": "VLA",
+    "org": "KAIST AI / Holiday Robotics",
+    "released": "2026-12",
+    "venue": "arXiv 2612.43639",
+    "framework": {
+      "backbone": "Qwen3.5-4B 视觉-语言主干 + 专用 pointmap 编码器（与 RGB 视觉编码器同构、由后者初始化）；RGB 与机器人基座系 pointmap 特征逐 patch 相加融合",
+      "actionHead": "32 层 DiT 动作专家（hidden 1024、16 头），以各层 VLM hidden states 的线性投影 + 机器人状态 token 为条件，flow matching 4 步 Euler 积分输出 H 步连续动作 chunk；训练时另保留 FAST 离散动作 token 目标",
+      "architecture": "两阶段：Stage 1 以共享 next-token 目标联合训练 3D 空间 VQA 与 FAST 离散动作；Stage 2 加入 DiT 连续动作专家并保留 VQA/离散动作损失；机器人基座系 pointmap 与 RGB 特征逐 patch 融合",
+      "params": "5.44B 总参数（官方仓库口径）；论文正文只给 Qwen3.5-4B 主干 + 32 层 DiT 动作专家（hidden 1024）"
+    },
+    "training": {
+      "data": "210.3K 点云配对机器人演示（76.3M 帧；DROID + InternData-M1）+ 10.7M 3D 空间 VQA + 4.09M RGB-only VQA",
+      "compute": "未公开（正文只给 100K updates、global batch 368，未报 GPU 数与时长）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "正文未给闭环控制频率：真机数据与动作目标按 20 Hz 记录，策略预测 H=16 并执行完整 chunk 后重规划；立体深度 Fast-FoundationStereo 约 15 Hz（三视角，RTX 4090，1.8 GB），非控制频率。",
+      "benchmarks": [
+        {
+          "name": "LIBERO",
+          "metric": "成功率",
+          "value": "99.0 ± 0.1%"
+        },
+        {
+          "name": "LIBERO-Plus（zero-shot）",
+          "metric": "成功率",
+          "value": "92.4 ± 0.3%"
+        },
+        {
+          "name": "RoboCasa",
+          "metric": "成功率",
+          "value": "78.2 ± 0.9%"
+        },
+        {
+          "name": "真机 3 任务（Peg in hole / Stack blocks / Pick-and-place，各 20 rollouts）",
+          "metric": "平均成功率",
+          "value": "seen 77%（75/75/80%）、unseen 48%（45/50/50%）；最强基线 Pose-VLA 52% / 27%"
+        },
+        {
+          "name": "SpatialRGPT-Bench（3D 空间理解）",
+          "metric": "准确率",
+          "value": "70.43%（Qwen3.5-4B 42.44%）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（官方仓库与 HF 模型卡）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.43639",
+      "github": "https://github.com/DAVIAN-Robotics/PointmapVLA",
+      "hf": [
+        "DAVIAN-Robotics/PointmapVLA-Pretrained",
+        "DAVIAN-Robotics/PointmapVLA-RoboCasa",
+        "DAVIAN-Robotics/PointmapVLA-LIBERO"
+      ],
+      "site": "https://godnpeter.github.io/PointmapVLA-projectpage/"
+    },
+    "summary": "点云+3D VQA 预训练 VLA，LIBERO-Plus 92.4%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "framework.backbone",
+        "quote": "We use Qwen3.5-4B ( Team, 2026 ) as the vision-language backbone."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we introduce a dedicated pointmap encoder E_pm with the same architecture as the VLM’s RGB encoder E_rgb ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "For continuous control, we use a 32-layer DiT action expert with hidden width 1024 and 16 attention heads."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We jointly train the pointmap-augmented backbone on spatial VQA and robot demonstrations with a shared next-token prediction objective"
+      },
+      {
+        "field": "framework.params",
+        "quote": "We use Qwen3.5-4B ( Team, 2026 ) as the vision-language backbone."
+      },
+      {
+        "field": "framework.params",
+        "quote": "All six checkpoints are 5.44 B parameters in bf16 (about 11 GB).（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "training.data",
+        "quote": "we construct a pointmap-augmented robot demonstration dataset of 210.3K episodes (76.3M frames) spanning real-world and simulated manipulation"
+      },
+      {
+        "field": "training.data",
+        "quote": "To explicitly supervise 3D spatial reasoning, we construct 10.7M pointmap-paired QA examples spanning robot and general scenes."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文只给 100K updates、global batch 368，未报 GPU 数量/训练时长，compute 写未公开。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "For PointmapVLA, we predict chunks of H=16 actions and execute all 16 before replanning."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "RGB observations are recorded at 640x 480 resolution, and robot trajectories and action targets are recorded at 20 Hz."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Fast-FoundationStereo removes these holes at little extra cost, running at about 15 Hz for all three views on the same GPU as the policy"
+      },
+      {
+        "field": "benchmark",
+        "quote": "PointmapVLA achieves a 99.0% success rate, within 0.4 points of the best-performing baseline, ABot-M0.5 ( Table 2 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On the more challenging LIBERO-Plus, PointmapVLA achieves 92.4% overall success, surpassing the strongest VLA baseline, Qwen-RobotManip-Context, by 1.0 point"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On RoboCasa, PointmapVLA achieves 78.2%, outperforming the strongest baselines SA-WAM (76.6%) and Xiaomi-Robotics-1 (74.5%) ( Table 2 )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "PointmapVLA achieves the highest average success rates of 77% under seen and 48% under unseen conditions, while Pose-VLA, the strongest baseline, reaches 52% and 27%, respectively."
+      },
+      {
+        "field": "benchmark",
+        "quote": "PointmapVLA achieves 70.43% average accuracy, outperforming Qwen3.5-4B (42.44%) and RGB-D models specialized for spatial reasoning"
+      },
+      {
+        "field": "github",
+        "quote": "https://github.com/DAVIAN-Robotics/PointmapVLA"
+      },
+      {
+        "field": "hf",
+        "quote": "https://huggingface.co/DAVIAN-Robotics/PointmapVLA-Pretrained"
+      },
+      {
+        "field": "openness.code",
+        "quote": "This repository provides the code to fine-tune and evaluate PointmapVLA on the simulation benchmarks of the paper (LIBERO, LIBERO-Plus, RoboCasa).（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The pretrained PointmapVLA model: the initialisation for every fine-tuned PointmapVLA checkpoint.（来源：Hugging Face 模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」HF 发布 LIBERO/RoboCasa 微调数据（RGB/state/action）及对应 pointmap（深度+相机参数）；预训练语料未重分发（CA-1M 衍生数据不重分发），判 partial。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "The pretraining code is not part of this release; part of the pretraining data is in the PointmapVLA collection.（来源：Hugging Face 模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "license: mit（来源：Hugging Face 模型卡，非论文正文）"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The continuous action expert integrates the predicted flow using 4 Euler steps and outputs an H -step action chunk."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The model predicts text answers for VQA samples and FAST-encoded action chunks ( Pertsch et al., 2025 ) for robot samples"
+      },
+      {
+        "field": "training.data",
+        "quote": "We additionally include 4.09M RGB-only VQA examples from ST4VLA ( Ye et al., 2026a ) to preserve 2D grounding and general vision-language capabilities."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "running at about 15 Hz for all three views with 1.8 GB of peak GPU memory on the RTX 4090 that also runs the policy."
+      }
+    ]
+  }
+]
