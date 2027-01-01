@@ -1,0 +1,287 @@
+[
+  {
+    "id": "gungnir",
+    "name": "Gungnir",
+    "aliases": [
+      "Gungnir（昆古尼尔）",
+      "One Trajectory, Whole-Body Control",
+      "One Trajectory, Whole-Body Control: Making Humanoids as Easy for AI Agents to Control as Robot Arms"
+    ],
+    "family": "MotionControl",
+    "org": "Beijing Institute of Technology（北京理工大学）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.47406",
+    "summary": "单 XYZ 路径驱动 Gungnir 全身人形控制器，50Hz 闭环",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "单个共享 PPO 策略：actor 输入 429 维（353 维基础特征 + 32 维目标窗 + 12 维端点速度 + 32 维历史嵌入），MLP 隐层 1024/768/512/256/128（ELU）；critic 独立 304 维输入；EE 姿态预测器与 RoC 关节预测器（CMP）提供参考先验",
+      "actionHead": "单个策略输出 Unitree G1 全部 29 个关节动作；手腕 roll/yaw 为独立辅助关节命令；EE 目标或 root 命令（RoC）二选一模式",
+      "architecture": "单条 XYZ 路径接口：agent 只给一个腕/踝的定时 XYZ 轨迹 + 其余三端点相对姿态线索；Gungnir 用单共享策略在 50 Hz 闭环执行，在线估计 base 位移与高度（支撑足运动学 + IMU，无需动作捕捉）；EE 与 root 两分支预测器提供命令条件运动先验（CMP），训练期用 Teacher GAC 引导探索，PPO 优化",
+      "params": "未公开"
+    },
+    "training": {
+      "data": "离线合成动作片段：Motion DR 参数化手部路径 + 覆盖引导采样（5 cm 网格）+ 重定向动作 + 独立脚/起身片段；手部源 4,144 clips（平均 IK 位置残差 6.4 mm），训练集为混合语料",
+      "compute": "6 GPUs × 8,192 并行环境，24 步/rollout；PPO（γ=0.99、GAE λ=0.95、clip 0.2、5 epochs、4 mini-batches）；GPU 型号与总卡时未公开"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "50 Hz 为闭环控制步长（每步 20 ms）；策略输入含当前目标与未来 49 个采样（0.98 s 预览窗）；root 命令生成器 Δt=0.02 s；评测均在 MuJoCo 仿真，真机跟踪精度未测。",
+      "benchmarks": [
+        {
+          "name": "G1 端点跟踪（9,050 条重生成轨迹：5,050 腕 + 4,000 踝；MuJoCo）",
+          "metric": "世界系端点跟踪误差 / 10 cm 命中率",
+          "value": "Mean 16.23 cm、10 cm 命中率 45.89%（Adaptive SL）；Mean 9.51 cm、74.53%（WA）",
+          "note": "Table 5；Gungnir 使用 PPO update 31,750；同表 METATRON 腕 Mean 15.93 cm / 10 cm 50.51%，SteerWBC 六姿态 Mean 25.83 cm / 41.49%"
+        },
+        {
+          "name": "初始可达域外腕目标（880,873 帧 / 4,527 clips；MuJoCo G1）",
+          "metric": "10 cm 内腕误差比例 / 平均世界系误差",
+          "value": "SL 16.66%、Mean 38.95 cm；WA 54.42%、Mean 15.50 cm（SteerWBC 腕姿态固定 66.98%、16.05 cm）",
+          "note": "Table 4；SL 为支撑足运动学自定位 + 理想 IMU，WA 用仿真 base 位移作诊断重放；SL 下 533,725 帧（60.59%）通过固定肩部可达延伸测试（下界）"
+        },
+        {
+          "name": "工作空间覆盖（预 IK 手部路径采样，左右手，5 cm 网格）",
+          "metric": "5 cm 网格覆盖率",
+          "value": "左手 83.4% / 右手 82.4%"
+        },
+        {
+          "name": "G1 仿真平面书写（50 Hz 单腕 XYZ 目标，9 条铭文）",
+          "metric": "最大书写宽度",
+          "value": "4.45 m（9 条铭文均 >1 m）",
+          "note": "另在 50 N 侧向推击（160 ms、1 Hz）下完成 Biang 58 笔"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "partial",
+      "code": "open",
+      "data": "unknown",
+      "license": "论文 CC BY-NC-SA 4.0；官方仓库未声明自有许可证（仅含 vendored MuJoCo / ONNX Runtime 许可）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.47406",
+      "github": "https://github.com/NPCLEI/Gungnir",
+      "site": "https://gungnir-control.github.io/",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.47406v1 [cs.RO] 29 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Beijing Institute of Technology"
+      },
+      {
+        "field": "family",
+        "quote": "「注」具名全身人形控制器/策略系统 Gungnir：单条腕/踝 XYZ 路径接口 + 单个共享 PPO 策略输出 29 关节动作，50 Hz 闭环，有完整架构与绝对跟踪成绩；归 MotionControl"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名控制器 Gungnir（单共享策略 + EE/RoC 双分支 CMP + Teacher GAC），有架构与绝对成绩（9,050 clips 跟踪 Mean 9.51 cm / 10 cm 命中 74.53%，可达域外 WA 54.42%）；非纯方法改进/加速/分析/benchmark"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A single policy maps a selected end-effector (EE) target or a root command (RoC) to 29 joint actions."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A shared network with ELU activations ( Clevert et al., 2016 ) maps 353+32+12+32=429 features to joint actions."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A separate critic receives 304 features including privileged reference and contact information."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The end-effector and root predictors supply command-conditioned motion priors (CMP)."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The shared policy maps 353 base and 76 temporal features to 29 joint actions."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A single learned policy maps a timed wrist or ankle trajectory and proprioceptive feedback to all 29 joint actions."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Wrist roll and yaw remain separate auxiliary joint commands."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Gungnir implements our interface with a single shared policy. We use onboard displacement estimates to map the path from the initial upright frame to the current one."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The agent selects one wrist or ankle and supplies a timed XYZ trajectory in the upright frame defined by the initial base pose."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The controller uses estimated base displacement and heading to update the selected target. The other three endpoints provide body-relative posture cues."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We optimize discounted return with proximal policy optimization (PPO) ( Schulman et al., 2017 ) ."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Gungnir’s root branch uses the PureTwist predictor frozen at update 15,300."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Its end-effector branch learns a separate predictor online from the pose at the next step of the reference clip"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Teacher GAC assists training."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The actor and critic each use hidden widths 1024,768,512,256,128 with ELU activations."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」论文未报告策略/预测器参数量；仅给出 actor 与 critic 隐层宽度 1024,768,512,256,128（ELU）与 actor 输入 429 维，params 记未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We synthesize clips offline, learn a shared policy and guide exploration with simulator geometry during training."
+      },
+      {
+        "field": "training.data",
+        "quote": "We combine parametric hand paths with a coverage-guided walker."
+      },
+      {
+        "field": "training.data",
+        "quote": "We mix the resulting hand clips with retargeted motions and separate foot and rise clips."
+      },
+      {
+        "field": "training.data",
+        "quote": "The reported 4,144 clips have a mean position residual of 6.4 mm."
+      },
+      {
+        "field": "training.data",
+        "quote": "「注」训练集为离线合成混合语料（手部路径 + 重定向动作 + 脚/起身片段），非公开数据集；data 记 unknown。"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Joint training uses six GPUs with 8,192 environments each and 24 steps per rollout."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」GPU 型号与总卡时未公开；PPO 超参见 Appendix D。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "In Figure 1 , the agent supplies a single right-wrist XYZ target at each 50 Hz control step."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Gungnir receives one XYZ trajectory at 50 Hz, with the current point and 49 future samples."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Both use the current target and 49 future samples (0.98 s at 50 Hz)."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Every Delta t=0.02 s"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」50 Hz 为闭环控制步长（20 ms）；输入含当前目标与未来 49 个采样（0.98 s 预览窗）；root 命令生成器 Δt=0.02 s；评测均在 MuJoCo 仿真，真机跟踪精度未测。"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On the 9,050 test clips, Gungnir (PPO update 31,750) uses adaptive self-localization from proprioception (Adaptive SL, Appendix D.1 ) or WA."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Mean world-frame error is 16.23 cm with Adaptive SL and 9.51 cm with WA. The respective 10 cm hit rates are 45.89% and 74.53% of scheduled frames"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Wrist targets lie beyond initial reach in 880,873 frames across 4,527 clips (g_t>0). With SL, the test certifies extension in 533,725 of these frames (60.59%)"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Of the same 880,873 frames, 16.66% meet the 10 cm tolerance and 99,898 (11.34%) meet both criteria."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "WA raises the certified fraction to 81.26% and reduces mean error from 38.95 to 15.50 cm (Table 4 )."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "At matched lengths, hand paths sampled before inverse kinematics cover 83.4% and 82.4% of the 5 cm grid cells for the left and right hands, respectively."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "The simulated G1 writes inscriptions up to 4.45 m wide."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "All nine inscriptions span more than 1 m in both width and height. The Japanese greeting is the widest at 4.45 m."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "During Biang , the robot completed 58 strokes under alternating 50 N lateral pushes lasting 160 ms each at 1 Hz."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The model in this repository is neither the final Gungnir model nor the model used for the paper’s writing and trajectory-tracking evaluations.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The browser trial is based on fix62, update 14,250, which the paper also uses for its kitchen simulations.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The writing and trajectory-tracking comparisons use fix81, update 31,750. This repository does not include that checkpoint.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The five inference models are in kitchen/model/.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库 NPCLEI/Gungnir 含 5 个 ONNX 推理模型（kitchen/model/），为 fix62 update 14,250 试用版；论文评测用 fix81 update 31,750 checkpoint 未发布，README 明示非最终版；weights 记 partial"
+      },
+      {
+        "field": "openness.code",
+        "quote": "This repository contains the browser demo and project site.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 NPCLEI/Gungnir 公开浏览器 demo、MuJoCo/ONNX 推理与项目页代码；训练代码未发布，仓库无自有 LICENSE；code 记 open"
+      },
+      {
+        "field": "openness.data",
+        "quote": "The trajectory explorer shows offline kinematic examples.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练用离线合成动作片段（Motion DR 手部路径 + 重定向动作 + 脚/起身片段）未发布；仓库 data/*.js 仅为轨迹图谱的离线运动学示例；data 记 unknown"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY-NC-SA 4.0"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」CC BY-NC-SA 4.0 为 arXiv 论文许可；官方仓库仅含 vendored MuJoCo / ONNX Runtime 许可，未声明自有代码许可证。"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/NPCLEI/Gungnir"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://gungnir-control.github.io/"
+      }
+    ]
+  }
+]

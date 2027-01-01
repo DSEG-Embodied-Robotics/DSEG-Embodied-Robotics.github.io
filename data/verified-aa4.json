@@ -1,0 +1,249 @@
+[
+  {
+    "id": "omnitree",
+    "name": "OmniTree",
+    "aliases": [
+      "OmniTree: Overcoming Cross-Motion Optimization Conflicts in Humanoid Motion Tracking via Conflict-Driven Expert Tree"
+    ],
+    "family": "MotionControl",
+    "org": "北京邮电大学 / 中关村学院 / D-Robotics / 山东大学 / 牛津大学 / Intime AI / 北京科技大学 / 北京科技大学顺德创新学院",
+    "released": "2026-12",
+    "venue": "arXiv 2612.46645（AAAI 2027，据官方仓库）",
+    "summary": "冲突驱动专家树蒸馏人形全身跟踪，50Hz，G1 真机",
+    "confidence": "high",
+    "framework": {
+      "backbone": "教师/专家：MLP actor-critic [2048,2048,1024,512,256]（SiLU）；可部署学生：因果 Transformer actor（context 32、dim 320、12 层、8 头、FFN 1280、GeLU）+ 残差 MLP 与 critic（MLP [1024,2048,1024,512]、SiLU）",
+      "actionHead": "学生输出 Unitree G1 29 个关节的目标位置（a_t ∈ R^29），由低层 PD 控制器转为力矩；策略 50 Hz 闭环（仿真 200 Hz，每动作保持 4 个仿真步）",
+      "architecture": "两阶段：教师阶段用少步 PPO 冲突探针估计运动间优化冲突，递归生长冲突驱动专家树（52 个专家、4 个特化层级，按冲突图把运动分到优化兼容分支）；学生阶段用根到叶课程把专家能力蒸馏进单个因果 Transformer 学生（Smooth-L1 模仿损失），再用残差 RL 微调；部署时丢弃专家树，仅用单个 14.93M 学生策略（ONNX 导出 + ROS2 控制接口跑在 Unitree G1）",
+      "params": "14.93M（单个统一学生策略，推理时唯一使用的模型）；离线教师树 52 个专家（含根，推理时丢弃）；对比基线 Sonic 17.76M、Any2Track 17.17M、HoloMotion 17.25M"
+    },
+    "training": {
+      "data": "22,287 段 Unitree G1 动作片段：General Set 18,300（LAFAN1/AMASS/Sonic，去除简单与语义冗余）+ Hard Set 3,987（AIST++、Motion-X Kungfu 子集、in-the-wild 视频）；另建 Unseen Hard Set 1,228（621 条 hard 池留出 + 607 条 KungFuAthlete）；GVHMR 重建 + GMR 重定向 + PHC 物理过滤",
+      "compute": "总训练 1,180 GPU-hours（教师树构建 996、蒸馏 153、残差 RL 31）；全部计算成本在 NVIDIA L20 上测得"
+    },
+    "perf": {
+      "controlHz": 50,
+      "hzNote": "策略 50 Hz 闭环：仿真 200 Hz，每动作保持 4 个仿真步；29 维动作是关节目标位置，经低层 PD 转力矩。真机部署为 ONNX 导出 + ROS2 控制接口跑在 Unitree G1；真机只做定性展示（篮球/跆拳道/排球），未报真机量化成功率。",
+      "benchmarks": [
+        {
+          "name": "General Set（18,300 条动作片段）",
+          "metric": "成功率 SR / MPJPE / ΔVel / ΔAcc",
+          "value": "98.65% / 282.15 mm / 3.96 mm/frame / 1.24 mm/frame²（Sonic 97.51% / 285.39 / 4.02 / 1.34；HoloMotion 95.12%；Any2Track 79.87%）"
+        },
+        {
+          "name": "Hard Set（3,987 条高难动作）",
+          "metric": "成功率 SR / MPJPE / ΔVel / ΔAcc",
+          "value": "82.91% / 379.62 mm / 7.80 mm/frame / 2.76 mm/frame²（Sonic 60.64% / 554.59 / 8.31 / 3.38；HoloMotion 45.87%；Any2Track 36.51%）；教师 98.79%"
+        },
+        {
+          "name": "Unseen Hard Set（1,228 条未见高难动作）",
+          "metric": "成功率 SR / MPJPE",
+          "value": "79.37% / 435.84 mm（Sonic 51.66% / 692.95；HoloMotion 38.25%；Any2Track 26.89%）"
+        },
+        {
+          "name": "教师树覆盖（OmniTree-Teacher，52 专家离线教师）",
+          "metric": "成功率 SR / MPJPE",
+          "value": "General 99.85% / 75.53 mm；Hard 98.79% / 133.10 mm（不用于部署）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "partial",
+      "data": "unknown",
+      "license": "未公开（官方仓库无 LICENSE 文件；论文 arXiv perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.46645",
+      "github": "https://github.com/wangziming0527/OmniTree-Release",
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.46645v1 [cs.RO] 29 Dec 2026"
+      },
+      {
+        "field": "name",
+        "quote": "OmniTree: Overcoming Cross-Motion Optimization Conflicts in Humanoid Motion Tracking via Conflict-Driven Expert Tree"
+      },
+      {
+        "field": "org",
+        "quote": "1 Beijing University of Posts and Telecommunications 2 Zhongguancun Academy 3 D-Robotics 4 Shandong University"
+      },
+      {
+        "field": "org",
+        "quote": "5 University of Oxford 6 Intime AI 7 University of Science and Technology Beijing 8 Shunde Innovation School, University of Science and Technology Beijing"
+      },
+      {
+        "field": "venue",
+        "quote": "AAAI 2027（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "family",
+        "quote": "「注」归 MotionControl：面向 Unitree G1 的具名全身运动跟踪策略/控制器系统，输出 29 维关节位置目标，50 Hz 闭环；不是 VLA/WAM/世界模型。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：OmniTree 是具名教师-学生人形全身跟踪系统，产出单一可部署策略 OmniTree-Student（14.93M、50 Hz、G1 真机），有自身架构（冲突探针+专家树+课程蒸馏+残差 RL）与 General/Hard/Unseen 成功率与 MPJPE 成绩；非纯分析/benchmark/数据集。"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The root teacher and all tree experts use the same MLP actor-critic architecture."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The deployable student uses a causal Transformer actor for distillation, followed by a residual MLP and critic during residual reinforcement learning."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Student actor Causal Transformer Context 32, dim 320, 12 layers, 8 heads, FFN 1280 GeLU"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Teacher/expert actor MLP [2048,2048,1024,512,256] SiLU"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action a_tinmathbbR^29 is interpreted as a desired joint-position command"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "converted into torques by a low-level PD controller with joint-specific scaling and default offsets."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The policy runs at 50 Hz. The simulator runs at 200 Hz, so each action is held for four simulation steps."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "cross-motion optimization conflict and propose OmniTree, a teacher–student framework that resolves such conflicts through a conflict-driven expert tree."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "In total, the tree has 52 expert nodes—one root expert and 51 non-root experts across Layers 1–4"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The student is trained with a Smooth-L1 imitation loss:"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The residual policy is optimized with reinforcement learning under domain randomization."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "After distillation, the expert tree is discarded and only the single student policy is used for deployment."
+      },
+      {
+        "field": "framework.params",
+        "quote": "OmniTree is evaluated solely with its single 14.93M unified student at inference—comparable to Sonic (17.76M), Any2Track (17.17M), and HoloMotion (17.25M)."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The offline teacher tree comprises 4 specialization levels and 52 experts (including the root) and is discarded after distillation."
+      },
+      {
+        "field": "training.data",
+        "quote": "We curate a training dataset of 22,287 motion clips, comprising a General Set and a Hard Set."
+      },
+      {
+        "field": "training.data",
+        "quote": "The General Set contains 18,300 clips collected from LAFAN1 (Harvey et al. 2020), AMASS (Mahmood et al. 2019), and Sonic"
+      },
+      {
+        "field": "training.data",
+        "quote": "The Hard Set contains 3,987 challenging clips collected from AIST++"
+      },
+      {
+        "field": "training.data",
+        "quote": "We additionally construct an Unseen Hard Set of 1,228 clips—621 held out from our hard pool and 607 from KungFuAthlete"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Total training takes 1,180 GPU-hours (996 for teacher construction, 153 for distillation, and 31 for residual RL)"
+      },
+      {
+        "field": "training.compute",
+        "quote": "All computation costs are measured on NVIDIA L20 GPUs."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "The policy runs at 50 Hz. The simulator runs at 200 Hz, so each action is held for four simulation steps."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "The deployed controller uses the unified student policy, which is exported to ONNX and executed by a ROS2-based control interface on the Unitree G1 humanoid."
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "a single policy executes diverse challenging whole-body motions, including basketball, taekwondo, and volleyball, demonstrating reliable sim-to-real transfer."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "OmniTree-Student 98.65 282.15 3.96 1.24 82.91 379.62 7.80 2.76 79.37 435.84"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Sonic 97.51 285.39 4.02 1.34 60.64 554.59 8.31 3.38 51.66 692.95"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "HoloMotion 95.12 295.41 4.18 1.42 45.87 592.14 9.42 3.57 38.25 735.66"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Any2Track 79.87 447.28 6.29 1.74 36.51 623.59 10.13 3.51 26.89 778.91"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "The unified OmniTree student outperforms all baselines across all evaluation sets, with particularly large gains on challenging and unseen motions."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "OmniTree-Student 98.65 282.15 3.96 1.24 82.91 379.62 7.80 2.76 79.37 435.84"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "OmniTree-Teacher 99.85 75.53 3.67 1.18 98.79 133.10 5.28 2.12"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "OmniTree-Student 98.65 282.15 3.96 1.24 82.91 379.62 7.80 2.76 79.37 435.84"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Sonic 97.51 285.39 4.02 1.34 60.64 554.59 8.31 3.38 51.66 692.95"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "OmniTree-Teacher 99.85 75.53 3.67 1.18 98.79 133.10 5.28 2.12"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "With only 52 offline experts across over 20,000 clips, the OmniTree teacher achieves 99.85% and 98.79% success rates on the General and Hard sets"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Data preprocessing pipeline released. You can now run the end-to-end video-to-HDF5 motion retargeting and filtering toolkit（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Release MLP teacher training code; Release conflict probe code; Release Conflict-Driven Expert Tree construction code（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Release Transformer student training code; Release real-world deployment code（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方仓库只发布数据预处理工具链，未发布训练/部署代码与模型权重；仓库无 LICENSE 文件。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练动作来自公开数据（LAFAN1/AMASS/Sonic/AIST++/Motion-X 等）加 in-the-wild 视频，论文与官方仓库未发布整合后的训练语料包。"
+      }
+    ]
+  }
+]

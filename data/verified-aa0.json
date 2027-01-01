@@ -1,0 +1,384 @@
+[
+  {
+    "id": "dobot-robotics",
+    "name": "Dobot Robotics",
+    "aliases": [
+      "Dobot Robotics: Lean Vision-Language Flow Matching for Whole-Body Humanoid Loco-Manipulation"
+    ],
+    "family": "VLA",
+    "org": "Dobot（越疆机器人）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.47654",
+    "summary": "零外部预训练的单 GPU 人形全身 VLA，Main-40 38.34%PS",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Qwen3.5-4B 混合 VLM（GatedDeltaNet + 全注意力）：ViT 全解冻（0.15× LR），语言 LM 冻结 BF16 + LoRA r=32/α=64（0.35× LR，覆盖 q/k/v/o、GatedDeltaNet 与 MLP 投影，不含 .visual.*）；中间层（第 16 层）与末层各经 RMSNorm 后 2 层 LayerNorm-GELU 投影融合；文本先于图像布局；从通用 Qwen3.5-4B 初始化，0 h 外部机器人预训练",
+      "actionHead": "14 层 FP32 OT-CFM Action-Chunk DiT（d=768、H=32、12 头、MLP 3.0、AdaLN-Zero；Wuji-8 为 10 层 d=512、8 头）；输出 50 Hz 动作块（H=32，0.64 s），K=4 噪声种子单批 8 步 Heun ODE 采样取 ℓ1 几何中位轨迹；部署经 SONIC 速率限制（r=4.2 s⁻¹）与严格历史 ring buffer 输出 50 Hz SONIC + Hands 指令；触觉经 ContactGatedTacEncoder 硬 RMS 死区与 WujiDex20SynergyHead 融合",
+      "architecture": "单栈 lean vision-language flow-matching VLA：仅头部单目 480×640 RGB（2 帧，间隔 10 tick，0.20 s）+ 本体感知历史 + 可选双手机械触觉图，无腕部相机/深度/特权位姿/任务 ID；VLM 编码视觉-语言，本体与触觉 token 直接拼入条件序列；Roll-JEPA（4×8 BPTT + 双端动作锚）与 ProgressHead 仅训练期使用（零推理开销）；单 GPU 训练与推理",
+      "params": "Main-44 V3：4,835.62M 总参数 / 629,866,267 可训练（4.84B total / 629.9M trainable）；Wuji-8 V3：4,681.47M 总 / 475,714,949 可训练（10 层 d=512 DiT）"
+    },
+    "training": {
+      "data": "仅用官方 50 Hz HumanoidDojo LeRobot v2.1 演示（50 episodes/task，无合成增强、无外部私有机器人数据）：Main-44 共 2,200 集 / 3,373,512 帧 = 18.74 h（Main-40 17.42 h）；Wuji-8 400 集 / 463,236 帧 = 2.57 h；零外部机器人动作预训练",
+      "compute": "Main-44 V3：1× NVIDIA B300 SXM6 AC，51,000 步 / 56.32 h（平均 24.2 samp/s，batch 16 × grad accum 2，余弦 LR 1e-4→5.5e-6，EMA 0.999）；Wuji-8 V3：6-GPU DDP，32,000 步 / 23.24 h"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "50 Hz 为闭环控制频率（Main；MuJoCo 500 Hz 内部 / 50 Hz 控制，Dex/Tac 1000 Hz 内部）；chunk stride P=10，每 0.20 s 重规划一次；med4_ode8 单次推理延迟 302.6 ms（A/B 实测 367.0→302.6 ms，-17.5%）",
+      "benchmarks": [
+        {
+          "name": "HumanoidDojo Main-40 官方 N=800（40×20，180 s，严格评分）",
+          "metric": "Partial Score（PS）",
+          "value": "38.34%（V3 s51k；分层 95% CI [36.22,40.58]，valid-only 38.68%）；Fast-WAM 38.1%、π0.5 36.0%、Xiaomi-Robotics-1 44.00%"
+        },
+        {
+          "name": "HumanoidDojo Main-40 官方 N=800（40×20，180 s，严格评分）",
+          "metric": "成功率（SR）",
+          "value": "23.25%（186/800；95% CI [20.88,25.62]）；π0.5 21.5%、Fast-WAM 27.00%、Xiaomi-Robotics-1 30.80%"
+        },
+        {
+          "name": "HumanoidDojo Main-40 Industry 域（I，n=200）",
+          "metric": "Partial Score（PS）/ 成功率（SR）",
+          "value": "46.12% PS / 28.50% SR（超过全部已发布基线；较 Xiaomi-Robotics-1 35.10% 高 11.0 pp）"
+        },
+        {
+          "name": "HumanoidDojo Wuji-8 Tac-4（五指+触觉，官方 Tac-4 runs，n=4/条件）",
+          "metric": "Partial Score（PS）/ 成功率（SR）",
+          "value": "30.44% PS / 25.0% SR（S03 100%；notac 与 withtac 差 0.00 pp）"
+        },
+        {
+          "name": "HumanoidDojo Main-40 安全性（官方 800 集）",
+          "metric": "全身跌倒数",
+          "value": "0/800（全部运行 0/1,432）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "论文 CC BY-NC-SA 4.0；论文与 arXiv 注释称代码/评测回执按 Apache-2.0 发布（未给仓库链接）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.47654",
+      "github": null,
+      "site": null,
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.47654v1 [cs.RO] 30 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Dobot"
+      },
+      {
+        "field": "family",
+        "quote": "「注」VLA：具名视觉-语言-流匹配全身人形操作策略 Dobot Robotics，输出 50 Hz 全身 + 手部动作块，归 VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 VLA 策略 Dobot Robotics，有自身完整架构（Qwen3.5-4B 混合骨干 + 14 层 OT-CFM Action-Chunk DiT + 触觉门控/协同头）与 HumanoidDojo Main-40 N=800 绝对成绩，非纯方法改进/框架/benchmark"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Dobot Robotics pairs an adapted hybrid Qwen3.5-4B backbone (unfrozen ViT, language LoRA r=32 , cross-layer RMSNorm fusion, text-before-image ordering)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "unfreeze the entire vision tower ( .visual.* ) at a conservative 0.15x learning-rate multiplier while keeping all language-model base weights frozen in BF16"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "adapting them through LoRA [ 14 ] ( r=32 , alpha=64 , dropout 0.05 , 0.35x LR)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we fuse intermediate layer h_mid (layer 16) with the final hidden state h_final via independent RMSNorm layers and a 2-layer LayerNorm-GELU projection"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "with a 14-layer FP32 OT-CFM Action-Chunk DiT ( d=768 , H=32 , 629.9M trainable of 4.84B total)"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Dobot Robotics runs the VLM encoder once , broadcasts conditioning (c_tok,g) across K=4 independent noise seeds in a single batched FP32 DiT pass ( S=8 Heun ODE steps"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "a causal SONIC slew guard ( r=4.2 s^-1 ) produces 50 Hz SONIC + Hands commands"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "ContactGatedTacEncoder enforces a hard RMS-pressure deadband guaranteeing bit-exact 0.0 zero-contact drift alongside WujiDex20SynergyHead"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Dobot Robotics is a standalone, single-stack vision-language-action (VLA) policy designed for 50 Hz whole-body humanoid loco-manipulation under head-only egocentric RGB sensing."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Dobot Robotics concentrates all inference capacity into a lean multimodal backbone and a continuous-time Optimal Transport Conditional Flow Matching (OT-CFM) Diffusion Transformer"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Roll-JEPA ( 4x8 BPTT + dual-end action anchor) and ProgressHead stay strictly training-only (zero inference cost)."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "No wrist cameras, depth sensors, object poses, or task identifiers are used."
+      },
+      {
+        "field": "framework.params",
+        "quote": "4,835.62M total / 629,866,267 trainable parameters"
+      },
+      {
+        "field": "framework.params",
+        "quote": "4,681.47M total / 475,714,949 trainable parameters, 10-layer d=512 DiT"
+      },
+      {
+        "field": "training.data",
+        "quote": "All training uses official 50 Hz HumanoidDojo LeRobot v2.1 [ 27 ] demonstrations (50 episodes per task, no synthetic augmentation episodes, no external private robot data)"
+      },
+      {
+        "field": "training.data",
+        "quote": "Main-44 ( dex3_sim ): 44 tasks totaling 2,200 episodes and 3,373,512 exact 50 Hz frames ( 18.74 h"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Trained for 51,000 steps in 56.32 h ( 202,756 s, average 24.2 samp/s, median instantaneous 25.2 samp/s) on 1 x NVIDIA B300 SXM6 AC"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Wuji-8 V3 (Five-Finger + Tactile): Trained for 32,000 steps in 23.24 h ( 83,665 s) via 6-GPU DDP"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "At deployment, Dobot Robotics executes receding-horizon chunks at 50 Hz with chunk stride P=10 ( 0.20 s between replanning calls"
+      },
+      {
+        "field": "hzNote",
+        "quote": "All closed-loop rollouts execute inside the unmodified HumanoidDojo simulation runtime [ 1 , 2 ] (MuJoCo 3.3.1 [ 3 ] at 500 Hz internal / 50 Hz control on Main"
+      },
+      {
+        "field": "hzNote",
+        "quote": "med4_ode8 inference latency drops by -17.5% ( 367.0to 302.6 ms)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Dobot Robotics reaches 38.34% PS (stratified 95% CI [36.22,40.58] ) and 23.25% SR (186/800)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "exceeding Fast-WAM PS (38.1%) and surpassing pi_0.5 (36.0% / 21.5%) on both PS and SR"
+      },
+      {
+        "field": "benchmark",
+        "quote": "At exact N=800 parity, Dobot Robotics exceeds official #2 Fast-WAM in PS (38.10%, while noting Fast-WAM attains 27.00% SR vs. our 23.25%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "On Industry ( I , n=200 ), Dobot Robotics reaches 46.12% PS / 28.50% SR , exceeding every published baseline ( +11.0 pp over Xiaomi-Robotics-1 ’s 35.10% )."
+      },
+      {
+        "field": "benchmark",
+        "quote": "On five-finger Wuji-8 ( Tac-4 ), Dobot Robotics reaches 30.44% PS / 25.0% SR ( S03 at 100%, 0.00 pp tactile drop)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "0/800 official falls ( 0/1,170 unique 180 s; 0/1,432 total)"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文称发布完整仓库并含 MODEL_CARD.md 与 checkpoint SHA-256，但正文/arXiv 页面未给仓库或 HF 链接；GitHub/HF 检索未见官方仓库或权重 → weights 判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文与 arXiv 注释称代码/配置/测试/评测回执按 Apache-2.0 发布，但未给 URL；GitHub/HF 检索未找到官方仓库 → code 判 unknown（未见公开），不编造链接"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练用官方 HumanoidDojo 公开演示（50 demos/task），作者未发布自有数据集；评测回执称随仓库发布但无链接 → data 判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」论文 CC BY-NC-SA 4.0；论文称代码与评测回执按 Apache-2.0 发布（未给仓库链接）"
+      }
+    ]
+  },
+  {
+    "id": "rogeta",
+    "name": "RoGeTA",
+    "aliases": [
+      "RoGeTA: A Hierarchical Real-to-Sim-to-Real Agentic AI Framework for General-Purpose Robotic Tasks"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "Korea Institute of Machinery and Materials（KIMM，韩国机械与材料研究院）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.47917",
+    "summary": "LLM/VLM 分层规划+混合技能库的具身 Agent，真机>90%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "本地开源权重 LLM/VLM（Gemma、Qwen 家族）跑在笔记本级 NVIDIA RTX 5080 Mobile GPU 上，负责意图识别、任务规划、开放词表物体识别与视觉进度监控；论文未给具体型号/版本/参数量（也支持托管云 LLM API）",
+      "actionHead": "混合原语技能库 S=S_conv∪S_learn：传统机器人技能（语义地图导航、IK、无碰撞运动规划、move_base/move/pick/place/push/press/recovery 等）与学习到的 VLA/IL/RL 局部操作技能（仿真对比用 π0.5、GR00T N1.7、DINOv3+CLIP 紧凑 DiT）；动作选择器按步骤分发；执行层用三通道状态判别器（夹爪接触 + 符号后置条件 + VLM 视觉进度）触发 recovery() 或重规划",
+      "architecture": "分层 Real-to-Sim-to-Real 具身智能体：高层 LLM/VLM 做意图识别、基于技能库的接地规划与闭环监控；维护具身状态记忆（左右手占用）与知识累积记忆；中央 manager 协调 5 个解耦 agent（感知-推理、NUI、操作员 GUI、机器人执行、导航）；物理 harness 执行前拒绝不可行指令并细化计划（补 move_base、分配左右臂、调整间隙）；Task Extraction / Scene Virtualization / Task Execution 三模块连接 Living Lab 与数字孪生，闭环执行配 3 通道状态监控与重试/重规划",
+      "params": "未公开（Agent 系统，正文未报自研模型参数量；底层用本地 Gemma/Qwen 家族开源权重 LLM/VLM，未给具体型号与规模）"
+    },
+    "training": {
+      "data": "Living Lab 数字孪生多任务仿真数据集 138 训练 / 35 验证 episodes（其中 66 条为取香蕉目标任务）；真机在 Living Lab 部署；Real-to-Sim-to-Real 技能学习为模块化管线（仿真放大 + 模仿学习，可选特权 RL、sim-real 联合训练、在线微调）",
+      "compute": "未公开（正文未报训练算力/时长；真机部署用本地 RTX 5080 Mobile GPU 跑 Gemma/Qwen）"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "Agent 系统未公开闭环控制频率、决策频率、TTFT 或单步延迟；正文仅给本地 RTX 5080 Mobile GPU 部署与仿真平均执行步数（DiT 206、GR00T N1.7 237、π0.5 289 mean steps），不拿底层技能频率冒充",
+      "benchmarks": [
+        {
+          "name": "Living Lab 数字孪生仿真：从客厅导航到洗衣机取香蕉（10 trials/model；138 train / 35 val episodes，66 条目标任务）",
+          "metric": "成功率（SR）",
+          "value": "分层 RoGeTA 10/10（100%）vs 端到端 0/10（0%）；π0.5、GR00T N1.7、DINOv3+CLIP DiT 三种策略均如此；分层平均步数 DiT 206、GR00T N1.7 237、π0.5 289"
+        },
+        {
+          "name": "Living Lab 真机移动双臂操作：清桌 + 多阶段长程回收/取送",
+          "metric": "成功率（SR）",
+          "value": ">90%（论文称 internal physical evaluations，未给逐任务次数、样本量与置信区间）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）；未找到代码/数据许可证"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.47917",
+      "github": null,
+      "site": null,
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.47917v1 [cs.RO] 30 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Korea Institute of Machinery and Materials (KIMM), Daejeon, Republic of Korea"
+      },
+      {
+        "field": "family",
+        "quote": "「注」EmbodiedAgent：具名具身智能体系统 RoGeTA，LLM/VLM 分层规划 + 具身/知识记忆 + 混合技能库 + 物理 harness，输出技能/计划而非连续动作，归 EmbodiedAgent"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名具身智能体系统 RoGeTA，有自身分层架构（LLM/VLM 规划 + 具身/知识记忆 + 混合技能库 + 物理 harness + 5 agent 中央调度）与仿真 0/10→10/10、真机 >90% 成绩；虽自称 framework，但属具名 agent 系统而非纯方法/harness 封装"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "our deployment executes open-weight local models—such as Gemma and Qwen families—directly on a laptop-level GPU (NVIDIA RTX 5080 Mobile GPU)"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "high-level recognition, task decomposition, and visual monitoring are performed by an LLM/VLM , while low-level execution dispatches a hybrid primitive skill library"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "a hybrid primitive skill library integrating conventional robotics (navigation, kinematics, motion planning) and learned vision–language–action, imitation"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "learned vision–language–action, imitation, and reinforcement learning (VLA/IL/RL) policies, guarded by an agentic physical harness"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A motion selector dispatches each plan step (s_i,phi_i) to mathcalS_conv (map navigation, IK, collision-free motion planning) or mathcalS_learn"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A three-channel state discriminator evaluates z_t=textscMonitor(z_contact,z_post,z_vlm) from gripper contact feedback, symbolic postconditions, and VLM visual progress"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the compact DiT (DINOv3+CLIP) skill achieves the shortest execution horizon ( 206 mean steps )"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "RoGeTA encapsulates the planner inside a decoupled multi-agent architecture coordinated by a central manager"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The five agents of Section III-E operate as decoupled processes coordinated by the central manager."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A centralized agentic physical harness checks kinematic and workspace feasibility prior to execution and coordinates closed-loop recovery."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "RoGeTA maintains structured runtime context comprising two complementary memory mechanisms"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Three core modules— Task Extraction , Scene Virtualization , and Task Execution —form a closed loop connecting a full-scale daily Living Lab"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」RoGeTA 为 agent 系统，正文未报自研模型参数量；底层用本地 Gemma/Qwen 家族开源权重 LLM/VLM（未给具体版本/规模）→ 记未公开"
+      },
+      {
+        "field": "training.data",
+        "quote": "A multi-task simulation dataset of 138 training episodes and 35 validation episodes was collected in the Living Lab twin"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报训练算力/时长；真机部署用本地 RTX 5080 Mobile GPU 跑 Gemma/Qwen"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」Agent 系统无闭环控制频率；正文未给决策频率/TTFT/单步延迟，仅给仿真平均步数与本地 GPU 部署 → controlHz 记 null（未公开）"
+      },
+      {
+        "field": "hzNote",
+        "quote": "completing the grasp 13.1% faster than GR00T N1.7 (237 steps) and 28.7% faster than pi_0.5 (289 steps)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "every policy rises from 0% to 100% success (10/10) on the same training episodes."
+      },
+      {
+        "field": "benchmark",
+        "quote": "all three end-to-end policies failed in every trial (0/10)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Across internal physical evaluations on table clearing and long-horizon recycling and fetch-and-deliver tasks, the integrated system achieved a success rate above 90%."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」RoGeTA 无自研策略权重；底层用开源 Gemma/Qwen 与现成 VLA/IL/RL 策略，未见自有权重发布 → unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Simulation sources and other local datasets are not included in this repository.（来源：官方仓库 KIMM-AIM/rogeta，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方 GitHub 仓库 KIMM-AIM/rogeta 仅为网站源码，README 明确不含仿真源码与数据集；未找到 agent 代码仓库 → code 判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "Hugging Face is not connected yet. Keep online: false until actual dataset identifiers and files are available.（来源：官方仓库 KIMM-AIM/rogeta，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文称已发布初始子集的数据集与虚拟环境，但正文与官方入口均未给下载链接；官网仓库 README 称 HF 尚未接入、仿真源与本地数据集不在仓库内 → data 判 unknown（未见公开）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」论文为 arXiv.org perpetual non-exclusive license；未找到代码/数据许可证（官方仓库仅网站源码）"
+      }
+    ]
+  }
+]

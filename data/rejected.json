@@ -1213,5 +1213,85 @@
     "id": "2612.42533",
     "date": "2026-12-31",
     "reason": "ThinkBackVLA：免训练适配方法（冻结 Qwen3-VL-4B + GR00T N1.7），无新模型"
+  },
+  {
+    "id": "2612.48262",
+    "date": "2027-01-01",
+    "reason": "CR-VLA：现有 VLA 上加压缩适配器 CPE/CAM、重建头与两阶段对齐训练，加模块"
+  },
+  {
+    "id": "2612.47722",
+    "date": "2027-01-01",
+    "reason": "Why does π0 forget to speak：model stitching / functional diffing 分析论文"
+  },
+  {
+    "id": "2612.48252",
+    "date": "2027-01-01",
+    "reason": "TTMA：测试时形态自适应方法，AdaMorph-MPC 为方法载体，无具名模型"
+  },
+  {
+    "id": "2612.46896",
+    "date": "2027-01-01",
+    "reason": "When and How to Apply Visual Instructions：视觉指令时机/形状/延迟消融分析"
+  },
+  {
+    "id": "2612.45862",
+    "date": "2027-01-01",
+    "reason": "Where and When to Steer：training-free 双空间引导 router，纯方法"
+  },
+  {
+    "id": "2612.46000",
+    "date": "2027-01-01",
+    "reason": "DASH：training-free 并行采样加速框架，非模型/策略发布"
+  },
+  {
+    "id": "2612.45950",
+    "date": "2027-01-01",
+    "reason": "From In-Distribution to OOD：WAM 条件范式与 RoPE 实证分析（含 3D Action RoPE）"
+  },
+  {
+    "id": "2612.47391",
+    "date": "2027-01-01",
+    "reason": "Pain as a Common Interface：故障模型→pain 统一接口方法，无具名模型"
+  },
+  {
+    "id": "2612.45982",
+    "date": "2027-01-01",
+    "reason": "US0：111D 动作协议 + 运行时执行框架，无新模型/策略发布"
+  },
+  {
+    "id": "2612.46009",
+    "date": "2027-01-01",
+    "reason": "Failure-Driven Flywheel：失败驱动飞轮，明确 keeps policy architecture fixed"
+  },
+  {
+    "id": "2612.44319",
+    "date": "2027-01-01",
+    "reason": "Depth-Only Adaptation：复用 π0.5 深度编码器 token 对齐适配，纯方法改进"
+  },
+  {
+    "id": "2612.44619",
+    "date": "2027-01-01",
+    "reason": "Inverse Forcing：训练原则，在 5 个现成 WAM 上后训练，无新具名模型"
+  },
+  {
+    "id": "2612.45543",
+    "date": "2027-01-01",
+    "reason": "FlashMimic：algorithm-system co-design 训练框架（MFRL + CUDA graph），非模型发布"
+  },
+  {
+    "id": "2612.41990",
+    "date": "2027-01-01",
+    "reason": "DeCAD：反事实动作蒸馏训练法 + SDL 测试时模块，无新具名模型"
+  },
+  {
+    "id": "2612.41960",
+    "date": "2027-01-01",
+    "reason": "Don't Wait for the Brain：PR-deadline 规划预取+重定位调度器，纯调度/加速"
+  },
+  {
+    "id": "2612.42047",
+    "date": "2027-01-01",
+    "reason": "Teaching WAMs to Put the Future into Words：WAM 上加文本未来输出头 + 描述数据集"
   }
 ]

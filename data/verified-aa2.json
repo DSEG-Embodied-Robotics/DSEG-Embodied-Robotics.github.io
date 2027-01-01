@@ -1,0 +1,147 @@
+{
+  "verified": [
+    {
+      "id": "qmimic",
+      "name": "QMimic",
+      "aliases": ["QMimic: Simple and Fast Humanoid Motion Tracking with Model-Free Off-Policy Reinforcement Learning"],
+      "family": "MotionControl",
+      "org": "ETH Zurich / Amazon FAR",
+      "released": "2026-12",
+      "venue": "arXiv 2612.49114",
+      "summary": "无世界模型 off-policy RL，10 分钟训满 129,514 段跟踪",
+      "confidence": "medium",
+      "framework": {
+        "backbone": "无 VLM/世界模型：actor 与 critic 均为 MLP（actor 隐层 [2048,1024,512,256]，critic 2×[3072,1536,768,384]，4 层，SiLU + RMSNorm，左右对称结构），JAX 单卡实现；观测为机器人状态与参考动作未来帧",
+        "actionHead": "actor 每步输出各关节相对参考姿态的偏移（动作界 ±1.5 τmax/kp），叠加参考后由 PD 控制器跟踪；无动作 chunk、无测试时规划",
+        "architecture": "QMimic：无世界模型、无模拟器梯度的单策略 off-policy RL——HE-FastSAC 扩到 9 组异构目标（3 熵×3 折扣，部署目标熵 -|A|、折扣 0.99）、32,768 并行环境、32M replay（host memory、float16）、分布 critic（101 atoms）；简化运动采样器（每 2,500 迭代全库自测约 23 s；近期失败动作加权 + 半轮转 + 半按上次自测弱项）；Muon 优化、25% 近期样本、EMA 策略、对称网络、RMSNorm、bfloat16",
+        "params": "未公开（正文只给 actor 隐层 [2048,1024,512,256] 与 critic 2×[3072,1536,768,384]、4 层，未报总参数量）"
+      },
+      "training": {
+        "data": "BONES-SEED 129,514 段 Unitree G1 参考动作（SuperMimic 选取子集，263 小时；BONES-SEED 为第三方 gated 数据）；仿真器 NablaEngine；观测/奖励/域随机化沿用 XMimic（摩擦 0.3–1.2 等）",
+        "compute": "单张 RTX 5090；10 分钟/seed（从程序启动计，含启动/缓存编译与自测）；10 seeds；50,000 迭代；32,768 并行环境；batch 8,192、每迭代 8 次梯度更新；actor/critic 学习率 3e-4"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": null,
+        "hzNote": "「注」正文未报闭环控制频率或推理延迟（全文无 Hz 数值）；controlHz 记 null，不估算。",
+        "benchmarks": [
+          { "name": "BONES-SEED 129,514 段人形跟踪自测（Unitree G1 仿真，10 seeds，1×RTX 5090）", "metric": "达到 0 失败动作所需训练时间", "value": "10 分钟（10/10 seeds 均通过）", "note": "Table 1：MimicNow 15 min、SuperMimic 9.8 h（2×H100）、XMimic 1 min（H100）" },
+          { "name": "BONES-SEED 129,514 段人形跟踪自测（Unitree G1 仿真，10 seeds，1×RTX 5090）", "metric": "归一化回报（训练 15 分钟后）", "value": "0.958", "note": "Table 1；MimicNow 0.954、SuperMimic 0.896、XMimic 0.966（1 min，H100）" },
+          { "name": "BONES-SEED 独立评测（nabla PO 的 MuJoCo Warp 协议，10 seeds）", "metric": "无失败动作的 seeds / 归一化回报（7,500 迭代，12.6 分钟）", "value": "10/10；0.953", "note": "Table 3" },
+          { "name": "BONES-SEED 独立评测（nabla PO 的 MuJoCo Warp 协议，10 seeds）", "metric": "无失败动作的 seeds / 归一化回报（25,000 迭代，39.8 分钟）", "value": "10/10；0.961", "note": "Table 3" },
+          { "name": "BONES-SEED 独立评测（nabla PO 的 MuJoCo Warp 协议，10 seeds）", "metric": "无失败动作的 seeds / 归一化回报（50,000 迭代，78.5 分钟）", "value": "9/10；0.964", "note": "Table 3" }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "open",
+        "data": "partial",
+        "license": "Apache-2.0（官方仓库 LICENSE）；BONES-SEED 遵循 BONES Motion Capture Dataset License Agreement；论文 CC BY 4.0"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.49114",
+        "github": "https://github.com/thomasbi1/qmimic",
+        "hf": [],
+        "site": "https://thomasbi.me/qmimic"
+      },
+      "evidence": [
+        { "field": "released", "quote": "arXiv:2612.49114v1 [cs.RO] 30 Dec 2026" },
+        { "field": "architecture", "quote": "We present QMimic, which scales up HE-FastSAC, a recent off-policy method, and uses a simplified motion sampler." },
+        { "field": "architecture", "quote": "We scale up HE-FastSAC [ 13 ] , a recent off-policy method, to more parallel environments, a larger replay buffer, and larger networks." },
+        { "field": "architecture", "quote": "Every 2,500 iterations, the current policy plays all 129,514 motions once in the simulator, which takes about 23 seconds." },
+        { "field": "backbone", "quote": "We also give the networks more capacity, with four instead of three layers and a first layer of 3,072 instead of 1,024 units in the critic and 2,048 instead of 512 units" },
+        { "field": "backbone", "quote": "Actor hidden layers [2048, 1024, 512, 256], SiLU, RMSNorm, symmetric" },
+        { "field": "backbone", "quote": "Critic hidden layers 2 x [3072, 1536, 768, 384], SiLU, RMSNorm, symmetric" },
+        { "field": "actionHead", "quote": "The policy sees the last states of the robot and the next frames of the reference motion, and outputs targets for the joints, which a PD controller tracks." },
+        { "field": "trainingData", "quote": "A simulated Unitree G1 learns to track the 129,514 motions that SuperMimic selected from BONES-SEED [ 4 ] , with mostly the same observations, rewards, and domain randomization." },
+        { "field": "trainingCompute", "quote": "All of its training times refer to one RTX 5090 GPU and count from the start of the program, including the start-up (with cached compilation) and the self-tests." },
+        { "field": "trainingCompute", "quote": "We train QMimic with ten random seeds." },
+        { "field": "benchmark", "quote": "On the 129,514 motions of BONES-SEED, QMimic learns to track every motion with a simulated Unitree G1 in 10 minutes on one RTX 5090 GPU." },
+        { "field": "benchmark", "quote": "Within 10 minutes, every one of the ten seeds passes a self-test without a single failed motion." },
+        { "field": "benchmark", "quote": "QMimic critic 10 min 0.958" },
+        { "field": "benchmark", "quote": "7,500 12.6 10 of 10 0 0.953" },
+        { "field": "benchmark", "quote": "25,000 39.8 10 of 10 0 0.961" },
+        { "field": "benchmark", "quote": "50,000 78.5 9 of 10 2 0.964" },
+        { "field": "params", "quote": "「注」正文只给 actor/critic 隐层规模（[2048,1024,512,256] 与 2×[3072,1536,768,384]、4 层），未报总参数量；params 记未公开。" },
+        { "field": "hz", "quote": "「注」正文未报闭环控制频率或推理延迟（全文无 Hz 数值）；controlHz 记 null，不估算。" },
+        { "field": "license", "quote": "License: CC BY 4.0" },
+        { "field": "openness", "quote": "Project page: https://thomasbi.me/qmimic" },
+        { "field": "openness", "quote": "QMimic is released under the Apache License 2.0 (LICENSE).（来源：官方仓库，非论文正文）" },
+        { "field": "openness", "quote": "git clone https://github.com/thomasbi1/qmimic.git（来源：官方仓库，非论文正文）" },
+        { "field": "openness", "quote": "python -m qmimic.train --log_dir runs/qmimic（来源：官方仓库，非论文正文）" },
+        { "field": "openness", "quote": "「注」2026-12-31 检索官方仓库 thomasbi1/qmimic 与 Hugging Face：仓库（Apache-2.0）含训练、自测、独立评测代码与 BONES-SEED/LAFAN1 数据准备脚本；未放预训练 checkpoint 或 HF 模型页，权重记 unknown（未见公开），代码 open。" },
+        { "field": "openness", "quote": "「注」BONES-SEED 为第三方 gated 学术非商用数据集（需同意许可、不随仓库分发），仓库仅提供下载/转换脚本；LAFAN1 为公开小数据集；数据记 partial。" },
+        { "field": "family", "quote": "「注」QMimic 是具名单策略人形运动跟踪器（actor/critic MLP + HE-FastSAC 学习器 + 运动采样器），输出关节目标经 PD 跟踪，无 VLM/动作 chunk，归 MotionControl。" },
+        { "field": "decision", "quote": "「注」收录：具名策略 QMimic，有完整网络/学习器/运动采样器架构与 BONES-SEED 129,514 段成绩（10 分钟 0 失败，10 seeds），官方代码已开源；虽以训练配方为主，但交付物是具名策略并有正文架构与成绩，按运动控制类收录。" }
+      ]
+    },
+    {
+      "id": "bind-vla",
+      "name": "BIND-VLA",
+      "aliases": ["BIND-VLA: Bounded Injection with Normalized Direction", "When the Gate Does Not Gate: Bounded Memory Injection with Normalized Direction for Vision-Language-Action Models"],
+      "family": "VLA",
+      "org": "Shanghai Jiao Tong University / Institute of Automation, Chinese Academy of Sciences / University of Chinese Academy of Sciences / Li Auto Inc. / University of Edinburgh",
+      "released": "2026-12",
+      "venue": "arXiv 2612.46477",
+      "summary": "解耦门控记忆增强 VLA，MIKASA 38.4%、LIBERO 92.4%",
+      "confidence": "high",
+      "framework": {
+        "backbone": "pi_0.5 策略（3,616.8M，主干宽 2048；冻结 SigLIP So400m 视觉编码器，patch 14，每视角 256 token，top+wrist 共 512 token × 1152 维；动作专家为 pi_0.5 流匹配头）",
+        "actionHead": "沿用 pi_0.5 flow-matching 动作专家：10 步 Euler 采样，预测 10 步动作 chunk，执行前 5 步后重规划；动作 7 维末端位姿增量 + 夹爪，零填充到 32 维动作空间",
+        "architecture": "BIND-VLA：在 pi_0.5 外接记忆库（历史不占主干输入长度）——压缩器为 2 层 pre-norm Transformer encoder（宽 2048、8 头、FFN 8192、可学 query q_mem），每过去时间步压成 1 个 memory token；主干第 1 层后接检索器（单层 8 头 cross-attention，每 hidden token 各自检索）；门控为 MLP([h;r]→256→标量)；方向-幅度解耦融合：记忆投影对 h 正交化并归一化只定方向，门控 g 定固定预算 ρ=0.7 的比例，Δh=ρg‖h‖₂d；两阶段训练（先重构预训练压缩器，再联合优化策略/压缩器/检索器/门控）",
+        "params": "pi_0.5 主干 3,616.8M + 推理时记忆模块 118.6M（压缩器编码器 100.7M + 检索器 16.8M + 门控 MLP 1.0M）；压缩器解码器 104.9M 仅第一阶段使用"
+      },
+      "training": {
+        "data": "MIKASA-Robo VLA 版（9 个 Remember 任务，每任务 250 条示范，合计 2,250 条 / 33,946 帧；ShellGameTouch 与 InterceptMedium 各 250 条单独训练）；LIBERO 4 suite（openpi 发布 1,693 条示范，每 suite 单独模型）；top+wrist 相机 224×224",
+        "compute": "两阶段各 10k 步，24×NVIDIA A800；stage 1 全局 batch 96、stage 2 batch 48；AdamW，peak lr 8.66e-5，warmup 3,333，bfloat16；stage 2 约 1.4 s/step，10k 步约 4 小时"
+      },
+      "perf": {
+        "controlHz": 10,
+        "latencyMs": null,
+        "hzNote": "MIKASA-Robo 闭环控制频率 10 Hz（正文 F.1）；策略预测 10 步动作 chunk、执行前 5 步后重规划，记忆库每个环境步更新；LIBERO 控制频率与推理延迟正文未报。",
+        "benchmarks": [
+          { "name": "MIKASA-Robo 五个任务（ShellGameTouch、InterceptMedium、RememberColor3/5/9，100 episodes/任务）", "metric": "成功率（SR，五任务平均）", "value": "52.2%", "note": "Table 1；比最强 prior MemoryVLA 高 11.0 点；同 pi_0.5 主干 pi_0.5+Dot 46.4%、pi_0.5+MLP 42.4%、无记忆 pi_0.5 25.8%" },
+          { "name": "MIKASA-Robo 九个 Remember 任务（Remember Color/Shape/Shape-Color，100 episodes/任务）", "metric": "成功率（SR，九任务平均）", "value": "38.4%", "note": "Table 2；Dot 32.4%、MLP 28.1%、MLP+Unit 31.8%" },
+          { "name": "LIBERO 四 suite（Spatial/Object/Goal/LIBERO-10，50 episodes/任务）", "metric": "成功率（SR，四 suite 平均）", "value": "92.4%", "note": "Table 3；Spatial 91.6%、Object 92.4%、Goal 93.4%、LIBERO-10 92.2%；无记忆 pi_0.5 92.2%" }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "CC BY 4.0（论文）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.46477",
+        "github": null,
+        "hf": [],
+        "site": null
+      },
+      "evidence": [
+        { "field": "released", "quote": "arXiv:2612.46477v1 [cs.AI] 29 Dec 2026" },
+        { "field": "architecture", "quote": "We propose BIND-VLA, which decouples the direction and magnitude of the memory update." },
+        { "field": "architecture", "quote": "As shown in Figure 2 (a), BIND-VLA augments a pretrained VLA policy with an external memory bank." },
+        { "field": "architecture", "quote": "A compressor encodes each past timestep into a single memory token." },
+        { "field": "architecture", "quote": "After the first backbone layer, a retriever queries the bank with the current hidden states, and a fuser injects the retrieved memory into them." },
+        { "field": "backbone", "quote": "All models build on the pretrained pi_0.5 policy ( Physical Intelligence et al., 2025 ) with a frozen visual encoder." },
+        { "field": "actionHead", "quote": "The remaining layers are unchanged, and the action expert predicts an action chunk from their key-value caches." },
+        { "field": "actionHead", "quote": "The policy predicts a chunk of 10 actions and executes the first 5 before replanning." },
+        { "field": "params", "quote": "The memory module used at inference, consisting of the compressor encoder, the retriever and the gate, adds 118.6M parameters, 3.3% of the pi_0.5 backbone." },
+        { "field": "params", "quote": "pi_0.5 backbone 3,616.8M" },
+        { "field": "trainingData", "quote": "Models evaluated on the Remember tasks are trained jointly on the combined 2,250 demonstrations of all nine tasks, which contain 33,946 frames." },
+        { "field": "trainingCompute", "quote": "Training proceeds in two stages, each for 10k steps on 24 NVIDIA A800 GPUs." },
+        { "field": "benchmark", "quote": "BIND-VLA reaches an average success rate of 52.2%, 11.0 points above MemoryVLA, the strongest prior method." },
+        { "field": "benchmark", "quote": "On nine Remember tasks, BIND-VLA reaches an average success rate of 38.4%, 6.0 points above dot-product gated fusion under the same architecture" },
+        { "field": "benchmark", "quote": "BIND-VLA reaches an average of 92.4%, on par with the memory-free pi_0.5 policy at 92.2%, and stays within 0.4 points of it on every suite." },
+        { "field": "benchmark", "quote": "BIND-VLA (Ours) 92 33 50 56 30 52.2" },
+        { "field": "benchmark", "quote": "BIND-VLA (Ours) 91.6 92.4 93.4 92.2 92.4" },
+        { "field": "hz", "quote": "Actions are 7-dimensional end-effector pose deltas with a gripper command, normalized to [-1,1], and the control frequency is 10 Hz." },
+        { "field": "hz", "quote": "「注」controlHz 取 MIKASA-Robo 环境闭环控制频率 10 Hz；策略预测 10 步 chunk、执行前 5 步重规划，记忆每环境步更新；LIBERO 控制频率与推理延迟未报。" },
+        { "field": "license", "quote": "License: CC BY 4.0" },
+        { "field": "openness", "quote": "「注」2026-12-31 检索 arXiv 正文、GitHub 与 Hugging Face 未见 BIND-VLA 官方仓库/模型卡/权重；论文未写代码发布声明（OpenReview 显示 ICLR 2027 在审），权重/代码/数据三项记 unknown（未见公开）。" },
+        { "field": "family", "quote": "「注」BIND-VLA 是具名记忆增强 VLA：在 pi_0.5 主干外接记忆库、压缩器、检索器与解耦门控融合，直接输出动作 chunk，归 VLA。" },
+        { "field": "decision", "quote": "「注」收录：具名模型 BIND-VLA，有完整记忆架构（压缩器/检索器/门控/解耦融合）与 MIKASA-Robo 五任务 52.2%、九任务 38.4%、LIBERO 92.4% 成绩；虽含门控退化分析，但交付物是具名模型，按记忆增强 VLA 收录。" }
+      ]
+    }
+  ]
+}

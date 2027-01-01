@@ -1,0 +1,232 @@
+[
+  {
+    "id": "evopmg-nav",
+    "name": "EvoPMG-Nav",
+    "aliases": [
+      "EvoPMG-Nav: Recursive Self-Improvement for Navigation over Physical Memory Graphs"
+    ],
+    "family": "VLN",
+    "org": "独立研究者 / 纽约大学（New York University）/ NoetixAI Research（AIX Community）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.42242",
+    "framework": {
+      "backbone": "冻结 TIC-VLA 导航策略（视觉语言主干 InternVL3-1B，异步快速运动头）；4 Hz RGB-D 感知与开放词表 DINO 检测（补充材料 Table S6 称 4 Hz DINO）；EvoPMG-Nav 自身为免训练外层包装，不更新 VLA 权重",
+      "actionHead": "不改冻结 TIC-VLA 的动作头：VLA 输出线/角速度提议缓存；EvoPMG-Nav 在 10 Hz 电机头查询（每 6 个 60 Hz 物理帧 = 0.10 s）以 A* 航点追踪与停滞恢复（Replan / Switch）覆写保持的速度目标，底层车轮按帧插值执行",
+      "architecture": "免训练三层空间-决策记忆架构：在线 3D Physical Memory Graph（持久 3D 地标节点 + 占据栅格）与 Manhattan Goal Field（走廊墙体对齐 + 极坐标停靠位姿格点 + 顺序门控）构成感知与目标场；Attempt Memory 停滞恢复执行器在进度停滞时按优先级执行 Replan（重算 A* 路径）或 Switch（切换无遮挡视角）；离线四阶段安全级联演化 11 参数无坐标恢复规则，每次任务后擦除房间地图仅保留符号规则",
+      "params": "未公开（EvoPMG-Nav 无训练权重：training-free，包装冻结 TIC-VLA/InternVL3-1B；离线演化 11 个符号恢复规则参数，正文未报总参数量）"
+    },
+    "training": {
+      "data": "免训练：不更新冻结 TIC-VLA 权重；离线规则演化在 DynaNav 诊断/选择路线（U_diag / U_sel）上用 LLM 提案 + 四级安全级联仿真回放筛选，每次任务后擦除房间地图",
+      "compute": "免训练无训练算力；规则搜索 130 rollouts 耗 27.77 worker-hours、15.2 GPU wall hours、6 次 DeepSeek-V3 API 调用；评测在 L40S 上运行（Table S6）"
+    },
+    "perf": {
+      "controlHz": 10,
+      "latencyMs": 199.2,
+      "hzNote": "10 Hz 为闭环电机头目标/包装器更新频率（每 6 帧 = 0.10 s）；60 Hz 为物理步进、4 Hz 为 RGB-D/DINO 感知，不冒充控制频率。199.2 ms 为冻结 VLA 单次推理延迟；PMG 停滞恢复 0.031 ms CPU/事件、每 10 Hz tick 0.138 ms，额外开销 <0.1%",
+      "benchmarks": [
+        {
+          "name": "DynaNav（Isaac Sim，4 栋 3D 建筑主路线，58 trials）",
+          "metric": "宏观路线成功率（macro Route SR）/ 试次成功率（Trial SR）",
+          "value": "Route SR 81.4%（Trial SR 77.6%），冻结 TIC-VLA 45.0%（36.2%）；NE 10.51 m、SPL_Euclid 0.709（TIC-VLA 14.94 m / 0.341）",
+          "note": "Table I；四栋建筑为 Interiors 30 / Office 20 / Campus+Whse 28 / Whse 20；仓库从 5.0% 升至 80.0%、办公室 20.0%→55.0%；主路线共 58 trials"
+        },
+        {
+          "name": "DynaNav 零样本未见路线（9 条未见路线，39 场景）",
+          "metric": "宏观路线成功率（Route SR）/ 试次成功率（Trial SR）",
+          "value": "All 39：Route SR 66.7%（Trial SR 69.2%，27/39），TIC-VLA 42.2%（48.7%，19/39）；NE 14.84 m、SPL_Euclid 0.662（TIC-VLA 14.98 m / 0.454）",
+          "note": "Table III；completed runs：Trial 71.1% vs 51.4%、Route 66.7% vs 43.3%、SPL 0.679 vs 0.478；无梯度更新零样本迁移，Route SR +24.4 pp"
+        },
+        {
+          "name": "DynaNav 障碍扰动选择路线（U_sel，12 场景）",
+          "metric": "试次成功率（Trial SR）/ 宏观路线成功率（Route SR）",
+          "value": "Gen-2 75.0% / 80.0%（SPL_Euclid 0.452）；Seed Rule 16.7% / 23.3%，Random Gen-1 25.0% / 40.0%，Gen-1 50.0% / 60.0%",
+          "note": "Table II；130 rollouts 两代递归演化；物理中段阻挡下恢复消融：EvoPMG-Nav 45.8% Trial SR / 56.7% Route SR（0.427 SPL），无恢复 16.7%、未校准横向切换 25.0%"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.42242",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "summary": "冻结 VLA 的三层记忆导航系统，DynaNav 路线到达 81.4%",
+    "confidence": "medium",
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.42242v1 [cs.RO] 25 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "\\addaffiliation 1Independent Researcher \\addaffiliation 2New York University \\addaffiliation 3NoetixAI Research, AIX Community"
+      },
+      {
+        "field": "family",
+        "quote": "「注」任务为自然语言指令下的闭环 3D 导航（DynaNav，SR/SPL/NE），主体是冻结 VLA 上的三层记忆导航架构，非 RUA/LLM 规划智能体，归 VLN"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名系统 EvoPMG-Nav，有完整三层记忆架构（3D PMG + Manhattan Goal Field + Attempt Memory + 离线规则演化）与 DynaNav 闭环成绩；非纯训练技巧/加速/综述/benchmark/数据集"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We present EvoPMG-Nav, a training-free spatial and decision memory architecture that equips frozen VLA policies with recursive self-improvement."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce EvoPMG-Nav, a training-free three-tier memory architecture around a frozen VLA"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "decouples transient 3D Physical Memory Graphs, intra-mission Attempt Memory, and persistent coordinate-free recovery rules."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Online, EvoPMG-Nav fuses RGB-D streams into a persistent 3D Physical Memory Graph, aligns corridor motion with Manhattan walls"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "queries Attempt Memory for sub-millisecond stagnation recovery."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Offline, a four-stage safety cascade evolves coordinate-free recovery rules while erasing room maps after each run."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We compare EvoPMG-Nav against frozen TIC-VLA [5] (powered by InternVL3-1B [16])"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "with TIC-VLA conditioning fast reactive motor heads on delayed InternVL3 representations for asynchronous control"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "due to sync RTX and 4 Hz DINO (326.0 ms)"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "motor-head queries t=0,1,dots run at 10 Hz to update the held velocity target slewed across interval [f_t,f_t+1)"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "10 Hz motor-head target overwrite & wheel slew: If f=f_t=7+6t"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "whereas EvoPMG-Nav’s coordinated replan-and-switch recovery nearly triples Trial SR to 45.8% and reaches 56.7% Route SR (0.427 SPL)."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Slew low-level wheels toward a_hold on frame f ."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」EvoPMG-Nav 自身无训练权重（training-free，冻结 TIC-VLA/InternVL3-1B）；仅离线演化 11 个符号恢复规则参数，未报总参数量，params 记未公开"
+      },
+      {
+        "field": "framework.params",
+        "quote": "EvoPMG-Nav evolves a compact 11-parameter symbolic recovery rule offline through a four-stage safety cascade"
+      },
+      {
+        "field": "framework.params",
+        "quote": "We therefore define declarative rule space mathcalR over 11 coordinate-free parameters"
+      },
+      {
+        "field": "training.data",
+        "quote": "Evaluating the evolved wrapper zero-shot on nine completely unseen routes in Table III confirms strong cross-route generalization without a single gradient update."
+      },
+      {
+        "field": "training.compute",
+        "quote": "130 rollouts = 27.77 worker-hours, 15.2 GPU wall hours, 6 API calls DeepSeek-V3"
+      },
+      {
+        "field": "training.compute",
+        "quote": "4 GPU rows reporting median and mean across the 57/58 valid primary L40S runs"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "We consider an embodied agent operating under a 60 Hz physics clock, where synchronized RGB-D perception executes at 4 Hz"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Closed-loop 10 Hz trajectory case studies in Isaac Sim"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "10 Hz motor-head target updates (Line [03b]: every 6 frames =0.10 s simulation time"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "Crucially, symbolic Attempt Memory recovery executes in just 0.031 ms median CPU time per stall event and 0.138 ms per 10 Hz wrapper tick"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "adding less than 0.1% overhead relative to 199.2 ms VLA inference with zero online LLM latency"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Table I and Fig. 3 a demonstrate that EvoPMG-Nav outperforms frozen TIC-VLA and fixed-horizon Detector + PMG across all four building groups."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Overall, EvoPMG-Nav boosts macro Route SR by 36.4 percentage points from 45.0% to 81.4%, raises Trial SR from 36.2% to 77.6%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "cuts Navigation Error by 4.43 m , and more than doubles SPL_Euclid from 0.341 to 0.709 ."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Improvements span narrow interior offices (rising from 20.0% to 55.0%) and scale dramatically in expansive industrial warehouses (surging from 5.0% to 80.0%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "EvoPMG-Nav lifts unseen Route SR by 24.4 percentage points across all 39 planned test scenarios (42.2% to 66.7%)"
+      },
+      {
+        "field": "benchmark",
+        "quote": "improves Trial SR to 71.1% across completed runs, while boosting SPL_Euclid by over 42% relative to frozen TIC-VLA (0.478 to 0.679)."
+      },
+      {
+        "field": "benchmark",
+        "quote": "TIC-VLA (Frozen) All 39 19/39 48.7 42.2 14.98 0.454 EvoPMG-Nav (Ours) All 39 27/39 69.2 66.7 14.84 0.662"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Seed Rule r_0 0 2/12 16.7 23.3 0.120 Random Search (Gen-1) 65 3/12 25.0 40.0 0.239"
+      },
+      {
+        "field": "benchmark",
+        "quote": "EvoPMG-Nav Gen-1 (r_1) 65 6/12 50.0 60.0 0.357 EvoPMG-Nav Gen-2 (r_2) 130 9/12 75.0 80.0 0.452"
+      },
+      {
+        "field": "benchmark",
+        "quote": "Under physical mid-route obstructions in Table IV A, removing stagnation recovery leaves the controller helpless behind blocked sectors (16.7% Trial SR)"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」正文与 arXiv 页面均无 GitHub/HF/项目页链接；GitHub 搜索 EvoPMG-Nav 无官方仓库、HF 无模型，weights 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」未找到官方代码仓库；补充材料提到 judge.py 等内部实现但未给公开链接，code 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」DynaNav 为引用的既有 benchmark [5]，EvoPMG-Nav 未发布自有数据/代码；data 记 unknown（未见公开）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      }
+    ]
+  }
+]

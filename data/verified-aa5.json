@@ -1,0 +1,303 @@
+{
+  "verified": [
+    {
+      "id": "warm",
+      "name": "WARM",
+      "aliases": [
+        "WARM: Learning Which Experiences to Reuse in World Action Models",
+        "World-Action-Retrospection Model (WARM)"
+      ],
+      "family": "WAM",
+      "org": "中山大学（Sun Yat-sen University） / Shenzhen Loop Area Institute / Yuling Technology / 清华大学（Tsinghua University） / ETH Zurich（苏黎世联邦理工学院）",
+      "released": "2026-12",
+      "venue": "arXiv 2612.45018",
+      "framework": {
+        "backbone": "Fast-WAM 视频骨干（arXiv 2603.16666，从其初始化）；Action DiT（DiT，Peebles & Xie 2023）流匹配动作解码器；冻结 DINOv2 计算效果描述子；更新 Action DiT、复用模块、状态投影与视频第 9/19 层 rank-16 适配器",
+        "actionHead": "Action DiT 流匹配：预测 H=32 步动作 chunk，10 次 Euler 积分；共享门 g_t 同时调制流起点 z_t 与上下文 C_t（g_t=0 时退化为 ε 与基础上下文 C_t^0）；LIBERO 每次重规划执行前 10 步、RMBench 执行前 4 步",
+        "architecture": "World-Action-Retrospection Model（WARM）：Fast-WAM 前向编码当前观测并缓存视觉 KV；注意力头 G 读取当前观测、机器人状态、指令与回合历史（初始视图+显著交互摘要），预测所需变化 r_t；按视觉近邻（24 个）+效果相似（8 个补位）从共享示范库检索 K=32 个事件；对候选动作做起点对齐与修正、预测其效果并与 r_t 比对选出 i*；学习到的共享门 g_t 同时控制动作起点与上下文注入强度，Action DiT 细化后执行前缀并闭环重规划",
+        "params": "未公开（正文未报总参数量；仅给 H=32、K=32、rank-16 适配器与视频层 9/19 等结构）"
+      },
+      "training": {
+        "data": "LIBERO 40 任务（每任务 50 rollouts，共 2,000）；RMBench 9 任务（每任务 50 示教、100 rollouts，共 900）；真机 AgileX PiPER 单臂 25 条遥操作示教（20 训练/5 开发，12,333 帧，1,356 个训练事件）；各基准内跨任务共享固定示范库，检索不用任务 ID",
+        "compute": "主策略训练 GPU 型号/卡数与时长未公开；RMBench 单策略 12,500 updates；任务专家 4×H100、batch 128、12,000–14,000 updates；推理 profiling 单张 H100 80GB"
+      },
+      "perf": {
+        "controlHz": null,
+        "latencyMs": 473.4,
+        "hzNote": "未公开闭环控制频率：20 Hz 为真机示教采样率而非控制频率；Full 控制重规划中位延迟 473.4 ms（p95 500.3 ms；单张 H100 80GB、BF16、batch=1、100 条记录观测、8,000-update checkpoint），Fast-WAM 参考 366.3 ms；LIBERO 每次重规划执行 10 步、RMBench 执行 4 步",
+        "benchmarks": [
+          {
+            "name": "LIBERO（40 任务）",
+            "metric": "成功率（SR）",
+            "value": "99.3%（Spatial 99.2 / Object 100.0 / Goal 99.2 / Long 98.8；WLA-0 98.6%、Fast-WAM 97.6%）",
+            "note": "每任务 50 rollouts，共 2,000 rollouts；单策略覆盖全部 40 任务"
+          },
+          {
+            "name": "RMBench（9 任务）",
+            "metric": "成功率（SR）",
+            "value": "86.6%（M(1) 86.0% / M(n) 87.3%；MemoryWAM 83.0%；多历史 4 任务 87.3% vs 81.5%）",
+            "note": "每任务 100 rollouts，共 900 rollouts；Battery Try 65% vs MemoryWAM 41%；单策略覆盖 9 任务"
+          },
+          {
+            "name": "真机四任务（AgileX PiPER，各 20 trials）",
+            "metric": "成功率（SR）",
+            "value": "63/80（B2B 17/20、D2B 16/20、R2P 15/20、SOR 15/20；π0.5 44/80、Fast-WAM 40/80）",
+            "note": "4 个物理任务各 20 次自主试验；R2P/SOR 为依赖历史的任务，WARM 各 15/20，各基线最高 9/20"
+          }
+        ]
+      },
+      "openness": {
+        "weights": "unknown",
+        "code": "unknown",
+        "data": "unknown",
+        "license": "CC BY 4.0（论文）；MIT（官方项目仓库文档）"
+      },
+      "links": {
+        "paper": "https://arxiv.org/abs/2612.45018",
+        "github": null,
+        "hf": [],
+        "site": "https://grounding-labs.github.io/warm-project/"
+      },
+      "summary": "效果检索+门控复用 WAM：LIBERO 99.3%、RMBench 86.6%",
+      "confidence": "medium",
+      "evidence": [
+        {
+          "field": "released",
+          "quote": "arXiv:2612.45018v1 [cs.RO] 28 Dec 2026"
+        },
+        {
+          "field": "org",
+          "quote": "Sun Yat-sen University"
+        },
+        {
+          "field": "org",
+          "quote": "Shenzhen Loop Area Institute"
+        },
+        {
+          "field": "org",
+          "quote": "Yuling Technology"
+        },
+        {
+          "field": "org",
+          "quote": "Tsinghua University"
+        },
+        {
+          "field": "org",
+          "quote": "ETH Zurich"
+        },
+        {
+          "field": "family",
+          "quote": "「注」具名世界动作模型（World-Action-Retrospection Model）：Fast-WAM 视频骨干 + 动作 DiT + 效果引导检索与共享门控复用，输出动作并闭环重规划，归 WAM"
+        },
+        {
+          "field": "decision",
+          "quote": "「注」收录：具名 WAM 模型 WARM，有完整架构（效果引导检索、效果预测重排、共享门控流匹配）与 LIBERO/RMBench/真机成绩；非纯方法改进/综述/benchmark/数据集"
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "We introduce WA R M , a world–action model that predicts what should change next from the history of the current episode."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "The World-Action-Retrospection Model ( WA R M , Figure 1 b) implements this idea through effect-guided action recall ."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "The model uses this forecast to search a shared demonstration bank for actions whose recorded effects match the required change."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "Because even the best candidate can be unsuitable, a shared gate controls how strongly it shapes the starting sample and subsequent refinement while preserving episode history."
+        },
+        {
+          "field": "framework.architecture",
+          "quote": "One pass of the Fast-WAM video backbone [ 42 ] encodes the current observation o_t into features W_t and caches visual keys and values for action generation."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "We initialize the backbone from Fast-WAM [ 42 ] and update the components specified in Appendix A ."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "We update Action DiT, reuse modules, the state projection, and rank-16 adapters at video layers 9 and 19."
+        },
+        {
+          "field": "framework.backbone",
+          "quote": "To construct E_i , we compute the change in frozen DINOv2 features [ 27 ] between the start and end of the chunk on a 2x 2 grid."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "At each replanning step t , WA R M predicts an action chunk A_t=(a_t,ldots,a_t+H-1) of H=32 commands from the current observation, robot state, instruction, and episode history."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "Action DiT [ 29 ] integrates the velocity field from x_1=z_t to the action chunk A_t=x_0 with C_t fixed."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "We couple the flow source z_t and context C_t through a single gate,"
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "As g_t increases, the center of the source moves toward mu_i^star and its noise scale decreases from 1 to sigma_min=0.2 ."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The LIBERO control uses two 224x 224 views, seven action and eight state coordinates, and executes ten commands per replan."
+        },
+        {
+          "field": "framework.actionHead",
+          "quote": "The RMBench specialists use one head and two wrist views at 240x 320 , 14 action and 14 state coordinates, and a four-command prefix."
+        },
+        {
+          "field": "framework.params",
+          "quote": "「注」正文未报总参数量（仅给 H=32、K=32、rank-16 适配器与视频层 9/19 等结构），params 记未公开"
+        },
+        {
+          "field": "training.data",
+          "quote": "We train one policy per control interface, sharing a fixed demonstration bank across all tasks within each benchmark."
+        },
+        {
+          "field": "training.data",
+          "quote": "We evaluate 40 LIBERO tasks with 50 rollouts each and nine RMBench tasks with 100 each [ 22 , 5 ] ."
+        },
+        {
+          "field": "training.data",
+          "quote": "The base bank mathcalB_0 contains 50 demonstrations per RMBench task."
+        },
+        {
+          "field": "training.data",
+          "quote": "The current real-robot dataset contains 25 teleoperated demonstrations, partitioned into 20 training and 5 development episodes."
+        },
+        {
+          "field": "training.data",
+          "quote": "We use a single-arm AgileX PiPER-series manipulator with a parallel-jaw gripper."
+        },
+        {
+          "field": "training.data",
+          "quote": "The processed catalog contains 12,333 command-bearing frames"
+        },
+        {
+          "field": "training.data",
+          "quote": "We build one repertoire from the 20 training episodes across all four tasks."
+        },
+        {
+          "field": "training.compute",
+          "quote": "The four specialists use batch 8x 4x 4=128 across four H100s, with 12,000 updates for Battery Try, Press Button, and Cover Blocks, and 14,000 for Blocks Ranking Try."
+        },
+        {
+          "field": "training.compute",
+          "quote": "We train a single RMBench policy jointly on all nine tasks for 12,500 optimizer updates."
+        },
+        {
+          "field": "training.compute",
+          "quote": "「注」主策略（LIBERO/RMBench）训练 GPU 型号/卡数与时长未公开；仅给任务专家 4×H100、RMBench 单策略 12,500 updates 与推理 profiling 单张 H100 80GB，不编造"
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "The 20 Hz value describes demonstration sampling; the joint targets are absolute commands rather than frame-to-frame differences."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "Median replanning time is 473.4 ms for Full and 366.3 ms for the Fast-WAM release."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "We profile the shared Full control at update 8,000 and the released FastWAM checkpoint on one H100 80GB using their deployment implementations, BF16 and batch size one."
+        },
+        {
+          "field": "perf.controlHz",
+          "quote": "「注」正文未出现闭环控制频率 Hz（20 Hz 为示教采样率，非控制频率）；controlHz 记 null，仅报重规划中位延迟 473.4 ms（p95 500.3 ms）"
+        },
+        {
+          "field": "benchmark",
+          "quote": "WA R M reaches 99.3% on LIBERO and at least 98.8% in every suite (Table 1 )."
+        },
+        {
+          "field": "benchmark",
+          "quote": "The LIBERO mean is 1,986/2,000 ."
+        },
+        {
+          "field": "benchmark",
+          "quote": "On Long, where several manipulations must succeed in sequence, its 98.8% exceeds WLA-0 by 1.2 points."
+        },
+        {
+          "field": "benchmark",
+          "quote": "With 50 demonstrations per RMBench task, a single WA R M policy matches or exceeds the best reported score on eight of nine tasks"
+        },
+        {
+          "field": "benchmark",
+          "quote": "and averages 86.6%, 3.6 percentage points above MemoryWAM [ 39 ] (Table 2 )."
+        },
+        {
+          "field": "benchmark",
+          "quote": "The advantage over MemoryWAM grows from 1.8 points on tasks requiring one past observation to 5.8 on those requiring several ( 87.3% vs. 81.5% )."
+        },
+        {
+          "field": "benchmark",
+          "quote": "The largest gain occurs on Battery Try (BT), where success rises from 41% to 65%."
+        },
+        {
+          "field": "benchmark",
+          "quote": "On RMBench, WA R M completes 430 of 500 M(1) trials and 349 of 400 M(n) trials."
+        },
+        {
+          "field": "benchmark",
+          "quote": "Across four physical tasks with task-aware retrieval, WA R M completes 63 of 80 trials (Figure 4 c)."
+        },
+        {
+          "field": "benchmark",
+          "quote": "WA R M succeeds in 15 of 20 trials on each task, gaining seven and six successes over the strongest baseline."
+        },
+        {
+          "field": "benchmark",
+          "quote": "17/20; 16/20"
+        },
+        {
+          "field": "benchmark",
+          "quote": "We evaluate 20 autonomous trials per method/task with shared resets and a fixed repertoire; recollection resets between trials."
+        },
+        {
+          "field": "benchmark",
+          "quote": "| **WARM** | **17 / 20** | **16 / 20** | **15 / 20** | **15 / 20** | **63 / 80** |（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "benchmark",
+          "quote": "| π₀.₅ | 14 / 20 | 13 / 20 | 8 / 20 | 9 / 20 | 44 / 80 |（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "benchmark",
+          "quote": "| Fast-WAM | 13 / 20 | 12 / 20 | 7 / 20 | 8 / 20 | 40 / 80 |（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "benchmark",
+          "quote": "「注」另报受控消融：扩展示范库后 175/200（87.5%），Visual-R 156/200、Static-R 162/200；真机 R2P/SOR 各 15/20，各基线最高 9/20"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "「注」论文 \\codeurl 为空；官方仓库 grounding-labs/WARM 仅含 README/docs/assets/CITATION/LICENSE（项目文档仓库），无权重或 checkpoint；HF 检索无 WARM/grounding-labs 模型；weights 记 unknown（未见公开）"
+        },
+        {
+          "field": "openness.code",
+          "quote": "「注」论文 \\codeurl 为空；官方仓库 grounding-labs/WARM 为项目文档仓库（无训练/推理代码）；code 记 unknown（未见公开）"
+        },
+        {
+          "field": "openness.data",
+          "quote": "「注」LIBERO/RMBench 为公开 benchmark；真机 25 条示教与 1,356 事件库未随文发布；data 记 unknown（未见公开）"
+        },
+        {
+          "field": "openness.weights",
+          "quote": "WARM (World-Action-Retrospection Model) equips world-action models with a consequence-aware episodic memory.（来源：官方仓库，非论文正文）"
+        },
+        {
+          "field": "openness.license",
+          "quote": "License: CC BY 4.0"
+        },
+        {
+          "field": "openness.license",
+          "quote": "This repository and its documentation and visual assets are distributed under the MIT License.（来源：官方仓库，非论文正文）"
+        }
+      ]
+    }
+  ]
+}

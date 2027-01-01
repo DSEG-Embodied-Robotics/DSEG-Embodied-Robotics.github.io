@@ -1,0 +1,448 @@
+[
+  {
+    "id": "weavewam",
+    "name": "WeaveWAM",
+    "aliases": [
+      "WeaveWAM: Weaving Public Human and Robotic Data into a Causal World Action Model"
+    ],
+    "family": "WAM",
+    "org": "Riemann Dynamics / 上海交通大学 / 中国科学技术大学 / 南洋理工大学 / 清华大学 / 复旦大学 / 香港中文大学（中国/新加坡）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.48085",
+    "summary": "31B 因果 MoE-MoT WAM，RoboTwin 2.0 96.37%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "LingBot-Video-MoE-30B-A3B（48 层 DiT，d_v=2048、16 头×128、128 路由专家 top-8 + 1 共享，~3B 激活视频参数，无辅助损失 bias 更新）；冻结 16 通道 Wan VAE（4× 时间下采样）与 Qwen3-VL",
+      "actionHead": "视频初始化的 48 层 MoT 动作分支（~0.9B，d_a=768，SwiGLU 宽 2304），投影进共享 16×128 注意力空间；整流流匹配；不对称块因果掩码使动作查询不读未来视频，部署只跑动作分支、不生成未来视频",
+      "architecture": "因果 MoE-MoT 世界动作模型：30B-A3B 稀疏视频主干 + 0.9B 动作专家在 48 层共享块因果注意力下耦合，分离自生成视觉目标与动作条件未来动力学，支持稀疏目标复用与无视频闭环更新；目标锚定序列原点、无需预先给定任务时长；四阶段训练（60,000+ h 公开第一视角视频径向 tanh PRoPE 预训练 → 跨本体预训练 → 观测 EEF 中训 → RoboTwin/RoboDojo/真机后训练），数据引擎含镜头跳变过滤、3D 手-相机重建与 VLM 审核的反事后标注",
+      "params": "~31B（30B-A3B 视频 MoE + ~0.9B 动作 MoT）；W4A16 NVFP4 量化 48 层路由专家 28.99B 参数（~93%），路由专家权重 57.98→16.31 GB"
+    },
+    "training": {
+      "data": "Stage 1：60,000+ h（~418k 视频）公开第一视角数据（Egocentric-100K、Xperience-10M、EgoVerse、Ego4D），17.38M 同步三元组；Stage 2：27 个公开接口（~12.8M 窗口）；Stage 3：17 个公开机器人与 UMI 本体（150,872 窗口 / 173.49 窗口小时），另含 LIBERO/RoboCasa/RoboTwin 1.0 仿真；下游 RoboTwin 2.0 50 任务、RoboDojo（54 suites，含补充内部演示）与 Tianji Marvin 真机",
+      "compute": "144 GPU（18×8 A800）训练 30B-A3B 主干；其余阶段 GPU 规模与总训练时长未公开；部署用单张 RTX 5090（32 GB）W4A16，峰值显存 25.30 GiB"
+    },
+    "perf": {
+      "controlHz": 30,
+      "latencyMs": null,
+      "hzNote": "「注」真机 Tianji Marvin 双 7-DoF 臂 30 Hz 闭环（16 动作/块；每 7 块=112 命令刷新一次目标，每次 10-NFE 目标刷新 0.52 s）；单张 RTX 5090 W4A16 下 37.76–49.95 actions/s，即 30 Hz 的 1.26–1.66 倍实时。Stage 1 动作网格 24 Hz、RoboTwin 数据 50 Hz、RoboDojo 25 Hz 属数据/训练侧频率，不是本机闭环频率。",
+      "benchmarks": [
+        {
+          "name": "RoboTwin 2.0（50 任务，10,000 episodes）",
+          "metric": "成功率（SR）",
+          "value": "96.37%（clean 96.68% / randomized 96.06%）",
+          "note": "整体最高；clean 略低于 Kairos、randomized 略低于 WorldBridge；363 次失败中 41.6% 集中在 3 个精细接触任务"
+        },
+        {
+          "name": "RoboDojo（54 suites，2,100 episodes，探索性）",
+          "metric": "成功率（SR）/ 进度分（Score）",
+          "value": "28.53% SR / 32.33 Score（裸策略）；31.48% SR / 35.28 Score（+3 个低干预静态 harness）",
+          "note": "后训练含补充内部演示；部分任务设置经评估集选择并替换 3 个受保护任务结果，作者自述为探索性能力/效率分析，非官方数据对照榜单"
+        },
+        {
+          "name": "真机 Tianji Marvin 双臂（20 trials/任务，RTX 5090 W4A16）",
+          "metric": "成功率（SR）/ 里程碑进度（PSR）",
+          "value": "均值 85.00% SR / 97.08% PSR；叠方块 90.00% SR / 97.50% PSR；桌面整理 80.00% SR / 96.67% PSR",
+          "note": "摘要四舍五入为 85.0% / 97.1%；基线 Riemann-1.0 82.50% SR / 93.40% PSR"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "partial",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.48085",
+      "github": null,
+      "hf": [],
+      "site": "https://guanjiechen118.github.io/WeaveWAM/"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.48085v1 [cs.RO] 30 Dec 2026" },
+      { "field": "org", "quote": "[1]Riemann Dynamics" },
+      { "field": "org", "quote": "[2]Shanghai Jiao Tong University" },
+      { "field": "org", "quote": "[3]University of Science and Technology of China" },
+      { "field": "org", "quote": "[4]Nanyang Technological University" },
+      { "field": "org", "quote": "[5]Tsinghua University" },
+      { "field": "org", "quote": "[6]Fudan University" },
+      { "field": "org", "quote": "[7]The Chinese University of Hong Kong" },
+      { "field": "family", "quote": "「注」WAM：具名因果世界动作模型 WeaveWAM，自身输出动作（动作 MoT 分支），同时建模未来视频动力学，归 WAM 而非 WorldModel" },
+      { "field": "decision", "quote": "「注」收录：具名 WAM 发布，摘要自述 WeaveWAM, a ~31B causal WAM；有完整架构（30B-A3B 视频 MoE + 0.9B 动作 MoT + 不对称块因果注意力 + 四阶段数据引擎）与 RoboTwin 2.0 / RoboDojo / 真机绝对成绩，非纯方法改进或框架" },
+      { "field": "framework.backbone", "quote": "We build on the 48-layer LingBot-Video-MoE-30B-A3B [ 76 ] Diffusion Transformer [ 86 ]" },
+      { "field": "framework.backbone", "quote": "128 routed experts with top-8 routing plus 1 shared expert, ~ 3B active video parameters" },
+      { "field": "framework.backbone", "quote": "paired with a frozen 16-channel Wan VAE [ 104 ] ( 4x temporal stride) and frozen Qwen3-VL [ 4 ]" },
+      { "field": "framework.actionHead", "quote": "we attach a video-initialized 48-layer MoT action branch [ 61 ] ( ~ 0.9B parameters, d_a=768 , SwiGLU [ 94 ] width 2,304 )" },
+      { "field": "framework.actionHead", "quote": "projecting into the shared 16x 128 attention space" },
+      { "field": "framework.actionHead", "quote": "while action queries never read future video, letting closed-loop deployment cache live observations once and skip future video generation completely" },
+      { "field": "framework.architecture", "quote": "couples the sparse video backbone with a video-initialized action expert under an asymmetric block-causal attention mask" },
+      { "field": "framework.architecture", "quote": "separates self-generated visual goals from action-conditioned future dynamics for sparse goal reuse and video-free closed-loop updates" },
+      { "field": "framework.architecture", "quote": "Anchored at the sequence origin without task duration upfront" },
+      { "field": "framework.architecture", "quote": "a curated data engine processes 60,000+ hours of egocentric video via camera-jump filtering, 3D hand-camera reconstruction, and VLM-audited anti-hindsight captions" },
+      { "field": "framework.params", "quote": "a ~ 31B causal WAM built on LingBot-Video-MoE-30B-A3B" },
+      { "field": "framework.params", "quote": "branching into the 30B-A3B Video MoE and video-initialized 0.9B Action MoT" },
+      { "field": "framework.params", "quote": "fused SM120 top-8 kernel across the 48 routed video-MoE layers, 28.99B parameters, ~ 93%" },
+      { "field": "training.data", "quote": "Stage 1 curates over 60,000 hours ( ~ 418k videos) from four publicly available open-source and open-access egocentric datasets" },
+      { "field": "training.data", "quote": "Egocentric-100K [ 14 ] , Xperience-10M [ 93 ] , EgoVerse [ 89 ] , and Ego4D [ 32 ]" },
+      { "field": "training.data", "quote": "Stage 3 curates 17 public robotic and UMI embodiments (11 bimanual, 6 single-arm; Table 11 ), comprising 150,872 windows (173.49 window-hours)" },
+      { "field": "training.data", "quote": "post-training incorporates supplementary internal demonstrations to mitigate overfitting across long-horizon and open-ended tasks" },
+      { "field": "training.compute", "quote": "In 144-GPU (18 x 8 A800) training of the 30B-A3B backbone, unbounded linear PRoPE triggers repeated post-warmup gradient spikes and rapidly diverges" },
+      { "field": "training.compute", "quote": "「注」正文只给 Stage 1 主干的 144 GPU（18×8 A800）；其余阶段 GPU 规模与总训练时长未公开，compute 中已注明" },
+      { "field": "perf.controlHz", "quote": "dual 7-DoF arms with parallel-jaw grippers at 30 Hz" },
+      { "field": "perf.controlHz", "quote": "sustaining 37.76 to 49.95 actions/s ( 1.26x to 1.66x real-time at 30 Hz) under undistilled 10-step W4A16 integration" },
+      { "field": "hzNote", "quote": "One periodic visual goal refresh ( 0.52 s ) spans seven 16-action blocks (112 commands at 30 Hz)" },
+      { "field": "hzNote", "quote": "both modes exceed 30 Hz ( 37.76 to 49.95 actions/s ), with the deployed 7-block refresh mode keeping held-out test pooled relative L_2 error below 1%" },
+      { "field": "hzNote", "quote": "executing the first 16 commands at 25 Hz ( ~ 0.64 s per replan)" },
+      { "field": "benchmark", "quote": "On RoboTwin 2.0 (50 tasks, 10,000 disjoint episodes)" },
+      { "field": "benchmark", "quote": "WeaveWAM reaches 96.68% clean, 96.06% randomized, and 96.37% overall success rate, the highest overall rate among compared baselines" },
+      { "field": "benchmark", "quote": "On RoboDojo (54 suites), WeaveWAM with history memory achieves 28.53% bare SR (32.33 Score) and 31.48% SR (35.28 Score) with three low-touch static harnesses" },
+      { "field": "benchmark", "quote": "WeaveWAM achieves 90.00% cube-stacking SR (97.50% progress) and 80.00% desk-organization SR (96.67% progress)" },
+      { "field": "benchmark", "quote": "WeaveWAM achieves the highest mean success rate among compared policies (85.00%)" },
+      { "field": "benchmark", "quote": "completing 18/20 stacking trials (90.00% SR, 97.50% PSR) and 16/20 desk trials (80.00% SR, 96.67% PSR" },
+      { "field": "benchmark", "quote": "real-world dual-arm control (85.0% SR / 97.1% PSR)" },
+      { "field": "openness.data", "quote": "pre-trained and mid-trained exclusively on publicly available open-source and open-access data" },
+      { "field": "openness.data", "quote": "「注」训练语料全部来自公开开源/开放获取来源（第一视角视频、UMI、仿真与公开机器人数据），但整理后的 60,000+ h 数据引擎、标注与训练窗口未发布 → data 判 partial" },
+      { "field": "openness.weights", "quote": "「注」2026-12-31 检索：GitHub guanjiechen118/WeaveWAM 仅项目页静态站（README 自述 WeaveWAM Project Page），无代码或权重；HF 搜索 WeaveWAM 无结果 → weights 判 unknown（未见公开）" },
+      { "field": "openness.weights", "quote": "Standalone static academic project page built from the current WeaveWAM technical report（来源：官方仓库，非论文正文）" },
+      { "field": "openness.code", "quote": "「注」未见官方训练/推理代码仓库或 HF 模型页；GitHub 同名仓库仅含项目页静态文件 → code 判 unknown（未见公开）" },
+      { "field": "openness.license", "quote": "License: arXiv.org perpetual non-exclusive license" },
+      { "field": "links.site", "quote": "https://guanjiechen118.github.io/WeaveWAM/（来源：官方页面，非论文正文）" }
+    ]
+  },
+  {
+    "id": "reflex-rua",
+    "name": "Reflex-RUA",
+    "aliases": [
+      "Reflex-RUA: Fast and Cost-Effective Robot Use Agents via Co-Evolved Wrappers and Mixture-of-Policies",
+      "Reflex-RUA-Turbo",
+      "Reflex-RUA-Flash"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "MMLab, 香港中文大学 / 上海交通大学 / 北京大学 / ACE Inc.",
+    "released": "2026-12",
+    "venue": "arXiv 2612.47935",
+    "summary": "快慢混合 RUA：RoboDojo 80.1%，成本降 86.9%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "S2 为 GPT-6.3 Astra；ReflexWAM 视频专家从 Wan2.2-TI2V-5B 初始化（冻结 3D 因果视频 VAE 与文本编码器）+ 30 层随机初始化 ActionDiT；VLM advisor 为 Qwen3.5-9B（LoRA r=8）；fast judge 基于 Intern-Decision-4B",
+      "actionHead": "ReflexWAM 为双分支 MoT 流匹配：视频专家 + 动作专家联合自注意力，预测 H=40 动作块（1.6 s 时域，25 Hz），10 步去噪（N_w=6 预热 + N_j=4 联合）；动作映射到 41 维共享动作空间；慢分支由 S2 经多视角 3D 点查询输出稀疏航点，交 cuRobo 规划执行",
+      "architecture": "分层 RUA：GPT-6.3 Astra 作 S2 闭环规划/路由/验证；执行 harness 含编排逻辑、规划与复核 prompt 技能及机器人工具；快慢混合策略（ReflexWAM vs 3D 接地慢分支）+ 可学习包装器（VLM advisor 供子任务措辞、fast judge 每 400 ms 在线筛查，两次连续 A/C 触发 S2 复核）；离线递归共演化（外部 agent 审计 rollout 改 harness，数据飞轮重训两个包装器）；Turbo（S2 每步决定分支）与 Flash（默认快分支、出错/停滞才切慢分支）两模式；agentic subtask 数据引擎 5 阶段标注 117.6K episodes / 2.01K h → 1.56M 细粒度子任务",
+      "params": "ReflexWAM 总参数量未公开（视频专家 Wan2.2-TI2V-5B + 30 层 ActionDiT）；S2 GPT-6.3 Astra 为 API 模型、参数量未公开；advisor Qwen3.5-9B；fast judge Intern-Decision-4B"
+    },
+    "training": {
+      "data": "12 个公开与内部数据源，共 10.7K h（ReflexWAM）；数据引擎标注 117.6K episodes / 2.01K h（87.6% 为真机时长），加 70.7K 原生子任务 episodes → 1.56M 细粒度子任务；advisor 用 8 个来源 188.3K 子任务 episodes，judge 用 6 个来源 161.1K；RoboDojo 仅用训练演示并隔离评估划分",
+      "compute": "未公开（正文未给 ReflexWAM 预训练/微调的 GPU 型号、卡数与步数；只给 advisor LoRA r=8、fast judge 微调 1 epoch、S2 用 API、wrapper 用 vLLM 本地服务）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "「注」Agent 类不报闭环控制频率：ReflexWAM 快分支按 25 Hz 预测 40 步动作块（1.6 s 时域，10 步去噪），fast judge 每 400 ms（25 Hz 下每 10 控制步）查询一次；S2 延迟主导，Turbo 每 episode 15.88 min、Flash 11.91 min（含 S2 等待，仿真在 API 调用时暂停）。controlHz 记 null。",
+      "benchmarks": [
+        {
+          "name": "RoboDojo（42 任务/五维，RGB-only Agent Track，5 维平均）",
+          "metric": "成功率（SR）/ 进度分（Score）",
+          "value": "Reflex-RUA-Turbo 80.1% / 83.5；Reflex-RUA-Flash 71.5% / 77.6",
+          "note": "4D Agent Track：Turbo 81.8% / 85.3，Flash 72.5% / 79.0；Turbo Generalization 80.4% / 84.2、Open-Vocabulary 73.3% / 76.2；五维为 Generalization/Precision/Long-Horizon/Memory/Open-Vocabulary"
+        },
+        {
+          "name": "RoboDojo 每 episode 成本与运行时间（GPT-6.3 Astra S2，5 维等权）",
+          "metric": "API 成本 / 运行时间",
+          "value": "Turbo $3.42 / 15.88 min（较 RoboProbe 降本 86.9%；较 HexaShell 降本 31.9%、省时 8.8%）；Flash $1.52 / 11.91 min（较 HexaShell 降本 69.7%、省时 31.6%）",
+          "note": "按 $8 输入、$0.40 缓存输入、$40 输出每 1M tokens 计；运行时间含 S2 等待，仿真在 API 调用时暂停"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "partial",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.47935",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.47935v1 [cs.RO] 30 Dec 2026" },
+      { "field": "org", "quote": "1 MMLab, CUHK" },
+      { "field": "org", "quote": "2 Shanghai Jiao Tong University" },
+      { "field": "org", "quote": "3 Peking University" },
+      { "field": "org", "quote": "4 ACE Inc." },
+      { "field": "family", "quote": "「注」EmbodiedAgent：具名分层 RUA（Robot-Use Agent）系统 Reflex-RUA，S2 负责规划/工具调用/验证，快慢混合策略与包装器落地动作；按站内 RUA 口径（uni-robot-agent、Fast-RUA、PodeRUA 等）归 EmbodiedAgent，不单列新类" },
+      { "field": "decision", "quote": "「注」收录：具名 agent 系统 Reflex-RUA（Turbo/Flash 两模式），有完整架构（GPT-6.3 Astra S2 + ReflexWAM 快分支 + 3D 接地慢分支 + 双轻量 VLM 包装器 + 递归共演化）与 RoboDojo 五维 80.1% SR / 83.5 Score、成本/时延绝对成绩；非纯 harness 封装或加速" },
+      { "field": "framework.backbone", "quote": "Both Reflex-RUA-Turbo and Reflex-RUA-Flash use GPT-6.3 Astra [ 1 ] as S2." },
+      { "field": "framework.backbone", "quote": "The video expert is initialized from the pretrained Wan2.2-TI2V-5B video diffusion model [ 68 ] with its frozen 3D causal video VAE and text encoder" },
+      { "field": "framework.backbone", "quote": "the 30-layer diffusion transformer action expert (ActionDiT) is randomly initialized and coupled to the video expert via joint self-attention" },
+      { "field": "framework.backbone", "quote": "We fine-tune the Qwen3.5-9B language backbone with LoRA [ 82 ] ( r=8 ) while freezing the vision encoder and projector, merge the weights, and serve it locally with vLLM [ 83 ] ." },
+      { "field": "framework.backbone", "quote": "Built on Intern-Decision-4B [ 70 ] , the fast judge follows the Jev paradigm [ 24 ] ." },
+      { "field": "framework.actionHead", "quote": "a two-branch Mixture-of-Transformers (MoT) flow-matching model that pairs a video expert with an action expert" },
+      { "field": "framework.actionHead", "quote": "predict future video frames and an H -step action chunk over a 1.6 s horizon" },
+      { "field": "framework.actionHead", "quote": "predicts 40-step action chunks ( H=40 at 25 Hz) in 10 denoising steps ( N_w=6 warm-up and N_j=4 joint)" },
+      { "field": "framework.actionHead", "quote": "S2 switches to our slow branch, generating 3D-grounded sparse waypoints for the collision-aware motion planner cuRobo [ 69 ]" },
+      { "field": "framework.architecture", "quote": "Reflex-RUA is an efficient hierarchical RUA built around a frontier VLM (GPT-6.3 Astra) as System 2 (S2)." },
+      { "field": "framework.architecture", "quote": "The execution harness wraps S2 with orchestration logic, prompt-level planner and reviewer skills, and robot tools" },
+      { "field": "framework.architecture", "quote": "connecting S2 to a fast–slow mixture-of-policies (Sec. 3.2 ) and a learnable wrapper (Sec. 3.3 )" },
+      { "field": "framework.architecture", "quote": "an offline external agent audits recorded rollout logs" },
+      { "field": "framework.architecture", "quote": "Both the VLM advisor and the fast judge start from offline subtask datasets and face distribution shifts during deployment." },
+      { "field": "framework.architecture", "quote": "In Reflex-RUA-Turbo, S2 decides at every step when to use the fast or slow branch, maximizing accuracy with persistent shared context." },
+      { "field": "framework.architecture", "quote": "Reflex-RUA-Flash defaults to the fast branch and turns to the slow branch only upon execution errors, failures, or stalls, favoring speed and low cost." },
+      { "field": "framework.params", "quote": "predicts 40-step action chunks ( H=40 at 25 Hz) in 10 denoising steps" },
+      { "field": "framework.params", "quote": "「注」正文未报 ReflexWAM 总参数量（只给视频专家 Wan2.2-TI2V-5B 与 30 层 ActionDiT）；S2 为 GPT-6.3 Astra API，参数量未公开；advisor Qwen3.5-9B、judge Intern-Decision-4B 为组件模型" },
+      { "field": "training.data", "quote": "ReflexWAM, our world-action model trained on 1.56M fine-grained subtasks combining 70.7K native-subtask episodes with 117.6K episodes decomposed by our agentic subtask data engine" },
+      { "field": "training.data", "quote": "the data engine annotates 117.6K episodes totaling 2.01K hours" },
+      { "field": "training.data", "quote": "the full corpus spans 10.7K hours of distinct footage for ReflexWAM" },
+      { "field": "training.data", "quote": "RoboDojo, we include only training demonstrations and isolate all evaluation splits during preparation" },
+      { "field": "training.data", "quote": "12 public and in-house data sources" },
+      { "field": "training.compute", "quote": "We train ReflexWAM in two stages on the multi-source corpus detailed in Sec. 4.3" },
+      { "field": "training.compute", "quote": "We fine-tune the Qwen3.5-9B language backbone with LoRA [ 82 ] ( r=8 )" },
+      { "field": "training.compute", "quote": "We fine-tune the Intern-Decision-4B language backbone for one epoch" },
+      { "field": "training.compute", "quote": "「注」正文未给 ReflexWAM 预训练/微调的 GPU 型号、卡数、步数或总训练时长 → compute 记未公开" },
+      { "field": "perf.controlHz", "quote": "「注」Agent 类不报闭环控制频率：S2 为多轮 VLM 调用、慢分支由 cuRobo 规划，均非固定频率；25 Hz 是 ReflexWAM 快分支动作块时域口径，不是 agent 闭环控制频率 → controlHz 记 null（未公开）" },
+      { "field": "hzNote", "quote": "running one forward pass every 10 control steps (400 ms at 25 Hz)" },
+      { "field": "hzNote", "quote": "predicts 40-step action chunks ( H=40 at 25 Hz) in 10 denoising steps ( N_w=6 warm-up and N_j=4 joint)" },
+      { "field": "hzNote", "quote": "lowering cost by 31.9% to $3.42 (86.9% below RoboProbe) and runtime by 8.8% to 15.88 minutes at 80.1% success" },
+      { "field": "hzNote", "quote": "reaching 71.5% success at $1.52 and 11.91 minutes" },
+      { "field": "benchmark", "quote": "Reflex-RUA-Turbo reaches 80.1% success and an 83.5 progress score across all five dimensions" },
+      { "field": "benchmark", "quote": "Reflex-RUA-Flash reaches 71.5% success and a 77.6 progress score while cutting API cost by 69.7% and runtime by 31.6% compared to HexaShell" },
+      { "field": "benchmark", "quote": "On the four-dimension Agent Track, Reflex-RUA-Turbo reaches 81.8% (85.3 score)" },
+      { "field": "benchmark", "quote": "Reflex-RUA-Flash reaches 72.5% (79.0 score)" },
+      { "field": "benchmark", "quote": "Reflex-RUA-Turbo also ranks first on Generalization at 80.4% (84.2 score) and reaches 73.3% (76.2 score) on Open-Vocabulary" },
+      { "field": "benchmark", "quote": "lowering cost by 31.9% to $3.42 (86.9% below RoboProbe) and runtime by 8.8% to 15.88 minutes at 80.1% success" },
+      { "field": "benchmark", "quote": "reaching 71.5% success at $1.52 and 11.91 minutes" },
+      { "field": "openness.weights", "quote": "「注」论文未给代码/权重/数据链接；2026-12-31 检索 GitHub API（Reflex-RUA / ReflexRUA）与 Hugging Face 模型/数据集均无官方结果；S2 为 GPT-6.3 Astra API，ReflexWAM 权重未见发布 → weights 判 unknown（未见公开）" },
+      { "field": "openness.code", "quote": "「注」未见官方代码仓库（GitHub 搜索 0 结果，论文无 repo 链接）→ code 判 unknown（未见公开）" },
+      { "field": "openness.data", "quote": "「注」训练用 12 个公开与内部数据源（10.7K h），数据引擎标注 117.6K episodes / 2.01K h；未见数据集发布，RoboDojo 仅用训练演示 → data 判 partial（公开基准源公开，内部数据与标注未发布）" },
+      { "field": "openness.license", "quote": "License: CC BY 4.0" }
+    ]
+  },
+  {
+    "id": "tidewam",
+    "name": "TideWAM",
+    "aliases": [
+      "TideWAM: A Lightweight World-Action Model with Dynamic Memory Routing for Robotic Manipulation"
+    ],
+    "family": "WAM",
+    "org": "上海交通大学 / 复旦大学 / 上海创智学院（Shanghai Innovation Institute）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.47704",
+    "summary": "1B 轻量 WAM 动态记忆路由，RMBench 85.56%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结 V-JEPA 2.1 视觉编码器 + 冻结 BERT 语言编码器；共享世界预测器（24 层 Transformer，自注意力 + 条件交叉注意力 + FFN）在 V-JEPA 潜空间编码历史并预测未来特征；无视频生成主干、无独立历史编码器",
+      "actionHead": "动作解码器流匹配出 H=32 动作块，每 16 步重规划；共享控制路径 + 3 个独立门控注意力专家（Reference/Episodic/Foresight，各带 rank-8 query 适配器），动作条件路由器在每层/每流步由动作隐状态、决策上下文与流时间产生 3 个独立 sigmoid 门；10 个流步 Euler 更新",
+      "architecture": "轻量记忆增强 WAM：共享预测器增量追加压缩视觉 KV 并刷新预测，不重编码历史；块因果注意力使历史表征独立于后续观测；周期锚点（每 4 块取 2×2 平均）+ 每块 top-16 局部特征压缩历史（4 块 784→97 token）；动作条件动态记忆路由分离内容检索与信息融合；联合训练世界预测（未来 V-JEPA 特征 MAE）与动作流匹配（MSE）",
+      "params": "1.01B 总参数（RMBench 策略），其中 600M 可训练；离线特征提取器（V-JEPA 2.1、BERT）不计"
+    },
+    "training": {
+      "data": "RMBench：每任务 50 条演示（9 任务分别训练）；RoboTwin 2.0：50 任务联合训练，每任务 50 条 clean 演示（Clean→Clean）；真机 PiPER：每任务 60 条演示，54 条训练",
+      "compute": "8×A100；RMBench 每任务 50,000 updates、batch 64；RoboTwin 60,000 updates、batch 128、cosine LR 1e-4→1e-6；AdamW（lr 1e-4, wd 0.01）；推理 RTX 5880 Ada"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": 118.5,
+      "hzNote": "「注」正文未明确给闭环控制频率：30 Hz 是 PiPER 演示录制/动作步长口径，每 16 步重规划（H=32，约 1.875 次重规划/s）；RTX 5880 Ada 上每次重规划平均 118.50 ms（NativeMEM 125.25 ms）；controlHz 记 null，不把采集频率当控制频率。",
+      "benchmarks": [
+        {
+          "name": "RMBench（9 个记忆依赖任务，100 episodes/任务）",
+          "metric": "平均成功率（SR）",
+          "value": "85.56%",
+          "note": "V-JEPA Policy 14.11%；MemoryWAM（约 6× 参数）83.00%；PHASE-X-VLA 73.44%；多事件任务均值 96.0%；无机器人预训练/子任务标签/深度"
+        },
+        {
+          "name": "RoboTwin 2.0 Clean→Clean（50 任务，100 episodes/任务）",
+          "metric": "平均成功率（SR）",
+          "value": "83.12%",
+          "note": "V-JEPA Policy 79.48%；Fast-WAM（6.0B）低 5.36 pp；至少 90% 的任务 27 个（V-JEPA Policy 19 个）"
+        },
+        {
+          "name": "真机双臂 PiPER（3 任务×20 trials，闭环）",
+          "metric": "成功率（SR）",
+          "value": "85.00%（51/60；Put Back Object 13/20、Swap Blocks 18/20、Weigh Cake 20/20）",
+          "note": "NativeMEM 73.33%（44/60）；每次重规划平均 118.50 ms（RTX 5880 Ada）"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "partial",
+      "license": "arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.47704",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.47704v1 [cs.RO] 30 Dec 2026" },
+      { "field": "org", "quote": "Wanruo Zhang, Minyang Li, and Xiao Li are with Shanghai Jiao Tong University" },
+      { "field": "org", "quote": "Zhiwei Yang is with Fudan University" },
+      { "field": "org", "quote": "Zhiwei Yang is also with Shanghai Innovation Institute" },
+      { "field": "family", "quote": "「注」WAM：具名世界动作模型 TideWAM，联合预测未来视觉特征并输出动作块，归 WAM 而非只预测未来的 WorldModel" },
+      { "field": "decision", "quote": "「注」收录：具名 WAM 发布，摘要自述 We introduce TideWAM, a lightweight world-action model；架构完整（V-JEPA 2.1/BERT + 共享世界预测器 + 三专家动态路由解码器），有 RMBench 85.56%、RoboTwin 83.12%、真机 85.00% 成绩，非纯方法改进" },
+      { "field": "framework.backbone", "quote": "We represent observations and prediction targets in the feature space of a frozen V-JEPA 2.1 encoder [ 21 ] ." },
+      { "field": "framework.backbone", "quote": "A frozen BERT encoder [ 22 ] maps the instruction ell to token embeddings L_ell" },
+      { "field": "framework.backbone", "quote": "The world predictor uses the same Transformer layers to encode the observation history and predict future visual features." },
+      { "field": "framework.backbone", "quote": "This design avoids a separate history encoder and a full video generation backbone." },
+      { "field": "framework.backbone", "quote": "averaged over 24 layers and ten flow steps" },
+      { "field": "framework.actionHead", "quote": "At each decision, the policy pi_theta predicts a chunk A_t of H actions according to" },
+      { "field": "framework.actionHead", "quote": "replan after executing the first 16 of H=32 predicted commands" },
+      { "field": "framework.actionHead", "quote": "The decoder combines a shared control path with three independently gated attention experts to predict the flow velocity." },
+      { "field": "framework.actionHead", "quote": "Three rank-8 adapters modify the shared query." },
+      { "field": "framework.actionHead", "quote": "the two-layer router R^(l) in decoder layer l computes one gate per expert" },
+      { "field": "framework.architecture", "quote": "a lightweight memory-augmented WAM that reuses past representations across decisions and adapts how it reads them during action generation" },
+      { "field": "framework.architecture", "quote": "A shared predictor appends compressed visual features to memory and updates its forecast without re-encoding past observations." },
+      { "field": "framework.architecture", "quote": "Three attention experts separately retrieve spatial references, evidence of past interactions, and predicted scene changes." },
+      { "field": "framework.architecture", "quote": "An action-conditioned router independently adjusts each expert’s contribution as the decoder refines the action sequence." },
+      { "field": "framework.architecture", "quote": "We divide the history into groups of four observation blocks." },
+      { "field": "framework.architecture", "quote": "At each replanning step, we append new observation KVs to a persistent cache and pass the temporary forecast KVs separately to the decoder." },
+      { "field": "framework.architecture", "quote": "We use block-causal attention to keep past representations independent of later observations." },
+      { "field": "framework.params", "quote": "The RMBench policy has 1.01B parameters, of which 600M are trainable." },
+      { "field": "framework.params", "quote": "With only one billion parameters, TideWAM achieves 85.56% mean success on the memory-dependent RMBench benchmark" },
+      { "field": "framework.params", "quote": "With 1.0B parameters, it scores 5.36 points above Fast-WAM [ 31 ] (6.0B)" },
+      { "field": "training.data", "quote": "We train a separate policy on 50 demonstrations per task." },
+      { "field": "training.data", "quote": "we jointly train a single policy on all 50 tasks using 50 clean demonstrations per task" },
+      { "field": "training.data", "quote": "We collected 60 demonstrations per task on a dual-arm PiPER robot" },
+      { "field": "training.data", "quote": "We train each policy on 54 of the 60 demonstrations" },
+      { "field": "training.compute", "quote": "We train on eight A100 GPUs." },
+      { "field": "training.compute", "quote": "On RMBench, we perform 50,000 updates per task with a batch size of 64" },
+      { "field": "training.compute", "quote": "On RoboTwin, we perform 60,000 updates in total with a batch size of 128" },
+      { "field": "perf.controlHz", "quote": "「注」正文未明确给闭环控制频率：30 Hz 是 PiPER 演示录制/动作步长口径，每 16 步重规划（H=32，约 1.875 次重规划/s），每次重规划平均 118.50 ms（RTX 5880 Ada）；按口径不把采集频率当控制频率，controlHz 记 null（未公开）" },
+      { "field": "hzNote", "quote": "recording 320x 240 overhead RGB images, joint angles, and gripper openings at 30 Hz" },
+      { "field": "hzNote", "quote": "replan every 16 steps" },
+      { "field": "hzNote", "quote": "On an RTX 5880 Ada GPU, replanning takes 118.50 ms on average, compared with 125.25 ms for NativeMEM." },
+      { "field": "hzNote", "quote": "We sample the visual history from the head camera every four control steps" },
+      { "field": "benchmark", "quote": "TideWAM achieves a mean success rate of 85.56% across nine tasks (Table I ), 17.67 percentage points above EventVLA [ 13 ]" },
+      { "field": "benchmark", "quote": "A single TideWAM policy averages 83.12% success across 50 tasks (Table II ), compared with 79.48% for V-JEPA Policy with the same camera views and training updates" },
+      { "field": "benchmark", "quote": "TideWAM achieves at least 90% success on 27 tasks, compared with 19 for V-JEPA Policy." },
+      { "field": "benchmark", "quote": "TideWAM completes 51 of 60 trials (85.00%), compared with 44 (73.33%) for NativeMEM" },
+      { "field": "benchmark", "quote": "On Swap Blocks and Weigh Cake, where the robot must track completed operations, TideWAM succeeds in 38 of 40 trials and NativeMEM in 26." },
+      { "field": "openness.weights", "quote": "「注」2026-12-31 检索 GitHub API（TideWAM）与 Hugging Face 均无官方仓库/模型；论文仅称 Code will be released upon acceptance，未见代码或权重 → weights 判 unknown（未见公开）" },
+      { "field": "openness.code", "quote": "Code will be released upon acceptance." },
+      { "field": "openness.code", "quote": "「注」论文写明接收后放代码；2026-12-31 检索 GitHub/HF 无官方仓库 → code 判 unknown（未见公开）" },
+      { "field": "openness.data", "quote": "「注」训练用公开 RMBench（50 demos/task）、RoboTwin 2.0（50 clean demos/task）与自采 PiPER 60 demos/task；未见数据集发布 → data 判 partial（公开基准数据可用，PiPER 自采数据未发布）" },
+      { "field": "openness.license", "quote": "License: arXiv.org perpetual non-exclusive license" }
+    ]
+  },
+  {
+    "id": "anthrovla",
+    "name": "AnthroVLA",
+    "aliases": [
+      "AnthroVLA: Towards Human-Like Whole-Body Intelligence"
+    ],
+    "family": "VLA",
+    "org": "清华大学 / 北京大学 / Galbot（中国）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.49157",
+    "summary": "Qwen3.5-2B 人形全身 VLA，真机四任务 82.5%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "S1 视觉语言主干从 Qwen3.5-2B 初始化（编码头/腕相机图像与指令）+ 随机初始化的流匹配扩散 Transformer 动作头（GR00T N1.7 架构，条件于主干特征与状态历史 Z_n）；S0 为稀疏关键点运动跟踪行为基础模型（ScaleBFM 多命令模式 + Humanoid-GPT 奖励项），从头训练",
+      "actionHead": "S1 输出 H=20 个关键帧（间隔 s=3 控制步，跨 1.2 s），每个关键帧为四末端（双腕+双踝）6D 位姿、手部指令与平面骨盆位姿 σ；动作块锚定在预测时体坐标系 A，A-RTC 在固定锚点内解码并线性插值到每控制步；S0 每步接收未来控制步目标并输出 PD 关节目标，腕部叠加任务空间 PI 补偿",
+      "architecture": "分层人形 loco-manipulation 系统：S1 高层 VLA 只预测腕/踝末端位姿与手部指令（约 50,000 h 第一视角人类视频预训练，G1 遥操作+人体动捕微调，冻结 VLM 只训动作头）；S0 全身跟踪器一次训练（>4,000 h 人体运动重定向到 29-DoF G1）后冻结，实现类人全身运动；A-RTC（anchored real-time chunking）在预测时体坐标系执行每个 chunk 并无停顿切换，仅用 IMU+关节编码器的支撑腿里程计；腕部任务空间 PI 补偿",
+      "params": "S1 视觉语言主干 Qwen3.5-2B；动作头（GR00T N1.7 架构）参数量未公开；S0 参数量未公开；总参数量未公开"
+    },
+    "training": {
+      "data": "S1 预训练：5 个公开第一视角数据集（Mecka、EgoStandard、EgoPro、EgoDex、Nymeria）约 50,000 h；S1 微调：G1 遥操作 + 人体动捕，每任务 200 条机器人遥操作 + 1,000 条人类演示（1:5）；S0：>4,000 h 人体运动重定向到 G1，含 >2,000 h 内部数据",
+      "compute": "S0：64×RTX 4090，PPO（524,288 envs × 64 steps）；S1 预训练 400k 步（batch 2048，lr 5e-5）、微调 60k 步（batch 512，lr 3.4e-4，冻结 VLM）；S1 预训练 GPU 规模未公开；S1/S0 部署在单张 RTX 5090 工作站"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": 80,
+      "hzNote": "「注」真机 Unitree G1 闭环 50 Hz（控制步 Δt=20 ms；A-RTC 消费端每控制步执行，S0 每控制步输出 PD 目标）；S1 预测 H=20 关键帧、间隔 s=3 控制步（1.2 s），约每 40 控制步请求新 chunk；RTX 5090 上 S1 推理 p50 80 ms / p95 147 ms，观测→chunk 到达 p50 139 ms（延迟 d=3 关键帧），S0 单步 p50 3.7 ms。S1 预训练 15 Hz 为数据侧频率。",
+      "benchmarks": [
+        {
+          "name": "真机 Unitree G1 四任务（20 trials/任务，A-RTC + S0）",
+          "metric": "成功率（SR）",
+          "value": "均值 82.5%（Rubbish 75%、Curtain 90%、Wardrobe 70%、Chair 95%）；四任务连链 40%（8/20）",
+          "note": "GR00T N1.7 72.5% / 连链 10%；Qwen3.5 随机动作头 47.5% / 0%；无第一视角预训练 47.5%"
+        },
+        {
+          "name": "MuJoCo 闭环回放（65 条 held-out 演示，执行器对比）",
+          "metric": "chunk 切换跳变 95 分位 / 与块内比值",
+          "value": "A-RTC 10.6 mm / 0.96×（真机 9.2 mm / 0.92×）；同步 123 mm / 10.8×、异步 116 / 11.1×、重锚定 RTC 105 / 9.7×",
+          "note": "同 checkpoint；A-RTC 关节 jerk 81 vs 174–222 rad/s³；A-RTC 暂停 1.6 次/min"
+        },
+        {
+          "name": "数字孪生（MuJoCo，3 runs，102 episodes；早期小数据 S1）",
+          "metric": "各阶段到达（举起/搬运/入桶；开门/取出）",
+          "value": "A-RTC：49/102 举起、48/102 搬运、8/102 入桶；45/69 开门、5/69 取出",
+          "note": "同步 18/18/0 与 39/0；异步 27/24/0 与 26/0；重锚定 RTC 30/30/7 与 48/3；作者说明该表比较方法、不代表真机成功率"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "partial",
+      "license": "CC BY 4.0"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.49157",
+      "github": null,
+      "hf": [],
+      "site": "https://galaxygeneralrobotics.github.io/anthrovla/"
+    },
+    "evidence": [
+      { "field": "released", "quote": "arXiv:2612.49157v1 [cs.RO] 30 Dec 2026" },
+      { "field": "released", "quote": "December 29, 2026" },
+      { "field": "org", "quote": "1]Tsinghua University" },
+      { "field": "org", "quote": "2]Peking University" },
+      { "field": "org", "quote": "3]Galbot" },
+      { "field": "family", "quote": "「注」VLA：具名人形 loco-manipulation 系统 AnthroVLA，核心 S1 为视觉-语言-动作策略（Qwen3.5-2B + GR00T N1.7 架构动作头），S0 为全身跟踪器组件；按主策略归 VLA" },
+      { "field": "decision", "quote": "「注」收录：具名系统发布，摘要自述 We present AnthroVLA, a humanoid loco-manipulation system；有完整架构（S1 VLA + S0 稀疏关键点跟踪器 + A-RTC 执行）与真机 Unitree G1 四任务 82.5% / 连链 40%、仿真执行器对比绝对成绩，非纯方法改进" },
+      { "field": "framework.backbone", "quote": "The policy consists of a vision-language backbone initialized from Qwen3.5-2B [ 45 ]" },
+      { "field": "framework.backbone", "quote": "and a flow-matching diffusion-transformer action head with the architecture of GR00T N1.7 [ 41 ]" },
+      { "field": "framework.backbone", "quote": "The action head is initialized randomly" },
+      { "field": "framework.backbone", "quote": "S0 is a behavior foundation model [ 63 ] , a general motion tracker driven by sparse keypoints" },
+      { "field": "framework.backbone", "quote": "Following ScaleBFM [ 64 ] , a single policy is trained with several sparse command modes, with the reward terms of Humanoid-GPT [ 43 ] ." },
+      { "field": "framework.actionHead", "quote": "S1 predicts chunks a_0:H of H=20 keyframes spaced s=3 control steps apart, which span 1.2 s." },
+      { "field": "framework.actionHead", "quote": "S1 is conditioned on the head and wrist camera images I_n , the language instruction ell , and a state history Z_n" },
+      { "field": "framework.actionHead", "quote": "S1 predicts only these poses, whereas S0 resolves the remaining kinematic redundancy [ 2 ] with human-like motion." },
+      { "field": "framework.actionHead", "quote": "At every control step, it receives their targets X^star_n+delta at a few future control steps. From these and proprioception, it outputs PD joint targets q^star_n ." },
+      { "field": "framework.actionHead", "quote": "We therefore apply a task-space proportional-integral controller to the error of each wrist, map its output to the arm joints, and add it to their PD targets" },
+      { "field": "framework.architecture", "quote": "its high-level policy, System 1 (S1), predicts only the poses of the wrists and ankles and is pretrained on about 50,000 hours of egocentric human video" },
+      { "field": "framework.architecture", "quote": "Its whole-body tracker, System 0 (S0), is trained once on over 4,000 hours of human motion and generates human-like motion for the rest of the body." },
+      { "field": "framework.architecture", "quote": "anchored real-time chunking (A-RTC) executes each chunk in the frame in which it was predicted and transitions to the next without pausing" },
+      { "field": "framework.architecture", "quote": "We therefore pretrain S1 on about 50,000 hours of egocentric human video, using hand poses as actions, without whole-body retargeting." },
+      { "field": "framework.params", "quote": "The policy consists of a vision-language backbone initialized from Qwen3.5-2B [ 45 ]" },
+      { "field": "framework.params", "quote": "「注」正文只给 S1 视觉语言主干 Qwen3.5-2B；GR00T N1.7 架构动作头与 S0 的参数量均未公开，总参数量未公开" },
+      { "field": "training.data", "quote": "S1 is pretrained on five egocentric datasets, Mecka [ 38 ] , EgoStandard [ 30 ] , EgoPro [ 29 ] , EgoDex [ 21 ] and Nymeria [ 37 ]" },
+      { "field": "training.data", "quote": "and fine-tuned on G1 teleoperation and human motion capture" },
+      { "field": "training.data", "quote": "Each task contributes 200 robot teleoperation episodes and 1,000 human demonstrations, so robot and human data are mixed at 1:5." },
+      { "field": "training.data", "quote": "S0 is trained from scratch on over 4,000 hours of human motion retargeted to the 29-DoF G1" },
+      { "field": "training.data", "quote": "including over 2,000 in-house hours of manipulation, highly dynamic motion and motion on the ground." },
+      { "field": "training.compute", "quote": "Table 6: Training settings. S0 is trained on 64 RTX 4090 GPUs; S1 fine-tuning freezes the VLM." },
+      { "field": "training.compute", "quote": "Steps 400k 60k PPO" },
+      { "field": "training.compute", "quote": "Batch 2048 512 524,288 envs x 64 steps" },
+      { "field": "training.compute", "quote": "S1 and S0 run on an off-board RTX 5090 workstation." },
+      { "field": "training.compute", "quote": "「注」正文未报 S1 预训练所用 GPU 型号与卡数（只给 400k 步 / batch 2048）；S0 为 64×RTX 4090" },
+      { "field": "perf.controlHz", "quote": "Let n index control steps, spaced Delta t=20 ms apart" },
+      { "field": "perf.controlHz", "quote": "Algorithm 1 A-RTC (producer on the workstation, consumer at 50 Hz)" },
+      { "field": "perf.controlHz", "quote": "50 Hz, keyframes every 3 control steps" },
+      { "field": "hzNote", "quote": "A new chunk is requested so that each chunk executes for about T_exec=40 control steps." },
+      { "field": "hzNote", "quote": "S1 runs on an NVIDIA RTX 5090 with a median latency of 80 ms per chunk" },
+      { "field": "hzNote", "quote": "a chunk reaches the robot 139 ms after its observation; rounded up to whole keyframes, this gives the delay d=3 ." },
+      { "field": "hzNote", "quote": "S0 step, observation to PD target (ms) 3.7 4.5" },
+      { "field": "hzNote", "quote": "S1 predicts chunks a_0:H of H=20 keyframes spaced s=3 control steps apart, which span 1.2 s." },
+      { "field": "benchmark", "quote": "Table 1: Real-robot success rate, 20 trials per task." },
+      { "field": "benchmark", "quote": "AnthroVLA succeeds in 70–95% of the trials of each task and in 82.5% on average." },
+      { "field": "benchmark", "quote": "It completes the chain of ten sub-goals in 8 of 20 trials" },
+      { "field": "benchmark", "quote": "Egocentric pretraining raises the mean success rate from 47.5% to 82.5%, above the 72.5% of GR00T N1.7" },
+      { "field": "benchmark", "quote": "only AnthroVLA completes the chain regularly, in 40% of the trials against 0% and 10%." },
+      { "field": "benchmark", "quote": "only A-RTC transitions without a jump. Its transitions are as smooth as the rest of the motion, with a ratio of 0.96 in simulation and 0.92 on the real robot" },
+      { "field": "benchmark", "quote": "every other executor jumps about ten times more at a transition than within a chunk, with ratios of 9.7–11.1" },
+      { "field": "benchmark", "quote": "With A-RTC, S1 lifts the bottle in 49 of 102 episodes, against 18–30 with the other executors" },
+      { "field": "openness.weights", "quote": "「注」2026-12-31 检索：项目页仅 Paper/BibTeX 与视频，无代码/权重链接；GitHub GalaxyGeneralRobotics 公开仓库无 AnthroVLA；HF 无 AnthroVLA 模型（组织仅 HumanTracker/FoldNetXX 数据集）→ weights 判 unknown（未见公开）" },
+      { "field": "openness.code", "quote": "「注」未见官方代码仓库或代码发布声明 → code 判 unknown（未见公开）" },
+      { "field": "openness.data", "quote": "S1 is pretrained on five egocentric datasets, Mecka [ 38 ] , EgoStandard [ 30 ] , EgoPro [ 29 ] , EgoDex [ 21 ] and Nymeria [ 37 ]" },
+      { "field": "openness.data", "quote": "「注」S1 预训练用 5 个公开第一视角数据集；G1 遥操作/人体动捕微调数据与 S0（含 2,000+ h 内部数据）未发布 → data 判 partial" },
+      { "field": "openness.license", "quote": "License: CC BY 4.0" },
+      { "field": "links.site", "quote": "galaxygeneralrobotics.github.io/anthrovla" },
+      { "field": "links.site", "quote": "https://galaxygeneralrobotics.github.io/anthrovla/（来源：官方页面，非论文正文）" }
+    ]
+  }
+]
