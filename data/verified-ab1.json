@@ -1,0 +1,403 @@
+[
+  {
+    "id": "snakevla",
+    "name": "SnakeVLA",
+    "aliases": [
+      "SnakeVLA: A Vision-Language-Action Model for Snake Robots",
+      "SnakeVL",
+      "SnakeMap",
+      "SnakeAct",
+      "RubbleRoom"
+    ],
+    "family": "VLA",
+    "org": "冈山大学 / 东京大学 / 清华大学 / 早稻田大学（日本 / 中国）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.50583",
+    "summary": "首个蛇形机器人 VLA：RubbleRoom SR 64.8%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "SnakeVL：Molmo3-4B VLM（语言模型加 LoRA rank 16，视觉编码器冻结）；SnakeAct：2 隐层×512 单元 ELU MLP；SnakeMap：深度图 + 正运动学 + 体轴（第一主轴 / 虚拟底盘）+ GNG 路径规划",
+      "actionHead": "SnakeAct 全身策略输出 10 个关节目标角（±1.13 rad、2 rad/s 限幅）与时钟速度 w_t，50 Hz；SnakeVL 输出目标像素，SnakeMap 将其转为体轴目标 (θ, d)",
+      "architecture": "三层解耦 VLA：SnakeVL 在头部相机图像定位目标像素 → SnakeMap 用深度与关节角把目标表示为体轴目标（第一主轴 / 虚拟底盘，补偿头部摆动，可用 GNG 绕障规划）→ SnakeAct 单策略驱动全 10 关节；SnakeVL 与 SnakeAct 分开训练，SnakeAct 经解析步态蒸馏 → PPO → 姿态指令三阶段；全程仿真训练并零样本迁移真机",
+      "params": "SnakeVL 基于 Molmo3-4B（LoRA rank 16）；SnakeAct 为 2×512 隐层 MLP；整体总参数量未公开"
+    },
+    "training": {
+      "data": "RubbleRoom：7,198 个完整 / 坍塌室内场景（5,535 训练 / 1,663 测试；486,462 起始-目标对；来自 iTHOR / ProcTHOR / MolmoSpaces 的 1,097 栋房屋，训练测试房屋不重叠）；SnakeVL 用 22,000 样本（约 16,000 QA 对，仿真器自动标注）；SnakeAct 在 MuJoCo 4,096 并行环境训练，随机化摩擦 / 质量 / 延迟",
+      "compute": "未公开（正文只给部署硬件：SnakeVL 在 NVIDIA RTX 4090，SnakeMap / SnakeAct 在 Intel Core i7-13620H CPU；训练 GPU 型号、卡数与时长未公开）"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "「注」闭环控制为 SnakeAct 50 Hz 输出全 10 关节目标角；SnakeVL 每隔数秒出一次目标像素，其间 θ 每控制步用关节角与 IMU 更新。真机以仿真 1/4 速度运行；SnakeVL 在 RTX 4090、SnakeMap/SnakeAct 在 i7-13620H CPU 上部署。",
+      "benchmarks": [
+        {
+          "name": "RubbleRoom（249 栋留出房屋，747 trials，MuJoCo）",
+          "metric": "成功率（SR）/ OS / SPL / NE / 跌倒率",
+          "value": "SR 64.8%（Intact 78.2% / Debris 53.1% / Slab 62.7%）；OS 72.3%、SPL 49.9%、NE 0.87 m、跌倒 0.0%；Easy 73.1% / Hard 59.9%",
+          "note": "最佳基线 NaVILA 2.9% SR；未微调 Molmo3-4B 35.1%；未见人 53.7% vs 29.0%，见人 75.7% vs 41.0%"
+        },
+        {
+          "name": "RubbleRoom 身体部位导航（34 个验证房屋，34 任务×2 = 68 trials）",
+          "metric": "指定部位清晰成像次数",
+          "value": "31/68（无部位标签训练 17/68；指令不含部位 9/68）",
+          "note": "清晰成像且无接触 19/68；指令不含部位时 9/68，SnakeVLA 为其 3 倍以上"
+        },
+        {
+          "name": "真机零样本 sim-to-real（UniteBoa 10 关节，3 条指令）",
+          "metric": "定性案例（无统计成功率）",
+          "value": "3/3 示例到达并自主停下取图；距头盔 0.62 m / 168 s、距头 0.61 m / 189 s、距腿 1.44 m / 103 s",
+          "note": "真机速度约为仿真的 1/4；仅演示 3 个示例，未报统计成功率"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "partial",
+      "data": "open",
+      "license": "CC BY-NC 4.0（SnakeVL / SnakeAct 模型）；RubbleRoom 数据集为混合第三方许可（CC BY 4.0 / ODC-BY 1.0 / CC0 1.0 等）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.50583",
+      "github": null,
+      "hf": [
+        "SnakeVLA/SnakeVL",
+        "SnakeVLA/SnakeAct",
+        "datasets/SnakeVLA/RubbleRoom"
+      ],
+      "site": "https://snakevla.github.io/"
+    },
+    "sources": [
+      "https://arxiv.org/abs/2612.50583",
+      "https://snakevla.github.io/",
+      "https://huggingface.co/SnakeVLA/SnakeVL",
+      "https://huggingface.co/SnakeVLA/SnakeAct",
+      "https://huggingface.co/datasets/SnakeVLA/RubbleRoom"
+    ],
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.50583v1 [cs.RO] 31 Dec 2026"
+      },
+      {
+        "field": "org",
+        "quote": "Okayama University, Okayama 700-8530, Japan"
+      },
+      {
+        "field": "org",
+        "quote": "The University of Tokyo, Tokyo 113-8656, Japan"
+      },
+      {
+        "field": "org",
+        "quote": "Tsinghua University, Beijing 100084, China"
+      },
+      {
+        "field": "org",
+        "quote": "Waseda University, Tokyo 162-0041, Japan"
+      },
+      {
+        "field": "family",
+        "quote": "「注」VLA：具名蛇形机器人 VLA 模型 SnakeVLA（SnakeVL + SnakeMap + SnakeAct），SnakeAct 直接输出全 10 关节目标角，属闭环动作策略；虽任务为语言导航，但非航点式 VLN，归 VLA"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名模型发布（摘要自述 SnakeVLA, the first VLA model for snake robots）；架构含 Molmo3-4B+LoRA 的 SnakeVL、体轴目标 SnakeMap 与 50 Hz 全身策略 SnakeAct，RubbleRoom 64.8% SR + 真机零样本迁移，非纯方法"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We used Molmo3-4B [57] as the pretrained VLM of SnakeVL."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "SnakeVL is fine-tuned from a pretrained VLM with low-rank adapters [52] in its language model, and the vision encoder is frozen."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "SnakeAct has two hidden layers with 512 units and was trained in 4,096 parallel environments."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "SnakeVL and SnakeAct are learned models, and SnakeMap is the middle layer that connects them."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The depth images are accumulated in a map around the robot, and a Growing Neural Gas (GNG)"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "SnakeAct generates the target angles of all joints at 50 Hz."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "where w_t changes the speed of the clock, so that the policy also adjusts the frequency of the motion."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "which outputs one pixel on the target, or no pixel when the target is not in the image."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Joint targets (rad), limited to ±1.13 rad and 2 rad/s（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "As shown in Fig. 2 , SnakeVLA consists of SnakeVL, SnakeMap and SnakeAct."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "SnakeVL and SnakeAct are learned models, and SnakeMap is the middle layer that connects them."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The body-axis goal allows SnakeVL and SnakeAct to be trained separately."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "SnakeAct is trained in three steps."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "First, it is distilled from analytic gaits."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Second, SnakeAct is improved by Proximal Policy Optimization (PPO) [56] on flat ground, rubble, steps and rooms with narrow gaps and low ceilings."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we use the axis of the whole body to connect language with the motion of the joints."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Between two outputs of SnakeVL, theta is updated in every control step by using the joint angles and the IMU."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We deployed SnakeVLA zero-shot on the real snake robot without fine-tuning on real-world data."
+      },
+      {
+        "field": "framework.params",
+        "quote": "We used Molmo3-4B [57] as the pretrained VLM of SnakeVL."
+      },
+      {
+        "field": "framework.params",
+        "quote": "the rank of its adapters was 16."
+      },
+      {
+        "field": "framework.params",
+        "quote": "SnakeAct has two hidden layers with 512 units and was trained in 4,096 parallel environments."
+      },
+      {
+        "field": "framework.params",
+        "quote": "We used the snake robot UniteBoa, which has n=10 joints and a length of 1.745 m."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文只给 SnakeVL 主干 Molmo3-4B 与 LoRA rank 16、SnakeAct 2×512 MLP，未给 SnakeVLA 整体总参数量 → 不估算"
+      },
+      {
+        "field": "training.data",
+        "quote": "As shown in Fig. 3 and Table I , it contains 7,198 scenes in three groups: Intact, Debris and Slab."
+      },
+      {
+        "field": "training.data",
+        "quote": "RubbleRoom also provides 486,462 pairs of a start position and a person."
+      },
+      {
+        "field": "training.data",
+        "quote": "The houses for training and test do not overlap."
+      },
+      {
+        "field": "training.data",
+        "quote": "The 1,097 furnished houses and rooms are taken from iTHOR and ProcTHOR"
+      },
+      {
+        "field": "training.data",
+        "quote": "SnakeVL was trained on 22,000 samples drawn from about 16,000 question-answer pairs, and the rank of its adapters was 16."
+      },
+      {
+        "field": "training.data",
+        "quote": "SnakeAct has two hidden layers with 512 units and was trained in 4,096 parallel environments."
+      },
+      {
+        "field": "training.data",
+        "quote": "The friction, the mass and the delays are randomized for the zero-shot sim-to-real transfer of SnakeAct."
+      },
+      {
+        "field": "training.data",
+        "quote": "In Table II , 249 houses held out from the training of SnakeVLA were used: 126 from Training and 123 from Test in Table I ."
+      },
+      {
+        "field": "training.compute",
+        "quote": "SnakeMap and SnakeAct ran on an Intel Core i7-13620H CPU, and SnakeVL ran on an NVIDIA RTX 4090 GPU."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未给训练 GPU 型号、卡数或训练时长；上述为部署硬件，compute 记未公开"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "SnakeVL outputs a pixel once every few seconds, and SnakeAct generates the target angles of all joints at 50 Hz."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "SnakeAct generates the target angles of all joints at 50 Hz."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "It runs at 50 Hz.（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "hzNote",
+        "quote": "Between two outputs of SnakeVL, theta is updated in every control step by using the joint angles and the IMU."
+      },
+      {
+        "field": "hzNote",
+        "quote": "During the motion, SnakeVL ran every few seconds and the body-axis goal was updated."
+      },
+      {
+        "field": "hzNote",
+        "quote": "SnakeMap and SnakeAct ran on an Intel Core i7-13620H CPU, and SnakeVL ran on an NVIDIA RTX 4090 GPU."
+      },
+      {
+        "field": "hzNote",
+        "quote": "The robot moved at a quarter of the speed used in simulation"
+      },
+      {
+        "field": "hzNote",
+        "quote": "stopped at a horizontal distance of 0.62 m from the helmet after 168 s, 0.61 m from the head after 189 s, and 1.44 m from the legs after 103 s."
+      },
+      {
+        "field": "benchmark",
+        "quote": "In held-out houses of RubbleRoom, SnakeVLA reaches the target person in 64.8% of the trials"
+      },
+      {
+        "field": "benchmark",
+        "quote": "As shown in Table II , SnakeVLA achieves a success rate of 64.8% and outperforms the compared methods in all three groups of scenes."
+      },
+      {
+        "field": "benchmark",
+        "quote": "The success rate is 53.1% in Debris and 62.7% in Slab, compared with 78.2% in Intact."
+      },
+      {
+        "field": "benchmark",
+        "quote": "In Hard, where the path to the person is 2.5 m or longer, the success rate is 59.9%, compared with 73.1% in Easy."
+      },
+      {
+        "field": "benchmark",
+        "quote": "SnakeVLA 88.1 72.6 73.8 78.2 54.3 53.8 51.2 53.1 76.2 57.1 54.8 62.7 64.8 72.3 49.9 0.87 0.0"
+      },
+      {
+        "field": "benchmark",
+        "quote": "In addition, SnakeVLA did not fall over in any of the 747 trials."
+      },
+      {
+        "field": "benchmark",
+        "quote": "The success rates of the existing VLN models are at most 2.9%"
+      },
+      {
+        "field": "benchmark",
+        "quote": "The success rate decreases to 35.1%, which shows the importance of the fine-tuning with images from the low viewpoint of the snake robot."
+      },
+      {
+        "field": "benchmark",
+        "quote": "For the unseen people, the success rate is 53.7% with SnakeVLA and 29.0% with the pretrained VLM."
+      },
+      {
+        "field": "benchmark",
+        "quote": "For the seen people, it is 75.7% and 41.0%, respectively."
+      },
+      {
+        "field": "benchmark",
+        "quote": "SnakeVLA captures a clear image of the specified part in 31 of the 68 trials, which is more than three times the number obtained when the instruction does not contain the part."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Without them, the number decreases to 17, and the difference comes from the torso and the legs."
+      },
+      {
+        "field": "benchmark",
+        "quote": "Instruction without the part 9 8 SnakeVLA without part labels in training 17 10 SnakeVLA 31 19"
+      },
+      {
+        "field": "benchmark",
+        "quote": "In all examples, the robot approached the target, stopped autonomously, and captured an image of the target."
+      },
+      {
+        "field": "benchmark",
+        "quote": "The robot moved at a quarter of the speed used in simulation"
+      },
+      {
+        "field": "benchmark",
+        "quote": "stopped at a horizontal distance of 0.62 m from the helmet after 168 s, 0.61 m from the head after 189 s, and 1.44 m from the legs after 103 s."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」2027-01-02 检索：HF SnakeVLA/SnakeVL（Molmo3-4B 的 LoRA adapter，rank 16）与 SnakeVLA/SnakeAct（snakeact.npz 全身策略权重）均公开，学习组件权重齐全 → weights 判 open（CC BY-NC 4.0）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "SnakeVL is a LoRA adapter (rank 16) for the language model of（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "This file is the final network without the inputs of these commands, which gives the same output as the full network when no command is given.（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」仅公开 SnakeVL 的 point.py 推理脚本与 SnakeAct 的 numpy 前向片段（模型卡 README）；SnakeMap、完整 SnakeVLA 管线、训练代码与评测脚本均未公开；GitHub 组织 SnakeVLA 仅有 .github 与项目页仓库 → code 判 partial"
+      },
+      {
+        "field": "openness.code",
+        "quote": "hf download SnakeVLA/SnakeVL point.py --local-dir .（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "net = np.load(hf_hub_download(\"SnakeVLA/SnakeAct\", \"snakeact.npz\"))（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "We also present RubbleRoom, a dataset of 7,198 intact and collapsed indoor scenes with people."
+      },
+      {
+        "field": "openness.data",
+        "quote": "It is a collection of 7,198 indoor scenes with people in intact houses, among debris and under fallen slabs（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "No source house or room appears in both splits.（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」RubbleRoom 在 HF 以 scenes / start_victim_pairs / evaluation 三个 config 公开（train / test parquet），7,198 场景 → data 判 open"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」SnakeVL 与 SnakeAct 模型卡均为 CC BY-NC 4.0（仅研究 / 非商业）；RubbleRoom 数据集为混合第三方许可（CC BY 4.0 / ODC-BY 1.0 / CC0 1.0 等）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "CC BY-NC 4.0（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "free for research and other non-commercial use with attribution.（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "links.site",
+        "quote": "https://snakevla.github.io/（来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "links.hf",
+        "quote": "SnakeVLA/SnakeVL（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "links.hf",
+        "quote": "SnakeVLA/SnakeAct（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "links.hf",
+        "quote": "datasets/SnakeVLA/RubbleRoom（来源：官方模型卡，非论文正文）"
+      }
+    ]
+  }
+]

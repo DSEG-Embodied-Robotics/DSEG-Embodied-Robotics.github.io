@@ -1,0 +1,619 @@
+[
+  {
+    "id": "pivla",
+    "name": "PiVLA",
+    "aliases": [
+      "PiVLA: Physical-Interaction-aware Vision-Language-Action Policy for Force-Sensitive Manipulation"
+    ],
+    "family": "VLA",
+    "org": "University of Bologna / Universität Hamburg / Southeast University / Arts et Métiers ParisTech",
+    "released": "2026-12",
+    "venue": "arXiv 2612.49205",
+    "summary": "物理交互表征引导的力敏感 VLA，真机安全成功率 91.3%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结的 SigLIP-based VLM（PaliGemma 式架构，沿用 pi_0 设计；编码两视角 RGB+指令为 N_VL 个视觉-语言 token，宽 D_m）；动作专家沿用 pi_0；接触分支继承 ForceVLA 的 FVLMoE 融合块",
+      "actionHead": "pi_0 流匹配动作专家：预测 T=8 步、10 Hz 的 7 维动作 chunk（工具线/角速度+夹爪）；把物理引导 G_phy 与 ForceVLA 融合引导 G_fvl 加到动作专家隐藏状态后再输出速度",
+      "architecture": "PiVLA：冻结 VLM + 线性接触投影器（双指 5×5 taxel 共 50-D → 1 个 contact token）+ ForceVLA 的 FVLMoE 融合块 + 128 维物理交互潜变量 z_phy；z_phy 分三支：分布头（组内安全接触统计 KL）、原型头（6 个原型软分配交叉熵）、动作投影器（G_phy）；VLM 冻结，动作专家/接触投影器/融合块/物理分支训练",
+      "params": "未公开（正文未报总参数量；只给 z_phy 128 维、动作 chunk T=8、接触输入 50 维）"
+    },
+    "training": {
+      "data": "PiVLA-data 真机数据：125 条 accepted 示范 / 41,988 帧 @10 Hz（Task 1 95 条、Task 2 30 条；UR5e + Robotiq Hand-E + 双 5×5 taxel；两 RGB 视角、机器人状态、taxel 电压、法兰 wrench、动作）",
+      "compute": "未公开（正文未报 GPU 型号/数量、训练步数或时长）"
+    },
+    "perf": {
+      "controlHz": 10,
+      "latencyMs": null,
+      "hzNote": "动作 chunk 为 T=8 步、10 Hz（每步 7 维工具线/角速度+夹爪）；正文未另写“控制频率”，策略产生全部动作并在真机闭环执行，按动作 chunk 执行频率记 10 Hz；未报单次推理延迟。",
+      "benchmarks": [
+        {
+          "name": "PiVLA-data 真机总体（Task 1 六类果蔬 + Task 2 空/满纸盒，8 条件 × 10 次 = 80 次）",
+          "metric": "安全成功率（safe success，均值）",
+          "value": "91.3%（Task 1 88.3%、Task 2 100%；ForceVLA 82.5%、pi_0.5 67.5%、pi_0 63.8%）",
+          "note": "Table 1；安全成功=送达目标且无永久损伤；PiVLA 是唯一 80 次试验零损伤的策略（Dmg. 0）"
+        },
+        {
+          "name": "真机 Object Package（6 类易损果蔬，每类 10 次）",
+          "metric": "安全成功率（safe success）",
+          "value": "88.3%（ForceVLA 83.3%、pi_0.5 70.0%、pi_0 65.0%）",
+          "note": "Table 1；6 类：apple/banana/cucumber/kiwifruit/potato/tomato"
+        },
+        {
+          "name": "真机 Tactile Payload Sensing（空 10 g / 满 250 g 纸盒，各 10 次）",
+          "metric": "安全成功率（safe success）",
+          "value": "100%（空 10/10、满 10/10；ForceVLA 80.0%、pi_0.5 60.0%、pi_0 60.0%）",
+          "note": "Table 1；外观与指令相同，仅靠接触分辨载荷"
+        },
+        {
+          "name": "真机未见中间载荷（120 g / 180 g 纸盒，各 10 次）",
+          "metric": "安全成功率（safe success）",
+          "value": "100%（20/20；ForceVLA 16/20、pi_0 15/20、pi_0.5 14/20）",
+          "note": "Table 3；训练载荷为 10 g 与 250 g；PiVLA 在 10/250 g 也均 10/10"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）；项目页写明 Code will be released upon acceptance"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.49205",
+      "github": null,
+      "hf": [],
+      "site": "https://pivla-robot.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.49205v1[cs.RO]30 Dec 2026"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 VLA：PiVLA 以视觉+语言+接触为输入，直接输出 7 维动作 chunk 并在真机闭环执行；物理交互表征是中间 token，不单独作为触觉模块，归 VLA。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 VLA 模型 PiVLA，有完整架构（冻结 VLM + 接触投影器 + FVLMoE 融合 + 128 维物理交互表征 z_phy + 分布/原型监督 + 流匹配动作专家）与真机成绩（80 次安全成功率 91.3%、未见载荷 20/20、零损伤），非纯方法改进。"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：University of Bologna（多数作者）、Universität Hamburg（Lei Zhang、Jianwei Zhang）、Southeast University（Xingbang Tang）、Arts et Métiers ParisTech（Lisha Huang）。"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce PiVLA , a VLA policy that learns a physical-interaction representation instead of treating contact sensing as a reactive auxiliary input."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Three branches read this one token: a distribution head and a prototype head, which are supervised during training, and an action projector that guides action generation"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The VLM stays frozen, while the action expert, the contact projector, the fusion block, and the physical branch are optimized."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "As in pi_0[2], a SigLIP-based VLM with a PaliGemma-style architecture encodes the two images and the instruction into N_VL vision–language tokens"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We therefore let the contact token attend to the vision–language context through the FVLMoE fusion block that PiVLA inherits from ForceVLA"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The action expert follows pi_0 : it attends to the vision–language tokens and processes the robot state"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "here T=8 steps at 10 Hz, each holding the tool’s linear and angular velocity and a gripper command(close, hold, or open)."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We keep the conditional flow-matching objective of pi_0"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报总参数量；只给 z_phy 为 128 维、动作 chunk T=8、接触输入 50 维，params 写未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We record 125 accepted demonstrations comprising 41,988 frames at 10 Hz: two RGB views, robot state, bilateral taxel voltages, the flange wrench, and commanded actions."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报 GPU 型号/数量、训练步数或时长，training.compute 写未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "here T=8 steps at 10 Hz, each holding the tool’s linear and angular velocity and a gripper command(close, hold, or open)."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」正文只给动作 chunk 为 T=8 步、10 Hz（每步 7 维工具线/角速度+夹爪），未另写“控制频率”；策略产生全部动作并在真机闭环执行，按动作 chunk 执行频率记 controlHz=10；未报单次推理延迟。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」正文只给动作 chunk 为 T=8 步、10 Hz（每步 7 维工具线/角速度+夹爪），未另写“控制频率”；策略产生全部动作并在真机闭环执行，按动作 chunk 执行频率记 controlHz=10；未报单次推理延迟。"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "PiVLA achieves the highest safe success on both tasks, reaching 91.3% overall versus 82.5% for the equal-input ForceVLA baseline, 67.5% for pi_0.5 , and 63.8% for pi_0 ."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "The 8.8-percentage-point gain over ForceVLA is accompanied by zero object damage across all 80 main-evaluation trials"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Across these conditions, PiVLA achieves 88.3% safe success versus 83.3% for ForceVLA, with no produce damage."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "PiVLA safely completes all 20 empty- and filled-carton trials."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "PiVLA safely completes 20/20 trials, compared with 16/20 for ForceVLA, 15/20 for pi_0 , and 14/20 for pi_0.5(Table 3)."
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」2027-01-02 检索论文正文、官方项目页 https://pivla-robot.github.io/、GitHub 与 Hugging Face：项目页写明 Code will be released upon acceptance，未见官方仓库或代码发布；code 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」未找到 PiVLA 官方仓库/模型卡/权重；论文与项目页均未给权重发布入口，weights 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」PiVLA-data 为自采真机数据（125 条示范 / 41,988 帧），项目页 data.html 只介绍任务与采集流程，未给下载入口；data 记 unknown（未见公开）。"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.paper",
+        "quote": "「注」https://arxiv.org/abs/2612.49205（arXiv 摘要页）"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://pivla-robot.github.io/（官方项目页，可访问；写明 Code will be released upon acceptance）"
+      }
+    ]
+  },
+  {
+    "id": "dual-sim",
+    "name": "Dual-Sim",
+    "aliases": [
+      "Dual-Sim: Interlocked Physical-Generative World Simulator for Robotic Manipulation"
+    ],
+    "family": "WorldModel",
+    "org": "National University of Singapore / Romoya Inc",
+    "released": "2026-12",
+    "venue": "arXiv 2612.48815",
+    "summary": "物理-生成互锁世界仿真器，EWMScore 64.67",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "视频专家由 Cosmos 2.0 初始化（28 层 Transformer、16 头×128 维），在冻结预训练视频编码器/解码器潜空间工作；状态专家为 28 层 Transformer（hidden 512、16 头×32）；物理端用 Isaac Sim 执行动作并渲染三视角 sim-video + 机器人 mask + sim-state",
+      "actionHead": "无动作输出：以动作序列 A 为条件，联合预测未来视频 V_1:T 与本体状态 q_1:T（14 维）；下游策略（pi_0、pi_0.5、Diffusion Policy）在仿真中闭环执行",
+      "architecture": "Dual-Sim：Isaac Sim 物理仿真器（执行动作→sim-video/sim-state/robot mask）+ 生成仿真器；把世界预测重写为从模拟运动学出发的条件传输（kinematic seeding：mask 内对 sim-video/sim-state 加噪反转，mask 外纯噪声）；video-state MoT 双专家每层双向残差交叉注意力交换特征、共享一条 flow 联合预测视频与本体状态；推理 20 步 Euler 积分",
+      "params": "未公开（正文未报总参数量；仅给结构：视频专家 28 层/16 头×128，状态专家 28 层/宽 512/16 头×32）"
+    },
+    "training": {
+      "data": "AGIBOT WORLD 2026 RichInteraction 子集（100 条挑战 episode 评估）；RoboTwin 13 个操作任务（ARX-X5/Aloha-AgileX/UR5-WSG 训练、Franka-Panda 零样本）；YAM Ultra1 真机示范（5 任务闭环评估 + 4 任务后训练）",
+      "compute": "8×NVIDIA A100，AdamW，lr 1e-4，batch 32；推理 20 步 Euler 积分"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "「注」世界模型只预测未来视频+本体状态、不直接输出动作，无闭环控制频率；正文未报生成推理延迟/Hz（只给推理 20 步 Euler、训练 8×A100、batch 32）；30 Hz 是下游 pi_0 后训练的动作 chunk 时间网格，非 Dual-Sim 控制频率，controlHz 置 null。",
+      "benchmarks": [
+        {
+          "name": "AGIBOT WORLD 2026 RichInteraction（100 条 held-out episode，预测未来 300 帧）",
+          "metric": "EWMScore↑ / PSNR↑ / SSIM↑ / Trajectory nDTW↑",
+          "value": "EWMScore 64.67、PSNR 21.56 dB、SSIM 74.90、nDTW 44.99（GE-Sim 2.0* 59.11 / 18.84 / 67.38 / 38.40；DreamDojo 44.99 / 14.51 / 54.97 / 16.93）",
+          "note": "Table 1；7 项指标中 6 项最佳（Scene Consistency 87.42 略低于 Ctrl-World 88.94）；EWMScore 较 GE-Sim 2.0* +5.56、较 DreamDojo +19.68；另：本体状态 MAE 较 GE-Sim 2.0* 降低 8.5%（绝对 MAE 未给）"
+        },
+        {
+          "name": "跨本体评估（RoboTwin 13 任务；ARX-X5/Aloha-AgileX/UR5-WSG 训练，Franka-Panda 零样本）",
+          "metric": "Embodiment SSIM↑ / Trajectory Accuracy↑",
+          "value": "ARX-X5 60.91 / 27.83、Aloha-AgileX 64.40 / 33.19、UR5-WSG 72.89 / 44.65、Franka-Panda（未见）60.23 / 32.52（GE-Sim 2.0* 36.75/12.09、44.46/17.86、63.09/26.16、39.04/14.59）",
+          "note": "Table 3；未见本体 Franka-Panda 上 Emb. SSIM 39.04→60.23、Traj. Acc. 14.59→32.52"
+        },
+        {
+          "name": "策略评估（5 任务 × 3 策略 = 15 对，YAM Ultra1 真机 vs Dual-Sim）",
+          "metric": "Pearson r / 成功率 MAE",
+          "value": "Pearson r=0.9168（GE-Sim 2.0* 0.8122）；成功率 MAE 13.3 pp（GE-Sim 2.0* 20.3 pp）",
+          "note": "§4.3 / Fig. 7；pi_0、pi_0.5、Diffusion Policy；任务 Place Bread、Place Banana、Pass Spatula、Flip Bread、Load Container"
+        },
+        {
+          "name": "下游策略后训练（pi_0 真机 4 任务：Place Apple、Place Pomegranate、Place Bun、Sweep Sponge）",
+          "metric": "真机平均成功率（SR）",
+          "value": "79.5%（Real only 37.7%、Real + GE-Sim 2.0* 54.9%；Place Bun 84.6% vs 46.2%）",
+          "note": "§4.4 / Fig. 8；每任务 20 条真机示范 + 30 条生成轨迹；Real + Dual-Sim 四任务全面领先"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "MIT（官方仓库与 HF 模型/数据集卡）；论文 arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.48815",
+      "github": "https://github.com/chengaopro/Dual-Sim",
+      "hf": [
+        "https://huggingface.co/JK2727/Dual-Sim",
+        "https://huggingface.co/datasets/JK2727/Dual-Sim"
+      ],
+      "site": "https://dual-sim-project.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.48815v1[cs.RO]30 Dec 2026"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WorldModel：Dual-Sim 以动作序列为条件，联合预测未来多视角视频与本体状态，不直接输出动作；下游 VLA/WAM 策略在其生成的仿真中闭环执行。虽名为 world simulator，但本质是学习式生成世界模型（非纯物理/渲染仿真引擎），归 WorldModel。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名世界模型 Dual-Sim（Isaac Sim 物理端 + video-state MoT 生成端 + kinematic seeding），有架构与成绩（EWMScore 64.67、RoboTwin 未见本体 60.23/32.52、策略评估 r=0.9168、pi_0 真机 SR 37.7%→79.5%），官方代码/权重/评测集已开源。"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：National University of Singapore、Romoya Inc（Chen Gao、Ke Jin 等 15 人）。"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we present Dual-Sim, a world simulator that interlocks a physics simulator with a generative simulator"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We design the generative simulator as a video-state Mixture-of-Transformers, in which a video expert predicts the video and a state expert predicts the proprioceptive state."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The two experts keep separate weights, exchange features in every layer, and share a single flow, so that the video and the state are predicted jointly."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We further propose kinematic seeding, which replaces the Gaussian flow source with a noisy inversion of the simulated kinematics"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Dual-Sim instantiates the video-state Mixture-of-Transformers(Sec. 3.3)with two 28 -layer Transformer experts that exchange features at every block"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The video expert is initialized from Cosmos 2.0[65], with 28 Transformer layers and 16 attention heads of dimension 128 per layer"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The state expert is a 28 -layer Transformer of hidden width 512 with 16 attention heads of dimension 32 ."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use Isaac Sim[13]as the physics simulator to execute commanded actions, compute the sim-state"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Closed-loop experiments further demonstrate its utility for real-world policy evaluation and training data generation."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "These policies can thus be trained and evaluated in the simulator as on a real robot."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报总参数量；只给视频专家 28 层/16 头×128、状态专家 28 层/宽 512/16 头×32，params 写未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We adopt the RichInteraction subset of AGIBOT WORLD 2026[37]and curate 100 challenging episodes for evaluation."
+      },
+      {
+        "field": "training.data",
+        "quote": "we conduct the evaluation on three embodiments used for training(ARX-X5, Aloha-AgileX, and UR5-WSG), as well as on the Franka-Panda embodiment that is held out from training"
+      },
+      {
+        "field": "training.data",
+        "quote": "Experiments are conducted on a bimanual YAM Ultra1 platform(two 6-DoF arms with grippers and three camera views)"
+      },
+      {
+        "field": "training.compute",
+        "quote": "All models are trained on 8 NVIDIA A100 GPUs using the AdamW optimizer with a learning rate of 10^-4 and a batch size of 32 ."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」世界模型只预测未来视频+本体状态、不直接输出动作，无闭环控制频率；正文未报生成推理延迟/Hz（只给推理 20 步 Euler、训练 8×A100、batch 32）；30 Hz 是下游 pi_0 后训练的动作 chunk 时间网格，非 Dual-Sim 控制频率，controlHz 置 null。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」世界模型只预测未来视频+本体状态、不直接输出动作，无闭环控制频率；正文未报生成推理延迟/Hz（只给推理 20 步 Euler、训练 8×A100、batch 32）；30 Hz 是下游 pi_0 后训练的动作 chunk 时间网格，非 Dual-Sim 控制频率，controlHz 置 null。"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "As shown in Tab. 1 , Dual-Sim achieves the best EWMScore of 64.67 , improving over GE-Sim 2.0 ∗ by 5.56 points and DreamDojo by 19.68 points."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "GE-Sim 2.0 ∗ 59.11 85.10 18.84 67.38 31.74 14.70 38.40"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Dual-Sim 64.67 87.42 21.56 74.90 33.65 16.84 44.99"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "on the unseen Franka-Panda embodiment, Emb. SSIM increases from 39.04 to 60.23 , and Traj. Acc. improves from 14.59 to 32.52 ."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Dual-Sim 60.91 27.83 64.40 33.19 72.89 44.65 60.23 32.52"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Dual-Sim reduces the overall state MAE by 8.5% relative to GE-Sim 2.0 ∗ , showing an advantage in long-horizon stability."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Compared with GE-Sim 2.0 ∗ , Dual-Sim achieves higher Pearson correlation(0.9168 vs. 0.8122)and lower success-rate MAE(13.3 vs. 20.3 percentage points)."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "pi_0 under Real + Dual-Sim achieves a mean real-world SR of 79.5% , substantially outperforming Real only(37.7%)and Real + GE-Sim 2.0 ∗(54.9%)(Fig. 8)."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "On Place Bun , which requires placing the bun inside the air-fryer basket and closing its drawer, Dual-Sim data raises SR to 84.6% compared with 46.2% for GE-Sim 2.0 ∗ ."
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」官方仓库 https://github.com/chengaopro/Dual-Sim 已公开（MIT；含 dualsim 模型/推理/评测/仿真数据生成代码，2026-12-30 初始发布），code 记 open。（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」官方 HF 模型页 https://huggingface.co/JK2727/Dual-Sim 已公开 agibot 与 robotwin 两套 checkpoint（safetensors + vae，MIT），weights 记 open。（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」HF 数据集 JK2727/Dual-Sim 已公开 agibot/eval 与 robotwin/eval 评测集（MIT）；AGIBOT WORLD 2026/RoboTwin 为公开基准，YAM Ultra1 真机示范未见发布，data 记 partial。（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "license",
+        "quote": "「注」官方仓库 LICENSE 与 HF 模型/数据集卡均为 MIT。（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "links.paper",
+        "quote": "「注」https://arxiv.org/abs/2612.48815（arXiv 摘要页）"
+      },
+      {
+        "field": "links.github",
+        "quote": "「注」https://github.com/chengaopro/Dual-Sim（官方仓库，可访问；MIT，含代码/评测/仿真数据生成）"
+      },
+      {
+        "field": "links.hf",
+        "quote": "「注」https://huggingface.co/JK2727/Dual-Sim（官方 HF 模型页，可访问；含 agibot 与 robotwin 权重）；评测集 https://huggingface.co/datasets/JK2727/Dual-Sim"
+      },
+      {
+        "field": "links.site",
+        "quote": "「注」https://dual-sim-project.github.io/（官方项目页，可访问；链到 arXiv、GitHub、HF）"
+      }
+    ]
+  },
+  {
+    "id": "comb",
+    "name": "COMB",
+    "aliases": [
+      "COMB: A Factorized Object-Centric World Model, and What Its Structure Buys a Policy"
+    ],
+    "family": "WorldModel",
+    "org": "Ghent University / The University of Tokyo / Carnegie Mellon University",
+    "released": "2026-12",
+    "venue": "arXiv 2612.48739",
+    "summary": "属性因子化对象中心世界模型，8 任务中 7 项回报最高",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "DDLP（Dynamic Deep Latent Particles）VAE 式对象中心感知：卷积骨干（前景通道 [32,64,128]、背景 [16,32,64]）处理 64×64 RGB；K=4 前景粒子 + 1 背景槽（N=5）；每粒子 appearance F=12、2D 位置、2D 尺度、深度、可见度；动作条件动力学为 6 层 PINT（8 头、模型维 256、RPB、动作拼接到每个粒子 token）",
+      "actionHead": "不直接输出动作（世界模型为条目主体）：reward head/actor/critic 各用独立 EIT aggregator 读粒子集；DreamerV3 式 actor–critic 在 H=10 步想象中训练，动作由 TD-MPC2 式在线 MPPI planner（用 actor 初始化）选择",
+      "architecture": "COMB：在 DDLP 粒子表示上构建动作条件世界模型；粒子按命名属性分解（position/scale/depth/visibility/appearance），无需属性监督；动力学预测器 PINT 在结构化潜空间演化粒子；EIT 聚合器（自注意力 + 可学 query 交叉注意力）是策略/价值通路唯一跨实体混合模块，reward 梯度在聚合器输入处 stop-gradient；reward/critic/actor 在线训练 + MPPI 规划；另提出 Generalization Arena 与 entanglement dosing 分析",
+      "params": "未公开（正文未报 COMB 总参数量；仅称基线按与 COMB 参数量匹配配置，TD-MPC2 model_size=12 约 12M）"
+    },
+    "training": {
+      "data": "在线 RL 交互数据：OCRL（Reach/OddOneOut/OOO-Hard，2D 稀疏奖励）、MOF-Reach（3D 稠密奖励）、Generalization Arena（Robosuite 3D 操作，shape/colour/spawn 参数化）；64×64 RGB，action repeat 2，replay 500k transitions；每 5 个环境步更新",
+      "compute": "未公开（正文只给步数预算：OCRL-Reach 100K、OCRL-OOO-Hard 250K、GA-Cube 300K、其余 GA 550K；3 seeds；未报 GPU 型号/数量或训练时长）"
+    },
+    "perf": {
+      "controlHz": null,
+      "latencyMs": null,
+      "hzNote": "「注」世界模型+在线 RL 不直接输出闭环控制频率；正文未报 Hz 或推理延迟；只给 64×64 RGB、action repeat 2、每 5 个环境步更新一次世界模型与策略（Appendix C.5），controlHz 置 null。",
+      "benchmarks": [
+        {
+          "name": "held-out 属性组合（appearance×appearance：OCRL-OOO-Hard 6/25、GA-ShapeColor 2/9、GA-Distractor 1/4 col.、GA-OOO hue band；3 seeds×10 episodes）",
+          "metric": "held-out return（绝对值，越高越好）",
+          "value": "OCRL-OOO-Hard 56.4±4.3、GA-ShapeColor 121.1±5.2、GA-Distractor 100.9±7.1、GA-OOO 36.9±3.2（四任务均高于 SOLD/DreamerV3/TD-MPC2）",
+          "note": "Table 1；括号内为相对各自 in-distribution 最终回报的变化；held-out 单元格数见任务名"
+        },
+        {
+          "name": "held-out position×appearance 组合（OCRL-Reach 4/16、GA-Cube 2/8）",
+          "metric": "held-out return（绝对值）",
+          "value": "OCRL-Reach 63.0±1.9、GA-Cube 160.9±5.4（SOLD 50.8/83.1、DreamerV3 28.9/74.7、TD-MPC2 39.9/81.5）",
+          "note": "Table 1；GA-Cube 上 COMB 仅损失 6% in-distribution 回报，基线损失 36–43%"
+        },
+        {
+          "name": "OCRL-OOO-Hard 与 MOF-Reach 的 in-distribution return（固定 250k 步预算，5 seeds）",
+          "metric": "return（绝对值）",
+          "value": "OCRL-OOO-Hard 49.7±3.7、MOF-Reach 66.1±4.9（Table 9 的 COMB identity 行）",
+          "note": "Table 9 为固定 250k 步的剂量实验基线；主结果 Fig. 2 称 COMB 在 8 任务中 7 个最高、MOF-Reach 与 TD-MPC2 并列，正文未给逐任务绝对数值"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.48739",
+      "github": null,
+      "hf": [],
+      "site": null
+    },
+    "evidence": [
+      {
+        "field": "released",
+        "quote": "arXiv:2612.48739v1[cs.AI]30 Dec 2026"
+      },
+      {
+        "field": "family",
+        "quote": "「注」判 WorldModel：COMB 是对象中心世界模型，学习动作条件动力学并在想象中训练策略，不直接输出动作；其 actor/critic/reward 与 MPPI planner 是模型内策略学习组件，归 WorldModel。"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名对象中心世界模型 COMB（DDLP 因子化粒子 + PINT 动力学 + EIT 聚合器 + 在线 actor–critic/MPPI），有架构与成绩（8 任务中 7 个平均最终回报最高、Table 1 held-out 领先）；另含 Generalization Arena 与 dosing 分析，但交付物是具名模型。"
+      },
+      {
+        "field": "org",
+        "quote": "「注」作者单位：Ghent University（Stefano Ferraro）、The University of Tokyo（Akihiro Nakano、Masahiro Suzuki、Yutaka Matsuo）、Carnegie Mellon University（Tal Daniel）。"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We introduce COMB, an object-centric world model with explicitly factorized per-entity latents, learned without attribute supervision"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "COMB , an object-centric world model whose per-entity latents are factorized into position, scale, depth, and appearance without attribute supervision"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "This structure comes from architectural inductive biases rather than attribute supervision."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "the aggregator is the only module that mixes across entities, and the reward gradient is stopped at its input."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We build on Dynamic Deep Latent Particles(DDLP)(Daniel and Tamar, 2022 ; Daniel and Tamar, 2024), a VAE-based method for unsupervised object-centric representation learning"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The DLP encoder processes 64x64 RGB observations using a convolutional backbone with channel widths[32,64,128]for foreground glimpses and[16,32,64]for the background."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We use K=4 foreground particle slots plus one dedicated background slot, for a total of N=5 particles per timestep."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "PINT has 6 causal self-attention layers with 8 heads and model dimension 256 ."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "COMB, including every dose arm, acts through an MPPI planner initialized by its actor, as in TD-MPC2, whereas DreamerV3 acts directly from its actor."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The reward head, actor, and critic each use an independent aggregator(Appendix C.2)."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报 COMB 总参数量；仅称基线按与 COMB 参数量匹配配置（TD-MPC2 model_size=12 约 12M），params 写未公开。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We evaluate three task families spanning 2D and 3D, sparse and dense rewards, and discrete and continuous actions"
+      },
+      {
+        "field": "training.data",
+        "quote": "our Generalization Arena(GA), a Robosuite(Zhu et al., 2020)manipulation benchmark whose objects are parameterized by shape, colour, and spawn region."
+      },
+      {
+        "field": "training.data",
+        "quote": "All models are trained on 64x64 RGB observations with action repeat 2 and a replay buffer of 500 k transitions."
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报 GPU 型号/数量或训练时长；只给步数预算（OCRL-Reach 100K、OCRL-OOO-Hard 250K、GA-Cube 300K、其余 GA 550K；3 seeds），training.compute 写未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」世界模型+在线 RL 不直接输出闭环控制频率；正文未报 Hz 或推理延迟；只给 64×64 RGB、action repeat 2、每 5 个环境步更新一次世界模型与策略（Appendix C.5），controlHz 置 null。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」世界模型+在线 RL 不直接输出闭环控制频率；正文未报 Hz 或推理延迟；只给 64×64 RGB、action repeat 2、每 5 个环境步更新一次世界模型与策略（Appendix C.5），controlHz 置 null。"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "OCRL-OOO-Hard 6/25 56.4+- 4.3(-2%)24.2+- 3.1(-25%)18.6+- 2.3(-3%)30.2+- 3.7(+18%)"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "GA-ShapeColor 2/9 121.1+- 5.2(-18%)90.8+- 7.6(-21%)81.0+- 9.9(-21%)41.2+- 4.3(-66%)"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "GA-Distractor 1/4 col. 100.9+- 7.1(0%)64.5+- 4.7(-3%)4.3+- 1.7(-26%)9.3+- 2.1(-56%)"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "GA-OOO hue band 36.9+- 3.2(-8%)14.6+- 4.1(-27%)4.5+- 1.5(-42%)9.2+- 1.9(-19%)"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "OCRL-Reach 4/16 63.0+- 1.9(-12%)50.8+- 3.0(-11%)28.9+- 3.8(+20%)39.9+- 3.7(-21%)"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "GA-Cube 2/8 160.9+- 5.4(-6%)83.1+- 7.2(-43%)74.7+- 12.4(-36%)81.5+- 7.7(-43%)"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On GA-Cube, COMB loses 6% of its in-distribution return on held-out cells, compared with losses of 36 – 43% for the baselines, including SOLD."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "OCRL-OOO-Hard(2D, sparse reward)Dose-zero controls COMB(identity)0.000 49.7+- 3.7"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "MOF-Reach(3D, dense reward)Dose-zero controls COMB(identity)0.000 66.1+- 4.9"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "COMB has the highest mean final return on seven of the eight tasks and ties TD-MPC2 on MOF-Reach(Figure 2)."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」2027-01-02 检索论文正文、GitHub、Hugging Face 与 OpenReview（ICLR 2027 投稿页）未见 COMB 官方仓库/模型卡/权重；论文正文未写代码或权重发布声明，weights 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」2027-01-02 检索论文正文、GitHub、Hugging Face 与 OpenReview（ICLR 2027 投稿页）未见 COMB 官方仓库或代码发布；code 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练使用 OCRL、MOF-Reach、自建 Generalization Arena（Robosuite）在线交互数据；正文未给数据发布入口，data 记 unknown（未见公开）。"
+      },
+      {
+        "field": "license",
+        "quote": "License: CC BY 4.0 arXiv:2612.48739v1[cs.AI]30 Dec 2026"
+      },
+      {
+        "field": "links.paper",
+        "quote": "「注」https://arxiv.org/abs/2612.48739（arXiv 摘要页）"
+      }
+    ]
+  }
+]

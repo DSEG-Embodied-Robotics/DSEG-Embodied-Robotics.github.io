@@ -1,0 +1,656 @@
+[
+  {
+    "id": "stickrua",
+    "name": "StickRUA",
+    "aliases": [
+      "StickRUA: From Mind to Humanoid Motion with Stick Figures",
+      "StickMimic"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "中国科学技术大学（USTC）/ 智元机器人（AGIBOT Innovation）/ 合肥综合性国家科学中心人工智能研究院",
+    "released": "2026-12",
+    "venue": "arXiv 2612.50021",
+    "summary": "人形 RUA：Stick 图程序 + StickMimic，仿真 91.9%",
+    "confidence": "medium",
+    "framework": {
+      "backbone": "冻结推理模型 Astra 6.3（System 2；消融替换为 Sol 6.2）；不训练推理模型",
+      "actionHead": "统一全身策略 StickMimic（System 0）：六条 stick-figure 轨迹 + agent 选定的跟踪条件 c_k（D/P/T）→ 29 个关节目标，50 Hz",
+      "architecture": "分层 RUA：System 2（Astra 6.3）用感知工具（RGB + LiDAR 投影几何查询）与运动生成技能编写同步的头/骨盆/双腕/双踝轨迹，按阶段观测结果重规划并选择跟踪条件；System 0 StickMimic 编码六轨迹（10 帧 / 100 ms 间隔，540 维输入 → 32 维 latent）与条件相关误差反馈，解码 29 关节目标；策略与可微世界模型、分条件 critic 联合训练（SuperMimic 式 BPTT）",
+      "params": "未公开（正文只给网络隐藏宽度：编码器/解码器 2048/1024/512/256，critic 256/128，世界模型 3×1024 层；未报总参数量）"
+    },
+    "training": {
+      "data": "约 176,000 条候选动作片段（BONES-SEED、MotionDecode、AMASS）；仿真基准 180 对指令–场景（6 类 × 30）；真机 AGIBOT X2 每类 30 条指令 × 2 次",
+      "compute": "8×NVIDIA H20，每卡 2,048 环境，actor/world model batch 512/256，主训练 50,000 迭代；每平台单独训练一个 StickMimic（Unitree G1 仿真 / AGIBOT X2 真机）"
+    },
+    "perf": {
+      "controlHz": 50,
+      "latencyMs": null,
+      "hzNote": "「注」50 Hz 为 StickMimic 闭环控制/关节目标输出频率（每 20 ms 响应接触与平衡扰动）；System 2 推理频率未公开，不冒充控制频率。",
+      "benchmarks": [
+        {
+          "name": "仿真六类全身任务（MuJoCo，Unitree G1，180 对指令–场景 × 5 试次）",
+          "metric": "成功率",
+          "value": "Overall 91.9%（Precision 98.0 / Perception 94.0 / Interaction 88.0 / Terrain 89.3 / Dynamic 95.3 / Composite 86.7），最强基线 RUA + ScaleBFM 56.8%",
+          "note": "Table 1；每方法每对 5 次试次，含初始位姿/朝向小幅随机扰动；成功需满足全部阶段标准"
+        },
+        {
+          "name": "真机六类全身任务（AGIBOT X2，每类 30 条指令 × 2 次 = 360 试次）",
+          "metric": "成功率",
+          "value": "Overall 83.1%（Precision 93.3 / Perception 88.3 / Object interaction 76.7 / Terrain traversal 83.3 / Dynamic motion 86.7 / Composite tasks 70.0）",
+          "note": "Table 3；每次试验重新生成运动程序；仅自主完成算成功，安全停止/人工干预算失败且不重试"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.50021",
+      "github": null,
+      "hf": [],
+      "site": "https://stickrua.github.io/"
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "StickRUA: From Mind to Humanoid Motion with Stick Figures"
+      },
+      {
+        "field": "aliases",
+        "quote": "A unified policy, StickMimic (System 0), learns to execute these programs by preserving all six trajectories while adapting tracking feedback"
+      },
+      {
+        "field": "family",
+        "quote": "「注」StickRUA 是具名 RUA（Robot-Use Agent）系统：冻结推理模型 System 2 通过感知工具/运动生成技能编写 stick-figure 全身运动程序并选择跟踪条件，统一全身策略 StickMimic（System 0）50 Hz 闭环执行；按 RUA 归 EmbodiedAgent，不单列新类。"
+      },
+      {
+        "field": "org",
+        "quote": "Liang Qin Affiliation: University of Science and Technology of China (ustc.edu), China Affiliation: AGIBOT Innovation (Shanghai) Technology Co., Ltd. (agibot.com), China"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.50021v1 [cs.RO] 31 Dec 2026"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "A frozen reasoning model generates each program from onboard observations and the progress of the task."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "StickRUA and all RUA baselines use Astra 6.3 with the same task decomposition, perception tools, basic motion examples, and stage feedback."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Sol 6.2 reasoning model"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "A single learned policy, StickMimic, executes the program at 50 Hz."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "StickMimic (System 0) combines all six pose trajectories with the selected feedback to generate joint targets at 50 Hz."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "the decoder produces 29 joint targets at 50 Hz"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "StickRUA turns an instruction into a sequence of motion programs grounded in the scene (Figure 2 )."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The agent queries scene geometry, writes synchronized trajectories for the head, pelvis, wrists, and ankles of a stick figure"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The StickRUA harness gives the reasoning agent (System 2) access to perception tools, motion generation skills, and execution feedback."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "A unified policy, StickMimic (System 0), learns to execute these programs by preserving all six trajectories while adapting tracking feedback"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The encoder samples ten frames at 100 ms intervals."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We train a separate StickMimic policy for each platform, a Unitree G1 in MuJoCo and an AGIBOT X2 on hardware."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The encoder and decoder each have hidden widths (2048,1024,512,256) . Each critic uses (256,128) and the world model uses three 1024-unit layers."
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」正文未报总参数量，只给隐藏宽度与训练设置；params 记「未公开」，不估算。"
+      },
+      {
+        "field": "training.data",
+        "quote": "Our motion corpus contains approximately 176,000 candidate clips from sources including BONES-SEED ( Bones Studio, 2026 ) , MotionDecode ( ChingMu, 2026 )"
+      },
+      {
+        "field": "training.data",
+        "quote": "The simulation benchmark contains 180 instruction–scene pairs, 30 per category."
+      },
+      {
+        "field": "training.data",
+        "quote": "On hardware, we test 30 instructions per category twice each."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We use eight NVIDIA H20 GPUs, each with 2,048 environments and actor and world model batches of 512 and 256. The main training run spans 50,000 iterations."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "StickMimic (System 0) combines all six pose trajectories with the selected feedback to generate joint targets at 50 Hz."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "the decoder produces 29 joint targets at 50 Hz"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」50 Hz 为 StickMimic 闭环控制/关节目标输出频率（每 20 ms 响应接触与平衡扰动）；System 2 推理频率未公开，不冒充控制频率。"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "StickRUA achieves 91.9% success in simulation, compared with 56.8% for the strongest baseline, and 83.1% on a physical humanoid."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "StickRUA 98.0 94.0 88.0 89.3 95.3 86.7 91.9"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "RUA + ScaleBFM ( Zeng et al., 2026 ) 76.0 86.7 54.0 36.7 43.3 44.0 56.8"
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "The simulation benchmark contains 180 instruction–scene pairs, 30 per category."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "One policy achieves 83.1% success on hardware (Table 3 )."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "Precision 93.3 Perception 88.3 Object interaction 76.7 Terrain traversal 83.3 Dynamic motion 86.7 Composite tasks 70.0 Overall 83.1"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On hardware, we test 30 instructions per category twice each."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」项目页 stickrua.github.io 仅提供论文 PDF 与演示视频，无代码/权重/数据下载入口；GitHub 搜索仅见第三方复现 stickrua-lab 与项目页仓库，HF 无模型，三项记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "StickRUA: From Mind to Humanoid Motion with Stick Figures AGIBOT X-Lab（来源：官方页面，非论文正文）"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」论文正文与项目页均无官方代码仓库链接；GitHub 未找到官方代码仓，code 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」论文与项目页未提供训练数据/动作语料下载入口（语料来自 BONES-SEED、MotionDecode、AMASS），data 记 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project page: stickrua.github.io ."
+      },
+      {
+        "field": "confidence",
+        "quote": "「注」架构、50 Hz 闭环、仿真/真机成绩与训练细节均有正文引文；未报总参数量（只给隐藏宽度），故 confidence 记 medium。"
+      }
+    ]
+  },
+  {
+    "id": "openlam",
+    "name": "OpenLAM",
+    "aliases": [
+      "OpenLAM: A Latent Action Foundation Model for World Modeling and Robot Control",
+      "OpenLAM Technical Report"
+    ],
+    "family": "WorldModel",
+    "org": "Primotion / 浙江大学 / 西安电子科技大学 / 西安交通大学 / 中科院自动化所等 12 家机构",
+    "released": "2026-12",
+    "venue": "arXiv 2612.49308（Technical Report）",
+    "summary": "1B–14B 潜动作基座：21,968h 视频预训练，LARY 66.6%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "时空 Transformer 编码器–解码器（从零训练，非预训练 VLM 初始化）；四档 1B/3B/7B/14B，宽 1792/3072/4608/5760、头数 28/48/72/90、每栈深 11/11/12/15",
+      "actionHead": "无机器人动作头：7 个可学习动作 token 经后验头输出 7×1,024 连续潜动作；解码器以潜动作 + 前帧 patch 重建后一帧。预训练后冻结编码器、丢弃解码器，下游用后验均值作运动监督标签（7,168 维/视角）",
+      "architecture": "LAM 基座：每帧切 14×14 patch（224×224 输入）+ K=7 个可学习动作 token，时空 Transformer 联合处理两帧（帧内空间注意力 + 因果时序注意力，后帧可读前帧）；后验头输出每槽均值/方差并重参数化采样 z；解码器由 z + 前帧 patch 重建后帧；损失为 RGB MSE + KL（β=2e-4），帧对间隔 0.4 s；下游适配 Wan2.2-TI2V-5B 世界模型、OpenWAM 三流 flow matching、π0.5 动作专家与 Wuji 灵巧手",
+      "params": "1B 1,001,425,912；3B 2,931,761,912；7B 7,179,354,872；14B 13,997,677,688（含编码器、后验头、投影与重建解码器）；潜动作 7×1,024"
+    },
+    "training": {
+      "data": "21,968.19 小时 / 11 个数据集 / 7,200 万帧对（人类视频 60.85%、真机 21.13%、仿真 15.46%、交互视频 2.56%），无动作标签，帧对间隔 0.4 s",
+      "compute": "1,440 帧对/更新，224×224，50,000 更新；48 张 B200（FSDP）；峰值 lr 1e-5 → 5e-6；BF16 训练 / FP32 loss；14B 前 2,000 步 warmup（per-GPU 5×accum 6）"
+    },
+    "perf": {
+      "controlHz": "未公开",
+      "latencyMs": null,
+      "hzNote": "「注」OpenLAM 为潜动作基座，不直接闭环控制，论文未报闭环控制频率；下游 OpenWAM 每 chunk 32 个动作、π0.5 每 chunk 50 个动作（Table 31），H20 单卡动作 chunk 延迟：π0.5 68.95→80.83 ms，OpenWAM LIBERO 683.51→919.23 ms。",
+      "benchmarks": [
+        {
+          "name": "LARYBench 动作回归（4 任务，冻结 14B 编码器 50k）",
+          "metric": "归一化动作 MSE（越低越好）",
+          "value": "Avg 0.32（CALVIN 0.24、VLABench 0.08、RoboCOIN 0.46、AgiBot-Beta 0.50）",
+          "note": "Figure 8；对比 12 个基线平均最低；VLABench 第二（FLUX.2-dev 0.04）；RoboCOIN / AgiBot-Beta 用 seen 验证划分"
+        },
+        {
+          "name": "LARYBench 动作分类（Composite Human / Composite Robot）",
+          "metric": "Top-1 准确率",
+          "value": "Avg 66.60%（Composite Human 67.34%、Composite Robot 65.86%），次优 DiLA 63.97%",
+          "note": "Figure 9；Atomic Robot 未评测"
+        },
+        {
+          "name": "真机 YAM 缩放（π0.5 + OpenLAM 14B 50k，4 任务 × 20 试次）",
+          "metric": "平均成功率",
+          "value": "14B 50k 78.75%（1B 50k 67.50%；14B 10k 53.75%）；10k 时 1B 47.50% → 14B 53.75%",
+          "note": "Table 3 / Figure 11；50k 时 1B 67.50% 高于 3B 62.50% 与 7B 63.75%；离线指标最佳：3B MSE 0.3131、7B Top-1 66.66%"
+        },
+        {
+          "name": "真机 YAM + Piper 标准场景与 OOD 场景（6 任务 / 3 任务，各 20 试次）",
+          "metric": "成功率",
+          "value": "标准：π0.5 + OpenLAM 78.3%（94/120）vs π0.5 54.2%（65/120）；OOD：52.5% vs 27.5%（标准场景 76.7% vs 56.7%）",
+          "note": "Figure 17 / Figure 20；标准场景 tube insertion 25%→80%、box folding 80%→100%、pen capping 20%→50%、block stacking 55%→90%；OOD 中 plug OOD1 40%→55%、OOD2 25%→70%、duck OOD 0%→20%"
+        },
+        {
+          "name": "LIBERO（40 任务四套件，OpenWAM + OpenLAM）",
+          "metric": "平均成功率",
+          "value": "99.4%（Spatial 99.8 / Object 100.0 / Goal 99.2 / Long 98.4）；OpenWAM-α 99.3%；ABot-M0.5 99.4%",
+          "note": "Table 11；匹配最高已报结果，较 OpenWAM-α +0.1 pp"
+        },
+        {
+          "name": "LIBERO-Plus（7 类扰动，OpenWAM + OpenLAM）",
+          "metric": "平均成功率",
+          "value": "71.0% vs OpenWAM-α 69.2%（+1.8 pp）",
+          "note": "Table 12；robot initial state +6.2、camera +3.3、background +3.3、light +0.4、noise +0.1、layout -0.6"
+        },
+        {
+          "name": "LIBERO-Pro / LIBERO-OOD（OpenWAM + OpenLAM）",
+          "metric": "平均成功率",
+          "value": "LIBERO-Pro 23.6% vs 22.9%（+0.75 pp，189/800 vs 183/800）；LIBERO-OOD 20.5% vs 15.8%（+4.7 pp；Goal 34.8%→50.8%）",
+          "note": "Table 13；仅用标准 LIBERO 四套件微调后零样本迁移；OOD 同一 4,500 episodes（step 10,690）"
+        },
+        {
+          "name": "RoboTwin 2.0 Clean2Random（OpenWAM + OpenLAM）",
+          "metric": "平均成功率",
+          "value": "70.1% vs OpenWAM-α 69.0%（Clean 89.1% vs 89.4%；Random 51.0% vs 48.7%）",
+          "note": "Table 14；仅用 clean 示范训练，在随机化场景评测"
+        },
+        {
+          "name": "VLABench Interactive（OpenWAM + OpenLAM）",
+          "metric": "平均成功率",
+          "value": "61.3% vs OpenWAM-α 58.9%（Xiaomi-Robotics-1 59.1%）",
+          "note": "Table 15；Ins. 53.8%→65.2%、Cat. +3.9、ID +1.8、Tex. -2.8"
+        },
+        {
+          "name": "DexJoCo-X（7 种灵巧手 × 6 任务，OpenWAM + OpenLAM）",
+          "metric": "平均成功率",
+          "value": "71.67% vs OpenWAM 70.95%；Bucket 96.43% vs 87.86%（+8.57 pp）",
+          "note": "Table 16；每手每任务 20 trials；Microwave/Photo/Unlock 三项低于 OpenWAM，Hammer/Bucket/Hanoi 更高"
+        },
+        {
+          "name": "Wuji 真机灵巧手（4 任务 × 20 试次，OpenWAM + OpenLAM）",
+          "metric": "平均成功率",
+          "value": "60% vs OpenWAM 40%（+20 pp）",
+          "note": "Figure 22；tube return 15%→35%、plug insertion 10%→45%、mug hanging 85%→95%、milk tea packing 50%→65%"
+        },
+        {
+          "name": "世界模型视频预测（Wan2.2 + OpenLAM，RT-1 / nuScenes，各 40 片段 × 16 帧）",
+          "metric": "PSNR / SSIM / LPIPS",
+          "value": "RT-1 PSNR 19.40 dB、SSIM 0.737、LPIPS 0.232；nuScenes PSNR 21.00 dB、SSIM 0.589、LPIPS 0.310",
+          "note": "Table 6；PSNR/LPIPS 优于 4 个已发表基线，SSIM 低于最强基线；16 帧 256×256"
+        },
+        {
+          "name": "MIND 跨场景运动迁移（48 第一人称 + 48 第三人称对，Wan + OpenLAM 500-step）",
+          "metric": "成像质量（100 分）/ Trans. NRMSE / Rot. RPE",
+          "value": "成像 61.26 vs O2LaF 53.82；Trans. NRMSE 0.353 vs 0.521；Rot. RPE 2.205° vs 1.580°（旋转更差）",
+          "note": "Table 10；17 帧 256×256、16 fps、50 步去噪；O2LaF 旋转 RPE 更低"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "open",
+      "code": "open",
+      "data": "partial",
+      "license": "未公开（官方 GitHub 仓库无 LICENSE、HF 模型页未标 license；论文为 arXiv.org perpetual non-exclusive license）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.49308",
+      "github": "https://github.com/primotion-ai/OpenLAM",
+      "hf": [
+        "primotion-ai/OpenLAM"
+      ],
+      "site": "https://primotion-ai.github.io/OpenLAM/"
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "OpenLAM: A Latent Action Foundation Model for World Modeling and Robot Control"
+      },
+      {
+        "field": "family",
+        "quote": "「注」OpenLAM 是具名潜动作基座模型族（1B/3B/7B/14B）：冻结编码器从两帧推断潜动作、解码器重建后一帧，为 Wan2.2 世界模型与 OpenWAM/π0.5 策略提供运动监督；本身不直接输出本体动作，归 WorldModel（上游世界基座/数据引擎），不是 VLA/WAM 策略。"
+      },
+      {
+        "field": "org",
+        "quote": "1 Primotion 2 Zhejiang University 3 Xidian University 4 Xi’an Jiaotong University 5 Institute of Automation, Chinese Academy of Sciences"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.49308v1 [cs.RO] 30 Dec 2026"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "The encoder turns the frame pair into a short sequence of continuous latent actions."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We train the encoder and decoder jointly from scratch on frame pairs."
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "we train four models of different sizes on the same sequence of frame pairs while keeping the latent dimension fixed."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Given two frames, a shared encoder infers a continuous latent action, which a decoder then uses to reconstruct the second frame from the first."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "They differ in capacity but share the same latent format of K = 7 slots of width d = 1,024, so the downstream interface is identical across sizes."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "We evaluate the frozen OpenLAM 14B encoder after 50k pretraining updates."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "Both variants start from Wan2.2-TI2V-5B"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "we integrate OpenLAM into π0.5 (Physical Intelligence et al., 2025) following the adaptation architecture described in Section 4.3."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "The encoder turns the frame pair into a short sequence of continuous latent actions."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "They differ in capacity but share the same latent format of K = 7 slots of width d = 1,024, so the downstream interface is identical across sizes."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "We train the encoder and decoder jointly from scratch on frame pairs."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "we integrate OpenLAM into π0.5 (Physical Intelligence et al., 2025) following the adaptation architecture described in Section 4.3."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "Both variants start from Wan2.2-TI2V-5B"
+      },
+      {
+        "field": "framework.params",
+        "quote": "1B 1,001,425,912 1,792 28 11 7 × 1024"
+      },
+      {
+        "field": "framework.params",
+        "quote": "3B 2,931,761,912 3,072 48 11 7 × 1024"
+      },
+      {
+        "field": "framework.params",
+        "quote": "7B 7,179,354,872 4,608 72 12 7 × 1024"
+      },
+      {
+        "field": "framework.params",
+        "quote": "14B 13,997,677,688 5,760 90 15 7 × 1024"
+      },
+      {
+        "field": "framework.params",
+        "quote": "「注」Table 19 参数总量覆盖编码器、后验头、投影与重建解码器；潜动作 7×1,024。"
+      },
+      {
+        "field": "training.data",
+        "quote": "We pretrain OpenLAM on approximately 21,968 hours of egocentric human video, robot demonstrations, and simulated interactions, without using any action labels."
+      },
+      {
+        "field": "training.data",
+        "quote": "We pretrain OpenLAM on 72 million frame pairs without action labels."
+      },
+      {
+        "field": "training.data",
+        "quote": "Our pretraining corpus brings together 11 datasets, ranging from everyday human activities to real and simulated robot manipulation."
+      },
+      {
+        "field": "training.compute",
+        "quote": "We train four OpenLAM models with AdamW, using 1,440 frame pairs per update at a resolution of 224 × 224."
+      },
+      {
+        "field": "training.compute",
+        "quote": "For pretraining, FSDP shards each model across B200 GPUs, and we clip gradients after accumulation."
+      },
+      {
+        "field": "training.compute",
+        "quote": "14B Updates 2,001–50,000 48 30 1 1,440 5 × 10−6"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」OpenLAM 为潜动作基座，不直接闭环控制，论文未报闭环控制频率；下游 OpenWAM 每 chunk 32 个动作、π0.5 每 chunk 50 个动作（Table 31），H20 单卡动作 chunk 延迟：π0.5 68.95→80.83 ms，OpenWAM LIBERO 683.51→919.23 ms。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "WAM, OpenWAM, 32 actions per chunk"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "VLA, π0.5, 50 actions per chunk"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "For π0.5 on YAM, mean latency rises from 68.95 to 80.83 ms (+17.23%) (Table 31)."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "OpenLAM attains the lowest average MSE (0.32) among the compared methods, with the lowest error on CALVIN (0.24), RoboCOIN (0.46), and AgiBot-Beta (0.50)."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On VLABench, it ranks second (0.08) behind FLUX.2-dev (0.04)."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "OpenLAM also achieves the highest Top-1 accuracy on both Composite Human (67.34%) and Composite Robot (65.86%) among the methods in Figure 9."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "It averages 66.60% across the two, followed by DiLA at 63.97%."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "The 14B model ranks among the top two on both metrics and achieves the highest average real-world success rate of 78.75%."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Average 47.50 67.50 50.00 62.50 51.25 63.75 53.75 78.75"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "At 10k pretraining updates, the average success rate increases steadily with model size, from 47.50% for 1B to 53.75% for 14B (Figure 11)."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "At 50k updates, the 3B model has the lowest mean action MSE (0.3131), and the 7B model the highest mean Top-1 accuracy (66.66%)."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "π0.5 succeeds in 65 of 120 trials (54.2%) and π0.5 + OpenLAM in 94 of 120 (78.3%), a difference of 24.2 percentage points (Figure 17)."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "Across these three tasks, π0.5 + OpenLAM raises average success from 56.7% to 76.7% in standard scenes and from 27.5% to 52.5% in OOD scenes (Figure 20)."
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "On LIBERO (Table 11), OpenWAM + OpenLAM achieves an average success rate of 99.4%, matching the highest reported result of ABot-M0.5"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "OpenWAM + OpenLAM WAM 99.8 100.0 99.2 98.4 99.4"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "OpenWAM-α(Wang et al., 2026c) WAM 99.6 99.6 99.8 98.2 99.3"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "On LIBERO-Plus (Table 12), OpenWAM + OpenLAM achieves an average success rate of 71.0%, outperforming OpenWAM-α by 1.8 percentage points."
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "OpenWAM + OpenLAM WAM 37.1 82.3 88.0 97.4 90.4 39.9 76.9 71.0"
+      },
+      {
+        "field": "perf.benchmarks[5]",
+        "quote": "OpenWAM-α(Wang et al., 2026c) WAM 33.8 76.1 88.0 97.0 87.1 39.8 77.5 69.2"
+      },
+      {
+        "field": "perf.benchmarks[6]",
+        "quote": "On LIBERO-Pro and LIBERO-OOD (Table 13), OpenWAM + OpenLAM improves overall success rates by 0.75 and 4.7 percentage points, respectively"
+      },
+      {
+        "field": "perf.benchmarks[6]",
+        "quote": "OpenWAM(Wang et al., 2026c) 21.8 24.0 22.9 12.1 0.5 34.8 15.8"
+      },
+      {
+        "field": "perf.benchmarks[6]",
+        "quote": "OpenWAM + OpenLAM 24.8 22.5 23.6 8.5 2.3 50.8 20.5"
+      },
+      {
+        "field": "perf.benchmarks[7]",
+        "quote": "On RoboTwin 2.0 (Table 14), OpenWAM + OpenLAM achieves the highest average success rate among the listed methods (70.1%) under Clean2Random"
+      },
+      {
+        "field": "perf.benchmarks[7]",
+        "quote": "OpenWAM + OpenLAM WAM 89.1 51.0 70.1"
+      },
+      {
+        "field": "perf.benchmarks[7]",
+        "quote": "OpenWAM-α(Wang et al., 2026c) WAM 89.4 48.7 69.0"
+      },
+      {
+        "field": "perf.benchmarks[8]",
+        "quote": "On Interactive VLABench (Table 15), OpenWAM + OpenLAM achieves the highest average success rate of 61.3%"
+      },
+      {
+        "field": "perf.benchmarks[8]",
+        "quote": "OpenWAM + OpenLAM WAM 85.2 42.0 55.6 65.2 58.6 61.3"
+      },
+      {
+        "field": "perf.benchmarks[8]",
+        "quote": "OpenWAM-α(Wang et al., 2026c) WAM 83.4 38.1 58.0 53.8 61.4 58.9"
+      },
+      {
+        "field": "perf.benchmarks[9]",
+        "quote": "OpenWAM + OpenLAM achieves the highest average success rate of 71.67% among the evaluated methods, compared with 70.95% for OpenWAM."
+      },
+      {
+        "field": "perf.benchmarks[9]",
+        "quote": "OpenWAM + OpenLAM 67.86 69.29 54.29 65.71 96.43 76.43 71.67"
+      },
+      {
+        "field": "perf.benchmarks[9]",
+        "quote": "OpenWAM 75.00 75.00 55.71 61.43 87.86 70.71 70.95"
+      },
+      {
+        "field": "perf.benchmarks[10]",
+        "quote": "OpenLAM improves performance across all four tasks, raising the average success rate from 40% to 60% (Figure 22)."
+      },
+      {
+        "field": "perf.benchmarks[11]",
+        "quote": "OpenLAM achieves higher reported PSNR and lower LPIPS than all four published baselines on both RT-1 and nuScenes (Table 6)."
+      },
+      {
+        "field": "perf.benchmarks[11]",
+        "quote": "Wan + OpenLAM 19.40 0.737 0.232 21.00 0.589 0.310"
+      },
+      {
+        "field": "perf.benchmarks[12]",
+        "quote": "Wan + OpenLAM achieves higher imaging quality than O2LaF across both viewpoints, with the overall score increasing from 53.82 to 61.26."
+      },
+      {
+        "field": "perf.benchmarks[12]",
+        "quote": "O2LaF 49.02 58.62 53.82 0.641 0.402 0.521 2.353 0.807 1.580"
+      },
+      {
+        "field": "perf.benchmarks[12]",
+        "quote": "Wan + OpenLAM 61.34 61.18 61.26 0.475 0.232 0.353 3.478 0.932 2.205"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "OpenLAM comes in four sizes (1B, 3B, 7B and 14B). For feature extraction, use **OpenLAM-14B-Encoder**.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "The reported 1B, 3B, 7B and 14B runs use checkpoints at 10,000 and 50,000 updates.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」HF 模型页 primotion-ai/OpenLAM 提供 OpenLAM / OpenWAM / π0.5 策略 checkpoint 与 index.csv；README 列出 1B/3B/7B/14B 与 14B-Encoder 权重路径，weights 记 open。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Code https://github.com/primotion-ai/OpenLAM"
+      },
+      {
+        "field": "openness.code",
+        "quote": "We released the OpenLAM pretraining, LARYBench evaluation and Wan2.2 training code.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "Our pretraining corpus brings together 11 datasets, ranging from everyday human activities to real and simulated robot manipulation."
+      },
+      {
+        "field": "openness.data",
+        "quote": "The original RGB frame cache is not distributed.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license",
+        "quote": "「注」官方 GitHub 仓库无 LICENSE 文件、HF 模型页未标 license；论文为 arXiv.org perpetual non-exclusive license，模型/代码/数据许可记未公开。"
+      },
+      {
+        "field": "links.github",
+        "quote": "Code https://github.com/primotion-ai/OpenLAM"
+      },
+      {
+        "field": "links.site",
+        "quote": "Project page https://primotion-ai.github.io/OpenLAM/"
+      },
+      {
+        "field": "links.hf",
+        "quote": "HF 模型页 primotion-ai/OpenLAM 提供模型与策略 checkpoint（来源：官方模型卡，非论文正文）"
+      },
+      {
+        "field": "confidence",
+        "quote": "「注」参数量、架构、训练数据/算力、LARYBench/真机/仿真/世界模型成绩均有正文引文；非闭环控制器故 controlHz 记未公开，confidence 记 high。"
+      }
+    ]
+  }
+]

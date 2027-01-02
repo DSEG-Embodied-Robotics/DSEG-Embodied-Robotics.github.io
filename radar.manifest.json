@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2027-01-01",
-  "count": 488,
+  "generatedAt": "2027-01-02",
+  "count": 497,
   "entries": {
     "3dprogramworld": {
       "sha256": "95759b8244d1fc16",
@@ -242,6 +242,11 @@
       "evidence": 18,
       "benchmarks": 4
     },
+    "cc-mac": {
+      "sha256": "0058c3d3b11f6c39",
+      "evidence": 42,
+      "benchmarks": 5
+    },
     "chain-of-action": {
       "sha256": "30ae8fdb60edaeea",
       "evidence": 13,
@@ -302,6 +307,11 @@
       "evidence": 26,
       "benchmarks": 3
     },
+    "comb": {
+      "sha256": "3227a87fe2642c7f",
+      "evidence": 36,
+      "benchmarks": 3
+    },
     "compass": {
       "sha256": "1ce1e5b557fd7a70",
       "evidence": 7,
@@ -345,6 +355,11 @@
     "cpar": {
       "sha256": "85a26686b1286f3c",
       "evidence": 23,
+      "benchmarks": 4
+    },
+    "crane": {
+      "sha256": "4ace593b15571123",
+      "evidence": 38,
       "benchmarks": 4
     },
     "cross-terrain-vla": {
@@ -522,6 +537,11 @@
       "evidence": 55,
       "benchmarks": 5
     },
+    "dual-sim": {
+      "sha256": "64edd391c534dd1a",
+      "evidence": 39,
+      "benchmarks": 4
+    },
     "duplexwam": {
       "sha256": "8e74b334b7742a46",
       "evidence": 38,
@@ -556,6 +576,11 @@
       "sha256": "45a849d1db99c799",
       "evidence": 34,
       "benchmarks": 5
+    },
+    "echoloco": {
+      "sha256": "e464cd0cca725d54",
+      "evidence": 24,
+      "benchmarks": 4
     },
     "ego-mint": {
       "sha256": "2b46b54d7873d9ec",
@@ -1452,6 +1477,11 @@
       "evidence": 11,
       "benchmarks": 3
     },
+    "openlam": {
+      "sha256": "9a55392cb238cbf4",
+      "evidence": 78,
+      "benchmarks": 13
+    },
     "openvla": {
       "sha256": "8fe3d9650d7f99b6",
       "evidence": 11,
@@ -1576,6 +1606,11 @@
       "sha256": "66c591cf6778d83e",
       "evidence": 13,
       "benchmarks": 3
+    },
+    "pivla": {
+      "sha256": "13463849dd14cf1a",
+      "evidence": 29,
+      "benchmarks": 4
     },
     "planspan": {
       "sha256": "30bde8826122768a",
@@ -1897,6 +1932,11 @@
       "evidence": 14,
       "benchmarks": 5
     },
+    "snakevla": {
+      "sha256": "678b418b77086bcd",
+      "evidence": 81,
+      "benchmarks": 3
+    },
     "soft-vla": {
       "sha256": "d196793a2508325b",
       "evidence": 39,
@@ -2005,6 +2045,11 @@
     "stemvla": {
       "sha256": "bcf5c43754a04357",
       "evidence": 5,
+      "benchmarks": 2
+    },
+    "stickrua": {
+      "sha256": "85c164d9706deabd",
+      "evidence": 40,
       "benchmarks": 2
     },
     "streamst-wm": {

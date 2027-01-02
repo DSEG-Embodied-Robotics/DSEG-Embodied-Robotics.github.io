@@ -1,0 +1,460 @@
+[
+  {
+    "id": "crane",
+    "name": "CRANE",
+    "aliases": [
+      "CRANE: Training-Free Robot Manipulation with a VLM Agent, One Wrist Camera, and One Demonstration per Object"
+    ],
+    "family": "EmbodiedAgent",
+    "org": "Oakland University / University of Florida",
+    "released": "2026-12",
+    "venue": "arXiv 2612.42946",
+    "summary": "免训练 VLM 智能体：单腕相机+每物体一演示，VLA-REPLICA 80%",
+    "confidence": "high",
+    "framework": {
+      "backbone": "Qwen4-35B-A3B（开源 MoE VLM，总参 35B、每 token 约 3B 激活；原样使用不微调，6-bit 量化经 llama.cpp 或 OpenRouter 托管）",
+      "actionHead": "VLM 每步输出单个 JSON（一句 thought + 图像框 + 一个动作），不输出关节角；动作含 go_seen/move_to/centre/approach/grasp/drop/done 及 10 类演示动作；确定性 translator 做阻尼最小二乘 IK、5 mm 路点与安全校验，演示动作按记录回放",
+      "architecture": "三部分：translator（笛卡尔目标→关节运动并拒绝工作空间外目标/路径）、agent loop（每步一次 VLM 调用，展示腕相机图、状态、目标框与历史，校验后执行一个动作）、每物体一次演示（目标框+回放动作）；另有手拖工作空间录制、桌面 survey 与无标定视觉居中；全程不训练/不微调",
+      "params": "Qwen4-35B-A3B：35B 总参 / 约 3B 激活；CRANE 自身无可训练参数（不训练）"
+    },
+    "training": {
+      "data": "不训练：每物体 1 次演示（腕相机目标框+动作参数），另需约 10 分钟手拖录制工作空间；评测沿用 VLA-REPLICA 10 任务（每任务 15 trials）",
+      "compute": "无训练（不适用）；推理在自备工作站用 6-bit 量化 llama.cpp 约 31 GB 显存，或 OpenRouter 托管"
+    },
+    "perf": {
+      "controlHz": null,
+      "hzNote": "「注」Agent 系统无统一闭环控制频率：底层 translator 以 30 Hz、3 cm/s 闭环驱动机械臂（偏离>3 cm 或关节>10° 即停），VLM 决策约 28 s/次（15 次 bread-on-plate 试验中位 10.6 min、24 次调用）；按 Agent 口径 controlHz 留空，不拿底层控制频率冒充。",
+      "benchmarks": [
+        {
+          "name": "VLA-REPLICA（10 任务 in-distribution，每任务 15 trials）",
+          "metric": "成功率",
+          "value": "120/150（0.80），最佳微调 VLA 平均 0.53（pi_0.5）；10 项中 9 项最高",
+          "note": "10 项中仅折毛巾低于微调 VLA（pi_0.5/GR00T 均 1.00）；基线用每任务 50 条演示微调，CRANE 每物体仅 1 条演示且不训练"
+        },
+        {
+          "name": "VLA-REPLICA · bread on plate（15 trials）",
+          "metric": "成功率",
+          "value": "15/15（1.00）",
+          "note": "同任务 MolmoAct2 0.93、pi_0.5 0.80（均用 50 条演示微调）；CRANE 用 bread/plate 各 1 条演示"
+        },
+        {
+          "name": "第二台 SO-101 迁移（7 个共享任务）",
+          "metric": "成功率",
+          "value": "27/35（0.77）",
+          "note": "首台同 7 任务 82/105（0.78）；同一套代码/提示/VLM，仅做该臂自身设置与单次演示，无训练"
+        },
+        {
+          "name": "厨房台面换场地（10 任务，每任务 5 trials）",
+          "metric": "成功率",
+          "value": "41/50（0.82）",
+          "note": "首场地同设置 65/80（0.81）；未重做任何 Table 1 设置，复用原工作空间录制/演示/代码/提示/VLM"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "open",
+      "data": "unknown",
+      "license": "MIT（官方仓库代码）；论文 arXiv.org perpetual non-exclusive license"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.42946",
+      "github": "https://github.com/sunnyraj10411/CRANE",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "We present CRANE, a training-free alternative, in which an off-the-shelf vision-language model(VLM)controls a low-cost robot arm through an agent harness."
+      },
+      {
+        "field": "aliases",
+        "quote": "CRANE: Training-Free Robot Manipulation with a VLM Agent, One Wrist Camera, and One Demonstration per Object"
+      },
+      {
+        "field": "family",
+        "quote": "「注」按 robot-use agent 系统归 EmbodiedAgent：VLM 规划/选动作、harness 校验并执行，属工具调用型具身智能体，非纯 VLA 策略或纯方法。"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Oakland University"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: University of Florida"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.42946v1[cs.RO]26 Dec 2026"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "CRANE uses Qwen4-35B-A3B, an open-weight mixture-of-experts vision-language model with 35B parameters in total, of which about 3B are active per token."
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The VLM never outputs joint angles."
+      },
+      {
+        "field": "framework.actionHead.output",
+        "quote": "The VLM replies with a single JSON object holding a one-sentence thought, its outline of the object in the current picture as a box in image fractions"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "CRANE has three parts(Figure 2). A translator turns Cartesian targets for the jaw tips into joint motion and refuses any target or route outside the recorded workspace"
+      },
+      {
+        "field": "framework.architecture.agentLoop",
+        "quote": "An agent loop shows the VLM the wrist picture and the robot’s state at each step and carries out the one action it returns"
+      },
+      {
+        "field": "framework.architecture.demos",
+        "quote": "A set of demonstrated actions replays the motion recorded for each object"
+      },
+      {
+        "field": "framework.architecture.workspace",
+        "quote": "With the motors limp, the person guides the arm by hand for about ten minutes"
+      },
+      {
+        "field": "framework.params",
+        "quote": "No step trains or fine-tunes a model."
+      },
+      {
+        "field": "framework.params.note",
+        "quote": "「注」CRANE 无可训练参数；主干为现成 Qwen4-35B-A3B（35B 总参 / 约 3B 激活，见 framework.backbone 引文）。"
+      },
+      {
+        "field": "training.data",
+        "quote": "Each object is taught once, by one demonstration of one action"
+      },
+      {
+        "field": "training.data.workspace",
+        "quote": "the person guides the arm by hand for about ten minutes"
+      },
+      {
+        "field": "training.compute",
+        "quote": "Trials used either a 6-bit quantized copy on our own workstation, served by llama.cpp in about 31 GB of GPU memory, or the same model hosted by OpenRouter."
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」Agent 系统无统一闭环控制频率：底层 translator 以 30 Hz、3 cm/s 闭环驱动机械臂（偏离>3 cm 或关节>10° 即停），VLM 决策约 28 s/次；按 Agent 口径 controlHz 留空，不拿底层控制频率冒充。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "During execution the arm is commanded at 30 Hz at 3 cm/s."
+      },
+      {
+        "field": "perf.hzNote.vlm",
+        "quote": "a trial took a median of 10.6 minutes and 24 VLM calls, or about 28 seconds per call including the arm’s motion."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "Over the ten tasks, CRANE succeeds in 120 of 150 trials(0.80), against an average of 0.53 for pi_0.5 , the best fine-tuned VLA."
+      },
+      {
+        "field": "perf.benchmarks[0].note",
+        "quote": "It scores highest on every task except folding the towel."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On bread on plate in distribution, CRANE on the brown unit succeeded in all 15 trials(15/15), against 0.93 for the best fine-tuned VLA, MolmoAct2, and 0.80 for pi_0.5"
+      },
+      {
+        "field": "perf.benchmarks[1].baseline",
+        "quote": "both trained on 50 demonstrations of the task"
+      },
+      {
+        "field": "perf.benchmarks[1].demos",
+        "quote": "CRANE used one demonstration each of the bread and the plate."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "Over these seven tasks it succeeded in 27 of 35 trials(0.77)and the brown unit in 82 of 105(0.78)."
+      },
+      {
+        "field": "perf.benchmarks[2].note",
+        "quote": "Both units run the same code, prompts and VLM; the white unit has only its own setup (Table 1 ) and its own one-shot demonstrations, and no model is trained or fine-tuned for it."
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "In all, the unit succeeded in 41 of 50 trials in the kitchen(0.82)and in 65 of 80 at the first site(0.81)."
+      },
+      {
+        "field": "perf.benchmarks[3].note",
+        "quote": "No step of Table 1 was repeated: the workspace recording, survey sweep plan, demonstrations, code, prompts and VLM were all the ones used at the first site."
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」CRANE 不训练、无自有权重；VLM 用现成开源 Qwen4-35B-A3B（第三方权重，非本文发布），官方仓库未发布 CRANE 权重 → weights 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "Our code and setup instructions are available at https://github.com/sunnyraj10411/CRANE"
+      },
+      {
+        "field": "openness.code.repo",
+        "quote": "This is the code used for the paper. It is research code for one arm, not a finished product.（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」不训练，无作者自采训练数据；每物体 1 次演示与约 10 分钟手拖工作空间录制属单机现场设置，未作为数据集发布；VLA-REPLICA 为第三方 benchmark → data 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "MIT License Copyright (c) 2026 Sunny Raj and Sumit Kumar Jha（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "openness.license.paper",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "links.github",
+        "quote": "https://github.com/sunnyraj10411/CRANE（来源：官方仓库，非论文正文）"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名 VLM agent 系统 CRANE，有完整架构（translator 安全运动 + agent loop + 每物体一次演示 + 桌面 survey/无标定视觉居中）与 VLA-REPLICA 120/150（0.80 vs 0.53）等绝对成绩；非纯方法/benchmark，按 RUA 归 EmbodiedAgent。"
+      }
+    ]
+  },
+  {
+    "id": "cc-mac",
+    "name": "CC-MAC（Coordinated Chunking for Multi-Arm Control）",
+    "aliases": [
+      "Coordinated Multi-Arm Action Chunks with Factorized Actors and Joint Critics",
+      "Coordinated Chunking for Multi-Arm Control"
+    ],
+    "family": "MotionControl",
+    "org": "阿卜杜勒阿齐兹国王大学（KFUPM） / 神户大学 / KongeDrones ApS",
+    "released": "2026-12",
+    "venue": "Engineering Applications of Artificial Intelligence（arXiv 2612.42910）",
+    "summary": "共享流匹配 actor 写各臂动作块的多臂 RL 控制器，真机 30/30",
+    "confidence": "high",
+    "framework": {
+      "backbone": "因子化 actor：共享 MLP 逐臂编码（proprio/task/status → 128 维）+ 共享有向臂对几何编码（64 维）+ Deep Sets 对称池化团队上下文（256 维）；单权重共享流场头按臂生成 7h 维命令行",
+      "actionHead": "共享流匹配头为每臂输出 7h 维命令行（6 关节增量+1 夹爪），时间主序重组为 7Nh 联合 chunk；h=4，M=8 候选、K=4 Euler 步；任务/协调/安全三类分解 critic（各 2 成员集成）排序选最优 chunk",
+      "architecture": "集中式 chunk 控制：每 chunk 边界生成 M 个整队候选，三类 critic 以任务/协调/安全奖励打分并加选择偏置，执行最高分候选的 h 步；奖励与值备份按 chunk 对齐；演示+在线回放与课程式多臂放置训练；不变 critic 下臂重标号使选中 chunk 等变",
+      "params": "actor 557,468；每类 critic 934,146（含独立编码器与 2 集成成员）；四臂总控制器 3,359,906（三臂 3,316,898）；pooled actor 681,100、ordered actor 722,032"
+    },
+    "training": {
+      "data": "仿真四臂 UR5：演示 48–64 名义 episode/seed（scaling）或 96 姿态扰动 episode（cube）；在线训练 1,000–2,000 episode×240–280 步（scaling）或 600 episode×480 步（cube）；回放容量 120,000 转移",
+      "compute": "未公开（正文未报 GPU 型号/数量/总训练时长；仅报 CPU 推理延迟与 3 个训练 seed）"
+    },
+    "perf": {
+      "controlHz": 30,
+      "hzNote": "「注」30 Hz 控制周期（h=4 步 chunk=0.133 s），仿真与真机 Meca500 均按此周期执行；四臂单次 chunk 选择 CPU 中位延迟 21.16 ms（三臂 17.60 ms），约占所控 chunk 时长 15.9%。",
+      "benchmarks": [
+        {
+          "name": "四臂 UR5 仿真到达 · mixed objects（50 组）",
+          "metric": "全队成功率",
+          "value": "92.0%（pooled joint 72.0%、composite planning 60.0%、Ha et al. 0.0%）",
+          "note": "成功动作中位执行 3.07 s；uncoordinated/priority planning 分别 94.0%/90.0%"
+        },
+        {
+          "name": "四臂 UR5 仿真到达 · held-out cubes（80 组）",
+          "metric": "全队成功率",
+          "value": "73.8%（pooled joint 35.0%、ordered joint 40.0%）",
+          "note": "cube overlap 面板同为 73.8%（pooled 31.3%、ordered 35.0%）；成功动作中位执行 3.90 s"
+        },
+        {
+          "name": "四臂 UR5 仿真抓放 · cube transfers（settings-matched）",
+          "metric": "全队成功率",
+          "value": "91.9%（settings-matched pooled joint 10.0%、offline Flow-BC 41.3%、单候选 63.1%、一步动作 73.1%）",
+          "note": "全配置 0% 臂间碰撞（task-only scoring 9.4%）；actor-path 对比为 81.3% vs 10.4%"
+        },
+        {
+          "name": "四臂 mixed-object 抓放（30 组）+ 团队规模",
+          "metric": "全队成功率",
+          "value": "60.0%（composite planning 3.3%、released decentralized planner 0%）",
+          "note": "3 臂/4 臂 factorized 71.3%/58.0%，对应 pooled 33.3%/7.3%"
+        },
+        {
+          "name": "双臂 Meca500 R3 真机迁移（2 布局 × 15 配置）",
+          "metric": "成功率",
+          "value": "30/30 全部成功（成功包络 10 mm + 0.10 rad）",
+          "note": "数字孪生训练，独立监控检查每个 chunk；任何 hold/监控停止/故障/超时均计失败"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "arXiv.org perpetual non-exclusive license（论文）；代码/权重未公开"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.42910",
+      "hf": []
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "this work presents Coordinated Chunking for Multi-Arm Control(CC-MAC), a reinforcement-learning controller"
+      },
+      {
+        "field": "aliases",
+        "quote": "Coordinated Multi-Arm Action Chunks with Factorized Actors and Joint Critics"
+      },
+      {
+        "field": "family",
+        "quote": "「注」多臂机械臂闭环控制器（输出关节增量+夹爪命令，30 Hz），无视觉/语言输入，按站内口径归 MotionControl。"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Interdisciplinary Research Center for Intelligent Manufacturing and Robotics, King Fahd University of Petroleum & Minerals, Dhahran, 31261, Saudi Arabia"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: Graduate School of System Informatics, Kobe University, Kobe, Japan"
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: KongeDrones ApS, Denmark"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.42910v1[cs.RO]26 Dec 2026"
+      },
+      {
+        "field": "venue",
+        "quote": "Journal: Engineering Applications of Artificial Intelligence"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "Shared multilayer perceptrons(MLPs)map each arm’s proprioceptive, task, and status features to an arm descriptor"
+      },
+      {
+        "field": "framework.backbone.pair",
+        "quote": "the directed relative end-effector geometry is encoded with the same pair network"
+      },
+      {
+        "field": "framework.backbone.pooling",
+        "quote": "Following Deep Sets ( Zaheer et al., 2017 ), symmetric summaries retain team information"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "The actor proposes team action chunks(short command sequences for every arm), and task, coordination, and safety critics"
+      },
+      {
+        "field": "framework.actionHead.rows",
+        "quote": "A shared flow field generates per-arm command rows for joint ranking, tested against joint-output actors in reaching and pick-and-place"
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "CC-MAC aligns each arm’s record with its command row through one shared actor and ranks complete team chunks with joint critics."
+      },
+      {
+        "field": "framework.architecture.critics",
+        "quote": "We maintain three centralized chunk critics"
+      },
+      {
+        "field": "framework.architecture.loop",
+        "quote": "the controller receives the centralized observation s_t , generates and scores joint action chunks, and executes the valid prefix of the highest-scoring candidate open-loop."
+      },
+      {
+        "field": "framework.params",
+        "quote": "The factorized actor uses 557,468 learned parameters on the cube task"
+      },
+      {
+        "field": "framework.params.critics",
+        "quote": "each flat reward critic grows from 919,810 to 934,146 parameters with the joint-chunk input"
+      },
+      {
+        "field": "framework.params.total",
+        "quote": "giving 3,316,898 and 3,359,906 learned controller parameters."
+      },
+      {
+        "field": "training.data",
+        "quote": "Demonstrations 48 – 64 nominal episodes per seed(scaling); 96 pose-perturbed episodes(cube)"
+      },
+      {
+        "field": "training.data.online",
+        "quote": "Online training 1,000 – 2,000 episodes of 240 – 280 steps(scaling); 600 episodes of 480 steps(cube)"
+      },
+      {
+        "field": "training.data.replay",
+        "quote": "Replay capacity 120,000 transitions"
+      },
+      {
+        "field": "training.compute",
+        "quote": "「注」正文未报 GPU 型号/数量/训练时长，仅报 3 个训练 seed、CPU 推理延迟与训练设置；training.compute 记未公开。"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "Control rate and chunk 30 Hz, h=4 steps(0.133 s)"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "「注」30 Hz 控制周期（h=4 步 chunk=0.133 s），仿真与真机 Meca500 均按此周期执行；四臂单次 chunk 选择 CPU 中位延迟 21.16 ms（三臂 17.60 ms），约占所控 chunk 时长 15.9%。"
+      },
+      {
+        "field": "perf.hzNote.latency",
+        "quote": "the median latency per decision is 17.60 ms with three arms and 21.16 ms with four arms"
+      },
+      {
+        "field": "perf.hzNote.chunk",
+        "quote": "A four-decision chunk spans 0.133 s of execution, so a four-arm query takes 15.9% of the command duration it selects."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "On mixed objects, CC-MAC achieves 92.0%, against 72.0% for the pooled actor, 60.0% for composite planning, and 0.0% for the released decentralized planner."
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "On held-out cubes, its 73.8% success exceeds 35.0% for the pooled actor and 40.0% for the ordered actor by 38.8 and 33.8 percentage points."
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "The full configuration reaches 91.9% success, against 73.1% for one-step actions, 63.1% for one candidate"
+      },
+      {
+        "field": "perf.benchmarks[2].pooled",
+        "quote": "41.3% for offline Flow-BC, and 10.0% for the settings-matched pooled actor"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "the factorized actor completes 60.0% of transfers within the nominal 280 -decision allowance, against 3.3% for composite planning and 0% for the released decentralized planner"
+      },
+      {
+        "field": "perf.benchmarks[3].team",
+        "quote": "With three and four arms, factorized full-team success is 71.3% and 58.0% , against 33.3% and 7.3% for the pooled actors"
+      },
+      {
+        "field": "perf.benchmarks[4]",
+        "quote": "CC-MAC succeeded in every trial, at both the fixture and the shared tote, carrying the twin-trained coordination to the physical cell under independent contact protection."
+      },
+      {
+        "field": "perf.benchmarks[4].trials",
+        "quote": "Trials 2 layouts x 15 configurations"
+      },
+      {
+        "field": "perf.benchmarks[4].arms",
+        "quote": "Two opposed Meca500 R3 arms with parallel grippers share a two-position fixture and a central tote"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」论文仅称 code/eval panels/trained models/demos/per-episode records 可向通讯作者索取；2026-12 检索未见官方 GitHub/HF 发布 → weights 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」正文 Data availability 写 will be available from the corresponding author on request，未给公开仓库；GitHub/HF 检索未见官方代码 → code 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」未发布作者自采演示/评测数据；论文只承诺 evaluation reset panels、demonstrations、per-episode records 可向通讯作者索取 → data 判 unknown（未见公开）。"
+      },
+      {
+        "field": "openness.availability",
+        "quote": "The code, evaluation reset panels, trained models, demonstrations, and per-episode records will be available from the corresponding author on request."
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: arXiv.org perpetual non-exclusive license"
+      },
+      {
+        "field": "decision",
+        "quote": "「注」收录：具名多臂 RL 控制器 CC-MAC，有完整架构（因子化共享流匹配 actor + 三类分解 critic + 不变评分 + chunk 对齐值备份）与绝对成绩（四臂 mixed 92.0%、held-out cubes 73.8%、cube 抓放 91.9%、真机 30/30），非纯方法改进/分析/benchmark。"
+      }
+    ]
+  }
+]

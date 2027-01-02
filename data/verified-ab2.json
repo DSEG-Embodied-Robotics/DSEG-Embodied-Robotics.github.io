@@ -1,0 +1,162 @@
+[
+  {
+    "id": "echoloco",
+    "name": "EchoLoco",
+    "aliases": [
+      "EchoLoco: Adapting Kinematic Motion Planners to Pre-Trained Humanoid Whole-Body Controllers"
+    ],
+    "family": "MotionControl",
+    "org": "ZTE Corporation（中兴通讯）",
+    "released": "2026-12",
+    "venue": "arXiv 2612.50194",
+    "summary": "适配预训练跟踪器的人形规划-执行闭环控制器",
+    "confidence": "high",
+    "framework": {
+      "backbone": "冻结的运动学规划器 π_φ：Diffusion Transformer + flow matching，30 Hz 运动学序列、每 0.2 s 重规划，输入 15 帧历史 + 12 帧 committed prefix + 10 维命令（速度、剩余朝向、位姿误差），生成 45 帧（1.5 s）全身参考；参考上采样到 50 Hz 缓冲交给冻结 tracker",
+      "actionHead": "无直接关节动作头：执行模型 F_η（3 成员集成，膨胀卷积+自注意力，参考分支+关节反馈分支）预测 0.2 s 平面位移作本体里程计；命令修正策略 G_θ 输出 8 维乘性增益改写规划器命令；底层冻结 tracker 在 50 Hz 输出 29-DoF 关节动作",
+      "architecture": "三阶段：①在运动学数据上训练一次规划器 π_φ 并由所有 tracker 共享；②对每个 tracker 用 760 条短仿真 rollout 拟合执行模型 F_η；③通过冻结的 π_φ 与 F_η 反传训练命令修正策略 G_θ（无需新 rollout 或 RL）；部署时 50 Hz tracker 回路与 5 Hz 规划/修正回路异步并发，F_η 兼作里程计与梯度来源",
+      "params": "规划器 9.11M；执行模型部署时 3 成员 7.71M；命令修正策略 0.46M；底层冻结 tracker（ScaleBFM / SONIC / BFM-Zero）参数不计"
+    },
+    "training": {
+      "data": "BONES-SEED 重定向人体动捕 + Kimodo 合成转向/侧向/对角轨迹 + MotionBricks 过渡；30 Hz 数据集 651,325 训练 / 14,350 验证窗口；每个 tracker 另用 760 条短仿真 rollout（约 25,700 窗口）拟合执行模型",
+      "compute": "未公开（仅报训练步数：规划器 40,000 步、执行模型 5,500 步、修正策略 600 个规划 episode；未报硬件与总算力）"
+    },
+    "perf": {
+      "controlHz": 5,
+      "hzNote": "「注」5 Hz 为 EchoLoco 外环规划/命令修正闭环（Δt=0.2 s，200 ms 预算）；底层冻结 tracker 以 50 Hz 跟踪参考（论文明确区分 50 Hz 与 5 Hz 两个并发回路），底层 50 Hz 不计入 controlHz；Jetson Orin NX 上规划 56.8 ms 中位 / 130.8 ms 最大，执行模型 stage 1 39.6 ms、stage 2 7.19 ms，修正策略 7.56 ms。",
+      "benchmarks": [
+        {
+          "name": "Main Benchmark（三 tracker，3 seeds × 240 held-out episodes）· ScaleBFM",
+          "metric": "平移漂移 δ_xy / 弧线横向误差 E_cte / 转向航向误差 E_turn / 弧线航向误差 E_arc（越低越好）",
+          "value": "5.21% / 9.63 cm / 1.77° / 4.15°",
+          "note": "Open loop 21.66% / 15.75 cm / 1.79° / 4.93°；InEKF 7.69% / 10.33 cm / 3.62° / 5.38°；DPPO 7.42% / 9.98 cm / 1.95° / 4.60°"
+        },
+        {
+          "name": "Main Benchmark（三 tracker，3 seeds × 240 held-out episodes）· SONIC",
+          "metric": "平移漂移 δ_xy / 弧线横向误差 E_cte / 转向航向误差 E_turn / 弧线航向误差 E_arc（越低越好）",
+          "value": "7.35% / 11.27 cm / 2.27° / 4.14°",
+          "note": "Open loop 15.94% / 17.06 cm / 2.84° / 5.18°；InEKF 8.64% / 12.37 cm / 3.60° / 5.09°；DPPO 9.24% / 11.40 cm / 2.42° / 4.07°"
+        },
+        {
+          "name": "Main Benchmark（三 tracker，3 seeds × 240 held-out episodes）· BFM-Zero",
+          "metric": "平移漂移 δ_xy / 弧线横向误差 E_cte / 转向航向误差 E_turn / 弧线航向误差 E_arc（越低越好）",
+          "value": "13.58% / 27.25 cm / 9.11° / 18.97°",
+          "note": "Open loop 34.94% / 77.67 cm / 35.75° / 90.00°；InEKF 14.18% / 41.94 cm / 15.15° / 31.64°；DPPO 16.05% / 41.37 cm / 18.23° / 29.04°"
+        },
+        {
+          "name": "Unitree G1 真机（ScaleBFM，21 trials，zero-shot）",
+          "metric": "平移漂移 δ_xy / 弧线横向误差 E_cte / 转向航向误差 E_turn / 弧线航向误差 E_arc（越低越好）",
+          "value": "7.47% / 7.47 cm / 3.42° / 8.51°",
+          "note": "Open loop 12.21% / 8.48 cm / 7.79° / 9.93°；InEKF 7.96% / 8.92 cm / 3.58° / 14.98°"
+        }
+      ]
+    },
+    "openness": {
+      "weights": "unknown",
+      "code": "unknown",
+      "data": "unknown",
+      "license": "CC BY 4.0（论文）"
+    },
+    "links": {
+      "paper": "https://arxiv.org/abs/2612.50194"
+    },
+    "evidence": [
+      {
+        "field": "name",
+        "quote": "We present EchoLoco , which adapts a single planner to a given tracker without modifying either network."
+      },
+      {
+        "field": "org",
+        "quote": "Affiliation: ZTE Corporation"
+      },
+      {
+        "field": "framework.backbone",
+        "quote": "We implement pi_phi as a Diffusion Transformer [ 31 ] trained with flow matching along linear interpolation paths [ 32 ] to generate the 33 frames after the committed prefix"
+      },
+      {
+        "field": "framework.backbone.interface",
+        "quote": "The planner pi_phi operates on 30 Hz kinematic sequences and replans every planning cycle Delta t=0.2 s , generating a full-body reference"
+      },
+      {
+        "field": "framework.actionHead",
+        "quote": "an execution model learned from short simulation rollouts predicts the realized planar displacement from the queued reference and joint-state feedback"
+      },
+      {
+        "field": "framework.actionHead.correction",
+        "quote": "Differentiated together with the planner, the same model trains a command correction policy that applies multiplicative gains to the planner’s input command."
+      },
+      {
+        "field": "framework.architecture",
+        "quote": "EchoLoco keeps the planner and the tracker fixed at deployment, as shown in Fig. 2 ."
+      },
+      {
+        "field": "framework.architecture.stages",
+        "quote": "Stage 1 trains the planner pi_phi once on kinematic motion data. For each tracker, stage 2 fits the execution model mathcalF_eta to simulation rollouts of the frozen planner"
+      },
+      {
+        "field": "framework.params",
+        "quote": "The planner has 9.11 M parameters, is trained once for 40,000 steps, and is shared by all trackers"
+      },
+      {
+        "field": "framework.params.execution",
+        "quote": "The execution model has three members with 7.71 M parameters at deployment and is trained for 5,500 steps on 760 short rollouts"
+      },
+      {
+        "field": "framework.params.correction",
+        "quote": "The correction policy has 0.46 M parameters and is trained on 600 sampled planning episodes"
+      },
+      {
+        "field": "training.data",
+        "quote": "The resulting 30 Hz dataset contains 651,325 training and 14,350 validation windows"
+      },
+      {
+        "field": "training.data.rollouts",
+        "quote": "trained for 5,500 steps on 760 short rollouts, about 25,700 windows disjoint from evaluation"
+      },
+      {
+        "field": "perf.controlHz",
+        "quote": "「注」5 Hz 为 EchoLoco 外环规划/命令修正闭环（Δt=0.2 s，200 ms 预算）；底层冻结 tracker 以 50 Hz 跟踪参考（论文明确区分 50 Hz 与 5 Hz 两个并发回路），底层 50 Hz 不计入 controlHz。"
+      },
+      {
+        "field": "perf.hzNote",
+        "quote": "With the 50 Hz and 5 Hz loops running concurrently, stage 1 of the execution model runs in 39.6 ms on a background thread and stage 2 takes 7.19 ms ."
+      },
+      {
+        "field": "perf.benchmarks[0]",
+        "quote": "EchoLoco (ours) Execution model Grad. (command) 5.21scriptscriptstyle+- 0.24 9.63scriptscriptstyle+- 0.23 1.77scriptscriptstyle+- 0.10 4.15scriptscriptstyle+- 0.51"
+      },
+      {
+        "field": "perf.benchmarks[1]",
+        "quote": "7.35scriptscriptstyle+- 0.12 11.27scriptscriptstyle+- 0.44 2.27scriptscriptstyle+- 0.08 4.14scriptscriptstyle+- 0.13"
+      },
+      {
+        "field": "perf.benchmarks[2]",
+        "quote": "13.58scriptscriptstyle+- 0.33 27.25scriptscriptstyle+- 2.28 9.11scriptscriptstyle+- 0.11 18.97scriptscriptstyle+- 3.09"
+      },
+      {
+        "field": "perf.benchmarks[3]",
+        "quote": "EchoLoco (zero-shot) Execution model 7.47 7.47 3.42 8.51"
+      },
+      {
+        "field": "openness.weights",
+        "quote": "「注」未找到官方仓库或 HF 模型卡：GitHub/HF 搜索无 EchoLoco 相关官方发布，论文正文也未给代码/权重链接；权重记 unknown。"
+      },
+      {
+        "field": "openness.code",
+        "quote": "「注」同上，未找到官方代码仓库；代码记 unknown。"
+      },
+      {
+        "field": "openness.data",
+        "quote": "「注」训练数据为 BONES-SEED 公开动捕 + Kimodo/MotionBricks 合成轨迹，官方未发布作者自采数据集；数据记 unknown。"
+      },
+      {
+        "field": "openness.license",
+        "quote": "License: CC BY 4.0"
+      },
+      {
+        "field": "released",
+        "quote": "arXiv:2612.50194v1 [cs.RO] 31 Dec 2026"
+      }
+    ]
+  }
+]

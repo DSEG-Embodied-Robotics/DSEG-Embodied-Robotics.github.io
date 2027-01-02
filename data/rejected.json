@@ -1293,5 +1293,100 @@
     "id": "2612.42047",
     "date": "2027-01-01",
     "reason": "Teaching WAMs to Put the Future into Words：WAM 上加文本未来输出头 + 描述数据集"
+  },
+  {
+    "id": "2612.51119",
+    "date": "2027-01-02",
+    "reason": "RoboITT：π0.5 失败回放接管的后训练/RSI 框架，无新具名模型"
+  },
+  {
+    "id": "2612.51061",
+    "date": "2027-01-02",
+    "reason": "Evolving Physics Simulators：agent swarm 进化仿真器的方法/框架"
+  },
+  {
+    "id": "2612.51021",
+    "date": "2027-01-02",
+    "reason": "CFG-DAgger：纯 DAgger 纠正方法（Rollback 协议 + CFG 条件流策略）"
+  },
+  {
+    "id": "2612.50728",
+    "date": "2027-01-02",
+    "reason": "LFO-BTG：复用 Gemini 3.8 + GaP 的符号连接框架，无 benchmark 成绩"
+  },
+  {
+    "id": "2612.50536",
+    "date": "2027-01-02",
+    "reason": "FlowTether：在线策略蒸馏框架，明确不改学生架构，纯训练方法"
+  },
+  {
+    "id": "2612.50263",
+    "date": "2027-01-02",
+    "reason": "ARMS：冻结 VLA 的告警-恢复-路由框架，路由/加模块"
+  },
+  {
+    "id": "2612.50045",
+    "date": "2027-01-02",
+    "reason": "ConCap：约束+能力感知的脑-小脑协作框架，策略权重冻结"
+  },
+  {
+    "id": "2612.49995",
+    "date": "2027-01-02",
+    "reason": "MemoWrist：给现成 VLA 加 3D 空间记忆的微调/部署框架"
+  },
+  {
+    "id": "2612.49644",
+    "date": "2027-01-02",
+    "reason": "Budget-Adaptive Deployment Framework：混合精度位宽分配 + 端侧 runtime 部署框架"
+  },
+  {
+    "id": "2612.50214",
+    "date": "2027-01-02",
+    "reason": "Beyond Task Routing：条件可行运动族选择框架，无具名模型"
+  },
+  {
+    "id": "2612.49972",
+    "date": "2027-01-02",
+    "reason": "DOTS：off-policy RL 框架（RSDR + 扩散风格奖励 + 障碍课程）"
+  },
+  {
+    "id": "2612.49425",
+    "date": "2027-01-02",
+    "reason": "Generalization Across Reference Sequences in Quadrotor：轻量 Transformer 泛化实证分析"
+  },
+  {
+    "id": "2612.47872",
+    "date": "2027-01-02",
+    "reason": "BasisMerge：VLA 策略合并框架，无具名模型/策略发布"
+  },
+  {
+    "id": "2612.45130",
+    "date": "2027-01-02",
+    "reason": "S²Ctrl：speculative steering 框架，冻结 VLA+VLM 仅训 1.71M 门控"
+  },
+  {
+    "id": "2612.44705",
+    "date": "2027-01-02",
+    "reason": "RoboFlywheel：数据平台+数据集（156,551h），4B 代理 VLA 仅作评测"
+  },
+  {
+    "id": "2612.44596",
+    "date": "2027-01-02",
+    "reason": "RoboNCAP：仿真安全评测协议/benchmark"
+  },
+  {
+    "id": "2612.43532",
+    "date": "2027-01-02",
+    "reason": "FARVLA：Real2Sim2Real 后训练 pipeline（自述 framework）"
+  },
+  {
+    "id": "2612.43021",
+    "date": "2027-01-02",
+    "reason": "MidRobo：数据合成+mid-training 框架，无独立新模型架构"
+  },
+  {
+    "id": "2612.42774",
+    "date": "2027-01-02",
+    "reason": "POINSOT：仿真训练框架+五点钟接口，非具名模型发布"
   }
 ]
